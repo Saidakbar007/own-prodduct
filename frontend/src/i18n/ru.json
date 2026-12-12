@@ -1,0 +1,24 @@
+{
+  "nav.today": "Сегодня",
+  "nav.week": "Неделя",
+  "nav.goals": "Цели",
+  "nav.habits": "Привычки",
+  "nav.me": "Я",
+
+  "common.loading": "Загрузка…",
+  "common.empty": "Пока пусто",
+  "common.error": "Не получилось загрузить. Попробуйте ещё раз",
+  "common.error_retry": "Повторить",
+  "common.no_access": "Нет доступа",
+  "common.soon": "Скоро",
+  "common.soon_body": "Этот экран ещё не готов — он появится в одном из следующих обновлений.",
+
+  "universe.open_wheel": "Колесо жизни",
+  "universe.list_spheres": "Список сфер",
+  "universe.back": "Назад",
+  "universe.level": "Уровень",
+  "universe.soon_badge": "скоро",
+
+  "screen.placeholder_title": "Экран строится",
+  "screen.placeholder_body": "Каркас на месте — данные и интерфейс этого экрана появятся на следующих этапах."
+}

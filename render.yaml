@@ -5,11 +5,15 @@ services:
     plan: free
     region: frankfurt
     healthCheckPath: /healthz
-    buildCommand: pip install -r requirements.txt
+    # Сначала фронтенд (BUILD.md Этап 2): Vite-сборка должна лежать в
+    # frontend/dist до старта uvicorn, иначе app/main.py не смонтирует /app.
+    buildCommand: cd frontend && npm ci && npm run build && cd .. && pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.7
+      - key: NODE_VERSION
+        value: 22
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL

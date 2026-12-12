@@ -1,0 +1,86 @@
+/* Три темы NewLife: Лёд (по умолчанию), Синий, Киберпанк.
+   Цвета сфер (см. src/state/spheres.ts) фиксированы и темой не меняются. */
+
+:root,
+:root[data-theme="ice"] {
+  --bg: #0b1220;
+  --surface: #121b2e;
+  --surface-2: #19243b;
+  --line: #24324a;
+  --text: #eaf3ff;
+  --text-muted: #8fa3c0;
+  --accent: #8ec5ff;
+  --accent-ink: #0b1220;
+  --accent-2: #bfd8ff;
+  --accent-3: #bfd8ff;
+}
+
+:root[data-theme="blue"] {
+  --bg: #060b1f;
+  --surface: #0e1633;
+  --surface-2: #16204a;
+  --line: #1f2c5e;
+  --text: #e6ecff;
+  --text-muted: #8fa3c0;
+  --accent: #3d6bff;
+  --accent-ink: #e6ecff;
+  --accent-2: #7fa2ff;
+  --accent-3: #7fa2ff;
+}
+
+:root[data-theme="cyberpunk"] {
+  --bg: #0d0221;
+  --surface: #1a0b3b;
+  --surface-2: #25104f;
+  --line: #3a1b73;
+  --text: #f4eaff;
+  --text-muted: #a68fc0;
+  --accent: #ff2e97;
+  --accent-ink: #0d0221;
+  --accent-2: #00e5ff;
+  --accent-3: #f5d300;
+}
+
+:root {
+  --font-display: "Unbounded", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Golos Text", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 24px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --tap-min: 44px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+}

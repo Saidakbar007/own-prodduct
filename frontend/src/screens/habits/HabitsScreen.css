@@ -1,0 +1,16 @@
+.habits-screen {
+  padding: var(--space-4);
+}
+
+.habits-screen h1 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  margin: 0 0 var(--space-4);
+}
+
+.habits-screen__row {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}

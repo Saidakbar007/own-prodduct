@@ -1,0 +1,11 @@
+.tab-layout {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.tab-layout__content {
+  flex: 1;
+  overflow-y: auto;
+  padding-top: var(--safe-top);
+}

@@ -37,3 +37,8 @@ test-results/
 *.sqlite
 *.sqlite3
 test.db
+
+# frontend/ (Vite+React+TS, Этап 2 BUILD.md) — сборка и зависимости
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/

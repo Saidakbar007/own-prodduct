@@ -13,7 +13,7 @@ import httpx
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Request
 from fastapi.exception_handlers import http_exception_handler as default_http_exception_handler
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session, text
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -130,6 +130,15 @@ app.mount("/design", StaticFiles(directory="design", html=True), name="design")
 app.mount("/assets", StaticFiles(directory="assets"), name="assets")
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
+# Новый фронтенд (BUILD.md, Этап 2): FastAPI отдаёт готовую сборку Vite на
+# /app. Старые Jinja2-страницы (/today, /week, ...) остаются рабочими без
+# изменений. На свежем чекауте без `npm run build` папки frontend/dist ещё
+# нет — тогда просто не монтируем, остальной сервер и тесты не ломаются
+# (см. custom_404_handler ниже для client-side роутинга React Router).
+FRONTEND_DIST = "frontend/dist"
+if os.path.isdir(FRONTEND_DIST):
+    app.mount("/app", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")
+
 app.include_router(auth_router.router)
 app.include_router(onboarding_router.router)
 app.include_router(today_router.router)
@@ -153,7 +162,17 @@ app.include_router(api_v1_router.router, prefix="/api/v1")
 
 @app.exception_handler(StarletteHTTPException)
 async def custom_404_handler(request: Request, exc: StarletteHTTPException):
-    """Единообразная 404-страница; все остальные статусы — как обычно."""
+    """Единообразная 404-страница; все остальные статусы — как обычно.
+
+    Для /app/* отдаём index.html вместо 404: это SPA с client-side роутингом
+    (React Router), прямой заход/обновление на /app/habits и т.п. должен
+    открыть тот же index.html, а не упасть в 404 (StaticFiles(html=True)
+    раздаёт index.html только для "/" и директорий, не для произвольных
+    подпутей)."""
+    if exc.status_code == 404 and request.url.path.startswith("/app"):
+        index_path = os.path.join(FRONTEND_DIST, "index.html")
+        if os.path.isfile(index_path):
+            return FileResponse(index_path)
     if exc.status_code != 404:
         return await default_http_exception_handler(request, exc)
     return render(request, "404.html", {}, status_code=404)

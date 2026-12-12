@@ -1,0 +1,17 @@
+.today-screen {
+  padding: var(--space-4);
+}
+
+.today-screen h1 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  margin: 0 0 var(--space-4);
+}
+
+.today-screen__card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  padding: var(--space-4);
+  margin-bottom: var(--space-3);
+}

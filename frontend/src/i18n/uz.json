@@ -1,0 +1,24 @@
+{
+  "nav.today": "Bugun",
+  "nav.week": "Hafta",
+  "nav.goals": "Maqsadlar",
+  "nav.habits": "Odatlar",
+  "nav.me": "Men",
+
+  "common.loading": "Yuklanmoqda…",
+  "common.empty": "Hozircha boʻsh",
+  "common.error": "Yuklab boʻlmadi. Qayta urinib koʻring",
+  "common.error_retry": "Qayta urinish",
+  "common.no_access": "Kirish huquqi yoʻq",
+  "common.soon": "Tez orada",
+  "common.soon_body": "Bu ekran hali tayyor emas — u keyingi yangilanishlardan birida paydo boʻladi.",
+
+  "universe.open_wheel": "Hayot gʻildiragi",
+  "universe.list_spheres": "Sohalar roʻyxati",
+  "universe.back": "Orqaga",
+  "universe.level": "Daraja",
+  "universe.soon_badge": "tez orada",
+
+  "screen.placeholder_title": "Ekran qurilmoqda",
+  "screen.placeholder_body": "Asos tayyor — bu ekranning maʼlumotlari va koʻrinishi keyingi bosqichlarda paydo boʻladi."
+}
