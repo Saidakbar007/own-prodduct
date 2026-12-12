@@ -2,10 +2,11 @@ import { shaderMaterial } from "@react-three/drei";
 import { extend } from "@react-three/fiber";
 import { Color } from "three";
 
-// Живое ядро (newlife-universe §Живое ядро): энергия чек-ина = яркость и
-// скорость пульса, стресс = турбулентность поверхности. Геометрия гладкая
-// (сфера без смещения вершин — на редкой сетке смещение даёт гранёный
-// "камень"), турбулентность и fresnel-свечение по краю — целиком в цвете.
+// Живое ядро — но цвет строго янтарный (#FFB648), как в blender.html:
+// единственное тёплое пятно в холодной сцене. Турбулентность и fresnel
+// меняют только ЯРКОСТЬ янтаря (светлее/темнее), не подмешивают холодный
+// оттенок темы — иначе пропадает контраст, ради которого это пятно и
+// существует.
 const vertexShader = /* glsl */ `
   varying vec3 vNormal;
   varying vec3 vViewDir;
@@ -22,7 +23,6 @@ const vertexShader = /* glsl */ `
 
 const fragmentShader = /* glsl */ `
   uniform vec3 uColor;
-  uniform vec3 uColor2;
   uniform float uEnergy;
   uniform float uStress;
   uniform float uTime;
@@ -47,8 +47,6 @@ const fragmentShader = /* glsl */ `
 
   void main() {
     float speed = 0.2 + uEnergy * 0.35;
-    // Два слоя шума, плывущих в разные стороны — "движение внутри", не
-    // статичная мраморная текстура.
     float n1 = noise(vPos * 2.1 + vec3(uTime * speed, uTime * speed * 0.6, 0.0));
     float n2 = noise(vPos * 3.6 - vec3(0.0, uTime * speed * 0.8, uTime * speed * 0.5));
     float turbulence = mix(n1, n2, 0.5) * (0.35 + uStress * 0.75);
@@ -56,17 +54,18 @@ const fragmentShader = /* glsl */ `
     vec3 viewN = normalize(vNormal);
     float fresnel = pow(1.0 - max(dot(viewN, vViewDir), 0.0), 2.2);
 
-    vec3 base = mix(uColor, uColor2, turbulence * 0.6);
-    float glow = 0.55 + uEnergy * 0.5;
-    vec3 color = base * (0.55 + turbulence * 0.35) * glow;
-    color += uColor2 * fresnel * (0.8 + uEnergy * 0.6);
+    float glow = 0.6 + uEnergy * 0.45;
+    // Светлее/темнее того же янтаря — не другой цвет.
+    vec3 lighter = min(uColor * 1.6, vec3(1.0));
+    vec3 color = mix(uColor * 0.75, lighter, turbulence) * glow;
+    color += lighter * fresnel * (0.5 + uEnergy * 0.35);
 
     gl_FragColor = vec4(color, 1.0);
   }
 `;
 
 export const CoreMaterial = shaderMaterial(
-  { uTime: 0, uStress: 0.2, uEnergy: 0.5, uColor: new Color("#8ec5ff"), uColor2: new Color("#bfd8ff") },
+  { uTime: 0, uStress: 0.2, uEnergy: 0.5, uColor: new Color("#ffb648") },
   vertexShader,
   fragmentShader,
 );
