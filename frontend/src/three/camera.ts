@@ -11,6 +11,6 @@ export function arcPoint(start: Vector3, end: Vector3, t: number, lift = 1.4): V
 }
 
 export const FLIGHT_DURATION = 0.8; // сек, в диапазоне 0.7-0.9 из newlife-universe
-export const IDLE_DISTANCE = 6.5;
-export const MIN_DISTANCE = 3.2;
-export const MAX_DISTANCE = 9;
+export const IDLE_DISTANCE = 11;
+export const MIN_DISTANCE = 6;
+export const MAX_DISTANCE = 15;

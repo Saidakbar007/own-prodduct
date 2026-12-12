@@ -17,9 +17,9 @@ interface Props {
 }
 
 const ORBIT_RINGS = [
-  { radius: 2.1, tilt: 0.1, speed: 0.045 },
-  { radius: 2.9, tilt: -0.28, speed: 0.03 },
-  { radius: 3.7, tilt: 0.4, speed: 0.022 },
+  { radius: 2.0, tilt: 0.1, speed: 0.045 },
+  { radius: 2.8, tilt: -0.28, speed: 0.03 },
+  { radius: 3.6, tilt: 0.4, speed: 0.022 },
 ];
 
 function buildPlanets(spheres: WheelSphere[]): PlanetDatum[] {
@@ -66,7 +66,7 @@ export function Universe({ spheres, energy, stress, onOpenSphere }: Props) {
   return (
     <Canvas
       dpr={preset.dpr}
-      camera={{ position: [0, 1.6, IDLE_DISTANCE], fov: 50 }}
+      camera={{ position: [0, 0.9, IDLE_DISTANCE], fov: 50 }}
       gl={{ antialias: true, alpha: false }}
     >
       <color attach="background" args={["#060912"]} />

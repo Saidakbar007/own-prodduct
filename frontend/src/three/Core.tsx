@@ -34,7 +34,7 @@ export function Core({ energy, stress, color = "#8ec5ff" }: Props) {
 
   return (
     <mesh ref={meshRef}>
-      <icosahedronGeometry args={[1.1, 24]} />
+      <icosahedronGeometry args={[0.9, 8]} />
       <coreMaterial ref={matRef} uColor={new Color(color)} />
     </mesh>
   );
