@@ -3,6 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { AdditiveBlending, Color, Group, Mesh, ShaderMaterial } from "three";
 import "./shaders/coreMaterial";
 import { glowTexture } from "./glowTexture";
+import { vividColor } from "./themeColors";
 
 interface Props {
   energy: number; // 0..1, нет чек-ина -> 0.5 (спокойное дыхание)
@@ -32,8 +33,8 @@ export function Core({ energy, stress, accent, accent2 }: Props) {
   const groupRef = useRef<Group>(null);
 
   const amber = useMemo(() => new Color(AMBER), []);
-  const cool = useMemo(() => new Color(accent2), [accent2]); // оболочка + дальний ореол
-  const coolRing = useMemo(() => new Color(accent), [accent]); // средний тор
+  const cool = useMemo(() => vividColor(accent2), [accent2]); // оболочка + дальний ореол
+  const coolRing = useMemo(() => vividColor(accent), [accent]); // средний тор
   const glowAmber = useMemo(() => glowTexture(AMBER), []);
   const glowCool = useMemo(() => glowTexture(accent2), [accent2]);
 
@@ -76,16 +77,21 @@ export function Core({ energy, stress, accent, accent2 }: Props) {
         <meshBasicMaterial color={cool} wireframe transparent opacity={0.55} />
       </mesh>
 
+      {/* Наклоны подобраны под нашу (не мокаповскую) камеру: у мокапа было
+          ~90° у среднего тора, с нашей высокой наклонённой камерой это
+          кольцо смотрело почти ребром и читалось как толстая диагональная
+          полоса через ядро. Разведено так, чтобы все три давали разные,
+          не вырожденные эллипсы. */}
       <group ref={groupRef}>
-        <mesh rotation={[Math.PI * 0.15, 0, 0]}>
+        <mesh rotation={[0.35, 0, 0]}>
           <torusGeometry args={[100, 1.6, 8, 96]} />
           <meshBasicMaterial color={amber} />
         </mesh>
-        <mesh rotation={[Math.PI * 0.5, 0.4, 0]}>
+        <mesh rotation={[1.0, 0.4, 0]}>
           <torusGeometry args={[118, 1.6, 8, 96]} />
           <meshBasicMaterial color={coolRing} />
         </mesh>
-        <mesh rotation={[Math.PI * 0.31, 1.3, 0]}>
+        <mesh rotation={[-0.45, 1.3, 0]}>
           <torusGeometry args={[136, 1.6, 8, 96]} />
           <meshBasicMaterial color={amber} />
         </mesh>

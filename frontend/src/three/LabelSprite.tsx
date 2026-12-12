@@ -1,9 +1,8 @@
-import { useMemo } from "react";
-import { CanvasTexture } from "three";
+import { forwardRef, useMemo } from "react";
+import { CanvasTexture, Sprite } from "three";
 
 interface Props {
   text: string;
-  position: [number, number, number];
   scale?: number;
 }
 
@@ -11,6 +10,9 @@ interface Props {
 // (troika-three-text), это самая тяжёлая часть бандла Вселенной
 // (newlife-ui §Доступность и скорость, бюджет 350 КБ gzip). Спрайт сам
 // по себе всегда повёрнут к камере, отдельный Billboard не нужен.
+// Позиция ставится ИМПЕРАТИВНО извне (через ref) в мировых координатах —
+// см. Planet.tsx: офсет в локальном пространстве планеты кувыркался
+// вместе с её орбитой и иногда указывал прямо на ядро.
 function makeLabelTexture(text: string): { texture: CanvasTexture; width: number; height: number } {
   const fontSize = 28;
   const padding = 8;
@@ -34,15 +36,15 @@ function makeLabelTexture(text: string): { texture: CanvasTexture; width: number
   return { texture: new CanvasTexture(canvas), width, height };
 }
 
-export function LabelSprite({ text, position, scale = 1 }: Props) {
+export const LabelSprite = forwardRef<Sprite, Props>(({ text, scale = 1 }, ref) => {
   const { texture, width, height } = useMemo(() => makeLabelTexture(text), [text]);
   const aspect = width / height;
   const h = 14 * scale;
   const w = h * aspect;
 
   return (
-    <sprite position={position} scale={[w, h, 1]} renderOrder={10}>
+    <sprite ref={ref} scale={[w, h, 1]} renderOrder={10}>
       <spriteMaterial map={texture} transparent depthWrite={false} depthTest={false} />
     </sprite>
   );
-}
+});

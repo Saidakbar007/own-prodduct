@@ -1,11 +1,10 @@
 import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Line } from "@react-three/drei";
-import { Color, Group, Mesh, Vector3 } from "three";
+import { AdditiveBlending, Color, Group, Mesh, Sprite, Vector3 } from "three";
 import "./shaders/planetMaterial";
 import { glowTexture } from "./glowTexture";
 import { LabelSprite } from "./LabelSprite";
-import { AdditiveBlending } from "three";
 
 export interface PlanetDatum {
   id: string;
@@ -38,6 +37,7 @@ export function Planet({ index, planet, selected, showLabel, distancesRef, scree
 
   const pvRef = useRef<Group>(null);
   const meshRef = useRef<Mesh>(null);
+  const labelRef = useRef<Sprite>(null);
 
   const level = planet.level ?? 1;
   const size = 9 + level * 1.4;
@@ -56,14 +56,28 @@ export function Planet({ index, planet, selected, showLabel, distancesRef, scree
 
   const { camera } = useThree();
   const worldPos = useMemo(() => new Vector3(), []);
+  const outward = useMemo(() => new Vector3(), []);
 
   useFrame((_, delta) => {
     if (pvRef.current) pvRef.current.rotation.y += speed * delta;
-    if (meshRef.current) {
-      meshRef.current.getWorldPosition(worldPos);
-      distancesRef.current[index] = camera.position.distanceTo(worldPos);
-      const projected = worldPos.clone().project(camera);
-      screensRef.current[index] = [projected.x, projected.y];
+    if (!meshRef.current) return;
+
+    meshRef.current.getWorldPosition(worldPos);
+    distancesRef.current[index] = camera.position.distanceTo(worldPos);
+    const projected = worldPos.clone().project(camera);
+    screensRef.current[index] = [projected.x, projected.y];
+
+    // Подпись ставится в МИРОВЫХ координатах, не в локальных — радиально
+    // наружу от ядра (оно всегда в (0,0,0)) и чуть вверх. Локальный офсет
+    // кувыркался вместе с орбитой и иногда указывал прямо на ядро/соседнюю
+    // планету (жалоба владельца на "Образ жизни" поверх ядра).
+    if (labelRef.current) {
+      outward.copy(worldPos).normalize();
+      labelRef.current.position
+        .copy(worldPos)
+        .addScaledVector(outward, size * 2.4)
+        .add(new Vector3(0, size * 1.8, 0));
+      labelRef.current.visible = showLabel || selected;
     }
   });
 
@@ -77,45 +91,32 @@ export function Planet({ index, planet, selected, showLabel, distancesRef, scree
   };
 
   return (
-    <group rotation={[tiltX, 0, tiltZ]}>
-      <Line
-        points={ringPoints}
-        color={planet.color}
-        lineWidth={1}
-        transparent
-        opacity={planet.live ? 0.28 : 0.16}
-        depthTest
-        depthWrite={false}
-      />
-      <group ref={pvRef} rotation={[0, initialAngle, 0]}>
-        <mesh ref={meshRef} position={[radius, 0, 0]} onClick={handleClick}>
-          <sphereGeometry args={[size, 24, 18]} />
-          <planetMaterial uColor={color} uMuted={planet.live ? 0 : 1} transparent />
-          <sprite scale={[glowSize, glowSize, 1]} position={[0, 0, 0]}>
-            <spriteMaterial map={glow} transparent depthWrite={false} blending={AdditiveBlending} opacity={planet.live ? 0.55 : 0.3} />
-          </sprite>
-          {(showLabel || selected) && (
-            <>
-              <Line
-                points={[
-                  [0, 0, 0],
-                  [size * 1.6, size * 1.6, 0],
-                ]}
-                color="#8fa3c0"
-                lineWidth={1}
-                transparent
-                opacity={0.5}
-                depthTest={false}
-              />
-              <LabelSprite
-                text={planet.name + (planet.level ? ` · ${planet.level}` : "")}
-                position={[size * 2.1, size * 1.9, 0]}
-                scale={size / 14}
-              />
-            </>
-          )}
-        </mesh>
+    <>
+      <group rotation={[tiltX, 0, tiltZ]}>
+        <Line
+          points={ringPoints}
+          color={planet.color}
+          lineWidth={1}
+          transparent
+          opacity={planet.live ? 0.28 : 0.16}
+          depthTest
+          depthWrite={false}
+        />
+        <group ref={pvRef} rotation={[0, initialAngle, 0]}>
+          <mesh ref={meshRef} position={[radius, 0, 0]} onClick={handleClick}>
+            <sphereGeometry args={[size, 24, 18]} />
+            <planetMaterial uColor={color} uMuted={planet.live ? 0 : 1} transparent />
+            <sprite scale={[glowSize, glowSize, 1]} position={[0, 0, 0]}>
+              <spriteMaterial map={glow} transparent depthWrite={false} blending={AdditiveBlending} opacity={planet.live ? 0.55 : 0.3} />
+            </sprite>
+          </mesh>
+        </group>
       </group>
-    </group>
+      <LabelSprite
+        ref={labelRef}
+        text={planet.name + (planet.level ? ` · ${planet.level}` : "")}
+        scale={size / 14}
+      />
+    </>
   );
 }
