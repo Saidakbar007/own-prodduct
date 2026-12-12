@@ -57,6 +57,18 @@
   padding: 0 var(--space-3);
 }
 
+.settings-screen__toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: var(--tap-min);
+}
+
+.settings-screen__toggle-row input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+}
+
 .settings-screen__hint {
   color: var(--text-muted);
   font-size: 12px;

@@ -11,6 +11,8 @@ import "./OnboardingWizard.css";
 // сессии) — следующий шаг решает ответ API (поле `next`/`redirect`), а не
 // фиксированный список здесь. Только кнопки (newlife-product §1).
 
+const WEEKDAY_KEYS = ["week.mon", "week.tue", "week.wed", "week.thu", "week.fri", "week.sat", "week.sun"];
+
 function OptionButtons<T extends { label: string }>({
   options,
   isSelected,
@@ -121,8 +123,9 @@ function StepRouter({ step, setStep, lang, busy, guard, navigate }: StepProps) {
 // ---------------------------------------------------------------- philosophy
 
 function Philosophy({ setStep, lang, guard }: Pick<StepProps, "setStep" | "lang" | "guard">) {
+  const { t } = useI18n();
   return (
-    <StepShell title="NewLife" why="Знакомство кнопками, без обязательных текстовых полей.">
+    <StepShell title="NewLife" why={t("onboarding.philosophy_why")}>
       <div className="ob__footer">
         <button
           className="ob__primary"
@@ -131,7 +134,7 @@ function Philosophy({ setStep, lang, guard }: Pick<StepProps, "setStep" | "lang"
             setStep(r?.redirect ?? "spheres");
           }}
         >
-          Начать
+          {t("onboarding.start")}
         </button>
       </div>
     </StepShell>
@@ -141,6 +144,7 @@ function Philosophy({ setStep, lang, guard }: Pick<StepProps, "setStep" | "lang"
 // ------------------------------------------------------------------- spheres
 
 function SpheresStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" | "lang" | "guard" | "busy">) {
+  const { t } = useI18n();
   const [data, setData] = useState<Awaited<ReturnType<typeof ob.getSpheres>> | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
 
@@ -164,7 +168,7 @@ function SpheresStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" |
   };
 
   return (
-    <StepShell title="Какие сферы хочешь менять в первую очередь?" why={`Выбери от ${data.min} до ${data.max}`}>
+    <StepShell title={t("onboarding.spheres_title")} why={t("onboarding.spheres_why", { min: data.min, max: data.max })}>
       <div className="ob__chip-row">
         {data.spheres.map((s) => (
           <button
@@ -186,7 +190,7 @@ function SpheresStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" |
             if (r) setStep(r.next);
           }}
         >
-          Далее
+          {t("onboarding.next")}
         </button>
       </div>
     </StepShell>
@@ -231,6 +235,7 @@ function SphereLevelStep({ setStep, lang, guard, busy }: Pick<StepProps, "setSte
 // ---------------------------------------------------------------------- goal
 
 function GoalStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" | "lang" | "guard" | "busy">) {
+  const { t } = useI18n();
   const [tiles, setTiles] = useState<ob.GoalTile[] | null>(null);
 
   useEffect(() => {
@@ -240,7 +245,7 @@ function GoalStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" | "l
 
   if (!tiles) return null;
   return (
-    <StepShell title="Выбери цель" why="Можно пропустить и выбрать позже">
+    <StepShell title={t("onboarding.goal_title")} why={t("onboarding.goal_why")}>
       <div className="ob__options">
         {tiles.map((tile) => (
           <button
@@ -265,7 +270,7 @@ function GoalStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" | "l
             if (r) setStep(r.next);
           }}
         >
-          Пропустить
+          {t("onboarding.skip")}
         </button>
       </div>
     </StepShell>
@@ -274,14 +279,8 @@ function GoalStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" | "l
 
 // -------------------------------------------------------------------- health
 
-const BLOCK_MESSAGES: Record<string, string> = {
-  age_limit: "NewLife — для совершеннолетних (18+). Эта цель пока недоступна.",
-  bmi: "По введённым цифрам эта цель сейчас небезопасна. Выбери другую сферу или цель.",
-  eating_signal: "Это не оценка и не диагноз — просто предложим другую цель, без фокуса на похудение.",
-  pregnancy: "Эта цель недоступна при беременности — так безопаснее. Выбери другую.",
-};
-
 function HealthStep({ setStep, guard, busy }: Pick<StepProps, "setStep" | "guard" | "busy">) {
+  const { t } = useI18n();
   const [height, setHeight] = useState("175");
   const [weight, setWeight] = useState("70");
   const [birthYear, setBirthYear] = useState(String(new Date().getFullYear() - 20));
@@ -296,11 +295,11 @@ function HealthStep({ setStep, guard, busy }: Pick<StepProps, "setStep" | "guard
 
   if (blocked) {
     return (
-      <StepShell title="Пока нельзя продолжить">
-        <p className="ob__why">{BLOCK_MESSAGES[blocked] ?? blocked}</p>
+      <StepShell title={t("onboarding.blocked_title")}>
+        <p className="ob__why">{t(`onboarding.block_${blocked}`)}</p>
         <div className="ob__footer">
           <button className="ob__primary" onClick={() => setStep("goal")}>
-            Выбрать другую цель
+            {t("onboarding.pick_another_goal")}
           </button>
         </div>
       </StepShell>
@@ -308,18 +307,18 @@ function HealthStep({ setStep, guard, busy }: Pick<StepProps, "setStep" | "guard
   }
 
   return (
-    <StepShell title="Пара цифр для безопасного плана">
+    <StepShell title={t("onboarding.health_title")}>
       <div className="ob__field">
-        <label>Рост, см</label>
-        <input inputMode="numeric" value={height} onChange={(e) => setHeight(e.target.value)} />
+        <label htmlFor="ob-height">{t("onboarding.height_label")}</label>
+        <input id="ob-height" inputMode="numeric" value={height} onChange={(e) => setHeight(e.target.value)} />
       </div>
       <div className="ob__field">
-        <label>Вес, кг</label>
-        <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
+        <label htmlFor="ob-weight">{t("onboarding.weight_label")}</label>
+        <input id="ob-weight" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
       </div>
       <div className="ob__field">
-        <label>Год рождения</label>
-        <input inputMode="numeric" value={birthYear} onChange={(e) => setBirthYear(e.target.value)} />
+        <label htmlFor="ob-birth-year">{t("onboarding.birth_year_label")}</label>
+        <input id="ob-birth-year" inputMode="numeric" value={birthYear} onChange={(e) => setBirthYear(e.target.value)} />
       </div>
       <div className="ob__footer">
         <button
@@ -334,7 +333,7 @@ function HealthStep({ setStep, guard, busy }: Pick<StepProps, "setStep" | "guard
             else if (r.next) setStep(r.next);
           }}
         >
-          Далее
+          {t("onboarding.next")}
         </button>
       </div>
     </StepShell>
@@ -344,6 +343,7 @@ function HealthStep({ setStep, guard, busy }: Pick<StepProps, "setStep" | "guard
 // ------------------------------------------------------------------ baseline
 
 function BaselineStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" | "lang" | "guard" | "busy">) {
+  const { t } = useI18n();
   const [template, setTemplate] = useState<ob.TemplateOut | null>(null);
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -378,7 +378,7 @@ function BaselineStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" 
             else if (r.next) setStep(r.next);
           }}
         >
-          Далее
+          {t("onboarding.next")}
         </button>
       </div>
     </StepShell>
@@ -388,6 +388,7 @@ function BaselineStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" 
 // ------------------------------------------------------------------ schedule
 
 function ScheduleStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" | "lang" | "guard" | "busy">) {
+  const { t } = useI18n();
   const [template, setTemplate] = useState<ob.TemplateOut | null>(null);
 
   useEffect(() => {
@@ -401,7 +402,14 @@ function ScheduleStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" 
 
   if (!template) return null;
   return (
-    <StepShell title="На сколько дней план?" why={`${template.days_per_week} раз(а) в неделю по ${template.minutes_per_day[0]}-${template.minutes_per_day[1]} мин`}>
+    <StepShell
+      title={t("onboarding.schedule_title")}
+      why={t("onboarding.schedule_why", {
+        days: template.days_per_week,
+        min: template.minutes_per_day[0],
+        max: template.minutes_per_day[1],
+      })}
+    >
       <div className="ob__options">
         {template.lengths.map((len) => (
           <button
@@ -413,7 +421,7 @@ function ScheduleStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" 
               if (r) setStep(r.next);
             }}
           >
-            {len} дней
+            {t("onboarding.days_count", { n: len })}
           </button>
         ))}
       </div>
@@ -424,6 +432,7 @@ function ScheduleStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" 
 // ----------------------------------------------------------------------- mode
 
 function ModeStep({ setStep, guard, busy }: Pick<StepProps, "setStep" | "guard" | "busy">) {
+  const { t } = useI18n();
   const [data, setData] = useState<Awaited<ReturnType<typeof ob.getMode>> | null>(null);
   const [wake, setWake] = useState("");
   const [sleep, setSleep] = useState("");
@@ -440,10 +449,10 @@ function ModeStep({ setStep, guard, busy }: Pick<StepProps, "setStep" | "guard" 
 
   if (!data) return null;
   return (
-    <StepShell title="Когда встаёшь и ложишься?">
+    <StepShell title={t("onboarding.mode_title")}>
       <div className="ob__field">
-        <label>Подъём</label>
-        <select value={wake} onChange={(e) => setWake(e.target.value)}>
+        <label htmlFor="ob-wake">{t("onboarding.wake_label")}</label>
+        <select id="ob-wake" value={wake} onChange={(e) => setWake(e.target.value)}>
           {data.wake_options.map((o) => (
             <option key={o} value={o}>
               {o}
@@ -452,8 +461,8 @@ function ModeStep({ setStep, guard, busy }: Pick<StepProps, "setStep" | "guard" 
         </select>
       </div>
       <div className="ob__field">
-        <label>Отбой</label>
-        <select value={sleep} onChange={(e) => setSleep(e.target.value)}>
+        <label htmlFor="ob-sleep">{t("onboarding.sleep_label")}</label>
+        <select id="ob-sleep" value={sleep} onChange={(e) => setSleep(e.target.value)}>
           {data.sleep_options.map((o) => (
             <option key={o} value={o}>
               {o}
@@ -470,7 +479,7 @@ function ModeStep({ setStep, guard, busy }: Pick<StepProps, "setStep" | "guard" 
             if (r) setStep(r.next);
           }}
         >
-          Далее
+          {t("onboarding.next")}
         </button>
       </div>
     </StepShell>
@@ -480,6 +489,7 @@ function ModeStep({ setStep, guard, busy }: Pick<StepProps, "setStep" | "guard" 
 // ---------------------------------------------------------------- commitments
 
 function CommitmentsStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" | "lang" | "guard" | "busy">) {
+  const { t } = useI18n();
   const [data, setData] = useState<Awaited<ReturnType<typeof ob.getCommitments>> | null>(null);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("study");
@@ -494,10 +504,9 @@ function CommitmentsStep({ setStep, lang, guard, busy }: Pick<StepProps, "setSte
   useEffect(load, [load]);
 
   if (!data) return null;
-  const weekdayLabels = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 
   return (
-    <StepShell title="Обязательные дела" why="Учёба, работа, дорога — вокруг них строим расписание">
+    <StepShell title={t("onboarding.commitments_title")} why={t("onboarding.commitments_why")}>
       {data.commitments.map((c, i) => (
         <div className="ob__card" key={i}>
           <strong>{c.title}</strong>
@@ -511,18 +520,18 @@ function CommitmentsStep({ setStep, lang, guard, busy }: Pick<StepProps, "setSte
               if (r) setData({ ...data, commitments: r.commitments });
             }}
           >
-            Удалить
+            {t("common.delete")}
           </button>
         </div>
       ))}
 
       <div className="ob__field">
-        <label>Название</label>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} />
+        <label htmlFor="ob-commitment-title">{t("onboarding.title_label")}</label>
+        <input id="ob-commitment-title" value={title} onChange={(e) => setTitle(e.target.value)} />
       </div>
       <div className="ob__field">
-        <label>Категория</label>
-        <select value={category} onChange={(e) => setCategory(e.target.value)}>
+        <label htmlFor="ob-commitment-category">{t("onboarding.category_label")}</label>
+        <select id="ob-commitment-category" value={category} onChange={(e) => setCategory(e.target.value)}>
           {data.categories.map((c) => (
             <option key={c.id} value={c.id}>
               {c.label}
@@ -531,7 +540,7 @@ function CommitmentsStep({ setStep, lang, guard, busy }: Pick<StepProps, "setSte
         </select>
       </div>
       <div className="ob__chip-row">
-        {weekdayLabels.map((label, i) => {
+        {WEEKDAY_KEYS.map((key, i) => {
           const d = i + 1;
           const on = days.includes(d);
           return (
@@ -540,18 +549,18 @@ function CommitmentsStep({ setStep, lang, guard, busy }: Pick<StepProps, "setSte
               className={"ob__chip" + (on ? " ob__chip--on" : "")}
               onClick={() => setDays((prev) => (on ? prev.filter((x) => x !== d) : [...prev, d]))}
             >
-              {label}
+              {t(key)}
             </button>
           );
         })}
       </div>
       <div className="ob__field">
-        <label>С</label>
-        <input value={start} onChange={(e) => setStart(e.target.value)} />
+        <label htmlFor="ob-commitment-start">{t("onboarding.from_label")}</label>
+        <input id="ob-commitment-start" value={start} onChange={(e) => setStart(e.target.value)} />
       </div>
       <div className="ob__field">
-        <label>До</label>
-        <input value={end} onChange={(e) => setEnd(e.target.value)} />
+        <label htmlFor="ob-commitment-end">{t("onboarding.to_label")}</label>
+        <input id="ob-commitment-end" value={end} onChange={(e) => setEnd(e.target.value)} />
       </div>
       <div className="ob__footer">
         <button
@@ -564,7 +573,7 @@ function CommitmentsStep({ setStep, lang, guard, busy }: Pick<StepProps, "setSte
             load();
           }}
         >
-          Добавить
+          {t("common.add")}
         </button>
       </div>
       <div className="ob__footer">
@@ -576,7 +585,7 @@ function CommitmentsStep({ setStep, lang, guard, busy }: Pick<StepProps, "setSte
             if (r) setStep(r.next);
           }}
         >
-          Готово
+          {t("common.ready")}
         </button>
       </div>
     </StepShell>
@@ -586,6 +595,7 @@ function CommitmentsStep({ setStep, lang, guard, busy }: Pick<StepProps, "setSte
 // -------------------------------------------------------------- daily-minutes
 
 function DailyMinutesStep({ setStep, guard, busy }: Pick<StepProps, "setStep" | "guard" | "busy">) {
+  const { t } = useI18n();
   const [options, setOptions] = useState<number[] | null>(null);
 
   useEffect(() => {
@@ -595,7 +605,7 @@ function DailyMinutesStep({ setStep, guard, busy }: Pick<StepProps, "setStep" | 
 
   if (!options) return null;
   return (
-    <StepShell title="Сколько минут в день готов уделять?">
+    <StepShell title={t("onboarding.daily_minutes_title")}>
       <div className="ob__option-grid">
         {options.map((m) => (
           <button
@@ -607,7 +617,7 @@ function DailyMinutesStep({ setStep, guard, busy }: Pick<StepProps, "setStep" | 
               if (r) setStep(r.next);
             }}
           >
-            {m} мин
+            {t("common.minutes", { n: m })}
           </button>
         ))}
       </div>
@@ -618,6 +628,7 @@ function DailyMinutesStep({ setStep, guard, busy }: Pick<StepProps, "setStep" | 
 // ----------------------------------------------------------------- chronotype
 
 function ChronotypeStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" | "lang" | "guard" | "busy">) {
+  const { t } = useI18n();
   const [options, setOptions] = useState<ob.OptionLabel[] | null>(null);
 
   useEffect(() => {
@@ -627,7 +638,7 @@ function ChronotypeStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep
 
   if (!options) return null;
   return (
-    <StepShell title="Когда у тебя больше сил?">
+    <StepShell title={t("onboarding.chronotype_title")}>
       <OptionButtons
         options={options}
         isSelected={() => false}
@@ -644,6 +655,7 @@ function ChronotypeStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep
 // ----------------------------------------------------------------- constraints
 
 function ConstraintsStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" | "lang" | "guard" | "busy">) {
+  const { t } = useI18n();
   const [options, setOptions] = useState<ob.OptionLabel[] | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
 
@@ -661,7 +673,7 @@ function ConstraintsStep({ setStep, lang, guard, busy }: Pick<StepProps, "setSte
   const toggle = (id: string) => setSelected((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
 
   return (
-    <StepShell title="Есть ограничения?" why="Можно не отмечать ничего">
+    <StepShell title={t("onboarding.constraints_title")} why={t("onboarding.constraints_why")}>
       <div className="ob__chip-row">
         {options.map((o) => (
           <button key={o.id} className={"ob__chip" + (selected.includes(o.id!) ? " ob__chip--on" : "")} onClick={() => toggle(o.id!)}>
@@ -678,7 +690,7 @@ function ConstraintsStep({ setStep, lang, guard, busy }: Pick<StepProps, "setSte
             if (r) setStep(r.next);
           }}
         >
-          Далее
+          {t("onboarding.next")}
         </button>
       </div>
     </StepShell>
@@ -688,6 +700,7 @@ function ConstraintsStep({ setStep, lang, guard, busy }: Pick<StepProps, "setSte
 // ----------------------------------------------------------------------- woop
 
 function WoopStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" | "lang" | "guard" | "busy">) {
+  const { t } = useI18n();
   const [data, setData] = useState<Awaited<ReturnType<typeof ob.getWoop>> | null>(null);
 
   const load = useCallback(() => {
@@ -700,7 +713,7 @@ function WoopStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" | "l
 
   if (!data.obstacle) {
     return (
-      <StepShell title="Что чаще всего мешало раньше?">
+      <StepShell title={t("onboarding.woop_obstacle_title")}>
         <OptionButtons
           options={data.obstacle_options}
           isSelected={() => false}
@@ -715,7 +728,7 @@ function WoopStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" | "l
   }
 
   return (
-    <StepShell title="Если это случится — что сделаем?">
+    <StepShell title={t("onboarding.woop_plan_title")}>
       <OptionButtons
         options={data.plan_options}
         isSelected={() => false}
@@ -732,6 +745,7 @@ function WoopStep({ setStep, lang, guard, busy }: Pick<StepProps, "setStep" | "l
 // ------------------------------------------------------------------ potential
 
 function PotentialStep({ setStep, lang, guard }: Pick<StepProps, "setStep" | "lang" | "guard">) {
+  const { t } = useI18n();
   const [data, setData] = useState<Awaited<ReturnType<typeof ob.getPotential>> | null>(null);
 
   useEffect(() => {
@@ -741,19 +755,19 @@ function PotentialStep({ setStep, lang, guard }: Pick<StepProps, "setStep" | "la
 
   if (!data) return null;
   return (
-    <StepShell title="Реально достижимо" why="Честные цифры, не обещания">
-      {data.cards.length === 0 && <p className="ob__why">Для выбранного пока нет расчёта — это нормально.</p>}
+    <StepShell title={t("onboarding.potential_title")} why={t("onboarding.potential_why")}>
+      {data.cards.length === 0 && <p className="ob__why">{t("onboarding.potential_empty")}</p>}
       {data.cards.map((c, i) => (
         <div className="ob__card" key={i}>
           <strong>{c.title}</strong>
-          {c.day_30 && <p className="ob__why">30 дней: {c.day_30}</p>}
-          {c.day_60 && <p className="ob__why">60 дней: {c.day_60}</p>}
-          {c.day_90 && <p className="ob__why">90 дней: {c.day_90}</p>}
+          {c.day_30 && <p className="ob__why">{t("onboarding.day_30", { v: c.day_30 })}</p>}
+          {c.day_60 && <p className="ob__why">{t("onboarding.day_60", { v: c.day_60 })}</p>}
+          {c.day_90 && <p className="ob__why">{t("onboarding.day_90", { v: c.day_90 })}</p>}
         </div>
       ))}
       <div className="ob__footer">
         <button className="ob__primary" onClick={() => setStep(data.next)}>
-          Продолжить
+          {t("common.continue")}
         </button>
       </div>
     </StepShell>
@@ -768,6 +782,7 @@ function TrailerStep({
   guard,
   navigate,
 }: Pick<StepProps, "setStep" | "lang" | "guard" | "navigate">) {
+  const { t } = useI18n();
   const [data, setData] = useState<ob.TrailerOut | null>(null);
 
   useEffect(() => {
@@ -777,17 +792,17 @@ function TrailerStep({
 
   if (!data) return null;
   return (
-    <StepShell title="Вот с чего начинаем">
+    <StepShell title={t("onboarding.trailer_title")}>
       {data.sphere_levels.map((s) => (
         <div className="ob__card" key={s.id}>
-          {s.name} · уровень {s.level}
+          {t("onboarding.trailer_sphere_level", { name: s.name, level: s.level })}
         </div>
       ))}
       {data.has_goal && (
         <div className="ob__card">
           <strong>{data.template?.title}</strong>
           <p className="ob__why">
-            {data.length_days} дней · прогноз {data.forecast} · команда: {data.team_count} человек
+            {t("onboarding.trailer_goal_summary", { days: data.length_days, forecast: data.forecast, team: data.team_count })}
           </p>
         </div>
       )}
@@ -801,11 +816,11 @@ function TrailerStep({
               if (r) navigate("/today");
             }}
           >
-            Начать сезон
+            {t("onboarding.start_season")}
           </button>
         ) : (
           <button className="ob__primary" onClick={() => setStep("register")}>
-            Создать аккаунт
+            {t("onboarding.create_account")}
           </button>
         )}
       </div>
@@ -816,6 +831,7 @@ function TrailerStep({
 // ------------------------------------------------------------------- register
 
 function RegisterStep({ busy, navigate }: Pick<StepProps, "busy" | "navigate">) {
+  const { t } = useI18n();
   const [name, setName] = useState("");
   const [birthYear, setBirthYear] = useState(String(new Date().getFullYear() - 20));
   const [email, setEmail] = useState("");
@@ -824,27 +840,27 @@ function RegisterStep({ busy, navigate }: Pick<StepProps, "busy" | "navigate">) 
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <StepShell title="Создать аккаунт">
+    <StepShell title={t("onboarding.create_account")}>
       {error && <p className="ob__error">{error}</p>}
       <div className="ob__field">
-        <label>Имя</label>
-        <input value={name} onChange={(e) => setName(e.target.value)} />
+        <label htmlFor="ob-reg-name">{t("onboarding.name_label")}</label>
+        <input id="ob-reg-name" value={name} onChange={(e) => setName(e.target.value)} />
       </div>
       <div className="ob__field">
-        <label>Год рождения</label>
-        <input inputMode="numeric" value={birthYear} onChange={(e) => setBirthYear(e.target.value)} />
+        <label htmlFor="ob-reg-birth-year">{t("onboarding.birth_year_label")}</label>
+        <input id="ob-reg-birth-year" inputMode="numeric" value={birthYear} onChange={(e) => setBirthYear(e.target.value)} />
       </div>
       <div className="ob__field">
-        <label>Email</label>
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <label htmlFor="ob-reg-email">{t("onboarding.email_label")}</label>
+        <input id="ob-reg-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
       <div className="ob__field">
-        <label>Логин</label>
-        <input value={login} onChange={(e) => setLogin(e.target.value)} />
+        <label htmlFor="ob-reg-login">{t("onboarding.login_label")}</label>
+        <input id="ob-reg-login" value={login} onChange={(e) => setLogin(e.target.value)} />
       </div>
       <div className="ob__field">
-        <label>Пароль</label>
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <label htmlFor="ob-reg-password">{t("onboarding.password_label")}</label>
+        <input id="ob-reg-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </div>
       <div className="ob__footer">
         <button
@@ -855,11 +871,11 @@ function RegisterStep({ busy, navigate }: Pick<StepProps, "busy" | "navigate">) 
               await ob.postRegister({ name, birth_year: Number(birthYear), email, login, password });
               navigate("/today");
             } catch (e) {
-              setError(e instanceof ApiError && e.status === 409 ? "Такой логин или email уже занят" : "Не получилось создать аккаунт");
+              setError(e instanceof ApiError && e.status === 409 ? t("onboarding.register_conflict") : t("onboarding.register_failed"));
             }
           }}
         >
-          Готово
+          {t("common.ready")}
         </button>
       </div>
     </StepShell>

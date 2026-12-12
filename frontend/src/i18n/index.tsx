@@ -7,10 +7,12 @@ export type Locale = "ru" | "uz";
 const DICTS: Record<Locale, Record<string, string>> = { ru, uz };
 const STORAGE_KEY = "newlife.locale";
 
+type Vars = Record<string, string | number | undefined>;
+
 interface I18nContextValue {
   locale: Locale;
   setLocale: (locale: Locale) => void;
-  t: (key: string) => string;
+  t: (key: string, vars?: Vars) => string;
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null);
@@ -31,7 +33,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         localStorage.setItem(STORAGE_KEY, next);
         setLocaleState(next);
       },
-      t: (key) => dict[key] ?? key,
+      t: (key, vars) => {
+        const raw = dict[key] ?? key;
+        if (!vars) return raw;
+        return raw.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match));
+      },
     };
   }, [locale]);
 

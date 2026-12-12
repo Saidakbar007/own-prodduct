@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getFocus, postFocusComplete, type FocusOut } from "../../api/focus";
 import { useScreenState } from "../../hooks/useScreenState";
 import { ScreenState } from "../../components/ScreenState";
+import { useI18n } from "../../i18n";
 import "./FocusScreen.css";
 
 // Таймер фокуса (§F4) — один блок = одно действие дня сезона (как "Сделал"
@@ -12,6 +13,7 @@ import "./FocusScreen.css";
 // что у старого app/static/focus_timer.js).
 export function FocusScreen() {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const load = useCallback(() => getFocus(), []);
   const { status, data, reload } = useScreenState<FocusOut>(load, (d) => !d.available);
   const [blockMinutes, setBlockMinutes] = useState<number | null>(null);
@@ -44,13 +46,13 @@ export function FocusScreen() {
 
   return (
     <div className="focus-screen">
-      <button className="focus-screen__back" onClick={() => navigate(-1)}>
+      <button className="focus-screen__back" onClick={() => navigate(-1)} aria-label={t("common.close")}>
         ✕
       </button>
       <ScreenState
         status={status}
         onRetry={reload}
-        emptyBody={<p className="focus-screen__empty">Сейчас нет цели с таймером фокуса.</p>}
+        emptyBody={<p className="focus-screen__empty">{t("focus.empty")}</p>}
       >
         {data && data.available && (
           <>
@@ -58,16 +60,16 @@ export function FocusScreen() {
               <div className="focus-screen__done">
                 <p>{phrase}</p>
                 <button className="focus-screen__primary" onClick={() => navigate("/today")}>
-                  К «Сегодня»
+                  {t("focus.to_today")}
                 </button>
               </div>
             ) : blockMinutes == null ? (
               <div className="focus-screen__pick">
-                <p className="focus-screen__eyebrow">{data.is_breathing ? "Дыхательная практика" : "Выбери длину блока"}</p>
+                <p className="focus-screen__eyebrow">{data.is_breathing ? t("focus.breathing") : t("focus.pick_block")}</p>
                 <div className="focus-screen__blocks">
                   {data.block_minutes?.map((m) => (
                     <button key={m} className="focus-screen__block" onClick={() => setBlockMinutes(m)}>
-                      {m} мин
+                      {t("common.minutes", { n: m })}
                     </button>
                   ))}
                 </div>
@@ -79,9 +81,9 @@ export function FocusScreen() {
                   {String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}
                 </div>
                 <button className="focus-screen__primary" onClick={finish}>
-                  Завершить
+                  {t("focus.finish")}
                 </button>
-                <p className="focus-screen__hint">Телефон экраном вниз. Одна задача за раз.</p>
+                <p className="focus-screen__hint">{t("focus.hint")}</p>
               </div>
             )}
           </>

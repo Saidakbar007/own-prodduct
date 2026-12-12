@@ -1,4 +1,5 @@
 import type { WheelSphere } from "../../api/profile";
+import { useI18n } from "../../i18n";
 import "./FlatWheel.css";
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
 // Без WebGL / prefers-reduced-motion / выключателя "Эффекты": плоское
 // колесо сфер + список, все функции доступны (newlife-universe §Техника).
 export function FlatWheel({ spheres, onOpenSphere }: Props) {
+  const { t } = useI18n();
   const n = spheres.length;
   return (
     <div className="flat-wheel">
@@ -26,7 +28,7 @@ export function FlatWheel({ spheres, onOpenSphere }: Props) {
                 opacity: s.live ? 1 : 0.4,
               }}
               onClick={() => onOpenSphere(s.id)}
-              aria-label={`${s.name}, уровень ${s.level ?? "—"}`}
+              aria-label={`${s.name}, ${t("universe.level")} ${s.level ?? "—"}`}
             />
           );
         })}

@@ -6,6 +6,7 @@ import { useScreenState } from "../../hooks/useScreenState";
 import { ScreenState } from "../../components/ScreenState";
 import { hasWebGL, prefersReducedMotion } from "../../three/webgl";
 import { FlatWheel } from "../../three/fallback/FlatWheel";
+import { useEffectsStore } from "../../state/effects";
 import { useI18n } from "../../i18n";
 import { spherePath } from "../../routes";
 import "./UniverseScreen.css";
@@ -28,8 +29,9 @@ export function UniverseScreen() {
   const load = useCallback(() => loadCombined(), []);
   const { status, data, reload } = useScreenState<Combined>(load, (d) => d.wheel.spheres.length === 0);
   const [showList, setShowList] = useState(false);
+  const effectsEnabled = useEffectsStore((s) => s.effectsEnabled);
 
-  const use3d = hasWebGL() && !prefersReducedMotion();
+  const use3d = effectsEnabled && hasWebGL() && !prefersReducedMotion();
 
   const openSphere = (id: string) => navigate(spherePath(id));
 

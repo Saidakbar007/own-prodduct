@@ -40,22 +40,20 @@ export function TodayScreen() {
 
           {data.season && (
             <div className="today-screen__card">
-              <p>
-                День {data.season.day_number} / {data.season.length_days}
-              </p>
-              <p>Прогноз: {data.season.forecast}</p>
+              <p>{t("today.day_of", { current: data.season.day_number, total: data.season.length_days })}</p>
+              <p>{t("today.forecast", { value: data.season.forecast })}</p>
 
               {dayPhrase && <p className="today-screen__phrase">{dayPhrase}</p>}
 
               {data.season.day_status === "planned" && data.season.day_kind === "measure" && (
                 <button className="today-screen__btn" onClick={() => navigate("/measure")}>
-                  Записать замер
+                  {t("today.record_measure")}
                 </button>
               )}
 
               {data.season.day_status === "planned" && data.season.day_kind !== "measure" && data.season.metric_kind === "timer" && (
                 <button className="today-screen__btn" onClick={() => navigate("/focus")}>
-                  Начать
+                  {t("today.start_focus")}
                 </button>
               )}
 
@@ -73,7 +71,7 @@ export function TodayScreen() {
                       }
                     }}
                   >
-                    Сделал
+                    {t("common.done_action")}
                   </button>
                   <button
                     className="today-screen__btn today-screen__btn--ghost"
@@ -86,7 +84,7 @@ export function TodayScreen() {
                       }
                     }}
                   >
-                    Минимум
+                    {t("common.minimal_action")}
                   </button>
                 </div>
               )}
@@ -100,12 +98,12 @@ export function TodayScreen() {
                     reload();
                   }}
                 >
-                  Второй шанс
+                  {t("today.second_chance")}
                 </button>
               )}
 
               {(data.season.day_status === "done" || data.season.day_status === "minimal" || data.season.day_status === "rescued") && (
-                <p className="today-screen__done">Сегодня сделано</p>
+                <p className="today-screen__done">{t("today.done_today")}</p>
               )}
             </div>
           )}
@@ -116,13 +114,13 @@ export function TodayScreen() {
 
           {data.in_recovery && (
             <div className="today-screen__card today-screen__card--recovery">
-              <p>Режим восстановления включён — минимальная версия плана, без штрафов.</p>
+              <p>{t("today.recovery_active")}</p>
             </div>
           )}
 
           {!data.in_recovery && data.offer_recovery && (
             <div className="today-screen__card">
-              <p>Похоже, пропуск случился. Включить мягкий режим восстановления?</p>
+              <p>{t("today.recovery_offer")}</p>
               <div className="today-screen__row">
                 <button
                   className="today-screen__btn"
@@ -131,7 +129,7 @@ export function TodayScreen() {
                     reload();
                   }}
                 >
-                  Включить
+                  {t("today.recovery_accept")}
                 </button>
                 <button
                   className="today-screen__btn today-screen__btn--ghost"
@@ -140,7 +138,7 @@ export function TodayScreen() {
                     reload();
                   }}
                 >
-                  Не сейчас
+                  {t("today.recovery_decline")}
                 </button>
               </div>
             </div>
@@ -148,17 +146,15 @@ export function TodayScreen() {
 
           {data.checkin ? (
             <div className="today-screen__card">
-              <p>
-                Энергия {data.checkin.energy} · Стресс {data.checkin.stress} · Настроение {data.checkin.mood}
-              </p>
+              <p>{t("today.checkin_summary", { energy: data.checkin.energy, stress: data.checkin.stress, mood: data.checkin.mood })}</p>
             </div>
           ) : (
             <div className="today-screen__card">
-              <p className="today-screen__eyebrow">Энергия</p>
+              <p className="today-screen__eyebrow">{t("today.energy_label")}</p>
               <Scale value={energy} onPick={setEnergy} />
-              <p className="today-screen__eyebrow">Стресс</p>
+              <p className="today-screen__eyebrow">{t("today.stress_label")}</p>
               <Scale value={stress} onPick={setStress} />
-              <p className="today-screen__eyebrow">Настроение</p>
+              <p className="today-screen__eyebrow">{t("today.mood_label")}</p>
               <Scale value={mood} onPick={setMood} />
               <button
                 className="today-screen__btn"
@@ -168,19 +164,19 @@ export function TodayScreen() {
                   reload();
                 }}
               >
-                Отметить чек-ин
+                {t("today.checkin_submit")}
               </button>
             </div>
           )}
 
           {!!data.good_habits?.length && (
             <div className="today-screen__card">
-              <p className="today-screen__eyebrow">Привычки сегодня</p>
+              <p className="today-screen__eyebrow">{t("today.habits_today")}</p>
               {data.good_habits.map((h) => (
                 <div className="today-screen__row" key={h.id}>
                   <span>{h.title}</span>
                   {h.today_status ? (
-                    <span className="today-screen__done">{h.today_status === "done" ? "Сделал" : "Минимум"}</span>
+                    <span className="today-screen__done">{h.today_status === "done" ? t("common.done_action") : t("common.minimal_action")}</span>
                   ) : (
                     <span className="today-screen__row-actions">
                       <button
@@ -191,7 +187,7 @@ export function TodayScreen() {
                           reload();
                         }}
                       >
-                        Сделал
+                        {t("common.done_action")}
                       </button>
                       <button
                         className="today-screen__chip"
@@ -200,7 +196,7 @@ export function TodayScreen() {
                           reload();
                         }}
                       >
-                        Минимум
+                        {t("common.minimal_action")}
                       </button>
                     </span>
                   )}
@@ -211,12 +207,10 @@ export function TodayScreen() {
 
           {!!data.bad_habits?.length && (
             <div className="today-screen__card">
-              <p className="today-screen__eyebrow">Вредные привычки</p>
+              <p className="today-screen__eyebrow">{t("today.bad_habits")}</p>
               {data.bad_habits.map((h) => (
                 <div className="today-screen__row" key={h.id}>
-                  <span>
-                    {h.title} · чисто {h.clean_days} д.
-                  </span>
+                  <span>{t("today.bad_habit_row", { title: h.title, days: h.clean_days })}</span>
                   <button
                     className="today-screen__chip"
                     onClick={async () => {
@@ -224,7 +218,7 @@ export function TodayScreen() {
                       reload();
                     }}
                   >
-                    Был срыв
+                    {t("habits.slipped")}
                   </button>
                 </div>
               ))}
@@ -233,10 +227,10 @@ export function TodayScreen() {
 
           <div className="today-screen__tools">
             <button className="today-screen__tool" onClick={() => navigate("/method")}>
-              Метод дня
+              {t("today.method_of_day")}
             </button>
             <button className="today-screen__tool" onClick={() => navigate("/cards")}>
-              Карточки
+              {t("today.cards_tool")}
             </button>
           </div>
         </div>
@@ -252,20 +246,21 @@ function DayQuestionCard({
   question: NonNullable<TodayOut["day_question"]>;
   onAnswered: () => void;
 }) {
+  const { t } = useI18n();
   const [answered, setAnswered] = useState(false);
 
   if (answered) {
     return (
       <div className="today-screen__card">
-        <p className="today-screen__eyebrow">Вопрос дня</p>
-        <p>Спасибо, ответ записан.</p>
+        <p className="today-screen__eyebrow">{t("today.question_of_day")}</p>
+        <p>{t("today.question_answered")}</p>
       </div>
     );
   }
 
   return (
     <div className="today-screen__card">
-      <p className="today-screen__eyebrow">Вопрос дня</p>
+      <p className="today-screen__eyebrow">{t("today.question_of_day")}</p>
       <p>{question.text}</p>
       <div className="today-screen__options">
         {question.options.map((opt, i) => (

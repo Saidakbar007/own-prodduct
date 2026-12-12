@@ -7,7 +7,7 @@ import "./BottomNav.css";
 export function BottomNav() {
   const { t } = useI18n();
   return (
-    <nav className="bottom-nav" aria-label="Основная навигация">
+    <nav className="bottom-nav" aria-label={t("common.main_nav")}>
       {TAB_ROUTES.map((tab) => (
         <NavLink
           key={tab.id}

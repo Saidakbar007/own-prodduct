@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getMeasure, postMeasure, postMeasureAdapt, type MeasureResultOut } from "../../api/goals";
 import { useScreenState } from "../../hooks/useScreenState";
 import { ScreenState } from "../../components/ScreenState";
+import { useI18n } from "../../i18n";
 import "./MeasureScreen.css";
 
 // "Проверка результата" (§7.4) — ввод значения, результат относительно
@@ -11,6 +12,7 @@ import "./MeasureScreen.css";
 // отдельная задача, см. DECISIONS.md).
 export function MeasureScreen() {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const load = useCallback(() => getMeasure(), []);
   const { status, data, reload } = useScreenState(load);
   const [value, setValue] = useState("");
@@ -20,9 +22,9 @@ export function MeasureScreen() {
     return (
       <div className="measure-screen">
         <button className="measure-screen__back" onClick={() => navigate(-1)}>
-          ← Назад
+          ← {t("common.back")}
         </button>
-        <p>Нет активного сезона для замера.</p>
+        <p>{t("measure.no_season")}</p>
       </div>
     );
   }
@@ -30,12 +32,12 @@ export function MeasureScreen() {
   return (
     <div className="measure-screen">
       <button className="measure-screen__back" onClick={() => navigate(-1)}>
-        ← Назад
+        ← {t("common.back")}
       </button>
       <ScreenState status={status} onRetry={reload}>
         {data && (
           <>
-            <h1>Проверка результата</h1>
+            <h1>{t("measure.title")}</h1>
             <p className="measure-screen__prompt">{data.metric_prompt}</p>
 
             {!result ? (
@@ -56,13 +58,13 @@ export function MeasureScreen() {
                     setResult(r);
                   }}
                 >
-                  Готово
+                  {t("common.ready")}
                 </button>
               </>
             ) : (
               <div className="measure-screen__result">
-                <p>Значение: {result.value}</p>
-                <p>Ожидалось: {result.expected}</p>
+                <p>{t("measure.value_label", { value: result.value })}</p>
+                <p>{t("measure.expected_label", { value: result.expected })}</p>
                 <p>{result.mascot_phrase}</p>
                 {result.suggested_phase !== result.current_phase && data.season_id && (
                   <div className="measure-screen__row">
@@ -72,7 +74,7 @@ export function MeasureScreen() {
                         navigate(`/goal/${data.season_id}`);
                       }}
                     >
-                      Принять новый темп
+                      {t("measure.accept_new_pace")}
                     </button>
                     <button
                       onClick={async () => {
@@ -80,13 +82,13 @@ export function MeasureScreen() {
                         navigate(`/goal/${data.season_id}`);
                       }}
                     >
-                      Оставить как есть
+                      {t("measure.keep_pace")}
                     </button>
                   </div>
                 )}
                 {result.suggested_phase === result.current_phase && (
                   <button className="measure-screen__submit" onClick={() => navigate(`/goal/${data.season_id}`)}>
-                    К цели
+                    {t("measure.to_goal")}
                   </button>
                 )}
               </div>

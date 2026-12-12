@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useI18n } from "../../i18n";
 import "./OnboardingWizard.css";
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
 // Общая рамка шага онбординга: прогресс, назад, заголовок, "почему
 // спрашиваем" — buttons-first (newlife-product: только кнопки).
 export function StepShell({ title, why, progress, onBack, children }: Props) {
+  const { t } = useI18n();
   return (
     <div className="ob">
       {typeof progress === "number" && (
@@ -20,7 +22,7 @@ export function StepShell({ title, why, progress, onBack, children }: Props) {
         </div>
       )}
       {onBack && (
-        <button className="ob__back" onClick={onBack} aria-label="Назад">
+        <button className="ob__back" onClick={onBack} aria-label={t("common.back")}>
           ←
         </button>
       )}

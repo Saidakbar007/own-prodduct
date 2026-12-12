@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getCardsHub, type DeckTile } from "../../api/cards";
 import { useScreenState } from "../../hooks/useScreenState";
 import { ScreenState } from "../../components/ScreenState";
+import { useI18n } from "../../i18n";
 import "./CardsScreen.css";
 
 // Хаб "Карточки" (F5, интервальное повторение) — список наборов с долгом
@@ -10,15 +11,16 @@ import "./CardsScreen.css";
 // вопрос на экран, как в figma.html id=cards).
 export function CardsScreen() {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const load = useCallback(() => getCardsHub(), []);
   const { status, data, reload } = useScreenState<{ decks: DeckTile[] }>(load, (d) => d.decks.length === 0);
 
   return (
     <div className="cards-screen">
       <button className="cards-screen__back" onClick={() => navigate(-1)}>
-        ← Назад
+        ← {t("common.back")}
       </button>
-      <h1>Карточки</h1>
+      <h1>{t("cards.title")}</h1>
       <ScreenState status={status} onRetry={reload}>
         {data && (
           <div className="cards-screen__list">

@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { getReveal, postNextSeason } from "../../api/goals";
 import { useScreenState } from "../../hooks/useScreenState";
 import { ScreenState } from "../../components/ScreenState";
+import { useI18n } from "../../i18n";
 import "./RevealScreen.css";
 
 // Reveal «до → после» (§7.8) — PNG-карточка отдаётся существующим
@@ -11,6 +12,7 @@ import "./RevealScreen.css";
 export function RevealScreen() {
   const { seasonId } = useParams<{ seasonId: string }>();
   const navigate = useNavigate();
+  const { t } = useI18n();
   const id = Number(seasonId);
   const load = useCallback(() => getReveal(id), [id]);
   const { status, data, reload } = useScreenState(load);
@@ -18,14 +20,14 @@ export function RevealScreen() {
   return (
     <div className="reveal-screen">
       <button className="reveal-screen__back" onClick={() => navigate(-1)}>
-        ← Назад
+        ← {t("common.back")}
       </button>
       <ScreenState status={status} onRetry={reload}>
-        {data && !data.finished && <p>Сезон ещё не завершён.</p>}
+        {data && !data.finished && <p>{t("reveal.not_finished")}</p>}
         {data && data.finished && (
           <>
-            <h1>Сезон пройден</h1>
-            {data.card_url && <img className="reveal-screen__card" src={data.card_url} alt="Карточка результата" />}
+            <h1>{t("reveal.title")}</h1>
+            {data.card_url && <img className="reveal-screen__card" src={data.card_url} alt={t("reveal.card_alt")} />}
             {data.has_video && data.video_url && (
               <video className="reveal-screen__video" src={data.video_url} controls playsInline />
             )}
@@ -37,7 +39,7 @@ export function RevealScreen() {
                 navigate("/onboarding");
               }}
             >
-              Следующий сезон
+              {t("reveal.next_season")}
             </button>
           </>
         )}

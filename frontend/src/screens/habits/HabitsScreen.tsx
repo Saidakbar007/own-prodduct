@@ -22,7 +22,7 @@ export function HabitsScreen() {
       emptyBody={
         <div className="habits-screen">
           <h1>{t("nav.habits")}</h1>
-          <p>Пока нет ни одной привычки.</p>
+          <p>{t("habits.empty")}</p>
           <HabitsAddLinks />
         </div>
       }
@@ -30,14 +30,14 @@ export function HabitsScreen() {
       {data && (
         <div className="habits-screen">
           <h1>{t("nav.habits")}</h1>
-          <p className="habits-screen__eyebrow">Полезные</p>
+          <p className="habits-screen__eyebrow">{t("habits.good_label")}</p>
           {data.good.map((h) => (
             <div className="habits-screen__row" key={h.id}>
               <span>{h.title}</span>
               <span className="habits-screen__row-right">
-                <span>{h.streak} 🔥</span>
+                <span>{t("habits.streak", { n: h.streak })}</span>
                 {h.today_status ? (
-                  <span className="habits-screen__done">{h.today_status === "done" ? "Сделал" : "Минимум"}</span>
+                  <span className="habits-screen__done">{h.today_status === "done" ? t("common.done_action") : t("common.minimal_action")}</span>
                 ) : (
                   <>
                     <button
@@ -48,7 +48,7 @@ export function HabitsScreen() {
                         reload();
                       }}
                     >
-                      Сделал
+                      {t("common.done_action")}
                     </button>
                     <button
                       className="habits-screen__chip"
@@ -57,12 +57,13 @@ export function HabitsScreen() {
                         reload();
                       }}
                     >
-                      Минимум
+                      {t("common.minimal_action")}
                     </button>
                   </>
                 )}
                 <button
                   className="habits-screen__chip habits-screen__chip--ghost"
+                  aria-label={t("common.deactivate")}
                   onClick={async () => {
                     await deactivateHabit(h.id);
                     reload();
@@ -74,12 +75,12 @@ export function HabitsScreen() {
             </div>
           ))}
 
-          <p className="habits-screen__eyebrow">Вредные</p>
+          <p className="habits-screen__eyebrow">{t("habits.bad_label")}</p>
           {data.bad.map((h) => (
             <div className="habits-screen__row" key={`bad-${h.id}`}>
               <span>{h.title}</span>
               <span className="habits-screen__row-right">
-                <span>{h.clean_days} д. чисто</span>
+                <span>{t("habits.clean_days", { n: h.clean_days })}</span>
                 <button
                   className="habits-screen__chip"
                   onClick={async () => {
@@ -87,10 +88,11 @@ export function HabitsScreen() {
                     reload();
                   }}
                 >
-                  Был срыв
+                  {t("habits.slipped")}
                 </button>
                 <button
                   className="habits-screen__chip habits-screen__chip--ghost"
+                  aria-label={t("common.deactivate")}
                   onClick={async () => {
                     await deactivateBadHabit(h.id);
                     reload();
@@ -110,13 +112,14 @@ export function HabitsScreen() {
 }
 
 function HabitsAddLinks() {
+  const { t } = useI18n();
   return (
     <div className="habits-screen__add-row">
       <Link className="habits-screen__add" to="/habits/add">
-        + Привычка
+        + {t("habits.add_good")}
       </Link>
       <Link className="habits-screen__add" to="/habits/bad/add">
-        + Заменить вредную
+        + {t("habits.add_bad")}
       </Link>
     </div>
   );

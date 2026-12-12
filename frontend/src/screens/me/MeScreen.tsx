@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useI18n } from "../../i18n";
 import { UNIVERSE_PATH } from "../../routes";
 import { useThemeStore, type ThemeId } from "../../state/theme";
-import { getWheel, type WheelOut } from "../../api/profile";
+import { getWheel, postLanguage, type WheelOut } from "../../api/profile";
 import { useScreenState } from "../../hooks/useScreenState";
 import { ScreenState } from "../../components/ScreenState";
 import { MiniWheel } from "../../components/MiniWheel";
@@ -11,7 +11,6 @@ import { Icon } from "../../components/icons";
 import "./MeScreen.css";
 
 const THEMES: ThemeId[] = ["ice", "blue", "cyberpunk"];
-const THEME_LABEL: Record<ThemeId, string> = { ice: "Лёд", blue: "Синий", cyberpunk: "Киберпанк" };
 
 // Собран по docs/mockups/figma.html id=me: аватар+имя, карточка "Колесо
 // жизни" с мини-радаром, режим (сегмент), список разделов. Имени/города
@@ -25,7 +24,7 @@ export function MeScreen() {
 
   return (
     <div className="me-screen">
-      <div className="me-screen__eyebrow">Профиль</div>
+      <div className="me-screen__eyebrow">{t("me.profile")}</div>
       <h1>{t("nav.me")}</h1>
 
       <div className="me-screen__identity">
@@ -38,9 +37,9 @@ export function MeScreen() {
         {data && (
           <Link className="me-screen__wheel-card" to={UNIVERSE_PATH}>
             <div className="me-screen__wheel-card-head">
-              <span className="eyb">Колесо жизни</span>
+              <span className="eyb">{t("universe.open_wheel")}</span>
               <span className="me-screen__open">
-                Открыть <Icon name="next" size={14} />
+                {t("me.open")} <Icon name="next" size={14} />
               </span>
             </div>
             <MiniWheel spheres={data.spheres} size={220} />
@@ -48,36 +47,36 @@ export function MeScreen() {
         )}
       </ScreenState>
 
-      <div className="me-screen__eyebrow">Режим</div>
+      <div className="me-screen__eyebrow">{t("me.mode")}</div>
       <div className="me-screen__segment">
-        <div className="me-screen__segment-item me-screen__segment-item--on">Обычный</div>
+        <div className="me-screen__segment-item me-screen__segment-item--on">{t("me.mode_normal")}</div>
         <div className="me-screen__segment-item me-screen__segment-item--soon">
-          Восстановление <span className="me-screen__soon-tag">{t("common.soon")}</span>
+          {t("me.mode_recovery")} <span className="me-screen__soon-tag">{t("common.soon")}</span>
         </div>
       </div>
 
       <div className="me-screen__card">
-        <MeRow icon="users" label="Обязательные дела" />
-        <MeRow icon="users" label="Команда и вызовы" to="/team" />
-        <MeRow icon="sun" label="Настройки" to="/settings" />
-        <MeRow icon="book" label="Методы и откуда нормы" to="/methods" />
-        <MeRow icon="shield" label="Нужна помощь" to="/help" />
+        <MeRow icon="users" label={t("me.commitments")} />
+        <MeRow icon="users" label={t("me.team")} to="/team" />
+        <MeRow icon="sun" label={t("me.settings")} to="/settings" />
+        <MeRow icon="book" label={t("me.methods")} to="/methods" />
+        <MeRow icon="shield" label={t("me.help")} to="/help" />
       </div>
 
-      <div className="me-screen__eyebrow">Настройки</div>
+      <div className="me-screen__eyebrow">{t("settings.title")}</div>
       <div className="me-screen__card me-screen__card--settings">
         <label className="me-screen__field">
-          <span>Тема</span>
+          <span>{t("settings.theme")}</span>
           <select value={theme} onChange={(e) => setTheme(e.target.value as ThemeId)}>
             {THEMES.map((id) => (
               <option key={id} value={id}>
-                {THEME_LABEL[id]}
+                {t(`settings.theme_${id}`)}
               </option>
             ))}
           </select>
         </label>
         <label className="me-screen__field">
-          <span>Язык / Til</span>
+          <span>{t("me.language_label")}</span>
           <LanguageSelect />
         </label>
       </div>
@@ -88,7 +87,14 @@ export function MeScreen() {
 function LanguageSelect() {
   const { locale, setLocale } = useI18n();
   return (
-    <select value={locale} onChange={(e) => setLocale(e.target.value as "ru" | "uz")}>
+    <select
+      value={locale}
+      onChange={(e) => {
+        const next = e.target.value as "ru" | "uz";
+        setLocale(next);
+        postLanguage(next); // держим серверный язык (translate()) в синхроне с клиентским словарём
+      }}
+    >
       <option value="ru">Русский</option>
       <option value="uz">O‘zbekcha</option>
     </select>

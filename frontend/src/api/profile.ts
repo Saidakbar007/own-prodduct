@@ -59,6 +59,10 @@ export function postSettings(language: "ru" | "uz", timezone: string) {
   return api.post<{ ok: boolean; timezone_changed: boolean }>("/profile/settings", { language, timezone });
 }
 
+export function postLanguage(language: "ru" | "uz") {
+  return api.post<{ ok: boolean }>("/profile/language", { language });
+}
+
 export function postDeletePhotos() {
   return api.post<{ ok: boolean }>("/profile/delete-photos");
 }

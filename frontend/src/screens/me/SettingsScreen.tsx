@@ -5,15 +5,16 @@ import { useScreenState } from "../../hooks/useScreenState";
 import { ScreenState } from "../../components/ScreenState";
 import { useI18n } from "../../i18n";
 import { useThemeStore, type ThemeId } from "../../state/theme";
+import { useEffectsStore } from "../../state/effects";
 import "./SettingsScreen.css";
 
 const THEMES: ThemeId[] = ["ice", "blue", "cyberpunk"];
-const THEME_LABEL: Record<ThemeId, string> = { ice: "Лёд", blue: "Синий", cyberpunk: "Киберпанк" };
 
 export function SettingsScreen() {
   const navigate = useNavigate();
-  const { locale, setLocale } = useI18n();
+  const { t, locale, setLocale } = useI18n();
   const { theme, setTheme } = useThemeStore();
+  const { effectsEnabled, setEffectsEnabled } = useEffectsStore();
   const load = useCallback(() => getMe(), []);
   const { status, data, reload } = useScreenState<MeOut>(load);
   const [timezone, setTimezone] = useState<string | null>(null);
@@ -22,32 +23,43 @@ export function SettingsScreen() {
   return (
     <div className="settings-screen">
       <button className="settings-screen__back" onClick={() => navigate(-1)}>
-        ← Назад
+        ← {t("common.back")}
       </button>
-      <h1>Настройки</h1>
+      <h1>{t("settings.title")}</h1>
       <ScreenState status={status} onRetry={reload}>
         {data && (
           <>
-            <p className="settings-screen__eyebrow">Язык</p>
+            <p className="settings-screen__eyebrow">{t("settings.language")}</p>
             <div className="settings-screen__seg">
               <button className={locale === "ru" ? "on" : ""} onClick={() => setLocale("ru")}>
-                Русский
+                {t("settings.language_ru")}
               </button>
               <button className={locale === "uz" ? "on" : ""} onClick={() => setLocale("uz")}>
-                O‘zbekcha
+                {t("settings.language_uz")}
               </button>
             </div>
 
-            <p className="settings-screen__eyebrow">Тема</p>
+            <p className="settings-screen__eyebrow">{t("settings.theme")}</p>
             <div className="settings-screen__seg">
               {THEMES.map((id) => (
                 <button key={id} className={theme === id ? "on" : ""} onClick={() => setTheme(id)}>
-                  {THEME_LABEL[id]}
+                  {t(`settings.theme_${id}`)}
                 </button>
               ))}
             </div>
 
-            <p className="settings-screen__eyebrow">Часовой пояс</p>
+            <label className="settings-screen__toggle-row">
+              <span>{t("settings.effects")}</span>
+              <input
+                type="checkbox"
+                checked={effectsEnabled}
+                onChange={(e) => setEffectsEnabled(e.target.checked)}
+                aria-label={t("settings.effects")}
+              />
+            </label>
+            <p className="settings-screen__hint">{t("settings.effects_hint")}</p>
+
+            <p className="settings-screen__eyebrow">{t("settings.timezone")}</p>
             <select
               className="settings-screen__select"
               value={timezone ?? data.timezone}
@@ -60,7 +72,7 @@ export function SettingsScreen() {
                 </option>
               ))}
             </select>
-            {!data.can_change_timezone && <p className="settings-screen__hint">Часовой пояс можно менять не чаще раза в 30 дней.</p>}
+            {!data.can_change_timezone && <p className="settings-screen__hint">{t("settings.timezone_cooldown")}</p>}
 
             <button
               className="settings-screen__save"
@@ -69,13 +81,13 @@ export function SettingsScreen() {
                 setSaved(true);
               }}
             >
-              Сохранить
+              {t("common.save")}
             </button>
-            {saved && <p className="settings-screen__saved">Сохранено</p>}
+            {saved && <p className="settings-screen__saved">{t("common.saved")}</p>}
 
-            <p className="settings-screen__eyebrow">Данные</p>
+            <p className="settings-screen__eyebrow">{t("settings.data")}</p>
             <a className="settings-screen__row-link" href="/profile/export">
-              Экспорт моих данных
+              {t("settings.export")}
             </a>
             <button
               className="settings-screen__row-link settings-screen__row-link--button"
@@ -84,11 +96,11 @@ export function SettingsScreen() {
                 reload();
               }}
             >
-              Удалить мои фото
+              {t("settings.delete_photos")}
             </button>
             <DeleteAccount />
 
-            <p className="settings-screen__version">Версия 1.0 · приложение для 18+</p>
+            <p className="settings-screen__version">{t("settings.version")}</p>
           </>
         )}
       </ScreenState>
@@ -97,6 +109,7 @@ export function SettingsScreen() {
 }
 
 function DeleteAccount() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState(false);
@@ -105,19 +118,19 @@ function DeleteAccount() {
   if (!open) {
     return (
       <button className="settings-screen__danger" onClick={() => setOpen(true)}>
-        Удалить все данные
+        {t("settings.delete_account")}
       </button>
     );
   }
 
   return (
     <div className="settings-screen__danger-form">
-      <input type="password" placeholder="Пароль" value={password} onChange={(e) => setPassword(e.target.value)} />
+      <input type="password" placeholder={t("settings.password")} value={password} onChange={(e) => setPassword(e.target.value)} />
       <label className="settings-screen__confirm">
         <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
-        Понимаю, что данные удалятся без возврата
+        {t("settings.delete_confirm_label")}
       </label>
-      {error && <p className="settings-screen__error">Не получилось. Проверь пароль и галочку.</p>}
+      {error && <p className="settings-screen__error">{t("settings.delete_error")}</p>}
       <button
         className="settings-screen__danger"
         disabled={!password || !confirm}
@@ -130,7 +143,7 @@ function DeleteAccount() {
           }
         }}
       >
-        Удалить аккаунт навсегда
+        {t("settings.delete_forever")}
       </button>
     </div>
   );

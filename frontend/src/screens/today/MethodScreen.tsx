@@ -4,6 +4,7 @@ import { getMethodCurrent, type MethodCurrentOut } from "../../api/method";
 import { logHabit } from "../../api/habits";
 import { useScreenState } from "../../hooks/useScreenState";
 import { ScreenState } from "../../components/ScreenState";
+import { useI18n } from "../../i18n";
 import "./MethodScreen.css";
 
 // Карточка метода дня (§9) — сейчас единственный живой детектор
@@ -11,28 +12,28 @@ import "./MethodScreen.css";
 // методы каталога встроены в другие экраны, не показываются здесь.
 export function MethodScreen() {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const load = useCallback(() => getMethodCurrent(), []);
   const { status, data, reload } = useScreenState<MethodCurrentOut>(load, (d) => !d.available);
 
   return (
     <div className="method-screen">
       <button className="method-screen__back" onClick={() => navigate(-1)}>
-        ← Назад
+        ← {t("common.back")}
       </button>
       <ScreenState
         status={status}
         onRetry={reload}
-        emptyBody={<p className="method-screen__empty">Сейчас ни один метод не сработал — всё идёт по плану.</p>}
+        emptyBody={<p className="method-screen__empty">{t("method.empty")}</p>}
       >
         {data && data.available && (
           <>
-            <p className="method-screen__eyebrow">Метод · {data.name}</p>
+            <p className="method-screen__eyebrow">{t("method.header", { name: data.name ?? "" })}</p>
             <div className="method-screen__card">
               <p>
-                Один пропуск — случайность. Два подряд — уже новая привычка. Сегодня достаточно минимума:{" "}
-                <b>{data.minimal_version}</b> ({data.habit_title}).
+                {t("method.body", { minimal: data.minimal_version ?? "", habit: data.habit_title ?? "" })}
               </p>
-              <p className="method-screen__source">По мотивам методов саморазвития · {data.source}</p>
+              <p className="method-screen__source">{t("method.source", { source: data.source ?? "" })}</p>
             </div>
             <button
               className="method-screen__primary"
@@ -41,7 +42,7 @@ export function MethodScreen() {
                 navigate("/today");
               }}
             >
-              Сделать минимум
+              {t("method.do_minimal")}
             </button>
           </>
         )}

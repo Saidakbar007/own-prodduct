@@ -3,11 +3,13 @@ import { useNavigate, useParams } from "react-router-dom";
 import { getCardsSession, postCardReview, type CardSession } from "../../api/cards";
 import { useScreenState } from "../../hooks/useScreenState";
 import { ScreenState } from "../../components/ScreenState";
+import { useI18n } from "../../i18n";
 import "./CardsDeckScreen.css";
 
 export function CardsDeckScreen() {
   const { deckId } = useParams<{ deckId: string }>();
   const navigate = useNavigate();
+  const { t } = useI18n();
   const load = useCallback(() => getCardsSession(deckId!), [deckId]);
   const { status, data, reload } = useScreenState<CardSession>(load, (d) => !d.card_id);
   const [revealed, setRevealed] = useState(false);
@@ -16,18 +18,16 @@ export function CardsDeckScreen() {
   return (
     <div className="cards-deck-screen">
       <button className="cards-deck-screen__back" onClick={() => navigate(-1)}>
-        ← Назад
+        ← {t("common.back")}
       </button>
       <ScreenState
         status={status}
         onRetry={reload}
-        emptyBody={<p className="cards-deck-screen__empty">На сегодня карточек нет.</p>}
+        emptyBody={<p className="cards-deck-screen__empty">{t("cards.empty")}</p>}
       >
         {data && data.card_id && (
           <>
-            <p className="cards-deck-screen__eyebrow">
-              {data.deck_title} · долг {data.debt}
-            </p>
+            <p className="cards-deck-screen__eyebrow">{t("cards.deck_debt", { title: data.deck_title, debt: data.debt })}</p>
             <div className="cards-deck-screen__card">
               <p className="cards-deck-screen__front">{data.front_text}</p>
               {revealed && <p className="cards-deck-screen__back-text">{data.back_text}</p>}
@@ -35,7 +35,7 @@ export function CardsDeckScreen() {
 
             {!revealed ? (
               <button className="cards-deck-screen__primary" onClick={() => setRevealed(true)}>
-                Показать ответ
+                {t("cards.show_answer")}
               </button>
             ) : lastCorrect === null ? (
               <div className="cards-deck-screen__row">
@@ -46,7 +46,7 @@ export function CardsDeckScreen() {
                     setLastCorrect(false);
                   }}
                 >
-                  Не знал
+                  {t("cards.i_did_not_know")}
                 </button>
                 <button
                   className="cards-deck-screen__primary"
@@ -55,7 +55,7 @@ export function CardsDeckScreen() {
                     setLastCorrect(true);
                   }}
                 >
-                  Знал
+                  {t("cards.i_knew")}
                 </button>
               </div>
             ) : (
@@ -67,7 +67,7 @@ export function CardsDeckScreen() {
                   reload();
                 }}
               >
-                Дальше
+                {t("common.next")}
               </button>
             )}
           </>

@@ -83,6 +83,23 @@ def api_help(user: User = Depends(get_api_user)):
     return {"helpline_uz": os.getenv("HELPLINE_UZ") or None}
 
 
+class LanguageIn(BaseModel):
+    language: str
+
+
+@router.post("/profile/language")
+def api_set_language(body: LanguageIn, user: User = Depends(get_api_user), db: Session = Depends(get_session)):
+    """Быстрое переключение языка (MeScreen) — без часового пояса, в отличие
+    от полной формы настроек (`/profile/settings`). Чтобы серверный текст
+    (имена сфер, guide, mascot-фразы — все через translate(user.language, ...))
+    сразу переключался вместе с клиентским словарём i18n, а не расходился."""
+    if body.language in ("ru", "uz"):
+        user.language = body.language
+        db.add(user)
+        db.commit()
+    return {"ok": True}
+
+
 class SettingsIn(BaseModel):
     language: str
     timezone: str

@@ -15,9 +15,9 @@ export function WeekSummaryScreen() {
         style={{ marginBottom: 16, minHeight: 44, padding: "0 12px", borderRadius: 10, border: "1px solid var(--line)", background: "var(--surface)", color: "var(--text)" }}
         onClick={() => navigate(-1)}
       >
-        ← Назад
+        ← {t("common.back")}
       </button>
-      <h1>Серия недели</h1>
+      <h1>{t("week.summary_link")}</h1>
       <p className="placeholder__badge">{t("common.soon")}</p>
       <p>{t("screen.placeholder_body")}</p>
     </div>

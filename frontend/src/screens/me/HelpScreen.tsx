@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { getHelp } from "../../api/profile";
 import { useScreenState } from "../../hooks/useScreenState";
 import { ScreenState } from "../../components/ScreenState";
+import { useI18n } from "../../i18n";
 import "./HelpScreen.css";
 
 // Экран помощи (app/routers/profile.py::help_page) — те же два всегда
@@ -12,42 +13,43 @@ import "./HelpScreen.css";
 // честно зафиксировано в DECISIONS.md, не выдумываем триггер).
 export function HelpScreen() {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const load = useCallback(() => getHelp(), []);
   const { status, data, reload } = useScreenState(load);
 
   return (
     <div className="help-screen">
       <button className="help-screen__back" onClick={() => navigate(-1)}>
-        ← Назад
+        ← {t("common.back")}
       </button>
-      <h1>Нужна помощь</h1>
+      <h1>{t("help.title")}</h1>
       <ScreenState status={status} onRetry={reload}>
         {data && (
           <>
             <a className="help-screen__card" href="tel:103">
               <div>
-                <strong>Скорая помощь</strong>
-                <p>Угроза жизни и здоровью</p>
+                <strong>{t("help.ambulance_title")}</strong>
+                <p>{t("help.ambulance_body")}</p>
               </div>
               <span className="help-screen__number">103</span>
             </a>
             <a className="help-screen__card" href="tel:112">
               <div>
-                <strong>Экстренные службы</strong>
-                <p>Единый номер экстренных служб</p>
+                <strong>{t("help.emergency_title")}</strong>
+                <p>{t("help.emergency_body")}</p>
               </div>
               <span className="help-screen__number">112</span>
             </a>
             {data.helpline_uz && (
               <a className="help-screen__card" href={`tel:${data.helpline_uz}`}>
                 <div>
-                  <strong>Психологическая помощь</strong>
-                  <p>Поговорить со специалистом</p>
+                  <strong>{t("help.psych_title")}</strong>
+                  <p>{t("help.psych_body")}</p>
                 </div>
                 <span className="help-screen__number">{data.helpline_uz}</span>
               </a>
             )}
-            <p className="help-screen__disclaimer">Это не медицинская рекомендация и не диагностика.</p>
+            <p className="help-screen__disclaimer">{t("help.disclaimer")}</p>
           </>
         )}
       </ScreenState>

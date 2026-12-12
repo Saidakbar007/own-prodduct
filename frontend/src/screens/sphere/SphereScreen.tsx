@@ -45,7 +45,7 @@ export function SphereScreen() {
             {data.live && data.roadmap && (
               <div className="sphere-screen__card">
                 <p className="sphere-screen__eyebrow">
-                  Путь · {data.roadmap.current_number} / {data.roadmap.total}
+                  {t("goal.roadmap_label", { current: data.roadmap.current_number, total: data.roadmap.total })}
                 </p>
                 {data.roadmap.steps.map((step, i) => (
                   <div key={i} className={"sphere-screen__step sphere-screen__step--" + step.status}>
@@ -58,7 +58,7 @@ export function SphereScreen() {
 
             {data.live && data.guide && (
               <div className="sphere-screen__card">
-                <p className="sphere-screen__eyebrow">Как делать</p>
+                <p className="sphere-screen__eyebrow">{t("goal.guide_label")}</p>
                 {data.guide.steps.map((s, i) => (
                   <p key={i} className="sphere-screen__guide-line">
                     {s}
@@ -69,7 +69,7 @@ export function SphereScreen() {
 
             {data.live && data.season_id && (
               <button className="sphere-screen__goal-link" onClick={() => navigate(`/goal/${data.season_id}`)}>
-                К цели
+                {t("sphere.to_goal")}
               </button>
             )}
           </div>

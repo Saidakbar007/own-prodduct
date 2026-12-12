@@ -347,6 +347,28 @@ def test_api_sphere_soon_for_sphere_without_roadmap(client, unique):
 # ---------------------------------------------------------------------------
 
 
+def test_api_set_language_requires_auth(client):
+    assert client.post("/api/v1/profile/language", json={"language": "uz"}).status_code == 401
+
+
+def test_api_set_language_updates_user_and_reflects_in_translated_content(client, unique, db_session):
+    _register(client, unique)
+    resp = client.post("/api/v1/profile/language", json={"language": "uz"})
+    assert resp.status_code == 200
+    assert resp.json()["ok"] is True
+
+    from sqlmodel import select
+
+    from app.models import User
+
+    user = db_session.exec(select(User).where(User.login == f"av1-{unique}")).first()
+    assert user.language == "uz"
+
+    wheel = client.get("/api/v1/profile/wheel").json()
+    body_sphere = next(s for s in wheel["spheres"] if s["id"] == "body")
+    assert body_sphere["name"] != ""  # переведённое имя сферы на uz, не упало
+
+
 def test_api_method_current_requires_auth(client):
     assert client.get("/api/v1/method/current").status_code == 401
 

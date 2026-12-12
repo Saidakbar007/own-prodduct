@@ -6,15 +6,15 @@ import { ScreenState } from "../../components/ScreenState";
 import { useI18n } from "../../i18n";
 import "./WeekScreen.css";
 
-const WEEKDAY_LABELS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+const WEEKDAY_KEYS = ["week.mon", "week.tue", "week.wed", "week.thu", "week.fri", "week.sat", "week.sun"];
 
-const KIND_LABEL: Record<string, string> = {
-  fixed: "Обязательное",
-  goal_action: "Цель",
-  habit: "Привычка",
-  task: "Задача",
-  sleep: "Сон",
-  buffer: "Свободно",
+const KIND_KEYS: Record<string, string> = {
+  fixed: "week.kind_fixed",
+  goal_action: "week.kind_goal",
+  habit: "week.kind_habit",
+  task: "week.kind_task",
+  sleep: "week.kind_sleep",
+  buffer: "week.kind_buffer",
 };
 
 export function WeekScreen() {
@@ -36,7 +36,7 @@ export function WeekScreen() {
           <div className="week-screen__head">
             <h1>{t("nav.week")}</h1>
             <button className="week-screen__summary-link" onClick={() => navigate("/weeksum")}>
-              Серия недели
+              {t("week.summary_link")}
             </button>
           </div>
 
@@ -47,7 +47,7 @@ export function WeekScreen() {
                 className={"week-screen__day" + (i === day ? " week-screen__day--on" : "") + (d.is_today ? " week-screen__day--today" : "")}
                 onClick={() => setActiveDay(i)}
               >
-                {WEEKDAY_LABELS[i]}
+                {t(WEEKDAY_KEYS[i])}
               </button>
             ))}
           </div>
@@ -58,19 +58,19 @@ export function WeekScreen() {
                 <span className="week-screen__time">
                   {b.start_time}–{b.end_time}
                 </span>
-                <span className="week-screen__title">{b.title || KIND_LABEL[b.kind] || b.kind}</span>
-                <span className="week-screen__kind">{KIND_LABEL[b.kind] ?? b.kind}</span>
+                <span className="week-screen__title">{b.title || (KIND_KEYS[b.kind] ? t(KIND_KEYS[b.kind]) : b.kind)}</span>
+                <span className="week-screen__kind">{KIND_KEYS[b.kind] ? t(KIND_KEYS[b.kind]) : b.kind}</span>
               </div>
             ))}
-            {data.days[day]?.blocks.length === 0 && <p className="week-screen__empty">На этот день пусто</p>}
+            {data.days[day]?.blocks.length === 0 && <p className="week-screen__empty">{t("week.day_empty")}</p>}
           </div>
 
           <div className="week-screen__actions">
             <button className="week-screen__add" onClick={() => setShowQuad((v) => !v)}>
-              + Задача (срочно/важно)
+              + {t("week.add_task")}
             </button>
             <button className="week-screen__add" onClick={() => setShowCommitment((v) => !v)}>
-              + Обязательное дело
+              + {t("week.add_commitment")}
             </button>
           </div>
 
@@ -99,43 +99,44 @@ export function WeekScreen() {
 }
 
 function QuadForm({ dayDate, onDone }: { dayDate?: string; onDone: () => void }) {
+  const { t } = useI18n();
   const [title, setTitle] = useState("");
   const [urgent, setUrgent] = useState<boolean | null>(null);
   const [important, setImportant] = useState<boolean | null>(null);
 
-  const quadrant =
+  const quadrantKey =
     urgent === null || important === null
       ? null
       : urgent && important
-        ? "Сделать сейчас"
+        ? "week.quad_do_now"
         : important
-          ? "Запланировать"
+          ? "week.quad_plan"
           : urgent
-            ? "Делегировать"
-            : "Можно не делать";
+            ? "week.quad_delegate"
+            : "week.quad_drop";
 
   return (
     <div className="week-screen__form">
-      <input placeholder="Что сделать" value={title} onChange={(e) => setTitle(e.target.value)} />
-      <p className="week-screen__eyebrow">Срочно?</p>
+      <input placeholder={t("week.task_placeholder")} value={title} onChange={(e) => setTitle(e.target.value)} />
+      <p className="week-screen__eyebrow">{t("week.urgent_question")}</p>
       <div className="week-screen__toggle">
         <button className={urgent === true ? "on" : ""} onClick={() => setUrgent(true)}>
-          Да
+          {t("common.yes")}
         </button>
         <button className={urgent === false ? "on" : ""} onClick={() => setUrgent(false)}>
-          Нет
+          {t("common.no")}
         </button>
       </div>
-      <p className="week-screen__eyebrow">Важно?</p>
+      <p className="week-screen__eyebrow">{t("week.important_question")}</p>
       <div className="week-screen__toggle">
         <button className={important === true ? "on" : ""} onClick={() => setImportant(true)}>
-          Да
+          {t("common.yes")}
         </button>
         <button className={important === false ? "on" : ""} onClick={() => setImportant(false)}>
-          Нет
+          {t("common.no")}
         </button>
       </div>
-      {quadrant && <p className="week-screen__quadrant">{quadrant}</p>}
+      {quadrantKey && <p className="week-screen__quadrant">{t(quadrantKey)}</p>}
       <button
         className="week-screen__submit"
         disabled={!title.trim() || urgent === null || important === null || !dayDate}
@@ -144,13 +145,14 @@ function QuadForm({ dayDate, onDone }: { dayDate?: string; onDone: () => void })
           onDone();
         }}
       >
-        Добавить
+        {t("common.add")}
       </button>
     </div>
   );
 }
 
 function CommitmentForm({ categories, onDone }: { categories: string[]; onDone: () => void }) {
+  const { t } = useI18n();
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState(categories[0] ?? "other");
   const [days, setDays] = useState<number[]>([]);
@@ -159,7 +161,7 @@ function CommitmentForm({ categories, onDone }: { categories: string[]; onDone: 
 
   return (
     <div className="week-screen__form">
-      <input placeholder="Название" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <input placeholder={t("week.commitment_placeholder")} value={title} onChange={(e) => setTitle(e.target.value)} />
       <select value={category} onChange={(e) => setCategory(e.target.value)}>
         {categories.map((c) => (
           <option key={c} value={c}>
@@ -168,7 +170,7 @@ function CommitmentForm({ categories, onDone }: { categories: string[]; onDone: 
         ))}
       </select>
       <div className="week-screen__weekdays">
-        {WEEKDAY_LABELS.map((label, i) => {
+        {WEEKDAY_KEYS.map((key, i) => {
           const d = i + 1;
           const on = days.includes(d);
           return (
@@ -177,7 +179,7 @@ function CommitmentForm({ categories, onDone }: { categories: string[]; onDone: 
               className={on ? "on" : ""}
               onClick={() => setDays((prev) => (on ? prev.filter((x) => x !== d) : [...prev, d]))}
             >
-              {label}
+              {t(key)}
             </button>
           );
         })}
@@ -194,7 +196,7 @@ function CommitmentForm({ categories, onDone }: { categories: string[]; onDone: 
           onDone();
         }}
       >
-        Добавить
+        {t("common.add")}
       </button>
     </div>
   );

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { addBadHabit, getBadHabitCatalog, type BadHabitCatalogItem } from "../../api/habits";
 import { useScreenState } from "../../hooks/useScreenState";
 import { ScreenState } from "../../components/ScreenState";
+import { useI18n } from "../../i18n";
 import "./AddHabitScreen.css";
 import "../onboarding/OnboardingWizard.css";
 
@@ -11,6 +12,7 @@ import "../onboarding/OnboardingWizard.css";
 // Триггер и базовая частота — кнопками/числом, без обязательного текста.
 export function AddBadHabitScreen() {
   const navigate = useNavigate();
+  const { t } = useI18n();
   const load = useCallback(() => getBadHabitCatalog(), []);
   const { status, data, reload } = useScreenState(load);
   const [picked, setPicked] = useState<BadHabitCatalogItem | null>(null);
@@ -34,22 +36,22 @@ export function AddBadHabitScreen() {
   return (
     <div className="addhab-screen">
       <button className="addhab-screen__back" onClick={() => navigate(-1)}>
-        ← Назад
+        ← {t("common.back")}
       </button>
-      <h1>Заменить привычку</h1>
+      <h1>{t("habits_bad_add.title")}</h1>
       <ScreenState status={status} onRetry={reload}>
         {data && !picked && (
           <>
-            <p className="addhab-screen__eyebrow">Что хочешь сократить</p>
+            <p className="addhab-screen__eyebrow">{t("habits_bad_add.pick_prompt")}</p>
             {data.catalog.map((item) => (
               <button key={item.id} className="addhab-screen__item" onClick={() => setPicked(item)}>
                 <span>{item.title}</span>
               </button>
             ))}
             <div className="addhab-screen__custom">
-              <input placeholder="Своя привычка" value={customTitle} onChange={(e) => setCustomTitle(e.target.value)} />
+              <input placeholder={t("habits_add.custom_placeholder")} value={customTitle} onChange={(e) => setCustomTitle(e.target.value)} />
               <button disabled={!customTitle.trim()} onClick={() => setPicked({ id: "", title: customTitle, unit: "times", triggers: [], replacement_id: null })}>
-                Дальше
+                {t("common.next")}
               </button>
             </div>
           </>
@@ -57,24 +59,24 @@ export function AddBadHabitScreen() {
 
         {data && picked && (
           <>
-            <p className="addhab-screen__eyebrow">{picked.title} — что обычно запускает?</p>
+            <p className="addhab-screen__eyebrow">{t("habits_bad_add.trigger_prompt", { title: picked.title })}</p>
             <div className="ob__chip-row">
               {data.triggers
-                .filter((t) => picked.triggers.length === 0 || picked.triggers.includes(t.id))
-                .map((t) => (
+                .filter((tr) => picked.triggers.length === 0 || picked.triggers.includes(tr.id))
+                .map((tr) => (
                   <button
-                    key={t.id}
-                    className={"ob__chip" + (triggers.includes(t.id) ? " ob__chip--on" : "")}
-                    onClick={() => toggleTrigger(t.id)}
+                    key={tr.id}
+                    className={"ob__chip" + (triggers.includes(tr.id) ? " ob__chip--on" : "")}
+                    onClick={() => toggleTrigger(tr.id)}
                   >
-                    {t.label}
+                    {tr.label}
                   </button>
                 ))}
             </div>
-            <p className="addhab-screen__eyebrow">Сейчас примерно в день</p>
+            <p className="addhab-screen__eyebrow">{t("habits_bad_add.baseline_prompt")}</p>
             <div className="addhab-screen__custom">
               <input inputMode="decimal" value={baseline} onChange={(e) => setBaseline(e.target.value)} />
-              <button onClick={submit}>Готово</button>
+              <button onClick={submit}>{t("common.ready")}</button>
             </div>
           </>
         )}
