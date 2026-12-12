@@ -1025,3 +1025,44 @@ tests/test_engine.py` — зелёный (148 passed), ничего в
   aspect ratio, иначе на портретном экране x и y масштабируются
   по-разному) — выбранная тапом планета всегда побеждает коллизию
   (её подпись не выключается, конкуренты просто не берутся).
+
+### Этап 4: гостевая авторизация онбординга (2026-12-12)
+
+ARCHITECTURE.md §5 предполагал, что `get_api_user` (initData/cookie,
+требует существующего `User`) — проблема для онбординга, который в
+Jinja2-версии проходит ДО регистрации. На практике развилки не
+понадобилось: шаги онбординга (`app/routers/onboarding.py`) и в старом,
+и в новом виде работают через обычную cookie-сессию FastAPI
+(`request.session["onboarding"]` — черновик) и НЕ вызывают `get_api_user`
+вообще — ни GET, ни POST шагов 1-11 не требуют вошедшего пользователя,
+ровно как у Jinja2-роутов. Поэтому `app/routers/api_v1/onboarding.py`
+просто читает/пишет тот же `request.session["onboarding"]` напрямую, без
+`Depends(get_api_user)`, для всех шагов кроме `/state` (сохранён для
+обратной совместимости с `tests/test_api_v1.py`) и `/start` (новый сезон
+для уже вошедшего — туда и логично `get_current_user` нужен).
+
+Регистрация — новый `POST /api/v1/onboarding/register`: та же логика, что
+`auth.py::register_submit` (`hash_password`, `create_profile_from_draft`,
+`create_season` из черновика), но JSON-ответ вместо редиректа; ставит ту
+же `request.session["user_id"]` — дальше `/api/v1/*` аутентифицируется
+обычным `get_current_user` (та же cookie-сессия, тот же механизм, что у
+Jinja2). `X-Telegram-Init-Data` тут вообще не участвует — значит
+инвариант "initData без привязанного `telegram_user_id` не создаёт
+пользователя" (`deps.py::get_api_user`) не затронут: регистрация через
+онбординг и привязка Telegram-аккаунта (`/telegram/link`) остаются двумя
+разными, не пересекающимися путями, как и раньше.
+
+Опции экранов (chronotype/constraints/obstacle/woop-план/категории
+обязательных дел) переведены на сервере через существующий
+`app/i18n` (`translate(lang, "onboarding.<key>")`, `lang` — query-параметр
+`?lang=ru|uz` от фронтенда) — те же ключи, что у Jinja2-шаблонов,
+копировать ~100 строк в новый `frontend/src/i18n/*.json` не стал: один
+источник перевода, не два. Имена сфер — та же функция, что
+`/profile/wheel` уже использует (`sphere.<id>.name`).
+
+Health-гейты (BMI, сигнал РПП, беременность, возраст < 18) перенесены
+как есть (`engine.meets_fat_loss_eligibility`,
+`engine.has_eating_disorder_signal`) — эндпоинт возвращает
+`{"blocked": "bmi"|"eating_signal"|"pregnancy"|"age_limit"|null}`,
+фронтенд показывает честный экран-предупреждение вместо продолжения,
+логика валидации не продублирована заново.

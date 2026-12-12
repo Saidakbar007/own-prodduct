@@ -10,6 +10,7 @@ GET /api/v1/today, POST /api/v1/checkin (Этап 1 newfront, PROMPT.md).
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Request
+from pydantic import BaseModel
 from sqlmodel import Session
 
 from app.database import get_session
@@ -27,7 +28,14 @@ from app.routers.today import (
     _prepare_season,
     _wave_today_checkins,
 )
-from app.services.checkin_service import get_checkin, is_in_recovery_mode, log_checkin, should_offer_recovery_mode
+from app.services.checkin_service import (
+    get_checkin,
+    is_in_recovery_mode,
+    log_checkin,
+    log_method_shown,
+    should_offer_recovery_mode,
+    start_recovery_mode,
+)
 from app.services.day_questions import todays_question
 from app.services.newlife_onboarding import has_completed_profile
 from app.services.progress import sphere_radar_values
@@ -143,3 +151,19 @@ def api_submit_checkin(body: CheckinIn, user: User = Depends(get_api_user), db: 
     today = today_for(user)
     checkin = log_checkin(db, user.id, today, body.energy, body.stress, body.mood)
     return _checkin_out(checkin)
+
+
+class RecoveryStartIn(BaseModel):
+    obstacle: str | None = None
+
+
+@router.post("/today/recovery/start")
+def api_recovery_start(body: RecoveryStartIn, user: User = Depends(get_api_user), db: Session = Depends(get_session)):
+    start_recovery_mode(db, user.id, body.obstacle or None)
+    return {"in_recovery": True}
+
+
+@router.post("/today/recovery/decline")
+def api_recovery_decline(user: User = Depends(get_api_user), db: Session = Depends(get_session)):
+    log_method_shown(db, user.id, "recovery_mode", "declined", accepted=False)
+    return {"declined": True}
