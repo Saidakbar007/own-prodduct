@@ -102,6 +102,12 @@
   gap: var(--space-3);
   min-height: var(--tap-min);
   border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  color: var(--text);
+}
+
+.me-screen__row--static {
+  cursor: default;
 }
 
 .me-screen__row:last-child {

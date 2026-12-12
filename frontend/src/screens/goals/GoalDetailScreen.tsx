@@ -1,0 +1,95 @@
+import { useCallback } from "react";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { getGoalDetail, postLadderAdvance, postLadderSkip } from "../../api/goals";
+import { useScreenState } from "../../hooks/useScreenState";
+import { ScreenState } from "../../components/ScreenState";
+import "./GoalDetailScreen.css";
+
+export function GoalDetailScreen() {
+  const { seasonId } = useParams<{ seasonId: string }>();
+  const navigate = useNavigate();
+  const id = Number(seasonId);
+  const load = useCallback(() => getGoalDetail(id), [id]);
+  const { status, data, reload } = useScreenState(load);
+
+  if (data?.finished) {
+    return <Navigate to={`/season/${id}/reveal`} replace />;
+  }
+
+  return (
+    <div className="goal-detail-screen">
+      <button className="goal-detail-screen__back" onClick={() => navigate(-1)}>
+        ← Назад
+      </button>
+      <ScreenState status={status} onRetry={reload}>
+        {data && (
+          <>
+            <h1>{data.title}</h1>
+            <div className="goal-detail-screen__card">
+              <p>
+                День {data.today_number} / {data.length_days}
+              </p>
+              <p>Прогноз: {data.forecast}</p>
+            </div>
+
+            {data.roadmap && (
+              <div className="goal-detail-screen__card">
+                <p className="goal-detail-screen__eyebrow">
+                  Путь · {data.roadmap.current_number} / {data.roadmap.total}
+                </p>
+                {data.roadmap.steps.map((step, i) => (
+                  <div key={i} className={"goal-detail-screen__step goal-detail-screen__step--" + step.status}>
+                    <strong>{step.title}</strong>
+                    <span>{step.days_label}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {data.ladder && (
+              <div className="goal-detail-screen__card">
+                <p className="goal-detail-screen__eyebrow">
+                  Лестница · {data.ladder.current_number} / {data.ladder.total}
+                </p>
+                <p>{data.ladder.rungs[data.ladder.current_index]?.title}</p>
+                <div className="goal-detail-screen__row">
+                  <button
+                    onClick={async () => {
+                      await postLadderSkip(id);
+                      reload();
+                    }}
+                  >
+                    Не сегодня
+                  </button>
+                  <button
+                    onClick={async () => {
+                      await postLadderAdvance(id);
+                      reload();
+                    }}
+                  >
+                    Сделал
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {data.guide && (
+              <div className="goal-detail-screen__card">
+                <p className="goal-detail-screen__eyebrow">Как делать</p>
+                {data.guide.steps.map((s, i) => (
+                  <p key={i} className="goal-detail-screen__guide-line">
+                    {s}
+                  </p>
+                ))}
+              </div>
+            )}
+
+            <button className="goal-detail-screen__measure" onClick={() => navigate("/measure")}>
+              Проверить результат
+            </button>
+          </>
+        )}
+      </ScreenState>
+    </div>
+  );
+}

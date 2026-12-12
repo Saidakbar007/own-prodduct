@@ -96,3 +96,41 @@
   color: var(--accent);
   font-size: 13px;
 }
+
+.today-screen__phrase {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 0 0 var(--space-3);
+}
+
+.today-screen__card .today-screen__row {
+  min-height: var(--tap-min);
+}
+
+.today-screen__card .today-screen__row .today-screen__btn {
+  width: auto;
+  flex: 1;
+}
+
+.today-screen__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.today-screen__tools {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.today-screen__tool {
+  flex: 1;
+  min-height: var(--tap-min);
+  border-radius: var(--radius-s);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+}

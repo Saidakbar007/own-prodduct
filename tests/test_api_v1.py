@@ -211,6 +211,81 @@ def test_api_onboarding_state_completed_after_register(client, unique):
     assert resp.json() == {"completed": True}
 
 
+def _force_todays_day_plannable(client, db_session, unique):
+    """pushups_50 не тренируется каждый день — чтобы тест done/minimal не
+    зависел от того, на какой день недели попадёт прогон, принудительно
+    переводим СЕГОДНЯШНИЙ день сезона в обычный плановый (а не "rest")."""
+    client.get("/api/v1/today")  # ensure_days_built_for_today + sync_season_state
+
+    from sqlmodel import select
+
+    from app.models import Season, SeasonDay
+
+    user = db_session.exec(select(User).where(User.login == f"av1-{unique}")).first()
+    season = db_session.exec(select(Season).where(Season.uid == user.id)).first()
+    day_number = (date.today() - season.start_date).days + 1
+    day = db_session.exec(
+        select(SeasonDay).where(SeasonDay.season_id == season.id, SeasonDay.day_number == day_number)
+    ).first()
+    day.status = "planned"
+    day.kind = "action"
+    db_session.add(day)
+    db_session.commit()
+
+
+def test_api_today_done_marks_day_done(client, unique, db_session):
+    _register(client, unique, with_season=True, db_session=db_session)
+    _force_todays_day_plannable(client, db_session, unique)
+    resp = client.post("/api/v1/today/done")
+    assert resp.status_code == 200
+    assert resp.json()["ok"] is True
+    today = client.get("/api/v1/today").json()
+    assert today["season"]["day_status"] == "done"
+
+
+def test_api_today_minimal_marks_day_minimal(client, unique, db_session):
+    _register(client, unique, with_season=True, db_session=db_session)
+    _force_todays_day_plannable(client, db_session, unique)
+    resp = client.post("/api/v1/today/minimal")
+    assert resp.status_code == 200
+    assert resp.json()["ok"] is True
+    today = client.get("/api/v1/today").json()
+    assert today["season"]["day_status"] == "minimal"
+
+
+def test_api_today_done_without_season_returns_ok_false(client, unique):
+    _register(client, unique)
+    resp = client.post("/api/v1/today/done")
+    assert resp.status_code == 200
+    assert resp.json()["ok"] is False
+
+
+def test_api_today_done_requires_auth(client):
+    assert client.post("/api/v1/today/done").status_code == 401
+
+
+def test_api_today_rescue_marks_a_missed_day_rescued(client, unique, db_session):
+    _register(client, unique, with_season=True, db_session=db_session)
+    client.get("/api/v1/today")  # ensure_days_built_for_today + sync_season_state (marque день 1 "missed")
+
+    from sqlmodel import select
+
+    from app.models import Season, SeasonDay
+
+    user = db_session.exec(select(User).where(User.login == f"av1-{unique}")).first()
+    season = db_session.exec(select(Season).where(Season.uid == user.id)).first()
+    missed = db_session.exec(
+        select(SeasonDay).where(SeasonDay.season_id == season.id, SeasonDay.status == "missed")
+    ).first()
+    assert missed is not None  # день 1 (вчера) должен быть просрочен
+
+    resp = client.post("/api/v1/today/rescue")
+    assert resp.status_code == 200
+    assert resp.json()["ok"] is True
+    db_session.refresh(missed)
+    assert missed.status == "rescued"
+
+
 def test_api_onboarding_state_false_without_profile(client, unique, db_session):
     user = User(
         login=f"noprofile-{unique}",
@@ -230,3 +305,95 @@ def test_api_onboarding_state_false_without_profile(client, unique, db_session):
     today_resp = client.get("/api/v1/today")
     assert today_resp.status_code == 200
     assert today_resp.json() == {"onboarding_required": True}
+
+
+# ---------------------------------------------------------------------------
+# Сфера (Этап 5)
+# ---------------------------------------------------------------------------
+
+
+def test_api_sphere_requires_auth(client):
+    assert client.get("/api/v1/sphere/body").status_code == 401
+
+
+def test_api_sphere_rejects_invalid_id(client, unique):
+    _register(client, unique)
+    resp = client.get("/api/v1/sphere/not-a-real-sphere")
+    assert resp.status_code == 404
+
+
+def test_api_sphere_live_with_active_season(client, unique, db_session):
+    _register(client, unique, with_season=True, db_session=db_session)
+    resp = client.get("/api/v1/sphere/body")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["live"] is True
+    assert body["has_active_season"] is True
+    assert body["roadmap"] is not None
+    assert body["guide"] is not None
+
+
+def test_api_sphere_soon_for_sphere_without_roadmap(client, unique):
+    _register(client, unique)
+    resp = client.get("/api/v1/sphere/career")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["live"] is False
+    assert body["has_active_season"] is False
+
+
+# ---------------------------------------------------------------------------
+# Метод дня (Этап 5)
+# ---------------------------------------------------------------------------
+
+
+def test_api_method_current_requires_auth(client):
+    assert client.get("/api/v1/method/current").status_code == 401
+
+
+def test_api_method_current_none_without_skipped_habit(client, unique):
+    _register(client, unique)
+    client.post("/habits/add", data={"custom_title": "Новая привычка"})
+    resp = client.get("/api/v1/method/current")
+    assert resp.status_code == 200
+    assert resp.json() == {"available": False}
+
+
+def test_api_method_current_dont_skip_twice_after_a_miss(client, unique, db_session):
+    _register(client, unique)
+    client.post("/habits/add", data={"custom_title": "Растяжка"})
+
+    from sqlmodel import select
+
+    from app.models import Habit
+
+    habit = db_session.exec(select(Habit).where(Habit.title == "Растяжка")).first()
+    habit.created_at = habit.created_at - timedelta(days=3)
+    db_session.add(habit)
+    db_session.commit()
+
+    resp = client.get("/api/v1/method/current")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["available"] is True
+    assert body["method_id"] == "dont_skip_twice"
+    assert body["habit_id"] == habit.id
+    assert body["minimal_version"]
+
+
+def test_api_method_current_none_once_logged_today(client, unique, db_session):
+    _register(client, unique)
+    client.post("/habits/add", data={"custom_title": "Растяжка"})
+
+    from sqlmodel import select
+
+    from app.models import Habit
+
+    habit = db_session.exec(select(Habit).where(Habit.title == "Растяжка")).first()
+    habit.created_at = habit.created_at - timedelta(days=3)
+    db_session.add(habit)
+    db_session.commit()
+
+    client.post(f"/api/v1/habits/{habit.id}/log", json={"status": "done"})
+    resp = client.get("/api/v1/method/current")
+    assert resp.json() == {"available": False}

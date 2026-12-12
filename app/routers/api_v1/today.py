@@ -14,7 +14,7 @@ from pydantic import BaseModel
 from sqlmodel import Session
 
 from app.database import get_session
-from app.models import Profile, User
+from app.models import Profile, SeasonDay, User
 from app.newlife.goal_catalog import goal_meta
 from app.routers.api_v1.deps import get_api_user
 from app.routers.api_v1.schemas import CheckinIn
@@ -27,7 +27,9 @@ from app.routers.today import (
     _home_good_habits,
     _prepare_season,
     _wave_today_checkins,
+    engine_now,
 )
+from app.seasons import engine
 from app.services.checkin_service import (
     get_checkin,
     is_in_recovery_mode,
@@ -36,7 +38,9 @@ from app.services.checkin_service import (
     should_offer_recovery_mode,
     start_recovery_mode,
 )
-from app.services.day_questions import todays_question
+from app.services.day_questions import record_answer, todays_question
+from app.services.events import log_event_safe
+from app.services.mascot import phrase_for
 from app.services.newlife_onboarding import has_completed_profile
 from app.services.progress import sphere_radar_values
 from app.services.schedule_service import get_or_build_schedule_for_day
@@ -167,3 +171,81 @@ def api_recovery_start(body: RecoveryStartIn, user: User = Depends(get_api_user)
 def api_recovery_decline(user: User = Depends(get_api_user), db: Session = Depends(get_session)):
     log_method_shown(db, user.id, "recovery_mode", "declined", accepted=False)
     return {"declined": True}
+
+
+# ------------------------------------------------------------- действие дня
+
+
+@router.post("/today/done")
+def api_mark_done(request: Request, user: User = Depends(get_api_user), db: Session = Depends(get_session)):
+    """JSON-версия app/routers/today.py::mark_done. Фото-доказательство
+    (multipart upload) не перенесено в этот заход — см. DECISIONS.md, та же
+    оговорка, что у /measure."""
+    season = _prepare_season(request, user, db)
+    if not season:
+        return {"ok": False}
+    today = today_for(user)
+    day = get_day(db, season.id, today_day_number(season, today))
+    if day and day.kind == "measure":
+        return {"ok": False, "redirect": "measure"}
+    if not day or day.status != "planned":
+        return {"ok": False}
+    day.status = "done"
+    day.done_at = engine_now()
+    db.add(day)
+    db.commit()
+    log_event_safe(db, "day_done", uid=user.id, season_id=season.id)
+    return {"ok": True, "mascot_phrase": phrase_for("done", user.language)}
+
+
+@router.post("/today/minimal")
+def api_mark_minimal(request: Request, user: User = Depends(get_api_user), db: Session = Depends(get_session)):
+    season = _prepare_season(request, user, db)
+    if not season:
+        return {"ok": False}
+    today = today_for(user)
+    day = get_day(db, season.id, today_day_number(season, today))
+    if day and day.kind == "measure":
+        return {"ok": False, "redirect": "measure"}
+    if not day or day.status != "planned":
+        return {"ok": False}
+    day.status = "minimal"
+    day.done_at = engine_now()
+    db.add(day)
+    db.commit()
+    log_event_safe(db, "day_minimal", uid=user.id, season_id=season.id)
+    return {"ok": True, "mascot_phrase": phrase_for("minimal", user.language)}
+
+
+@router.post("/today/rescue")
+def api_rescue(request: Request, user: User = Depends(get_api_user), db: Session = Depends(get_session)):
+    season = _prepare_season(request, user, db)
+    if not season:
+        return {"ok": False}
+    today = today_for(user)
+    missed_days = db.exec(
+        select(SeasonDay).where(SeasonDay.season_id == season.id, SeasonDay.status == "missed")
+    ).all()
+    rescuable = [d for d in missed_days if engine.can_rescue_day(d.calendar_date, today)]
+    if not rescuable or season.second_chances_left <= 0:
+        return {"ok": False, "mascot_phrase": phrase_for("chances_exhausted", user.language)}
+    day = sorted(rescuable, key=lambda d: d.day_number)[0]
+    day.status = "rescued"
+    day.done_at = engine_now()
+    season.second_chances_left -= 1
+    db.add(day)
+    db.add(season)
+    db.commit()
+    log_event_safe(db, "day_rescued", uid=user.id, season_id=season.id)
+    return {"ok": True}
+
+
+class DayQuestionIn(BaseModel):
+    question_id: str
+    option_index: int
+
+
+@router.post("/today/question")
+def api_day_question(body: DayQuestionIn, user: User = Depends(get_api_user), db: Session = Depends(get_session)):
+    record_answer(db, user.id, body.question_id, body.option_index, today_for(user))
+    return {"ok": True}

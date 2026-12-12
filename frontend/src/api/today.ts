@@ -82,3 +82,25 @@ export function postRecoveryStart(obstacle?: string) {
 export function postRecoveryDecline() {
   return api.post<{ declined: boolean }>("/today/recovery/decline");
 }
+
+export interface DayActionResult {
+  ok: boolean;
+  redirect?: "measure";
+  mascot_phrase?: string;
+}
+
+export function postDayDone() {
+  return api.post<DayActionResult>("/today/done");
+}
+
+export function postDayMinimal() {
+  return api.post<DayActionResult>("/today/minimal");
+}
+
+export function postDayRescue() {
+  return api.post<DayActionResult>("/today/rescue");
+}
+
+export function postDayQuestion(questionId: string, optionIndex: number) {
+  return api.post<{ ok: boolean }>("/today/question", { question_id: questionId, option_index: optionIndex });
+}

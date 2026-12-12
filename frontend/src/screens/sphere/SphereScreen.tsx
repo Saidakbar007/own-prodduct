@@ -1,22 +1,25 @@
 import { useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getWheel, type WheelOut } from "../../api/profile";
+import { getSphere, type SphereOut } from "../../api/sphere";
 import { useScreenState } from "../../hooks/useScreenState";
 import { ScreenState } from "../../components/ScreenState";
 import { useI18n } from "../../i18n";
 import "./SphereScreen.css";
 
 // Экран сферы — обычный полноэкранный HTML-экран, не часть 3D-сцены
-// (newlife-universe §Поведение). Детальный роудмап (app/routers/season.py
-// ::season_detail) обёрнут в /api/v1 только на Этапе 5 — здесь честно
-// показываем то, что уже есть: название/цвет/уровень из колеса.
+// (newlife-universe §Поведение). Роудмап+guide (app/routers/season.py::
+// _build_roadmap) существуют только для 3 из 11 сфер (body/mind/energy) —
+// для остальных 8 честно показываем "скоро", без выдуманных этапов/норм
+// (ARCHITECTURE.md §3, CLAUDE.md п.8). Даже для живых сфер это не полный
+// 1:1 повтор figma.html (там есть "задача на сегодня" и отдельный абзац
+// "почему это работает" с конкретным текстом под шаблон — такого текста
+// нет в данных, выдумывать не стали, см. DECISIONS.md).
 export function SphereScreen() {
   const { sphereId } = useParams<{ sphereId: string }>();
   const navigate = useNavigate();
   const { t } = useI18n();
-  const load = useCallback(() => getWheel(), []);
-  const { status, data, reload } = useScreenState<WheelOut>(load);
-  const sphere = data?.spheres.find((s) => s.id === sphereId);
+  const load = useCallback(() => getSphere(sphereId!), [sphereId]);
+  const { status, data, reload } = useScreenState<SphereOut>(load);
 
   return (
     <div className="sphere-screen">
@@ -24,15 +27,51 @@ export function SphereScreen() {
         ← {t("universe.back")}
       </button>
       <ScreenState status={status} onRetry={reload}>
-        {sphere && (
+        {data && (
           <div className="sphere-screen__body">
-            <span className="sphere-screen__swatch" style={{ background: sphere.color }} />
-            <h1>{sphere.name}</h1>
+            <span className="sphere-screen__swatch" style={{ background: data.color }} />
+            <h1>{data.name}</h1>
             <p>
-              {t("universe.level")}: {sphere.level ?? "—"}
+              {t("universe.level")}: {data.level ?? "—"}
             </p>
-            {!sphere.live && <p className="sphere-screen__soon">{t("common.soon")}</p>}
-            <p className="sphere-screen__body-text">{t("screen.placeholder_body")}</p>
+
+            {!data.live && (
+              <>
+                <p className="sphere-screen__soon">{t("common.soon")}</p>
+                <p className="sphere-screen__body-text">{t("common.soon_body")}</p>
+              </>
+            )}
+
+            {data.live && data.roadmap && (
+              <div className="sphere-screen__card">
+                <p className="sphere-screen__eyebrow">
+                  Путь · {data.roadmap.current_number} / {data.roadmap.total}
+                </p>
+                {data.roadmap.steps.map((step, i) => (
+                  <div key={i} className={"sphere-screen__step sphere-screen__step--" + step.status}>
+                    <strong>{step.title}</strong>
+                    <span>{step.days_label}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {data.live && data.guide && (
+              <div className="sphere-screen__card">
+                <p className="sphere-screen__eyebrow">Как делать</p>
+                {data.guide.steps.map((s, i) => (
+                  <p key={i} className="sphere-screen__guide-line">
+                    {s}
+                  </p>
+                ))}
+              </div>
+            )}
+
+            {data.live && data.season_id && (
+              <button className="sphere-screen__goal-link" onClick={() => navigate(`/goal/${data.season_id}`)}>
+                К цели
+              </button>
+            )}
           </div>
         )}
       </ScreenState>

@@ -1,0 +1,108 @@
+.focus-screen {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-4);
+}
+
+.focus-screen__back {
+  align-self: flex-start;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border-radius: var(--radius-s);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.focus-screen__empty {
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: var(--space-6);
+}
+
+.focus-screen__eyebrow {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin: var(--space-5) 0 var(--space-3);
+}
+
+.focus-screen__pick,
+.focus-screen__timer,
+.focus-screen__done {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  justify-content: center;
+}
+
+.focus-screen__blocks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.focus-screen__block {
+  min-height: var(--tap-min);
+  border-radius: var(--radius-m);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.focus-screen__breath {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-2), transparent 70%);
+  animation: focus-breath 6s ease-in-out infinite;
+  margin-bottom: var(--space-4);
+}
+
+@keyframes focus-breath {
+  0%, 100% { transform: scale(0.8); opacity: 0.6; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-screen__breath {
+    animation: none;
+    transform: scale(1);
+  }
+}
+
+.focus-screen__clock {
+  font-family: var(--font-display);
+  font-size: 54px;
+  margin-bottom: var(--space-5);
+}
+
+.focus-screen__primary {
+  width: 220px;
+  min-height: var(--tap-min);
+  border: none;
+  border-radius: var(--radius-m);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.focus-screen__hint {
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+  max-width: 260px;
+  margin-top: var(--space-4);
+}
+
+.focus-screen__done p {
+  margin-bottom: var(--space-4);
+  text-align: center;
+}

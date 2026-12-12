@@ -1,0 +1,146 @@
+.settings-screen {
+  padding: var(--space-4);
+}
+
+.settings-screen__back {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-s);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  margin-bottom: var(--space-3);
+}
+
+.settings-screen h1 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  margin: 0 0 var(--space-4);
+}
+
+.settings-screen__eyebrow {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.settings-screen__seg {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+}
+
+.settings-screen__seg button {
+  flex: 1;
+  min-height: var(--tap-min);
+  border: none;
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.settings-screen__seg button.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.settings-screen__select {
+  width: 100%;
+  min-height: var(--tap-min);
+  border-radius: var(--radius-s);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0 var(--space-3);
+}
+
+.settings-screen__hint {
+  color: var(--text-muted);
+  font-size: 12px;
+  margin: var(--space-2) 0 0;
+}
+
+.settings-screen__save {
+  width: 100%;
+  min-height: var(--tap-min);
+  margin-top: var(--space-4);
+  border: none;
+  border-radius: var(--radius-m);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.settings-screen__saved {
+  color: var(--accent);
+  font-size: 13px;
+  text-align: center;
+  margin-top: var(--space-2);
+}
+
+.settings-screen__row-link {
+  display: block;
+  min-height: var(--tap-min);
+  line-height: var(--tap-min);
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings-screen__row-link--button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  font: inherit;
+}
+
+.settings-screen__danger-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.settings-screen__danger-form input[type="password"] {
+  min-height: var(--tap-min);
+  border-radius: var(--radius-s);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0 var(--space-3);
+}
+
+.settings-screen__confirm {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.settings-screen__error {
+  color: #ff6b6b;
+  font-size: 13px;
+}
+
+.settings-screen__danger {
+  min-height: var(--tap-min);
+  margin-top: var(--space-2);
+  border: 1px solid #ff6b6b;
+  border-radius: var(--radius-m);
+  background: none;
+  color: #ff6b6b;
+  font-weight: 600;
+}
+
+.settings-screen__version {
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+  margin-top: var(--space-5);
+}

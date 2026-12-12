@@ -58,9 +58,10 @@ export function MeScreen() {
 
       <div className="me-screen__card">
         <MeRow icon="users" label="Обязательные дела" />
-        <MeRow icon="users" label="Команда и вызовы" soon />
-        <MeRow icon="book" label="Методы и откуда нормы" soon />
-        <MeRow icon="shield" label="Нужна помощь" soon />
+        <MeRow icon="users" label="Команда и вызовы" to="/team" />
+        <MeRow icon="sun" label="Настройки" to="/settings" />
+        <MeRow icon="book" label="Методы и откуда нормы" to="/methods" />
+        <MeRow icon="shield" label="Нужна помощь" to="/help" />
       </div>
 
       <div className="me-screen__eyebrow">Настройки</div>
@@ -94,21 +95,25 @@ function LanguageSelect() {
   );
 }
 
-function MeRow({ icon, label, soon }: { icon: "users" | "book" | "shield"; label: string; soon?: boolean }) {
-  const { t } = useI18n();
-  return (
-    <div className="me-screen__row">
+function MeRow({ icon, label, to }: { icon: "users" | "book" | "shield" | "sun"; label: string; to?: string }) {
+  const content = (
+    <>
       <span className="me-screen__row-icon">
         <Icon name={icon} size={17} />
       </span>
       <span className="me-screen__row-label">{label}</span>
-      {soon ? (
-        <span className="me-screen__soon-tag">{t("common.soon")}</span>
-      ) : (
-        <span className="me-screen__row-next">
-          <Icon name="next" size={16} />
-        </span>
-      )}
-    </div>
+      <span className="me-screen__row-next">
+        <Icon name="next" size={16} />
+      </span>
+    </>
   );
+
+  if (to) {
+    return (
+      <Link className="me-screen__row" to={to}>
+        {content}
+      </Link>
+    );
+  }
+  return <div className="me-screen__row me-screen__row--static">{content}</div>;
 }

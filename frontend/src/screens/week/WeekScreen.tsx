@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { addCommitment, addTask, getWeek, type WeekOut } from "../../api/week";
 import { useScreenState } from "../../hooks/useScreenState";
 import { ScreenState } from "../../components/ScreenState";
@@ -18,6 +19,7 @@ const KIND_LABEL: Record<string, string> = {
 
 export function WeekScreen() {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const load = useCallback(() => getWeek(), []);
   const { status, data, reload } = useScreenState<WeekOut>(load);
   const [activeDay, setActiveDay] = useState<number | null>(null);
@@ -31,7 +33,12 @@ export function WeekScreen() {
     <ScreenState status={status} onRetry={reload}>
       {data && (
         <div className="week-screen">
-          <h1>{t("nav.week")}</h1>
+          <div className="week-screen__head">
+            <h1>{t("nav.week")}</h1>
+            <button className="week-screen__summary-link" onClick={() => navigate("/weeksum")}>
+              Серия недели
+            </button>
+          </div>
 
           <div className="week-screen__days">
             {data.days.map((d, i) => (
