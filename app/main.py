@@ -25,6 +25,7 @@ from app.database import engine, get_session
 from app.migrations_runner import run_migrations
 from app.rendering import render
 from app.routers import admin as admin_router
+from app.routers import api_v1 as api_v1_router
 from app.routers import auth as auth_router
 from app.routers import challenge as challenge_router
 from app.routers import focus as focus_router
@@ -147,6 +148,7 @@ app.include_router(workout_router.router)
 app.include_router(expenses_router.router)
 app.include_router(flashcards_router.router)
 app.include_router(admin_router.router)
+app.include_router(api_v1_router.router, prefix="/api/v1")
 
 
 @app.exception_handler(StarletteHTTPException)

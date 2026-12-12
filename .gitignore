@@ -9,6 +9,7 @@ __pycache__/
 # база данных SQLite
 app.db
 app.db.bak-*
+*_local.db
 
 # загруженные фото-доказательства
 uploads/

@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NewLife · макет в 3D (Figma-доска)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;700&family=Golos+Text:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: интерфейс графического редактора (панели слоёв/свойств, тулбар), в центре бесконечный холст с кадрами в 3D. */
+/* ===== NewLife app screens (tokens from DESIGN.md: графит #15120F, амбер #FFB648, бирюза #1FBE8C; Unbounded + Golos Text) ===== */
+.scr{--bg:#15120F;--s1:#1E1A16;--s2:#191512;--s3:#27211B;--ln:#2E2822;--ln2:#4A4036;--ink:#F3ECE3;--mu:#A99D90;--am:#FFB648;--amd:#3A2A12;--te:#1FBE8C;--ted:#123328;--red:#F0654F;
+ position:relative;width:390px;background:var(--bg);color:var(--ink);font:400 14px/1.4 'Golos Text','Segoe UI',system-ui,sans-serif;overflow:hidden;border-radius:40px;box-shadow:0 0 0 1px #3a3128;text-align:left;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.scr *{box-sizing:border-box}
+.scr button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.scr svg{display:block;flex:none}
+.scr [data-go],.scr [data-back]{cursor:pointer}
+.scr .disp{font-family:'Unbounded','Golos Text','Segoe UI',sans-serif}
+.sb{height:48px;padding:15px 30px 0 32px;display:flex;justify-content:space-between;align-items:center;font:600 14.5px 'Golos Text',sans-serif;position:relative;z-index:3}
+.sb .r{display:flex;gap:6px;align-items:center}
+.body{position:relative;padding:4px 20px 0}
+.eyb{font:600 10.5px/1.2 'Golos Text',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.eyb.am{color:var(--am)}
+.h1{font:700 22px/1.18 'Unbounded','Golos Text',sans-serif;letter-spacing:-.01em;margin:0}
+.h2{font:600 15px/1.25 'Unbounded','Golos Text',sans-serif;margin:0}
+.mu{color:var(--mu)}
+.sm{font-size:12.5px;line-height:1.4}
+.num{font-family:'Unbounded','Golos Text',sans-serif;font-weight:500}
+.row{display:flex;align-items:center;gap:10px}
+.sp{justify-content:space-between}
+.col{display:flex;flex-direction:column}
+.gap6{gap:6px}.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}.gap16{gap:16px}
+.card{background:var(--s1);border:1px solid var(--ln);border-radius:18px;padding:16px;position:relative}
+.card.flat{background:var(--s2)}
+.card.hl{border-color:#5a4220}
+.hair{height:1px;background:var(--ln);margin:12px 0}
+.btn{height:52px;border-radius:14px;display:flex!important;align-items:center;justify-content:center;gap:8px;font:600 15px 'Golos Text',sans-serif!important;text-align:center!important;width:100%;letter-spacing:.005em}
+.btn.pri{background:var(--am);color:#1c1204!important;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 18px -8px rgba(255,182,72,.55)}
+.btn.sec{border:1px solid var(--ln2);color:var(--ink)}
+.btn.ghost{color:var(--am)}
+.btn.sm{height:40px;font-size:13.5px!important;border-radius:12px}
+.btn.te{background:var(--te);color:#04271d!important}
+.chip{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--s2);font-size:13px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;color:var(--ink)}
+.chip.on{border-color:var(--am);background:var(--amd);font-weight:600}
+.chip.te{border-color:#1b6a53;background:var(--ted);color:#8ff0cf}
+.chip.sm{height:26px;padding:0 10px;font-size:11.5px}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font:600 10.5px 'Golos Text',sans-serif;letter-spacing:.04em;background:var(--amd);color:var(--am)}
+.tag.te{background:var(--ted);color:var(--te)}
+.tag.g{background:#2a2520;color:var(--mu)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c,var(--am));flex:none}
+.ico{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--c,#FFB648) 16%,#15120F);color:var(--c,var(--am));flex:none}
+.ico svg{width:19px;height:19px}
+.bk{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--ln);background:var(--s1)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 14px}
+.top .t{flex:1;min-width:0}
+.seg{display:flex;background:var(--s2);border:1px solid var(--ln);border-radius:12px;padding:3px;gap:2px}
+.seg>*{flex:1;height:36px;display:grid;place-items:center;border-radius:9px;font:600 13px 'Golos Text',sans-serif;color:var(--mu);text-align:center}
+.seg>.on{background:var(--s3);color:var(--ink);box-shadow:0 0 0 1px var(--ln2) inset}
+.pgs{display:flex;gap:4px;padding:2px 0 14px}
+.pgs i{flex:1;height:3px;border-radius:2px;background:var(--ln)}
+.pgs i.d{background:var(--am)}
+.chk{width:26px;height:26px;border-radius:8px;border:1.5px solid var(--ln2);display:grid;place-items:center;flex:none;color:transparent}
+.chk.on{background:var(--te);border-color:var(--te);color:#04271d}
+.chk.rd{border-radius:50%}
+.bar{height:6px;border-radius:3px;background:var(--ln);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:3px;background:var(--c,var(--am))}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:86px;background:#15120F;border-top:1px solid var(--ln);display:grid;grid-template-columns:repeat(5,1fr);padding:0 6px 22px;z-index:4}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:500 10.5px 'Golos Text',sans-serif;color:var(--mu);position:relative;text-align:center}
+.tabs button.on{color:var(--am);font-weight:600}
+.tabs button.on::before{content:'';position:absolute;top:-1px;left:30%;right:30%;height:2px;background:var(--am);border-radius:0 0 2px 2px}
+.tabs svg{width:22px;height:22px}
+.home{position:absolute;left:50%;bottom:8px;width:128px;height:4.5px;margin-left:-64px;border-radius:3px;background:#f3ece3;opacity:.35;z-index:5}
+.photo{position:relative;border-radius:14px;overflow:hidden;background:#1b1612}
+.photo svg{width:100%;height:100%}
+.photo .lbl{position:absolute;left:10px;top:10px}
+.mini{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--ln2);color:var(--mu)}
+.ln{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}
+.ln:last-child{border-bottom:0}
+.ln .tm{font:500 13px 'Golos Text',sans-serif;color:var(--mu)}
+.blk{border-radius:12px;padding:10px 12px;background:var(--s2);border:1px solid var(--ln);border-left:3px solid var(--c,#5b5148)}
+.blk.fix{border-left-color:#5b5148;color:var(--mu)}
+.blk.act{background:color-mix(in srgb,var(--c) 12%,#15120F);border-color:color-mix(in srgb,var(--c) 40%,#15120F);border-left-color:var(--c)}
+.opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;border-radius:14px;border:1px solid var(--ln);background:var(--s1);font:500 15px 'Golos Text',sans-serif}
+.opt .rb{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ln2);flex:none;display:grid;place-items:center}
+.opt.on{border-color:var(--am);background:var(--amd)}
+.opt.on .rb{border-color:var(--am)}
+.opt.on .rb::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--am)}
+.opt.cb .rb{border-radius:6px}
+.opt.cb.on .rb::after{border-radius:2px}
+.fade{position:absolute;left:0;right:0;bottom:86px;height:60px;background:linear-gradient(180deg,rgba(21,18,15,0),#15120F);z-index:2;pointer-events:none}
+.sl{height:44px;display:flex;align-items:center;position:relative}
+.sl::before{content:'';position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:var(--ln);border-radius:2px}
+.sl i{position:absolute;left:0;top:50%;height:4px;margin-top:-2px;background:var(--am);border-radius:2px}
+.sl b{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.stp{width:44px;height:44px;border-radius:12px;border:1px solid var(--ln2);display:grid;place-items:center;color:var(--ink);background:var(--s1)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--mu)}
+.q2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q2>div{border-radius:14px;padding:12px;border:1px solid var(--ln);background:var(--s2);min-height:96px}
+.q2>div.on{border-color:var(--am);background:var(--amd)}
+.note{border-radius:14px;padding:12px 14px;background:var(--ted);color:#9ef0d3;font-size:13px;line-height:1.45}
+.note.am{background:var(--amd);color:#ffd9a0}
+.note.g{background:var(--s2);color:var(--mu);border:1px solid var(--ln)}
+.hot{position:absolute;z-index:20;pointer-events:none;border:1.5px solid #0D99FF;background:rgba(13,153,255,.16);border-radius:8px}
+
+:root{--pn:#2c2c2c;--pn2:#383838;--pl:#444;--tx:#e8e8e8;--mt:#9b9b9b;--bl:#0D99FF;--cv:#1e1e1e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--cv);color:var(--tx);font:12px/1.4 Inter,system-ui,'Segoe UI',sans-serif;overflow:hidden;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#app{display:grid;grid-template-columns:244px 1fr 288px;grid-template-rows:44px 1fr;height:100%}
+#top{grid-column:1/4;display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--pn);border-bottom:1px solid #222;z-index:30}
+#top .lg{width:28px;height:28px;border-radius:7px;background:#15120F;border:1px solid var(--pl);display:grid;place-items:center;color:#FFB648;margin-right:4px}
+#top .fn{display:flex;gap:8px;align-items:baseline;margin-left:6px}
+#top .fn b{font-weight:600;font-size:13px}
+#top .fn span{color:var(--mt)}
+.grp{display:flex;background:#1f1f1f;border-radius:7px;padding:2px;gap:2px}
+.grp button{height:26px;padding:0 11px;border-radius:5px;color:#b5b5b5;font-weight:500}
+.grp button.on{background:#4a4a4a;color:#fff}
+.sp1{flex:1}
+.pill{height:28px;padding:0 10px;border-radius:7px;display:inline-flex;align-items:center;gap:6px;color:#cfcfcf}
+.pill:hover{background:var(--pn2)}
+.pill.on{background:#0d4a73;color:#bfe3ff}
+.pres{height:30px;padding:0 14px;border-radius:7px;background:var(--bl);color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.zm{min-width:46px;text-align:center;color:var(--mt)}
+#left,#right{background:var(--pn);overflow:auto;z-index:20}
+#left{border-right:1px solid #222}
+#right{border-left:1px solid #222}
+.ph{padding:11px 12px 8px;font-weight:600;font-size:11px;letter-spacing:.02em;display:flex;justify-content:space-between;align-items:center;color:#d6d6d6}
+.pg{padding:2px 6px 8px;border-bottom:1px solid #3a3a3a}
+.pg button{display:flex;align-items:center;gap:8px;width:100%;height:28px;padding:0 8px;border-radius:5px;text-align:left}
+.pg button.on{background:#0d4a73}
+.pg button:not(.on):hover{background:var(--pn2)}
+#srch{margin:8px 10px;height:28px;width:calc(100% - 20px);background:#1f1f1f;border:1px solid #3a3a3a;border-radius:6px;padding:0 9px;color:var(--tx);font:inherit;user-select:text}
+.tr .g{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;color:#d0d0d0;font-weight:600;cursor:pointer}
+.tr .g i{width:9px;height:9px;border-radius:2px}
+.tr .g em{margin-left:auto;font-style:normal;color:var(--mt);font-weight:400}
+.tr .it{display:flex;align-items:center;gap:7px;height:26px;padding:0 10px 0 28px;color:#c4c4c4;cursor:pointer}
+.tr .it:hover{background:var(--pn2)}
+.tr .it.on{background:#0d4a73;color:#fff}
+.tr .it svg{opacity:.7;flex:none}
+#view{position:relative;overflow:hidden;background:var(--cv);background-image:radial-gradient(#3a3a3a 1px,transparent 1.2px);background-size:24px 24px;perspective:2600px;cursor:default}
+#view.pan{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;transform-style:preserve-3d;will-change:transform}
+.fr{position:absolute;width:390px;transform-style:preserve-3d}
+.fr .ft{position:absolute;left:2px;top:-26px;display:flex;align-items:center;gap:7px;font:500 13px Inter,sans-serif;color:#b8b8b8;white-space:nowrap;cursor:pointer;transform:translateZ(0)}
+.fr .ft i{width:8px;height:8px;border-radius:2px}
+.fr.sel .ft{color:#fff}
+.fr .fsz{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);background:var(--bl);color:#fff;font:500 11px Inter;padding:2px 7px;border-radius:4px;opacity:0;white-space:nowrap}
+.fr.sel .fsz{opacity:1}
+.fr .fb{position:relative;transform-style:preserve-3d}
+.fr.sel .fb::after{content:'';position:absolute;inset:-3px;border:2px solid var(--bl);border-radius:43px;pointer-events:none}
+.fr .scr{box-shadow:0 0 0 1px #3a3128,0 40px 80px rgba(0,0,0,.55)}
+.fr .scr button{pointer-events:none}
+.proto .fr .scr [data-go]{outline:1.5px solid #0D99FF;outline-offset:-1.5px;background-image:linear-gradient(rgba(13,153,255,.14),rgba(13,153,255,.14))}
+.proto .fr .scr [data-go] *{pointer-events:none}
+.proto .fr .scr button{pointer-events:auto}
+.proto .fr .scr [data-go]{cursor:pointer}
+.sb2{position:absolute;border-radius:36px;background:rgba(255,255,255,.028);border:1px dashed #3d3d3d}
+.sb2 .st{position:absolute;left:34px;top:-34px;font:600 14px Inter;color:#a8a8a8;display:flex;gap:10px;align-items:center;white-space:nowrap;letter-spacing:.01em}
+.sb2 .st small{color:#6f6f6f;font-weight:400;font-size:12px}
+#wires{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;transform:translateZ(1px)}
+#wires path{fill:none;stroke:#0D99FF;stroke-width:1.6;vector-effect:non-scaling-stroke;opacity:.55;transition:opacity .2s,stroke-width .2s}
+#wires path.dash{stroke-dasharray:7 6;stroke:#9b9b9b;opacity:.5}
+#wires path.hi{opacity:1;stroke-width:2.6}
+#wires circle{fill:#0D99FF;stroke:#fff;stroke-width:1.5}
+.wl{position:absolute;transform:translate(-50%,-50%) translateZ(2px);background:#0d4a73;color:#d9efff;border:1px solid #0D99FF;border-radius:6px;padding:3px 8px;font:500 11.5px Inter;white-space:nowrap;pointer-events:none;opacity:.82}
+.wl.hi{background:#0D99FF;color:#fff;opacity:1}
+.wl.gy{background:#333;border-color:#555;color:#ccc}
+.exp .fr .scr{overflow:visible;transform-style:preserve-3d;background:transparent;box-shadow:none}
+.exp .fr .scr::before{content:'';position:absolute;inset:0;background:#15120F;border-radius:40px;box-shadow:0 0 0 1px #3a3128,0 60px 100px rgba(0,0,0,.6);transform:translateZ(0)}
+.exp .scr>.sb{transform:translateZ(80px)}
+.exp .scr .body{transform-style:preserve-3d}
+.exp .scr .top,.exp .scr .eyb,.exp .scr .pgs{transform:translateZ(70px)}
+.exp .scr .card,.exp .scr .blk,.exp .scr .opt,.exp .scr .note,.exp .scr .seg,.exp .scr .kv,.exp .scr .q2{transform:translateZ(46px);transform-style:preserve-3d}
+.exp .scr .card .photo,.exp .scr .card .btn,.exp .scr .card .chip{transform:translateZ(26px)}
+.exp .scr .btn,.exp .scr .chip{transform:translateZ(100px)}
+.exp .scr .tabs,.exp .scr .home{transform:translateZ(150px)}
+.exp .scr .card{box-shadow:0 26px 30px -10px rgba(0,0,0,.6)}
+.exp #wires{transform:translateZ(190px)}
+.exp .wl{transform:translate(-50%,-50%) translateZ(192px)}
+#hint{position:absolute;left:14px;bottom:12px;color:#7d7d7d;font-size:11.5px;pointer-events:none;line-height:1.6}
+#hint kbd{background:#2c2c2c;border:1px solid #444;border-radius:4px;padding:0 5px;color:#bbb;font:11px Inter}
+#tool{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:2px;background:#2c2c2c;border:1px solid #1a1a1a;border-radius:11px;padding:5px;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:25}
+#tool button{width:36px;height:34px;border-radius:7px;display:grid;place-items:center;color:#cfcfcf}
+#tool button.on{background:var(--bl);color:#fff}
+#tool button:not(.on):hover{background:#3a3a3a}
+#tool i{width:1px;background:#444;margin:4px 5px}
+#tip{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#111;border:1px solid #333;color:#ddd;border-radius:8px;padding:7px 12px;font-size:12px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:26;white-space:nowrap}
+#tip.on{opacity:1}
+.it2{padding:0 12px 14px}
+.tabs2{display:flex;border-bottom:1px solid #3a3a3a;padding:0 6px}
+.tabs2 button{height:38px;padding:0 10px;color:#9b9b9b;font-weight:600;position:relative}
+.tabs2 button.on{color:#fff}
+.tabs2 button.on::after{content:'';position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:var(--bl)}
+.sec2{padding:12px;border-bottom:1px solid #3a3a3a}
+.sec2 h4{margin:0 0 8px;font-size:11px;font-weight:600;color:#d6d6d6}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.f2 div{background:#1f1f1f;border:1px solid #3a3a3a;border-radius:5px;height:26px;padding:0 8px;display:flex;align-items:center;gap:6px;color:#d8d8d8}
+.f2 div span{color:#7d7d7d}
+.desc{color:#c4c4c4;line-height:1.55;font-size:12.5px;user-select:text}
+.fl{list-style:none;margin:0;padding:0}
+.fl li{display:flex;gap:8px;padding:5px 0;color:#c4c4c4;font-size:12px;line-height:1.45}
+.fl li::before{content:'';width:5px;height:5px;border-radius:50%;background:#FFB648;margin-top:6px;flex:none}
+.ix{display:flex;align-items:center;gap:8px;padding:8px 9px;background:#1f1f1f;border:1px solid #3a3a3a;border-radius:7px;margin-bottom:6px;cursor:pointer;line-height:1.35}
+.ix:hover{border-color:var(--bl)}
+.ix b{display:block;font-weight:600;color:#e8e8e8}
+.ix span{color:#8f8f8f;font-size:11.5px}
+.ix svg{color:var(--bl);flex:none}
+.sw{display:flex;gap:6px;flex-wrap:wrap}
+.sw i{width:22px;height:22px;border-radius:5px;border:1px solid #4a4a4a}
+.empty{padding:26px 16px;color:#8f8f8f;text-align:center;line-height:1.6}
+#pres{position:fixed;inset:0;background:#0b0a09;z-index:100;display:none;grid-template-columns:260px 1fr 260px}
+#pres.on{display:grid}
+#pres .pl{padding:28px 22px;color:#bbb;overflow:auto}
+#pres .pl h3{margin:0 0 6px;color:#fff;font:600 15px Inter}
+#pres .pl p{margin:0 0 18px;line-height:1.55;font-size:12.5px}
+#pres .ps{display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+#pres .pw{transform-origin:center center;position:relative;width:390px}
+#pres .scr{box-shadow:0 0 0 1px #3a3128,0 50px 120px rgba(0,0,0,.8)}
+#pres .scr .body::-webkit-scrollbar{display:none}
+#pres .scr [data-go],#pres .scr [data-back]{cursor:pointer}
+#pres .scr .tabs,#pres .scr .home{position:sticky}
+#pres .pr{padding:28px 22px;color:#bbb;overflow:auto}
+#pres .x{position:absolute;right:16px;top:16px;width:34px;height:34px;border-radius:8px;background:#222;color:#ccc;display:grid;place-items:center}
+@keyframes sl{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes sr{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.ds{background:#15120F;border-radius:40px;padding:44px 48px;width:1500px;color:#F3ECE3}
+.ds h2{font:700 26px Unbounded,sans-serif;margin:0 0 6px}
+.ds .gr{display:grid;gap:18px}
+.ds .lab{font:600 11px 'Golos Text',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#A99D90;margin:30px 0 12px}
+.ds .sq{border-radius:14px;padding:14px;min-height:92px;display:flex;flex-direction:column;justify-content:flex-end;font:500 12px 'Golos Text',sans-serif}
+@media (max-width:900px){#app{grid-template-columns:1fr;grid-template-rows:44px 1fr}#left,#right{display:none}#top{grid-column:1}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header id="top">
+  <div class="lg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></div>
+  <div class="fn"><b>NewLife — макет v1.0</b><span>Все экраны · 37 кадров</span></div>
+  <div class="sp1"></div>
+  <div class="grp" id="mode"><button class="on" data-m="design">Дизайн</button><button data-m="proto">Прототип</button></div>
+  <div class="grp" id="vw"><button data-v="2d">2D</button><button class="on" data-v="3d">3D</button><button data-v="exp">Слои</button></div>
+  <div class="sp1"></div>
+  <button class="pill" id="wiresBtn" title="Показать связи">Связи</button>
+  <span class="zm" id="zm">30%</span>
+  <button class="pres" id="presBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>Показ</button>
+ </header>
+ <aside id="left">
+  <div class="ph">Страницы</div>
+  <div class="pg"><button class="on" data-pg="all"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Все экраны</button><button data-pg="ds"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="4.500"/><circle cx="16" cy="9" r="4.500"/><circle cx="12" cy="16" r="4.500"/></svg>Дизайн-система</button></div>
+  <div class="ph">Слои</div>
+  <input id="srch" placeholder="Найти кадр" autocomplete="off">
+  <div class="tr" id="tree"></div>
+ </aside>
+ <main id="view">
+  <div id="world"></div>
+  <div id="tip"></div>
+  <div id="hint"><kbd>колесо</kbd> масштаб · <kbd>перетаскивание</kbd> панорама · <kbd>правая кнопка</kbd> наклон<br><kbd>F</kbd> к кадру · <kbd>P</kbd> показ · <kbd>Esc</kbd> снять выбор</div>
+  <div id="tool">
+   <button class="on" title="Перемещение"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 8-6 2-3 6z"/></svg></button>
+   <button title="Кадр"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3v18M17 3v18M3 7h18M3 17h18"/></svg></button>
+   <button title="Фигура"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></button>
+   <button title="Текст"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button>
+   <i></i>
+   <button id="fitAll" title="Весь холст"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+   <button id="tgl3d" title="Наклон" class="on"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg></button>
+  </div>
+ </main>
+ <aside id="right"></aside>
+</div>
+<div id="pres">
+ <div class="pl" id="presL"></div>
+ <div class="ps"><div class="pw" id="presW"></div><button class="x" id="presX" aria-label="Закрыть">✕</button></div>
+ <div class="pr" id="presR"></div>
+</div>
+<script>
+/* NewLife — набор экранов. Источник: PRD v1.0, ТЗ v8, DESIGN.md (из проектных чатов). window.NL = {screens, spheres, flows, groups} */
+window.NL=(function(){
+var P={
+ today:'<circle cx="12" cy="12" r="4"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100"/>',
+ week:'<rect x="3.500" y="5" width="17" height="15" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+ goals:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.200"/>',
+ habits:'<path d="M4 12a8 8 0 0 1 14-5.300L20 9M20 12a8 8 0 0 1-14 5.300L4 15"/><path d="M20 4v5h-5M4 20v-5h5"/>',
+ me:'<circle cx="12" cy="8.500" r="3.800"/><path d="M4.500 20c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/>',
+ body:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',
+ mind:'<circle cx="12" cy="11" r="7"/><path d="M9 21h6M12 4v2"/>',
+ char:'<path d="M12 3l7 4v5c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V7z"/>',
+ soc:'<path d="M4 5h16v10H9l-5 4z"/>',
+ car:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/>',
+ fin:'<circle cx="12" cy="12" r="8"/><path d="M12 7v10M9.500 9.500c0-1 1-1.500 2.500-1.500s2.500.7 2.500 1.800c0 2.600-5 1.400-5 4 0 1 1 1.700 2.500 1.700s2.500-.6 2.500-1.600"/>',
+ rel:'<path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/>',
+ know:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.500 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18"/>',
+ val:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.500 2.500M15.500 15.500 18 18M6 18l2.500-2.500M15.500 8.500 18 6"/>',
+ life:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
+ ener:'<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+ check:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ flame:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .2 1.500 1 2 2 2 0-3-1-5 1-8z"/>',
+ grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>',
+ pause:'<path d="M8 5v14M16 5v14"/>',play:'<path d="M7 4.500v15l12-7.500z"/>',
+ bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20a2 2 0 0 0 4 0"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.500 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18"/>',
+ send:'<path d="M4 12l16-8-6 16-3-7z"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ moon:'<path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+ users:'<circle cx="9" cy="9" r="3.200"/><path d="M3 19c.5-3.200 3-5 6-5s5.500 1.800 6 5M16 6.500a3 3 0 0 1 0 5.500M17.500 14.500c2 .6 3.200 2.300 3.500 4.500"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+ share:'<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>',
+ book:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>',
+ timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.500 1.500M9.500 3h5"/>',
+ swap:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+ cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/>',
+ bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+ star:'<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900 6.800 19.700l1-5.900L3.500 9.700l5.900-.8z"/>',
+ flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>',
+ doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+ shield:'<path d="M12 3l7 3v6c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z"/><path d="M9 12l2.500 2.500L15.500 10"/>'
+};
+function ic(n,s,w){s=s||20;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(w||1.8)+'" stroke-linecap="round" stroke-linejoin="round">'+P[n]+'</svg>'}
+function face(n,s){var m={1:'M8 16.500c1-2.200 7-2.200 8 0',2:'M8.500 16c1-1.200 6-1.200 7 0',3:'M8.500 15.500h7',4:'M8.500 14.500c1 1.700 6 1.700 7 0',5:'M8 13.500c1 3.500 7 3.500 8 0'};
+ return '<svg width="'+(s||30)+'" height="'+(s||30)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"><circle cx="12" cy="12" r="9.500"/><path d="M9 9.500h.01M15 9.500h.01" stroke-width="2.600"/><path d="'+m[n]+'"/></svg>'}
+
+var SPH=[
+ {id:'body',n:'Тело',ic:'body',c:'#FF7A45',a:3,l:4,live:1},
+ {id:'mind',n:'Разум',ic:'mind',c:'#6FA3FF',a:5,l:5},
+ {id:'char',n:'Характер',ic:'char',c:'#D9C94F',a:4,l:4},
+ {id:'soc',n:'Общение',ic:'soc',c:'#FF74C5',a:5,l:5},
+ {id:'car',n:'Карьера и навыки',s:'Карьера',ic:'car',c:'#8E7CFF',a:6,l:6},
+ {id:'fin',n:'Финансы',ic:'fin',c:'#3FD3A0',a:3,l:3},
+ {id:'rel',n:'Отношения',ic:'rel',c:'#FF5D73',a:6,l:6},
+ {id:'know',n:'Кругозор',ic:'know',c:'#4CC9F0',a:5,l:5},
+ {id:'val',n:'Ценности и дух',s:'Ценности',ic:'val',c:'#C58BFF',a:4,l:4},
+ {id:'life',n:'Образ жизни',s:'Образ жизни',ic:'life',c:'#8FD14F',a:5,l:5},
+ {id:'ener',n:'Энергия и стресс',s:'Энергия',ic:'ener',c:'#FFB648',a:5,l:5,live:1}
+];
+var BODY=SPH[0];
+
+/* ---- общие куски ---- */
+function sb(){return '<div class="sb"><span>9:41</span><span class="r"><svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.500" width="3" height="6.500" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3.200" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><rect x="23.500" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".5"/></svg></span></div>'}
+function tabbar(a){var T=[['today','Сегодня'],['week','Неделя'],['goals','Цели'],['habits','Привычки'],['me','Я']];
+ return '<nav class="tabs">'+T.map(function(t){return '<button class="'+(a===t[0]?'on':'')+'" data-go="'+t[0]+'" data-nav="1" data-lbl="Нижняя панель">'+ic(t[0],22,a===t[0]?2:1.7)+t[1]+'</button>'}).join('')+'</nav><div class="home"></div>'}
+function top(o){return '<div class="top">'+(o.back?'<button class="bk" data-back="1" aria-label="Назад">'+ic('back',20)+'</button>':'')+'<div class="t">'+(o.ey?'<div class="eyb'+(o.am?' am':'')+'" style="margin-bottom:6px">'+o.ey+'</div>':'')+'<h1 class="h1">'+o.t+'</h1></div>'+(o.r||'')+'</div>'}
+function scene(k,id){ /* процедурные «фото»: янтарная дуотон-обработка по DESIGN.md; на проде — Unsplash/Pexels */
+ var g='<defs><linearGradient id="g'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2410"/><stop offset=".6" stop-color="#1a1410"/><stop offset="1" stop-color="#0f0c0a"/></linearGradient><filter id="n'+id+'"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .8  0 0 0 0 .5  0 0 0 .09 0"/></filter></defs><rect width="360" height="160" fill="url(#g'+id+')"/>';
+ if(k==='gym'){g+='<circle cx="250" cy="52" r="58" fill="#FFB648" opacity=".16"/><circle cx="250" cy="52" r="26" fill="#FFB648" opacity=".22"/><path d="M0 128h360v32H0z" fill="#0c0a08"/><path d="M0 128h360" stroke="#FFB648" stroke-opacity=".35"/><g fill="#0c0a08" stroke="#FFB648" stroke-opacity=".5"><rect x="60" y="62" width="14" height="60" rx="3"/><rect x="76" y="52" width="10" height="80" rx="3"/><rect x="286" y="62" width="14" height="60" rx="3"/><rect x="274" y="52" width="10" height="80" rx="3"/></g><path d="M86 92h188" stroke="#FFB648" stroke-opacity=".6" stroke-width="4"/>'}
+ else if(k==='dawn'){g+='<circle cx="270" cy="104" r="40" fill="#FFB648" opacity=".24"/><circle cx="270" cy="104" r="18" fill="#FFD9A0" opacity=".55"/><path d="M0 118h22v-28h16v18h14v-44h20v32h12v-18h18v40h20v-30h14v24h18v-52h24v52h18v-22h16v22h20v-34h14v34h30v-14h26v14h38v24H0z" fill="#0c0a08"/>'}
+ else if(k==='run'){g+='<circle cx="180" cy="86" r="34" fill="#FFB648" opacity=".2"/><path d="M0 100h360v60H0z" fill="#0f0c0a"/><path d="M150 100L40 160M210 100l110 60M180 100v60" stroke="#FFB648" stroke-opacity=".3"/><path d="M0 100h360" stroke="#FFB648" stroke-opacity=".4"/><path d="M0 100c40-14 70-12 110 0s90 14 130-2 80-10 120 2v-0H0z" fill="#17120e"/>'}
+ else {g+='<circle cx="90" cy="60" r="44" fill="#1FBE8C" opacity=".14"/><path d="M0 120c60-30 110 10 180-10s120-20 180 8v42H0z" fill="#0c0a08"/><path d="M0 120c60-30 110 10 180-10s120-20 180 8" fill="none" stroke="#1FBE8C" stroke-opacity=".4"/>'}
+ return '<svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice">'+g+'<rect width="360" height="160" filter="url(#n'+id+')"/></svg>'}
+function photo(k,h,lbl,id){return '<div class="photo" style="height:'+h+'px">'+scene(k,id)+(lbl?'<span class="lbl tag">'+lbl+'</span>':'')+'</div>'}
+function ring(p,sz,sw,col,txt,sub){var r=(sz-sw)/2,C=2*Math.PI*r;return '<div style="position:relative;width:'+sz+'px;height:'+sz+'px"><svg width="'+sz+'" height="'+sz+'" style="transform:rotate(-90deg)"><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="#2E2822" stroke-width="'+sw+'"/><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+(C*p).toFixed(1)+' '+C.toFixed(1)+'"/></svg><div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center">'+(txt||'')+'</div></div>'}
+function frame(inner,tab,h,cls){return '<div class="scr'+(cls?' '+cls:'')+'" style="height:'+h+'px">'+sb()+inner+(tab?tabbar(tab):'<div class="home"></div>')+'</div>'}
+function wd(a,b){var d=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],h='';for(var i=0;i<7;i++){h+='<i class="'+(i<a?'d':'')+'"></i>'}return h}
+function sphLine(s){return '<span class="row gap6"><span class="dot" style="--c:'+s.c+'"></span>'+(s.s||s.n)+'</span>'}
+
+var S=[];
+function add(o){S.push(o)}
+
+/* ================= Telegram ================= */
+add({id:'tg',grp:'Вход',title:'Telegram-бот',h:844,
+ desc:'Точка входа. Бот присылает утреннее напоминание и вечерний итог; кнопка открывает Mini App сразу на «Сегодня».',
+ feat:['Утреннее напоминание (время задаётся в настройках)','Быстрые ответы «Сделал» и «Минимум» прямо в чате','Вход без пароля через Telegram Mini App','Вечерний итог дня'],
+ html:frame('<div style="height:62px;padding:0 16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--ln);background:#1a1612"><span style="color:var(--mu)">'+ic('back',22)+'</span><div style="width:38px;height:38px;border-radius:50%;background:var(--amd);display:grid;place-items:center;color:var(--am)">'+ic('bolt',20,2)+'</div><div class="col"><b style="font-size:15px">NewLife</b><span class="sm mu">бот</span></div></div>'+
+ '<div style="padding:18px 14px;display:flex;flex-direction:column;gap:10px;background:#12100d;min-height:700px"><div class="sm mu" style="text-align:center;padding:4px 0 8px">Сегодня</div>'+
+ '<div style="max-width:300px;background:#242019;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:14.500px;line-height:1.5">Доброе утро, Саидакбар.<br><br>Сегодня в плане:<br>— Стакан воды и растяжка 2 мин<br>— <b>Тренировка: фулбоди, 19:30</b><br>— 10 новых слов<br><br><span class="mu">Минимум на сегодня — 2 минуты. Этого достаточно, чтобы не потерять серию.</span><div class="sm mu" style="text-align:right;margin-top:6px">08:30</div></div>'+
+ '<div style="max-width:300px;display:flex;flex-direction:column;gap:4px"><button class="btn sm" style="background:#2c261e;color:var(--am)!important" data-go="today" data-lbl="Открыть Mini App">'+ic('arrow',16)+' Открыть NewLife</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px"><button class="btn sm" style="background:#2c261e">Сделал</button><button class="btn sm" style="background:#2c261e">Минимум</button></div></div>'+
+ '<div style="max-width:300px;align-self:flex-end;background:#3a2a12;border-radius:16px 16px 4px 16px;padding:10px 14px;margin-top:14px">Открыть расписание</div>'+
+ '<div class="sm mu" style="text-align:center;padding:16px 0 4px">21:00</div><div style="max-width:300px;background:#242019;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:14.500px;line-height:1.5">Итог дня: 3 из 4 дел.<br>Серия — 12 дней. Не пропускай дважды — завтра достаточно минимума.</div></div>',null,844)});
+
+/* ================= Знакомство (12) ================= */
+var OB=[
+ {ey:'Сферы',q:'Что хочешь изменить в первую очередь?',why:'Выбери до трёх. Остальное откроется позже — так не будет перегруза.',type:'spheres',sel:['body','car']},
+ {ey:'Тело · точка А',q:'Как часто ты сейчас двигаешься?',why:'Это твоя точка А. Из неё строится путь.',type:'radio',opts:['Почти никогда','1–2 раза в неделю','3–4 раза в неделю','5 и больше раз'],sel:1},
+ {ey:'Тело · точка Б',q:'Чего хочешь достичь?',why:'Готовые цели с проверенными планами и честной метрикой.',type:'radio',opts:['Похудеть','Набрать массу','Подтягиваться 10 раз','Пробежать 5 км','Больше энергии'],sel:1},
+ {ey:'Параметры',q:'Рост, вес и год рождения',why:'Нужны для безопасного темпа. Приложение только для 18+.',type:'sliders'},
+ {ey:'Режим',q:'Во сколько обычно встаёшь и ложишься?',why:'Сон в расписании защищён: мы его не трогаем.',type:'times'},
+ {ey:'Обязательные дела',q:'Закрась свою неделю: учёба и работа',why:'Вокруг этих блоков строится расписание.',type:'week'},
+ {ey:'Время',q:'Сколько времени в день готов тратить на себя?',why:'Лучше меньше, но каждый день.',type:'radio',opts:['15 минут','30 минут','60 минут','90 минут и больше'],sel:2},
+ {ey:'Энергия',q:'Когда у тебя больше всего сил?',why:'Тяжёлое поставим на пик энергии, лёгкое — на спад.',type:'radio',opts:['Утром','Днём','Вечером','По-разному'],sel:2},
+ {ey:'Ограничения',q:'Что из этого про тебя?',why:'План подстроится. При болях — совет сначала к врачу.',type:'multi',opts:['Нет зала','Есть турник','Боли в спине или коленях','Ограниченный бюджет','Ничего из этого'],sel:[1]},
+ {ey:'Препятствие · WOOP',q:'Что чаще всего мешало раньше?',why:'От ответа зависит, какие методы включим.',type:'multi',opts:['Устаю','Нет времени','Забываю','Телефон отвлекает','Бросаю через неделю'],sel:[2,4]},
+ {ey:'План «если — то»',q:'Если забудешь — что сделаем?',why:'Самый изученный приём для привычек (Gollwitzer).',type:'radio',opts:['Напомним в 19:00','Привяжем к якорю: «после ужина»','Предложим минимум на 2 минуты'],sel:1},
+ {ey:'Раскрытие',q:'Твоя точка А → точка Б',why:'',type:'reveal'}
+];
+function obBody(o,i){
+ var h='';
+ if(o.type==='spheres'){h='<div style="display:flex;flex-wrap:wrap;gap:8px">'+SPH.map(function(s){var on=o.sel.indexOf(s.id)>-1;return '<span class="chip'+(on?' on':'')+'" style="height:44px;padding:0 14px 0 10px"><span class="dot" style="--c:'+s.c+';width:22px;height:22px;display:grid;place-items:center;background:color-mix(in srgb,'+s.c+' 18%,#15120F);color:'+s.c+'">'+ic(s.ic,13,2)+'</span>'+(s.s||s.n)+'</span>'}).join('')+'</div><div class="sm mu" style="margin-top:14px">Выбрано: 2 из 3</div>'}
+ else if(o.type==='radio'||o.type==='multi'){h='<div class="col gap8">'+o.opts.map(function(t,k){var on=o.type==='radio'?o.sel===k:o.sel.indexOf(k)>-1;return '<div class="opt'+(on?' on':'')+(o.type==='multi'?' cb':'')+'"><span class="rb"></span>'+t+'</div>'}).join('')+'</div>'}
+ else if(o.type==='sliders'){h='<div class="col gap16">'+[['Рост','178 см',.62],['Вес','68 кг',.42],['Год рождения','2006',.7]].map(function(r){return '<div><div class="row sp"><span class="mu">'+r[0]+'</span><b class="num" style="font-size:20px">'+r[1]+'</b></div><div class="sl"><i style="width:'+r[2]*100+'%"></i><b style="left:'+r[2]*100+'%"></b></div></div>'}).join('')+'<div class="note g">Проверка 18+. Если нет — расскажем, почему не можем помочь.</div></div>'}
+ else if(o.type==='times'){h='<div class="col gap12"><div class="card"><div class="eyb">Подъём</div><div class="row sp" style="margin-top:10px"><button class="stp">'+ic('minus',18)+'</button><span class="num" style="font-size:40px">07:00</span><button class="stp">'+ic('plus',18)+'</button></div></div><div class="card"><div class="eyb">Отбой</div><div class="row sp" style="margin-top:10px"><button class="stp">'+ic('minus',18)+'</button><span class="num" style="font-size:40px">23:30</span><button class="stp">'+ic('plus',18)+'</button></div></div><div class="note">Сон: 7 ч 30 мин — в пределах нормы 7+ часов (AASM / SRS).</div></div>'}
+ else if(o.type==='week'){var days=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],hrs=[9,11,13,15,17,19],g='<div style="display:grid;grid-template-columns:28px repeat(7,1fr);gap:3px;font-size:10.5px;color:var(--mu)"><span></span>'+days.map(function(d){return '<span style="text-align:center">'+d+'</span>'}).join('');
+  hrs.forEach(function(hh){g+='<span style="line-height:34px">'+hh+'</span>';for(var d=0;d<7;d++){var study=d<5&&hh<14,work=(d===0||d===2||d===4)&&hh>=15&&hh<19;g+='<span style="height:34px;border-radius:6px;background:'+(study?'#6FA3FF':work?'#8E7CFF':'#1E1A16')+';opacity:'+(study||work?.85:1)+'"></span>'}});g+='</div>';
+  h=g+'<div class="row gap12" style="margin-top:12px"><span class="row gap6 sm"><span class="dot" style="--c:#6FA3FF"></span>Учёба</span><span class="row gap6 sm"><span class="dot" style="--c:#8E7CFF"></span>Работа</span></div><div class="eyb" style="margin:18px 0 8px">Дорога в одну сторону</div><div class="row gap8"><span class="chip">30 мин</span><span class="chip on">60 мин</span><span class="chip">90 мин</span></div>'}
+ return h}
+OB.forEach(function(o,i){
+ var last=i===11;
+ var inner;
+ if(!last){inner='<div class="body" style="padding-top:4px"><div class="row sp" style="padding-bottom:10px"><button class="bk" '+(i>0?'data-back="1"':'')+' aria-label="Назад" style="'+(i===0?'visibility:hidden':'')+'">'+ic('back',20)+'</button><span class="sm mu">Пропустить</span></div><div class="pgs">'+OB.map(function(_,k){return '<i class="'+(k<=i?'d':'')+'"></i>'}).join('')+'</div><div class="eyb am" style="margin-bottom:10px">Экран '+(i+1)+' из 12 · '+o.ey+'</div><h1 class="h1" style="margin-bottom:10px">'+o.q+'</h1><p class="sm mu" style="margin:0 0 22px">'+o.why+'</p>'+obBody(o,i)+'</div><div style="position:absolute;left:20px;right:20px;bottom:30px"><button class="btn pri" data-go="o'+(i+2)+'" data-lbl="Дальше">Дальше</button></div>'}
+ else{
+  var pts=SPH.map(function(s,k){var a=-Math.PI/2+k*2*Math.PI/11,r=24+s.l*8;return [(130+r*Math.cos(a)).toFixed(1),(118+r*Math.sin(a)).toFixed(1)]});
+  var a0=SPH.map(function(s,k){var a=-Math.PI/2+k*2*Math.PI/11,r=24+s.a*8;return [(130+r*Math.cos(a)).toFixed(1),(118+r*Math.sin(a)).toFixed(1)]});
+  inner='<div class="body"><div class="pgs">'+OB.map(function(){return '<i class="d"></i>'}).join('')+'</div><div class="eyb am" style="margin-bottom:10px">Экран 12 из 12 · раскрытие</div><h1 class="h1" style="margin-bottom:6px">Твоя точка А → точка Б</h1><p class="sm mu" style="margin:0 0 16px">Мы собрали картину. Дальше — первый сезон и расписание.</p>'+
+  '<div class="card" style="padding:12px 12px 14px" data-go="wheel" data-lbl="Колесо жизни"><div class="row sp"><span class="eyb">Колесо жизни · точка А</span><span class="tag">11 сфер</span></div><svg viewBox="0 0 260 236" width="100%" style="margin-top:4px"><g stroke="#2E2822" fill="none"><circle cx="130" cy="118" r="112"/><circle cx="130" cy="118" r="72"/><circle cx="130" cy="118" r="32"/></g><polygon points="'+a0.map(function(p){return p.join(',')}).join(' ')+'" fill="#FFB648" fill-opacity=".14" stroke="#FFB648" stroke-width="1.500"/>'+SPH.map(function(s,k){var a=-Math.PI/2+k*2*Math.PI/11;return '<circle cx="'+(130+112*Math.cos(a)).toFixed(1)+'" cy="'+(118+112*Math.sin(a)).toFixed(1)+'" r="4" fill="'+s.c+'"/>'}).join('')+'</svg></div>'+
+  '<div class="card hl" style="margin-top:10px" data-go="goal" data-lbl="Первый сезон"><div class="row sp"><span class="eyb am">Первый сезон</span><span class="tag">90 дней</span></div><div class="h2" style="margin:8px 0 10px">Набрать массу</div><div class="row sp"><div><div class="sm mu">точка А</div><b class="num" style="font-size:18px">67,8 кг</b></div><span style="color:var(--am)">'+ic('arrow',22)+'</span><div style="text-align:right"><div class="sm mu">точка Б</div><b class="num" style="font-size:18px">72,0 кг</b></div></div></div>'+
+  '<div class="card flat" style="margin-top:10px;padding:12px 16px" data-go="week" data-lbl="Расписание"><div class="row sp"><span class="row gap8">'+ic('week',18)+'<b>Расписание недели готово</b></span>'+ic('next',16)+'</div></div></div>'+
+  '<div style="position:absolute;left:20px;right:20px;bottom:30px"><button class="btn pri" data-go="today" data-lbl="Начать">Начать с первого шага</button></div>'}
+ add({id:'o'+(i+1),grp:'Знакомство',title:(i+1)+'. '+(last?'Раскрытие':o.ey),h:844,
+  desc:last?'Главный момент знакомства: колесо жизни (точка А), первый сезон и собранное расписание. Дальше — «Сегодня» с первым действием на 2 минуты.':'Один вопрос на экран, только кнопки и ползунки. Под вопросом объяснено, зачем он нужен. Результат — точка А человека.',
+  feat:last?['Колесо жизни из 11 сфер (уровни 1–10) без общей «оценки человека»','Первый сезон по метрике цели','Расписание вокруг обязательных дел и сна']:['Нет обязательных текстовых полей','«Пропустить» ставит безопасное значение','Первые 7 дней — по одному вопросу в день (остальные сферы, ценности)'],
+  html:frame(inner,null,844)})});
+
+/* ================= Сегодня ================= */
+add({id:'today',grp:'Вкладки',title:'Сегодня',h:1540,tab:'today',
+ desc:'Главный экран. Короткий чек-ин, одно главное действие дня, лента дня вокруг обязательных дел, привычки, вопрос дня.',
+ feat:['Чек-ин энергии, стресса и настроения за 3 тапа','Главное действие дня: «Сделал» или «Минимум 2 мин»','Лента дня: обязательные дела серым, цели цветом сферы','Привычки дня с сериями','Вопрос дня (первая неделя) и карточка метода по триггеру'],
+ html:frame('<div class="body">'+top({ey:'Пятница · 20 ноября',t:'Привет, Саидакбар',r:'<span class="chip te" style="padding:0 12px">'+ic('flame',16,2)+'12 дней</span>'})+
+ '<div class="card" data-go="checkin" data-lbl="Чек-ин" style="padding:14px 16px"><div class="row sp"><div><div class="eyb">Чек-ин</div><div style="margin-top:4px;font-weight:600">Как ты сегодня?</div></div><span class="row gap8"><span class="sm mu">2 из 3</span>'+ic('next',16)+'</span></div><div class="row gap8" style="margin-top:12px">'+['Энергия','Стресс','Настроение'].map(function(l,k){return '<div style="flex:1"><div class="sm mu" style="margin-bottom:6px">'+l+'</div><div class="bar"><i style="width:'+[80,40,0][k]+'%;--c:'+['#FFB648','#6FA3FF','#463C32'][k]+'"></i></div></div>'}).join('')+'</div></div>'+
+ '<div class="eyb" style="margin:22px 0 10px">Главное действие</div><div class="card" style="padding:12px 12px 16px;border-color:#6b3a22">'+photo('gym',132,'<span style="color:#FF7A45">Тело</span> · 19:30','a')+'<div style="padding:14px 6px 0"><div class="h2" style="font-size:17px">Тренировка: фулбоди</div><div class="sm mu" style="margin:6px 0 14px">45 минут · турник и гантели · день 2 из 3 на этой неделе</div><div class="row gap8"><button class="btn pri" style="flex:1.2">'+ic('check',18,2.2)+'Сделал</button><button class="btn sec" style="flex:1" data-go="recovery" data-lbl="Минимум">Минимум · 2 мин</button></div></div></div>'+
+ '<div class="row sp" style="margin:22px 0 4px"><span class="eyb">Лента дня</span><button class="sm" style="color:var(--am)" data-go="week" data-lbl="Вся неделя">Вся неделя</button></div><div>'+
+ [['07:00','Стакан воды · растяжка 2 мин','#1FBE8C','hab'],['09:00','Учёба','','fix'],['14:30','10 новых слов · английский','#8E7CFF','act'],['15:00','Работа','','fix'],['19:30','Тренировка: фулбоди','#FF7A45','act']].map(function(r){return '<div class="ln"><span class="tm">'+r[0]+'</span><div class="blk '+(r[3]==='fix'?'fix':'act')+'" style="--c:'+(r[2]||'#5b5148')+'">'+r[1]+'</div><span></span></div>'}).join('')+'</div>'+
+ '<div class="row sp" style="margin:22px 0 10px"><span class="eyb">Привычки дня</span><span class="sm mu">2 из 3</span></div><div class="card" style="padding:4px 16px">'+[['Стакан воды после пробуждения',1,'12 дн'],['10 новых слов',1,'5 дн'],['Растяжка 2 минуты',0,'9 дн']].map(function(r){return '<div class="ln" style="grid-template-columns:30px 1fr auto"><span class="chk rd'+(r[1]?' on':'')+'">'+ic('check',15,2.6)+'</span><span style="'+(r[1]?'color:var(--mu);text-decoration:line-through;text-decoration-color:#6b6155':'')+'">'+r[0]+'</span><span class="sm mu">'+r[2]+'</span></div>'}).join('')+'</div>'+
+ '<div class="eyb" style="margin:22px 0 10px">Вопрос дня · 3-й из 7</div><div class="card flat" data-go="cards" data-lbl="Вопрос дня"><div class="row sp"><span class="eyb" style="color:#4CC9F0">Кругозор</span>'+ic('next',16)+'</div><div style="margin:8px 0 12px;font-weight:600;line-height:1.35">Сколько часов сна в сутки нужно взрослому, по консенсусу AASM и SRS?</div><div class="row gap8"><span class="chip">5–6</span><span class="chip">7 и больше</span><span class="chip">9–10</span></div></div>'+
+ '<div class="note am" style="margin-top:14px" data-go="method" data-lbl="Карточка метода"><div class="eyb am" style="margin-bottom:6px">Метод дня</div>Вчера ты пропустил растяжку. Правило «не пропускай дважды»: сегодня хватит минимума.</div></div>',
+ 'today',1540)});
+
+/* ================= Неделя ================= */
+add({id:'week',grp:'Вкладки',title:'Неделя',h:844,tab:'week',
+ desc:'Расписание на 7 дней. Обязательные дела неподвижны, цели и привычки расставлены по энергии. Блоки можно перетаскивать, план проверит конфликты.',
+ feat:['Сон и обязательные дела не трогаются','Тяжёлое в пик энергии, лимит нагрузки с запасом 15%','Перетаскивание блоков пальцем','Пропуск → план перестраивается сам'],
+ html:frame('<div class="body">'+top({ey:'17–23 ноября · неделя 3 из 13',t:'Неделя',r:'<button class="bk" data-go="weeksum" data-lbl="Итоги недели" aria-label="Итоги">'+ic('flag',18)+'</button>'})+
+ '<div class="row" style="gap:6px;margin-bottom:16px">'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(function(d,k){var on=k===4;return '<div style="flex:1;text-align:center;padding:8px 0 9px;border-radius:12px;border:1px solid '+(on?'var(--am)':'var(--ln)')+';background:'+(on?'var(--amd)':'var(--s2)')+'"><div class="sm mu">'+d+'</div><div class="num" style="font-size:15px;margin:2px 0 6px">'+(17+k)+'</div><i style="display:block;margin:0 auto;width:5px;height:5px;border-radius:50%;background:'+(k<4?'#1FBE8C':k===4?'#FFB648':'#463C32')+'"></i></div>'}).join('')+'</div>'+
+ '<div class="card flat" style="padding:12px 14px;margin-bottom:14px"><div class="row sp"><span class="sm mu">Нагрузка на себя сегодня</span><b>60 из 60 мин</b></div><div class="bar" style="margin-top:8px"><i style="width:92%"></i></div><div class="sm mu" style="margin-top:6px">Запас 15% на непредвиденное оставлен.</div></div>'+
+ [['07:00','Сон до 07:00','fix','','#5b5148'],['07:10','Вода и растяжка · 3 мин','act','habit','#1FBE8C'],['09:00','Учёба · 5 ч','fix','','#6FA3FF'],['14:30','Английский · 10 слов','act','','#8E7CFF'],['15:00','Работа · 4 ч','fix','','#8E7CFF'],['19:30','Тренировка: фулбоди · 45 мин','act','drag','#FF7A45'],['23:30','Сон','fix','','#5b5148']].map(function(r){return '<div class="ln" style="padding:6px 0"><span class="tm">'+r[0]+'</span><div class="blk '+(r[2]==='fix'?'fix':'act')+'" style="--c:'+r[4]+';'+(r[3]==='drag'?'box-shadow:0 10px 24px -8px rgba(255,122,69,.45);transform:translateX(0)':'')+'">'+r[1]+(r[3]==='drag'?'<span style="float:right;color:var(--mu)">'+ic('grip',16)+'</span>':'')+'</div><span></span></div>'}).join('')+
+ '<div class="note am" style="margin-top:12px" data-go="recovery" data-lbl="Режим восстановления"><b>Два пропуска подряд.</b> Облегчить план на 3 дня?</div></div>'+
+ '<button class="btn pri" style="position:absolute;right:20px;bottom:104px;width:auto;padding:0 20px;box-shadow:0 12px 28px -8px rgba(255,182,72,.5)" data-go="quad" data-lbl="+ задача">'+ic('plus',20,2.2)+'Задача</button>','week',844)});
+
+add({id:'quad',grp:'Неделя',title:'Новая задача: квадрант',h:844,
+ desc:'Две кнопки «срочно?» и «важно для цели?» превращаются в квадрант Эйзенхауэра с готовым действием: сделать, запланировать, делегировать или убрать.',
+ feat:['Вопросы только кнопками','Квадрант с объяснением и рекомендацией','Задача встаёт в свободное окно'],
+ html:frame('<div class="body">'+top({back:1,ey:'Матрица Эйзенхауэра',t:'Новая задача'})+'<div class="card flat" style="padding:14px 16px;margin-bottom:16px"><div class="eyb">Что нужно сделать</div><div style="font:600 18px Golos Text,sans-serif;margin-top:6px">Сдать отчёт по практике</div></div>'+
+ '<div class="eyb" style="margin-bottom:8px">Срочно?</div><div class="seg" style="margin-bottom:14px"><div>Нет</div><div class="on">Да, в ближайшие дни</div></div><div class="eyb" style="margin-bottom:8px">Важно для твоих целей?</div><div class="seg" style="margin-bottom:20px"><div class="on">Да</div><div>Нет</div></div>'+
+ '<div class="q2"><div class="on"><div class="eyb am">Срочно и важно</div><div style="margin-top:8px;font-weight:600">Сделай сейчас</div><div class="sm mu" style="margin-top:4px">Ближайшее окно.</div></div><div><div class="eyb">Важно, не срочно</div><div style="margin-top:8px;font-weight:600">Запланируй</div></div><div><div class="eyb">Срочно, не важно</div><div style="margin-top:8px;font-weight:600">Делегируй</div></div><div><div class="eyb">Ни то ни другое</div><div style="margin-top:8px;font-weight:600">Убери</div></div></div>'+
+ '<div class="note" style="margin-top:16px">Окно найдено: сегодня 16:00–17:00, до дедлайна 2 дня.</div></div><div style="position:absolute;left:20px;right:20px;bottom:30px"><button class="btn pri" data-back="1" data-lbl="Добавить в план">Добавить в план</button></div>',null,844)});
+
+add({id:'weeksum',grp:'Неделя',title:'Серия недели',h:844,
+ desc:'Итоги недели: выполнение, главные метрики и один вывод. Серия считается с учётом второго шанса и минимальной версии.',
+ feat:['Серия недель без обнуления при срыве','Метрики по округлению «по существу»','Один вывод, а не отчёт на страницу'],
+ html:frame('<div class="body">'+top({back:1,ey:'10–16 ноября',t:'Неделя закрыта'})+
+ '<div class="card hl" style="text-align:center;padding:22px 16px"><div class="eyb am">Серия недель</div><div class="num" style="font-size:64px;line-height:1.1;margin:8px 0">3</div><div class="row" style="justify-content:center;gap:6px">'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(function(d,k){return '<div style="width:34px;text-align:center"><div style="height:34px;border-radius:50%;display:grid;place-items:center;'+(k===5?'border:1.5px dashed var(--ln2);color:var(--mu)':'background:var(--te);color:#04271d')+'">'+(k===5?ic('swap',15):ic('check',16,2.4))+'</div><div class="sm mu" style="margin-top:4px">'+d+'</div></div>'}).join('')+'</div><div class="sm mu" style="margin-top:12px">Суббота закрыта вторым шансом, серия цела.</div></div>'+
+ '<div class="card" style="margin-top:12px;padding:4px 16px"><div class="kv"><span>Выполнено дел</span><b>18 из 21</b></div><div class="kv"><span>Тренировки</span><b>3 из 3</b></div><div class="kv"><span>Вес, среднее за 7 дней</span><b>+0,3 кг</b></div><div class="kv"><span>Шаги в день, в среднем</span><b>7 500</b></div><div class="kv"><span>Сон, в среднем</span><b>7 ч 15 мин</b></div></div>'+
+ '<div class="note" style="margin-top:12px"><b>Вывод недели.</b> Тренировки держатся. Вечерние слова чаще пропускались, перенесём на 14:30.</div></div><div style="position:absolute;left:20px;right:20px;bottom:30px"><button class="btn pri" data-back="1" data-lbl="К плану недели">К плану на новую неделю</button></div>',null,844)});
+
+add({id:'recovery',grp:'Неделя',title:'Режим восстановления',h:844,
+ desc:'Включается после нескольких пропусков или при низкой энергии. Два дела в день, без давления, потом постепенный возврат.',
+ feat:['Вопрос «что помешало» только кнопками','Облегчённый план на 3 дня','Сон и обязательные дела не трогаются','Срыв — информация, ничего не обнуляется'],
+ html:frame('<div class="body">'+top({back:1,ey:'Режим',t:'Восстановление'})+'<p class="mu" style="margin:0 0 18px;font-size:15px;line-height:1.5">Три дня подряд план не сложился. Это бывает, и это не провал. Скажи, что помешало, и мы облегчим неделю.</p><div class="row gap8" style="flex-wrap:wrap;margin-bottom:22px"><span class="chip on">Усталость</span><span class="chip">Не было времени</span><span class="chip">Забыл</span><span class="chip">Заболел</span><span class="chip">Другие дела</span></div>'+
+ '<div class="eyb" style="margin-bottom:10px">Облегчённый план · 3 дня</div><div class="card" style="padding:4px 16px">'+[['Вода и растяжка 2 мин','#1FBE8C'],['Прогулка 15 минут','#FF7A45'],['5 слов, только повторение','#8E7CFF']].map(function(r){return '<div class="ln" style="grid-template-columns:14px 1fr"><span class="dot" style="--c:'+r[1]+'"></span><span>'+r[0]+'</span></div>'}).join('')+'</div><div class="row gap8" style="margin-top:16px"><span class="tag te">день 1 из 3</span><span class="sm mu">Потом вернём тренировки по одной.</span></div><div class="note g" style="margin-top:14px">Если стресс высокий уже неделю, это повод поговорить с близким или специалистом. Не диагноз.</div></div><div style="position:absolute;left:20px;right:20px;bottom:30px"><button class="btn pri" data-go="today" data-lbl="Начать мягко">Начать мягко</button></div>',null,844)});
+
+/* ================= Сегодня: подэкраны ================= */
+add({id:'checkin',grp:'Сегодня',title:'Чек-ин',h:844,
+ desc:'Три тапа: энергия, стресс, настроение. Ответы меняют план дня.',
+ feat:['Энергия ≤ 2 → день облегчается, сон и обязательные дела не трогаются','Стресс ≥ 4 семь дней подряд → мягкий совет и экран помощи','Не диагностика'],
+ html:frame('<div class="body">'+top({back:1,ey:'20 ноября · 08:20',t:'Как ты сегодня?'})+
+ [['Энергия',4,'bat'],['Стресс',2,'bat'],['Настроение',0,'face']].map(function(r){var row='';for(var k=1;k<=5;k++){var on=k===(r[0]==='Настроение'?4:r[1]);row+=r[2]==='face'?'<span style="width:54px;height:54px;border-radius:16px;display:grid;place-items:center;border:1.5px solid '+(on?'var(--am)':'var(--ln)')+';background:'+(on?'var(--amd)':'var(--s2)')+';color:'+(on?'var(--am)':'var(--mu)')+'">'+face(k,28)+'</span>':'<span style="flex:1;height:54px;border-radius:14px;display:grid;place-items:center;font:500 16px Unbounded,sans-serif;border:1.5px solid '+(on?'var(--am)':'var(--ln)')+';background:'+(on?'var(--amd)':'var(--s2)')+';color:'+(on?'var(--am)':'var(--mu)')+'">'+k+'</span>'}return '<div style="margin-bottom:22px"><div class="row sp" style="margin-bottom:10px"><b style="font-size:15px">'+r[0]+'</b><span class="sm mu">'+(r[0]==='Стресс'?'1 — спокойно, 5 — на пределе':r[0]==='Энергия'?'1 — нет сил, 5 — полон сил':'')+'</span></div><div class="row" style="gap:8px">'+row+'</div></div>'}).join('')+
+ '<div class="note"><b>Что изменится в плане.</b> Энергия выше 2, поэтому тренировка остаётся на 19:30. Если упадёт до 1–2, поставим минимум.</div></div><div style="position:absolute;left:20px;right:20px;bottom:30px"><button class="btn pri" data-back="1" data-lbl="Готово">Готово</button></div>',null,844)});
+
+add({id:'focus',grp:'Сегодня',title:'Таймер фокуса',h:844,
+ desc:'Полноэкранный таймер 25/5 для учёбы и карьеры. Ничего лишнего на экране.',
+ feat:['Блоки 25 минут и 5 минут отдыха','Привязка к задаче из плана','Без уведомлений во время блока'],
+ html:frame('<div class="body" style="display:flex;flex-direction:column;align-items:center;height:760px">'+'<div class="row sp" style="width:100%;padding-bottom:10px"><button class="bk" data-back="1" aria-label="Назад">'+ic('x',18)+'</button><span class="eyb">Блок 1 из 4</span><span style="width:40px"></span></div>'+
+ '<div style="margin:56px 0 14px" class="eyb am">Английский · 10 новых слов</div>'+ring(.26,280,10,'#8E7CFF','<div><div class="num" style="font-size:54px;line-height:1">18:42</div><div class="sm mu" style="margin-top:8px">до перерыва 5 мин</div></div>')+
+ '<div class="row gap12" style="margin-top:40px"><button class="mini" style="width:64px;height:64px" data-lbl="Пауза">'+ic('pause',24)+'</button><button class="btn pri" style="width:190px;height:64px" data-back="1" data-lbl="Завершить блок">Завершить</button></div><div class="sm mu" style="margin-top:28px;text-align:center;max-width:260px">Телефон экраном вниз. Одна задача: только слова.</div></div>',null,844)});
+
+add({id:'cards',grp:'Сегодня',title:'Карточки: повторение',h:844,
+ desc:'Короткий вопрос по кругозору или языку. Верно/неверно определяет, через сколько дней карточка вернётся.',
+ feat:['Интервальное повторение: 1, 3, 7, 14 дней (Лейтнер)','Считаем «запомнилось», а не «открыто»','Один вопрос — один экран'],
+ html:frame('<div class="body">'+top({back:1,ey:'Кругозор · факт дня',t:'Вопрос дня'})+'<div class="card" style="padding:20px"><div class="eyb" style="color:#4CC9F0">3 из 7 · первая неделя</div><div style="font:600 19px/1.35 Golos Text,sans-serif;margin:12px 0 22px">Сколько часов сна в сутки нужно взрослому по консенсусу AASM и SRS?</div><div class="col gap8"><div class="opt">5–6 часов</div><div class="opt" style="border-color:var(--te);background:var(--ted)"><span class="rb" style="border-color:var(--te)"></span>7 и больше часов<span style="margin-left:auto;color:var(--te)">'+ic('check',20,2.4)+'</span></div><div class="opt">9–10 часов</div></div></div>'+
+ '<div class="note" style="margin-top:14px"><b>Верно.</b> Карточка вернётся через 3 дня. Источник: AASM и SRS, 2015.</div></div><div style="position:absolute;left:20px;right:20px;bottom:30px"><button class="btn pri" data-back="1" data-lbl="Дальше">Дальше</button></div>',null,844)});
+
+add({id:'method',grp:'Сегодня',title:'Карточка метода',h:844,
+ desc:'Метод из «методотеки» срабатывает по триггеру. Здесь «не пропускай дважды»: после пропуска предлагается минимум.',
+ feat:['Каждый метод — правило с детектором','Своими словами, с пометкой «по мотивам»','Одно действие вместо лекции'],
+ html:frame('<div class="body">'+top({back:1,ey:'Метод · Привычки',t:'Не пропускай дважды'})+'<div class="card hl" style="padding:20px"><div class="ico" style="--c:#FFB648;width:44px;height:44px">'+ic('repeat'in P?'repeat':'habits',22)+'</div><p style="font-size:16px;line-height:1.55;margin:16px 0">Один пропуск — случайность. Два подряд — уже новая привычка. Поэтому сегодня достаточно минимума: <b>2 минуты растяжки</b>.</p><div class="sm mu">По мотивам идей Дж. Клира, «Атомные привычки».</div></div>'+
+ '<div class="eyb" style="margin:20px 0 10px">Почему это работает</div><p class="mu" style="margin:0;font-size:14px;line-height:1.55">Дело не в нагрузке, а в серии. Маленькое действие сохраняет образ «я человек, который двигается».</p></div><div style="position:absolute;left:20px;right:20px;bottom:30px" class="col gap10"><button class="btn pri" data-back="1" data-lbl="Сделать минимум">Сделать минимум · 2 мин</button><button class="btn sec" data-back="1" data-lbl="Напомнить в 19:00">Напомнить в 19:00</button></div>',null,844)});
+
+/* ================= Цели ================= */
+add({id:'goals',grp:'Вкладки',title:'Цели',h:1000,tab:'goals',
+ desc:'До трёх активных целей. У каждой своя метрика: точка А → сейчас → точка Б, график и честный прогноз.',
+ feat:['Метрика по цели (вес, минуты бега, % бюджета)','Прогноз при текущем темпе и по плану','Главное действие: «Записать замер»','Сезоны 30/60/90 дней и каталог целей'],
+ html:frame('<div class="body">'+top({ey:'Активные цели · 2 из 3',t:'Цели',r:'<button class="bk" aria-label="Добавить">'+ic('plus',20)+'</button>'})+
+ '<div class="card hl" style="padding:12px 12px 16px" data-go="goal" data-lbl="Открыть цель">'+photo('dawn',120,'<span style="color:#FF7A45">Тело</span> · сезон 90 дней','b')+'<div style="padding:14px 6px 0"><div class="row sp"><div class="h2" style="font-size:17px">Набрать массу</div><span class="tag">неделя 3</span></div><div class="row sp" style="margin:14px 0 8px"><div><div class="sm mu">А</div><b class="num">67,8</b></div><div style="text-align:center"><div class="sm mu">сейчас</div><b class="num" style="font-size:22px;color:var(--am)">68,6 кг</b></div><div style="text-align:right"><div class="sm mu">Б</div><b class="num">72,0</b></div></div><div class="bar"><i style="width:19%;--c:#FF7A45"></i></div><div class="sm mu" style="margin-top:10px">При текущем темпе через 60 дней: 70,5 кг. По плану: 72,0 кг.</div></div></div>'+
+ '<button class="btn pri" style="margin-top:12px" data-go="measure" data-lbl="Записать замер">'+ic('plus',18,2.2)+'Записать замер</button>'+
+ '<div class="card" style="margin-top:12px;padding:12px 12px 16px">'+photo('run',100,'<span style="color:#8E7CFF">Карьера и навыки</span> · 30 дней','c')+'<div style="padding:12px 6px 0"><div class="row sp"><div class="h2" style="font-size:16px">Английский до B1</div><span class="tag g">неделя 1</span></div><div class="row sp" style="margin:12px 0 8px"><div><div class="sm mu">А</div><b class="num">A2</b></div><div style="text-align:center"><div class="sm mu">сейчас</div><b class="num" style="color:var(--am)">A2</b></div><div style="text-align:right"><div class="sm mu">Б</div><b class="num">B1</b></div></div><div class="bar"><i style="width:6%;--c:#8E7CFF"></i></div></div></div>'+
+ '<div class="row sp" style="margin:22px 0 10px"><span class="eyb">Сезоны</span></div><div class="card flat" data-go="reveal" data-lbl="Итоги сезона" style="padding:12px 16px"><div class="row sp"><span class="row gap8">'+ic('flag',18)+'<b>«Масса, 90 дней» · итоги</b></span>'+ic('next',16)+'</div><div class="sm mu" style="margin-top:4px">Так будет выглядеть раскрытие в конце сезона.</div></div><div class="row gap8" style="margin-top:10px"><span class="chip">Каталог целей</span><span class="chip">Сезон 30 дней</span></div></div>','goals',1000)});
+
+var pts=[67.8,67.9,67.8,68.0,68.1,68.1,68.0,68.2,68.3,68.2,68.4,68.5,68.4,68.5,68.6];
+function chart(w,h){var mn=67.5,mx=72.2,xs=function(i,n){return 12+(w-24)*i/(n-1)},ys=function(v){return h-14-(h-28)*(v-mn)/(mx-mn)};
+ var d=pts.map(function(v,i){return (i?'L':'M')+xs(i,pts.length).toFixed(1)+' '+ys(v).toFixed(1)}).join('');
+ var pl='M'+xs(0,13).toFixed(1)+' '+ys(67.8).toFixed(1)+'L'+(w-12)+' '+ys(72).toFixed(1);
+ return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><g stroke="#2E2822"><path d="M12 '+ys(72)+'H'+(w-12)+'M12 '+ys(70)+'H'+(w-12)+'M12 '+ys(68)+'H'+(w-12)+'"/></g><path d="'+pl+'" stroke="#463C32" stroke-dasharray="4 5" fill="none"/><path d="'+d+'" fill="none" stroke="#FF7A45" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+xs(14,15).toFixed(1)+'" cy="'+ys(68.6).toFixed(1)+'" r="5" fill="#FFB648" stroke="#15120F" stroke-width="2"/><text x="'+(w-12)+'" y="'+(ys(72)-6)+'" fill="#A99D90" font-size="10.5" text-anchor="end" font-family="Golos Text">Б · 72,0</text></svg>'}
+add({id:'goal',grp:'Цели',title:'Цель: набрать массу',h:1200,
+ desc:'Страница цели: главная метрика (вес тела, среднее за 7 дней), обхваты, прогноз и безопасные рамки.',
+ feat:['Главная метрика — вес по 7-дневному среднему, не «очки»','Обхваты: талия, грудь, плечо, бедро; фото раз в 2 недели','Безопасный темп +0,25–0,5% веса в неделю; белок 1,4–2,0 г/кг','Пометка «не медицинская рекомендация»'],
+ html:frame('<div class="body">'+top({back:1,ey:'Тело · сезон 90 дней',t:'Набрать массу'})+photo('dawn',120,'<span style="color:#FF7A45">Неделя 3 из 13</span>','d')+
+ '<div class="row sp" style="margin:18px 0 6px"><div><div class="sm mu">точка А</div><b class="num" style="font-size:18px">67,8 кг</b></div><span style="color:var(--am)">'+ic('arrow',22)+'</span><div><div class="sm mu">сейчас</div><b class="num" style="font-size:24px;color:var(--am)">68,6 кг</b></div><span style="color:var(--mu)">'+ic('arrow',22)+'</span><div style="text-align:right"><div class="sm mu">точка Б</div><b class="num" style="font-size:18px">72,0 кг</b></div></div>'+
+ '<div class="card" style="padding:12px 4px 4px;margin-top:10px"><div class="eyb" style="padding:0 14px">Вес, среднее за 7 дней</div>'+chart(342,170)+'</div>'+
+ '<div class="note am" style="margin-top:12px"><b>Прогноз.</b> При текущем темпе через 60 дней: 70,5 кг. По плану: 72,0 кг. Темп +0,3% в неделю в безопасных рамках.</div>'+
+ '<div class="eyb" style="margin:20px 0 8px">Обхваты</div><div class="card" style="padding:4px 16px"><div class="kv"><span>Талия</span><b>78,5 см</b></div><div class="kv"><span>Грудь</span><b>94,0 см</b></div><div class="kv"><span>Плечо</span><b>31,5 см</b></div><div class="kv"><span>Бедро</span><b>54,0 см</b></div></div>'+
+ '<div class="eyb" style="margin:20px 0 8px">Рамки</div><div class="card flat" style="padding:4px 16px"><div class="kv"><span>Белок в день</span><b>96–137 г</b></div><div class="kv"><span>Силовые в неделю</span><b>2–3</b></div><div class="kv"><span>Фото-замер</span><b>раз в 2 нед.</b></div></div><div class="sm mu" style="margin:10px 0 0">Не медицинская рекомендация. При болях или хронических болезнях сначала к врачу.</div>'+
+ '<button class="btn sec" style="margin-top:14px" data-go="sphere" data-lbl="Сфера «Тело»">Сфера «Тело» · этапы и методы</button></div><div style="position:absolute;left:20px;right:20px;bottom:30px"><button class="btn pri" data-go="measure" data-lbl="Записать замер">'+ic('plus',18,2.2)+'Записать замер</button></div>',null,1200)});
+
+add({id:'measure',grp:'Цели',title:'Записать замер',h:844,
+ desc:'Замер за 10 секунд: вес и, раз в 2 недели, обхваты и фото. Приложение показывает, что изменилось в среднем.',
+ feat:['Ввод шагами 0,1 кг, без клавиатуры','Среднее за 7 дней пересчитывается сразу','Фото только владельцу'],
+ html:frame('<div class="body">'+top({back:1,ey:'Масса · 20 ноября',t:'Новый замер'})+'<div class="card" style="text-align:center;padding:22px 16px"><div class="eyb">Вес сегодня</div><div class="row" style="justify-content:center;gap:18px;margin:14px 0"><button class="stp" style="width:56px;height:56px">'+ic('minus',22)+'</button><span class="num" style="font-size:52px">68,6</span><button class="stp" style="width:56px;height:56px">'+ic('plus',22)+'</button></div><div class="sm mu">кг · утром, натощак — точнее</div></div>'+
+ '<div class="note" style="margin-top:12px"><b>Среднее за 7 дней:</b> 68,5 → 68,6 кг. Колебания в 0,5–1 кг в течение дня — норма.</div><div class="eyb" style="margin:22px 0 10px">Раз в 2 недели</div><div class="row gap8"><button class="btn sec sm" style="flex:1">Обхваты</button><button class="btn sec sm" style="flex:1">'+ic('cam',16)+'Фото</button></div></div><div style="position:absolute;left:20px;right:20px;bottom:30px"><button class="btn pri" data-back="1" data-lbl="Сохранить">Сохранить замер</button></div>',null,844)});
+
+add({id:'reveal',grp:'Цели',title:'Reveal: итоги сезона',h:844,
+ desc:'Финал сезона: было → стало, серия и карточка для сторис. Пример итогов, показывает, чем заканчивается путь.',
+ feat:['До / После по главной метрике','Серия и выполненные дела','Карточка для сторис','Предложение нового сезона'],
+ html:frame('<div class="body">'+top({back:1,ey:'Сезон завершён · 90 дней',t:'Было → стало'})+'<div class="card hl" style="padding:22px 18px"><div class="row sp" style="align-items:flex-end"><div><div class="sm mu">До</div><div class="num" style="font-size:30px">67,8</div><div class="sm mu">кг</div></div><span style="color:var(--am);padding-bottom:20px">'+ic('arrow',28,1.8)+'</span><div style="text-align:right"><div class="sm mu">После</div><div class="num" style="font-size:44px;color:var(--am)">71,7</div><div class="sm mu">кг</div></div></div><div class="hair"></div><div class="row sp"><span class="mu">Прибавка</span><b>+3,9 кг за 13 недель</b></div></div>'+
+ '<div class="card" style="margin-top:12px;padding:4px 16px"><div class="kv"><span>Плечо</span><b>+1,5 см</b></div><div class="kv"><span>Талия</span><b>+1,0 см</b></div><div class="kv"><span>Тренировок</span><b>36 из 39</b></div><div class="kv"><span>Лучшая серия</span><b>71 день</b></div></div>'+
+ '<div class="card flat" style="margin-top:12px;padding:14px 16px"><div class="row sp"><span class="row gap8">'+ic('share',18)+'<b>Карточка для сторис</b></span><span class="tag">готова</span></div></div></div><div style="position:absolute;left:20px;right:20px;bottom:30px" class="col gap10"><button class="btn pri" data-back="1" data-lbl="Поделиться">Поделиться</button><button class="btn sec" data-go="goals" data-lbl="Новый сезон">Начать новый сезон</button></div>',null,844)});
+
+/* ================= Привычки ================= */
+function habRow(n,sx,streak,minv,wk){return '<div class="card" style="padding:14px 16px;margin-bottom:10px"><div class="row sp"><div class="row gap10"><span class="ico" style="--c:'+sx+'">'+ic('check',19,2.2)+'</span><div><div style="font-weight:600">'+n+'</div><div class="sm mu">минимум: '+minv+'</div></div></div><span class="chip sm" style="color:var(--am)">'+ic('flame',13,2)+streak+'</span></div><div class="row" style="gap:5px;margin-top:12px">'+['П','В','С','Ч','П','С','В'].map(function(d,k){return '<span style="flex:1;height:26px;border-radius:7px;display:grid;place-items:center;font-size:10.5px;color:'+(wk[k]===1?'#04271d':'#6b6155')+';background:'+(wk[k]===1?'#1FBE8C':wk[k]===2?'#3A2A12':'#1E1A16')+'">'+d+'</span>'}).join('')+'</div></div>'}
+add({id:'habits',grp:'Вкладки',title:'Привычки',h:844,tab:'habits',
+ desc:'Полезные и вредные привычки любой сферы: серии без обнуления, минимум на 2 минуты, добавление из каталога.',
+ feat:['Вкладки «Полезные» и «Вредные»','Серии с учётом второго шанса и минимальной версии','Каталог привычек по сферам с якорем «после чего»','Мотивация дня'],
+ html:frame('<div class="body">'+top({ey:'Нет идеальных серий. Есть возвраты.',t:'Привычки'})+'<div class="seg" style="margin-bottom:16px"><div class="on">Полезные · 3</div><div data-go="bad" data-lbl="Вредные">Вредные · 1</div></div>'+habRow('Стакан воды после пробуждения','#3FD3A0','12 дн','1 глоток',[1,1,1,1,1,1,1])+habRow('10 новых слов','#8E7CFF','5 дн','2 слова',[1,1,0,1,1,1,2])+habRow('Растяжка 2 минуты','#FF7A45','9 дн','1 поза',[1,1,1,0,1,2,2])+'<div class="note g" style="margin-top:4px">Правило дня: не пропускай дважды. Один пропуск не ломает серию.</div></div><button class="btn pri" style="position:absolute;left:20px;right:20px;bottom:104px;width:auto" data-go="addhab" data-lbl="+ Привычка">'+ic('plus',20,2.2)+'Привычка</button>','habits',844)});
+
+add({id:'bad',grp:'Привычки',title:'Вредные привычки',h:844,
+ desc:'Считаем тренд вниз, а не «ноль сразу». Кнопка «Сорвался» ничего не обнуляет, а записывает триггер.',
+ feat:['Лог срыва в один тап + триггер кнопкой','Метрика — тренд, дни без срыва, рекорд','«Как избавиться»: триггер → замена → среда'],
+ html:frame('<div class="body">'+top({back:1,ey:'Нет идеальных серий. Есть возвраты.',t:'Привычки'})+'<div class="seg" style="margin-bottom:16px"><div>Полезные · 3</div><div class="on">Вредные · 1</div></div><div class="card" style="padding:16px"><div class="row sp"><div><div style="font-weight:600;font-size:16px">Соцсети перед сном</div><div class="sm mu" style="margin-top:2px">Не листал 4 дня · рекорд 9</div></div><span class="tag te">тренд вниз</span></div>'+
+ '<svg width="100%" viewBox="0 0 310 110" style="margin:14px 0 6px"><path d="M6 20C40 26 60 22 90 34s50 8 80 26 50 18 80 24 40 6 54 8" fill="none" stroke="#1FBE8C" stroke-width="2.500" stroke-linecap="round"/><path d="M6 20C40 26 60 22 90 34s50 8 80 26 50 18 80 24 40 6 54 8V110H6z" fill="#1FBE8C" fill-opacity=".1"/><text x="8" y="12" font-size="10.500" fill="#A99D90" font-family="Golos Text">120 мин в день</text><text x="304" y="106" font-size="10.500" fill="#A99D90" text-anchor="end" font-family="Golos Text">75 мин</text></svg>'+
+ '<div class="row gap8"><button class="btn sec sm" style="flex:1">Сорвался</button><button class="btn sm" style="flex:1;background:var(--amd);color:var(--am)!important" data-go="replace" data-lbl="Как заменить">Как заменить</button></div><div class="sm mu" style="margin-top:10px">Срыв не обнуляет рекорд: записываем триггер и идём дальше.</div></div></div>','habits',844)});
+
+add({id:'replace',grp:'Привычки',title:'Чем заменить',h:844,
+ desc:'Триггер → замена → дизайн среды: три шага из методотеки вместо запрета.',
+ feat:['Выбор триггера кнопкой','Замена из готового набора','Дизайн окружения: телефон заряжается в другой комнате'],
+ html:frame('<div class="body">'+top({back:1,ey:'Соцсети перед сном',t:'Чем заменить?'})+'<div class="eyb" style="margin-bottom:10px">Что запускает привычку</div><div class="row gap8" style="flex-wrap:wrap;margin-bottom:22px"><span class="chip on">Скука</span><span class="chip">Усталость</span><span class="chip">Привычка рук</span><span class="chip">Одиночество</span></div><div class="eyb" style="margin-bottom:10px">Замена</div><div class="col gap8"><div class="opt on"><span class="rb"></span>Книга на 10 страниц</div><div class="opt"><span class="rb"></span>Дыхание 2 минуты</div><div class="opt"><span class="rb"></span>План на завтра в блокноте</div></div><div class="note" style="margin-top:16px"><b>Среда.</b> Телефон заряжается в коридоре, книга лежит на подушке. Так замена выигрывает без силы воли.</div></div><div style="position:absolute;left:20px;right:20px;bottom:30px"><button class="btn pri" data-back="1" data-lbl="Сохранить замену">Сохранить замену</button></div>',null,844)});
+
+add({id:'addhab',grp:'Привычки',title:'Каталог привычек',h:844,
+ desc:'Привычки по сферам из базы знаний. Якорь «после чего», время и минимальная версия задаются кнопками.',
+ feat:['Каталог по сферам','Якорь «после чего» и намерение «если — то»','Минимум 2 минуты по умолчанию'],
+ html:frame('<div class="body">'+top({back:1,ey:'Каталог по сферам',t:'Новая привычка'})+'<div class="row gap8" style="margin-bottom:16px;overflow:hidden">'+SPH.slice(0,5).map(function(s,k){return '<span class="chip'+(k===0?' on':'')+'"><span class="dot" style="--c:'+s.c+'"></span>'+(s.s||s.n)+'</span>'}).join('')+'</div><div class="card hl" style="padding:16px"><div class="row sp"><div style="font-weight:600;font-size:16px">Растяжка 2 минуты</div><span class="tag">Тело</span></div><div class="eyb" style="margin:16px 0 8px">После чего</div><div class="row gap8"><span class="chip">Завтрака</span><span class="chip on">Душа</span><span class="chip">Ужина</span></div><div class="eyb" style="margin:16px 0 8px">Время</div><div class="row sp"><button class="stp">'+ic('minus',18)+'</button><span class="num" style="font-size:26px">07:20</span><button class="stp">'+ic('plus',18)+'</button></div><div class="note" style="margin-top:14px">Если 07:20 и душ — делаю 1 позу растяжки. Это и есть минимум.</div></div><div class="col gap8" style="margin-top:12px">'+['Вода после пробуждения','Прогулка 15 минут','Силовая зарядка 5 минут'].map(function(t){return '<div class="opt" style="min-height:48px;font-size:14px"><span class="ico" style="--c:#FF7A45;width:30px;height:30px">'+ic('plus',16,2.2)+'</span>'+t+'</div>'}).join('')+'</div></div><div style="position:absolute;left:20px;right:20px;bottom:30px"><button class="btn pri" data-back="1" data-lbl="Добавить">Добавить привычку</button></div>',null,844)});
+
+/* ================= Я ================= */
+add({id:'me',grp:'Вкладки',title:'Я',h:960,tab:'me',
+ desc:'Профиль, колесо жизни, режимы, обязательные дела, команда, настройки и раздел «Откуда эти нормы».',
+ feat:['Колесо жизни (11 сфер) с историей','Режимы: зона комфорта, цифровой детокс, восстановление','Обязательные дела и команда','Язык ru/uz, тема, экспорт и удаление данных'],
+ html:frame('<div class="body">'+top({ey:'Профиль',t:'Я'})+'<div class="row gap12" style="margin-bottom:18px"><div style="width:64px;height:64px;border-radius:50%;border:2px solid var(--am);display:grid;place-items:center;font:700 24px Unbounded,sans-serif;color:var(--am);background:var(--amd)">С</div><div><div class="h2" style="font-size:17px">Саидакбар</div><div class="sm mu">Тело · Карьера · Ташкент</div></div></div>'+
+ '<div class="card" style="padding:14px 14px 10px" data-go="wheel" data-lbl="Колесо жизни"><div class="row sp"><span class="eyb">Колесо жизни</span><span class="row gap6 sm" style="color:var(--am)">Открыть'+ic('next',14)+'</span></div>'+miniWheel(220)+'</div>'+
+ '<div class="eyb" style="margin:20px 0 8px">Режим</div><div class="seg" style="grid-template-columns:repeat(2,1fr)"><div class="on">Обычный</div><div data-go="recovery" data-lbl="Восстановление">Восстановление</div></div>'+
+ '<div class="card" style="margin-top:14px;padding:4px 16px">'+[['Обязательные дела','users','',''],['Команда и вызовы','users','team','Команда'],['Настройки','sun','settings','Настройки'],['Методы и откуда нормы','book','methods','Методы'],['Нужна помощь','shield','help','Помощь']].map(function(r){return '<div class="ln" style="grid-template-columns:34px 1fr auto"'+(r[2]?' data-go="'+r[2]+'" data-lbl="'+r[3]+'"':'')+'><span class="ico" style="width:32px;height:32px">'+ic(r[1],17)+'</span><span style="font-weight:500">'+r[0]+'</span><span class="mu">'+ic('next',16)+'</span></div>'}).join('')+'</div></div>','me',960)});
+
+function miniWheel(sz){var c=sz/2,pts=function(k){return SPH.map(function(s,i){var a=-Math.PI/2+i*2*Math.PI/11,r=sz*.1+(sz*.38)*s[k]/10;return (c+r*Math.cos(a)).toFixed(1)+','+(c+r*Math.sin(a)).toFixed(1)}).join(' ')};
+ return '<svg viewBox="0 0 '+sz+' '+sz+'" width="'+sz+'" height="'+sz+'" style="margin:6px auto 0"><g fill="none" stroke="#2E2822">'+[.2,.35,.5].map(function(f){return '<circle cx="'+c+'" cy="'+c+'" r="'+sz*f*.96+'"/>'}).join('')+'</g><polygon points="'+pts('a')+'" fill="none" stroke="#6b6155" stroke-dasharray="3 4"/><polygon points="'+pts('l')+'" fill="#FFB648" fill-opacity=".16" stroke="#FFB648" stroke-width="1.600"/>'+SPH.map(function(s,i){var a=-Math.PI/2+i*2*Math.PI/11,r=sz*.1+(sz*.38)*s.l/10;return '<circle cx="'+(c+r*Math.cos(a)).toFixed(1)+'" cy="'+(c+r*Math.sin(a)).toFixed(1)+'" r="3.600" fill="'+s.c+'"/>'}).join('')+'</svg>'}
+
+/* колесо с неоновыми узлами (референс владельца №1) */
+function bigWheel(){var cx=195,cy=190,R=134,svg='<svg viewBox="0 0 390 380" width="390" height="380"><defs>'+SPH.map(function(s){return '<filter id="gl-'+s.id+'" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'}).join('')+'</defs>';
+ svg+='<g fill="none" stroke="#2E2822">'+[.3,.55,.8,1].map(function(f){return '<circle cx="'+cx+'" cy="'+cy+'" r="'+R*f+'"/>'}).join('')+'</g>';
+ var P1=[],P0=[];
+ SPH.forEach(function(s,i){var a=-Math.PI/2+i*2*Math.PI/11,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a),r1=36+(R-36)*s.l/10,r0=36+(R-36)*s.a/10;P1.push((cx+r1*Math.cos(a)).toFixed(1)+','+(cy+r1*Math.sin(a)).toFixed(1));P0.push((cx+r0*Math.cos(a)).toFixed(1)+','+(cy+r0*Math.sin(a)).toFixed(1));
+  svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="'+s.c+'" stroke-opacity="'+(s.live?.55:.22)+'" stroke-width="1.500"/>'});
+ svg+='<polygon points="'+P0.join(' ')+'" fill="none" stroke="#6b6155" stroke-dasharray="3 4"/><polygon points="'+P1.join(' ')+'" fill="#FFB648" fill-opacity=".14" stroke="#FFB648" stroke-width="1.600" stroke-linejoin="round"/>';
+ SPH.forEach(function(s,i){var a=-Math.PI/2+i*2*Math.PI/11,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+  svg+='<g data-go="sphere" data-lbl="'+s.n+'" style="cursor:pointer"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="24" fill="#1E1A16" stroke="'+s.c+'" stroke-width="1.800" '+(s.live?'filter="url(#gl-'+s.id+')"':'stroke-opacity=".6"')+'/><g transform="translate('+(x-10).toFixed(1)+','+(y-10).toFixed(1)+') scale(.833)" fill="none" stroke="'+s.c+'" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" '+(s.live?'':'opacity=".7"')+'>'+P[s.ic]+'</g><circle cx="'+(x+17).toFixed(1)+'" cy="'+(y-17).toFixed(1)+'" r="9" fill="#15120F" stroke="#2E2822"/><text x="'+(x+17).toFixed(1)+'" y="'+(y-13.200).toFixed(1)+'" text-anchor="middle" font-size="10.500" font-weight="700" fill="#F3ECE3" font-family="Golos Text">'+s.l+'</text></g>'});
+ svg+='<circle cx="'+cx+'" cy="'+cy+'" r="34" fill="#15120F" stroke="#FFB648" stroke-width="2"/><text x="'+cx+'" y="'+(cy+9)+'" text-anchor="middle" font-family="Unbounded" font-weight="700" font-size="26" fill="#FFB648">С</text></svg>';return svg}
+add({id:'wheel',grp:'Я',title:'Колесо жизни',h:940,
+ desc:'Радар 11 сфер по уровням 1–10. Яркие узлы — сферы, которые уже работают полностью (в v8: «Тело» и «Энергия»). Общей «оценки человека» нет.',
+ feat:['11 сфер, уровни 1–10, подписи с понятным смыслом','Сравнение: старт, месяц назад, сейчас','Приоритеты сфер ползунками','Нажатие на узел открывает сферу'],
+ html:frame('<div class="body" style="padding:0">'+'<div style="padding:4px 20px 0">'+top({back:1,ey:'Точка А → сейчас',t:'Колесо жизни'})+'</div>'+bigWheel()+'<div style="padding:0 20px"><div class="seg" style="margin:8px 0 16px"><div>Старт</div><div>Месяц назад</div><div class="on">Сейчас</div></div><div class="row gap12 sm mu" style="margin-bottom:16px"><span class="row gap6"><i style="width:18px;border-top:2px dashed #6b6155"></i>старт</span><span class="row gap6"><i style="width:18px;border-top:2px solid #FFB648"></i>сейчас</span></div>'+
+ '<div class="eyb" style="margin-bottom:10px">Что выросло</div><div class="card" style="padding:4px 16px"><div class="kv"><span class="row gap8"><span class="dot" style="--c:#FF7A45"></span>Тело</span><b style="color:var(--te)">3 → 4</b></div><div class="kv"><span class="row gap8"><span class="dot" style="--c:#FFB648"></span>Энергия и стресс</span><b>5 → 5</b></div><div class="kv"><span class="row gap8"><span class="dot" style="--c:#8E7CFF"></span>Карьера и навыки</span><b>6 → 6</b></div></div><div class="note g" style="margin-top:12px">Остальные сферы — «скоро» (v9–v10). Привычку в них добавить можно уже сейчас.</div></div></div>',null,940)});
+
+/* сфера */
+add({id:'sphere',grp:'Я',title:'Сфера «Тело»',h:1330,
+ desc:'Страница сферы: этапы с критериями перехода, задача на сегодня, как делать, частые ошибки и честный результат на 30/60/90 дней.',
+ feat:['У каждого этапа цель и критерий перехода','Задача на сегодня, гид «Как делать», частые ошибки','«Что тебя ждёт» из протокола, не из воздуха','«Почему это работает» + источник из базы знаний','Закреплённый переключатель разделов сферы'],
+ html:frame('<div class="body">'+top({back:1,ey:'Сфера',t:'Тело',r:'<span class="tag" style="background:#3a1f12;color:#FF7A45">уровень 4 из 10</span>'})+'<div class="row gap6" style="margin-bottom:16px;overflow:hidden"><span class="chip on">Этапы</span><span class="chip">Сегодня</span><span class="chip">Как делать</span><span class="chip">Ошибки</span></div>'+
+ '<div class="eyb" style="margin-bottom:10px">Этапы</div><div class="card" style="padding:6px 16px">'+[['1','Привыкнуть к нагрузке','готово',1],['2','Базовая сила: 3 тренировки в неделю','сейчас',2],['3','Прогрессия нагрузки','',0],['4','Закрепить результат','',0]].map(function(r){return '<div class="ln" style="grid-template-columns:30px 1fr auto"><span style="width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 12px Unbounded,sans-serif;'+(r[3]===1?'background:#1FBE8C;color:#04271d':r[3]===2?'background:#FFB648;color:#1c1204':'background:#27211B;color:#A99D90')+'">'+(r[3]===1?ic('check',14,2.6):r[0])+'</span><span style="'+(r[3]===0?'color:var(--mu)':'font-weight:500')+'">'+r[1]+'</span><span class="sm mu">'+r[2]+'</span></div>'}).join('')+'</div><div class="note g" style="margin-top:8px"><b>Критерий перехода на этап 3:</b> 3 тренировки в неделю, 2 недели подряд.</div>'+
+ '<div class="eyb" style="margin:22px 0 10px">Задача на сегодня</div><div class="card hl" style="padding:14px 16px"><div style="font-weight:600;font-size:16px">Фулбоди: приседания, отжимания, тяга</div><div class="sm mu" style="margin:4px 0 12px">3 подхода по 8–12. Рабочий вес растёт, когда делаешь на 1–2 повторения больше цели.</div><button class="btn pri sm" data-go="focus" data-lbl="Начать тренировку">'+ic('play',16,2)+'Начать</button></div>'+
+ '<div class="eyb" style="margin:22px 0 10px">Как делать</div><div class="card flat" style="padding:4px 16px">'+['Разминка 5 минут: суставы и лёгкое кардио','Техника важнее веса: последние 2 повтора не на отказ','Отдых между подходами 90–120 секунд','Растяжка 2 минуты после'].map(function(t,k){return '<div class="ln" style="grid-template-columns:24px 1fr"><b class="num" style="color:var(--am);font-size:12px">'+(k+1)+'</b><span>'+t+'</span></div>'}).join('')+'</div>'+
+ '<div class="eyb" style="margin:22px 0 10px">Что тебя ждёт</div><div class="card" style="padding:4px 16px"><div class="kv"><span>30 дней</span><b>+0,8–1,5 кг</b></div><div class="kv"><span>60 дней</span><b>+1,5–3,0 кг</b></div><div class="kv"><span>90 дней</span><b>+2,2–4,5 кг</b></div></div><div class="sm mu" style="margin-top:8px">Темп 0,25–0,5% веса в неделю при соблюдении плана.</div>'+
+ '<div class="eyb" style="margin:22px 0 10px">Почему это работает</div><p class="mu" style="margin:0;line-height:1.55">Мышцы растут при прогрессии нагрузки и достаточном белке. Большой профицит калорий добавляет в основном жир (Iraki, 2019; ISSN).</p></div>',null,1330)});
+
+/* команда */
+add({id:'team',grp:'Я',title:'Команда и «Спорим?»',h:844,
+ desc:'Свои люди рядом и вызовы по ссылке. Видны только то, что человек сам открыл.',
+ feat:['Приглашение в команду по ссылке','Вызов «Спорим?» на неделю','Видны только открытые данные, финансы и фото никому'],
+ html:frame('<div class="body">'+top({back:1,ey:'Вместе легче',t:'Команда'})+'<div class="card" style="padding:4px 16px">'+[['Алина','4 из 5 дел',80,'#FF74C5'],['Жасур','5 из 5 дел',100,'#6FA3FF'],['Ты','3 из 4 дел',75,'#FFB648']].map(function(r){return '<div class="ln" style="grid-template-columns:42px 1fr auto"><span style="width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 14px Unbounded,sans-serif;background:color-mix(in srgb,'+r[3]+' 18%,#15120F);color:'+r[3]+'">'+r[0][0]+'</span><div><div style="font-weight:600">'+r[0]+'</div><div class="sm mu">'+r[1]+'</div></div><b class="num" style="font-size:13px">'+r[2]+'%</b></div>'}).join('')+'</div>'+
+ '<div class="eyb" style="margin:20px 0 10px">Вызов недели</div><div class="card hl" style="padding:16px"><div class="row sp"><b style="font-size:16px">Спорим?</b><span class="tag">3 дня осталось</span></div><div style="margin:8px 0 14px">Кто пройдёт больше шагов за неделю. Ставка: кофе.</div><div class="bar"><i style="width:62%"></i></div></div></div><div style="position:absolute;left:20px;right:20px;bottom:30px"><button class="btn pri" data-back="1" data-lbl="Пригласить">'+ic('share',18)+'Пригласить по ссылке</button></div>',null,844)});
+
+/* настройки */
+add({id:'settings',grp:'Я',title:'Настройки',h:920,
+ desc:'Язык ru/uz (100% интерфейса), тема, уведомления Telegram, режим, экспорт и удаление данных, конфиденциальность.',
+ feat:['Русский и узбекский (латиница)','Тёмная тема по умолчанию, светлая — по выбору','Время напоминаний в Telegram','Экспорт и удаление своих данных','Повторный тур «Как пользоваться»'],
+ html:frame('<div class="body">'+top({back:1,ey:'Профиль и приложение',t:'Настройки'})+'<div class="eyb" style="margin-bottom:8px">Язык</div><div class="seg" style="margin-bottom:18px"><div class="on">Русский</div><div>O‘zbekcha</div></div><div class="eyb" style="margin-bottom:8px">Тема</div><div class="seg" style="margin-bottom:18px"><div class="on">Тёмная</div><div>Светлая</div></div>'+
+ '<div class="card" style="padding:4px 16px">'+[['Мой образ жизни','редактировать анкету → план пересчитается'],['Мои сферы','Тело · Карьера и навыки'],['Мои сезоны','пауза · завершить · начать']].map(function(r){return '<div class="ln" style="grid-template-columns:1fr auto"><div><div style="font-weight:500">'+r[0]+'</div><div class="sm mu">'+r[1]+'</div></div><span class="mu">'+ic('next',16)+'</span></div>'}).join('')+'</div>'+
+ '<div class="eyb" style="margin:20px 0 8px">Telegram</div><div class="card" style="padding:4px 16px"><div class="kv"><span>Утреннее напоминание</span><b>08:30</b></div><div class="kv"><span>Вечерний итог</span><b>21:00</b></div></div>'+
+ '<div class="eyb" style="margin:20px 0 8px">Данные</div><div class="card" style="padding:4px 16px"><div class="ln" style="grid-template-columns:30px 1fr"><span class="mu">'+ic('dl',19)+'</span><span>Экспорт моих данных</span></div><div class="ln" style="grid-template-columns:30px 1fr"><span class="mu">'+ic('lock',19)+'</span><span>Конфиденциальность</span></div><div class="ln" style="grid-template-columns:30px 1fr"><span style="color:var(--red)">'+ic('trash',19)+'</span><span style="color:var(--red)">Удалить все данные</span></div></div><div class="sm mu" style="margin-top:14px;text-align:center">Версия 1.0 · приложение для 18+</div></div>',null,920)});
+
+/* методы + нормы */
+add({id:'methods',grp:'Я',title:'Методы и источники',h:980,
+ desc:'Раздел «Методы NewLife» и «Откуда эти нормы»: что за правилами внутри приложения и на чём стоят цифры.',
+ feat:['15 методов с триггерами','Ссылки на источники норм (WHO, ACSM, ISSN, NHS, AASM)','Пересказ своими словами с пометкой «по мотивам»'],
+ html:frame('<div class="body">'+top({back:1,ey:'Прозрачность',t:'Методы и нормы'})+'<div class="eyb" style="margin-bottom:10px">Методы NewLife</div><div class="card" style="padding:4px 16px">'+[['Намерение «если — то»','Gollwitzer'],['WOOP','Oettingen'],['Привычка-якорь','Fogg, Clear'],['Правило двух минут','Clear'],['Не пропускай дважды','Clear'],['Интервальное повторение','Эббингауз, Лейтнер'],['Фокус-сессии 25/5','Pomodoro'],['Матрица Эйзенхауэра','классика']].map(function(r){return '<div class="ln" style="grid-template-columns:1fr auto"><span style="font-weight:500">'+r[0]+'</span><span class="sm mu">'+r[1]+'</span></div>'}).join('')+'</div>'+
+ '<div class="eyb" style="margin:22px 0 10px">Откуда эти нормы</div><div class="card flat" style="padding:4px 16px">'+[['Физическая активность','WHO, 2020'],['Прогрессия нагрузки','ACSM, 2009'],['Белок 1,4–2,0 г/кг','ISSN, 2017'],['Темп набора массы','Iraki et al., 2019'],['Темп снижения веса','CDC'],['Бег: 9 недель','NHS Couch to 5K'],['Шаги и здоровье','Paluch, 2022'],['Сон 7+ часов','AASM и SRS']].map(function(r){return '<div class="ln" style="grid-template-columns:1fr auto"><span>'+r[0]+'</span><span class="sm mu">'+r[1]+'</span></div>'}).join('')+'</div></div>',null,980)});
+
+/* помощь */
+add({id:'help',grp:'Я',title:'Экран помощи',h:844,
+ desc:'Появляется при высоком стрессе несколько дней подряд. Не диагноз: мягкое предложение поддержки.',
+ feat:['Срабатывает при стрессе ≥ 4 семь дней подряд','Дыхание 2 минуты, написать близкому, список специалистов','Сигналы РПП скрывают цели на похудение'],
+ html:frame('<div class="body">'+top({back:1,ey:'Для тебя',t:'Похоже, неделя тяжёлая'})+'<p class="mu" style="margin:0 0 20px;font-size:15px;line-height:1.55">Стресс высокий уже семь дней. Это не диагноз и не оценка тебя. Но с этим не обязательно быть одному.</p><div class="col gap10"><div class="card" style="display:flex;gap:14px;align-items:center;padding:14px 16px"><span class="ico" style="--c:#1FBE8C;width:42px;height:42px">'+ic('sun',21)+'</span><div><b>Дыхание 2 минуты</b><div class="sm mu">прямо сейчас</div></div></div><div class="card" style="display:flex;gap:14px;align-items:center;padding:14px 16px"><span class="ico" style="--c:#FF74C5;width:42px;height:42px">'+ic('send',21)+'</span><div><b>Написать близкому</b><div class="sm mu">шаблон сообщения готов</div></div></div><div class="card" style="display:flex;gap:14px;align-items:center;padding:14px 16px"><span class="ico" style="--c:#6FA3FF;width:42px;height:42px">'+ic('shield',21)+'</span><div><b>Поговорить со специалистом</b><div class="sm mu">список проверенных контактов</div></div></div></div></div><div style="position:absolute;left:20px;right:20px;bottom:30px"><button class="btn sec" data-back="1" data-lbl="Закрыть">Закрыть</button></div>',null,844)});
+
+/* ---- раскладка и мета ---- */
+var GROUPS={'Вход':'#FFB648','Знакомство':'#8E7CFF','Вкладки':'#1FBE8C','Сегодня':'#FF7A45','Неделя':'#6FA3FF','Цели':'#D9C94F','Привычки':'#FF74C5','Я':'#4CC9F0'};
+var POS={tg:[0,0]};
+for(var i=1;i<=6;i++)POS['o'+i]=[i,0];
+POS.o7=[6,1];POS.o8=[5,1];POS.o9=[4,1];POS.o10=[3,1];POS.o11=[2,1];POS.o12=[1,1];
+POS.today=[1,2];POS.week=[2,2];POS.goals=[3,2];POS.habits=[4,2];POS.me=[5,2];
+POS.checkin=[1,3];POS.focus=[1,4];POS.cards=[1,5];POS.method=[1,6];
+POS.quad=[2,3];POS.weeksum=[2,4];POS.recovery=[2,5];
+POS.goal=[3,3];POS.measure=[3,4];POS.reveal=[3,5];
+POS.bad=[4,3];POS.replace=[4,4];POS.addhab=[4,5];
+POS.wheel=[5,3];POS.team=[5,4];POS.settings=[5,5];POS.methods=[5,6];POS.help=[5,7];
+POS.sphere=[6,3];
+var by={};S.forEach(function(s){s.pos=POS[s.id];by[s.id]=s});
+/* потоки выводим из data-go в разметке */
+var flows=[];
+S.forEach(function(s){var re=/data-go="([a-z0-9]+)"([^>]*)/g,m,seen={};while((m=re.exec(s.html))){if(!by[m[1]])continue;if(/data-nav/.test(m[2])||m[1]===s.id)continue;var l=(/data-lbl="([^"]*)"/.exec(m[2])||[])[1]||'';var k=m[1];if(seen[k])continue;seen[k]=1;flows.push({from:s.id,to:m[1],label:l})}});
+S.forEach(function(s){s.out=flows.filter(function(f){return f.from===s.id});s.inn=flows.filter(function(f){return f.to===s.id})});
+return {screens:S,by:by,flows:flows,spheres:SPH,groups:GROUPS,icons:P,ic:ic};
+})();
+
+</script>
+<script>
+(function(){
+'use strict';
+var SC=NL.screens,BY=NL.by;BY.ds={id:'ds',title:'Дизайн-система',grp:'Вход',h:1500,desc:'Токены, цвета 11 сфер, типографика, компоненты и правила, на которых собраны все экраны. Источник: DESIGN.md и дизайн-скиллы.',feat:['Графит #15120F, амбер #FFB648, бирюза #1FBE8C','Unbounded для заголовков и чисел, Golos Text для текста','Один набор линейных SVG-иконок','Касание от 44 px, контраст от 4,5:1'],out:[],inn:[]};var W=390,PX=530,GY=250,OFFX=1900;
+var $=function(s,r){return (r||document).querySelector(s)};
+var view=$('#view'),world=$('#world');
+/* ---- раскладка ---- */
+var rowH={};SC.forEach(function(s){rowH[s.pos[1]]=Math.max(rowH[s.pos[1]]||0,s.h)});
+var rowY={},acc=300;for(var r=0;r<=7;r++){rowY[r]=acc;acc+=(rowH[r]||0)+GY}
+var WW=OFFX+7*PX+120,WH=acc+120,pos={};
+SC.forEach(function(s){pos[s.id]={x:OFFX+s.pos[0]*PX,y:rowY[s.pos[1]],col:s.pos[0],row:s.pos[1],h:s.h}});
+world.style.width=WW+'px';world.style.height=WH+'px';
+var html='';
+/* секции */
+var secs=[];
+function bbox(ids,pad,title,sub){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;ids.forEach(function(id){var p=pos[id];x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x+W);y1=Math.max(y1,p.y+p.h)});secs.push({x:x0-pad,y:y0-pad-20,w:x1-x0+pad*2,h:y1-y0+pad*2+20,t:title,s:sub})}
+bbox(['tg','o1','o2','o3','o4','o5','o6','o7','o8','o9','o10','o11','o12'],56,'Вход и знакомство','Telegram → 12 экранов только кнопками → точка А → Б');
+bbox(['today','week','goals','habits','me'],56,'Нижняя панель · 5 вкладок','Сегодня · Неделя · Цели · Привычки · Я');
+bbox(['checkin','focus','cards','method'],56,'Сегодня','сценарии');
+bbox(['quad','weeksum','recovery'],56,'Неделя','сценарии');
+bbox(['goal','measure','reveal'],56,'Цели','сценарии');
+bbox(['bad','replace','addhab'],56,'Привычки','сценарии');
+bbox(['wheel','team','settings','methods','help'],56,'Я','сценарии');
+bbox(['sphere'],56,'Сфера','из колеса жизни');
+secs.forEach(function(s){html+='<div class="sb2" style="left:'+s.x+'px;top:'+s.y+'px;width:'+s.w+'px;height:'+s.h+'px"><div class="st">'+s.t+'<small>'+s.s+'</small></div></div>'});
+/* кадры */
+SC.forEach(function(s){var p=pos[s.id],c=NL.groups[s.grp];html+='<div class="fr" id="f-'+s.id+'" data-id="'+s.id+'" style="left:'+p.x+'px;top:'+p.y+'px"><div class="ft"><i style="background:'+c+'"></i>'+(s.id.match(/^o\d/)?'':'')+s.title+'</div><div class="fb">'+s.html+'</div><div class="fsz">390 × '+s.h+'</div></div>'});
+/* страница «Дизайн-система» */
+var SPH=NL.spheres;
+function btnRow(){return '<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center"><button class="btn pri" style="width:240px">Основная кнопка</button><button class="btn sec" style="width:240px">Вторичная</button><button class="btn ghost" style="width:160px">Текстовая</button><button class="btn pri sm" style="width:170px">Малая</button></div>'}
+var ds='<div class="fr" id="f-ds" data-id="ds" style="left:0;top:300px;width:1500px"><div class="ft"><i style="background:#FFB648"></i>Дизайн-система · NewLife</div><div class="fb"><div class="scr ds" style="width:1500px;height:auto"><h2>Дизайн-система NewLife</h2><div class="mu" style="font-size:14px;max-width:760px;line-height:1.55">Графит, амбер и бирюза. Один главный CTA на экран, один набор линейных SVG-иконок, касание от 44 px, контраст от 4,5:1. Тёмная тема по умолчанию. Токены — по DESIGN.md.</div>'+
+'<div class="lab">Цвета · семантика</div><div class="gr" style="grid-template-columns:repeat(8,1fr)">'+[['bg · фон','#15120F','#F3ECE3'],['surface','#1E1A16','#F3ECE3'],['sunk','#191512','#F3ECE3'],['line','#2E2822','#F3ECE3'],['ink · текст','#F3ECE3','#15120F'],['muted','#A99D90','#15120F'],['accent · амбер','#FFB648','#1c1204'],['teal · бирюза','#1FBE8C','#04271d']].map(function(c){return '<div class="sq" style="background:'+c[1]+';color:'+c[2]+';border:1px solid #3a3128"><b>'+c[0]+'</b>'+c[1]+'</div>'}).join('')+'</div>'+
+'<div class="lab">Цвета сфер · 11 + свечение</div><div class="gr" style="grid-template-columns:repeat(11,1fr)">'+SPH.map(function(s){return '<div class="sq" style="background:#1E1A16;border:1px solid '+s.c+';box-shadow:0 0 22px -4px '+s.c+';min-height:110px;justify-content:space-between"><span class="ico" style="--c:'+s.c+'">'+NL.ic(s.ic,19)+'</span><span><b style="color:'+s.c+'">'+(s.s||s.n)+'</b><br><span class="mu">'+s.c+'</span></span></div>'}).join('')+'</div>'+
+'<div class="lab">Типографика · Unbounded и Golos Text</div><div class="gr" style="grid-template-columns:1fr 1fr 1fr"><div><div class="eyb">Заголовок 22 / 700</div><div class="h1" style="margin-top:8px">Привет, Саидакбар</div><div class="eyb" style="margin-top:20px">Заголовок 2 · 15 / 600</div><div class="h2" style="margin-top:8px">Тренировка: фулбоди</div><div class="eyb" style="margin-top:20px">Числа · Unbounded 500</div><div class="num" style="font-size:44px;margin-top:6px;color:#FFB648">68,6 кг</div></div><div><div class="eyb">Основной · Golos Text 14–15 / 400</div><p style="font-size:15px;line-height:1.55;margin:8px 0">45 минут · турник и гантели · день 2 из 3 на этой неделе. Цифры табличные, чтобы не прыгали.</p><div class="eyb" style="margin-top:20px">Малый · 12,5</div><div class="sm mu" style="margin-top:8px">Не медицинская рекомендация. При болях сначала к врачу.</div><div class="eyb" style="margin-top:20px">Служебный · 10,5 caps</div><div class="eyb am" style="margin-top:8px">Экран 12 из 12 · раскрытие</div></div><div><div class="eyb">Шкала отступов · 4 / 8 / 12 / 16 / 20 / 24</div><div style="display:flex;gap:10px;align-items:flex-end;margin:12px 0 20px">'+[4,8,12,16,20,24].map(function(v){return '<div style="width:'+(v+14)+'px;height:'+(v+14)+'px;background:#3A2A12;border:1px solid #FFB648;border-radius:3px"></div>'}).join('')+'</div><div class="eyb">Радиусы · 12 / 14 / 18 / 999</div><div style="display:flex;gap:10px;margin-top:12px">'+[12,14,18,999].map(function(v){return '<div style="width:64px;height:48px;border:1.5px solid #4A4036;border-radius:'+v+'px"></div>'}).join('')+'</div></div></div>'+
+'<div class="lab">Компоненты</div>'+btnRow()+'<div style="display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;align-items:center"><span class="chip">Обычный</span><span class="chip on">Выбран</span><span class="chip te">Серия 12 дн</span><span class="tag">неделя 3</span><span class="tag te">тренд вниз</span><span class="tag g">скоро</span><span class="chk rd on">'+NL.ic('check',15,2.6)+'</span><span class="chk"></span><button class="stp">'+NL.ic('plus',18)+'</button><div class="seg" style="width:300px"><div class="on">Полезные</div><div>Вредные</div></div></div>'+
+'<div class="gr" style="grid-template-columns:1fr 1fr 1fr;margin-top:22px"><div class="card"><div class="eyb">Карточка</div><div class="h2" style="margin-top:8px">Набрать массу</div><div class="bar" style="margin-top:12px"><i style="width:19%;--c:#FF7A45"></i></div></div><div class="card hl"><div class="eyb am">Выделенная карточка</div><div class="sm mu" style="margin-top:8px">Янтарная рамка только у главного действия.</div></div><div class="note">Подсказка: бирюзовая заметка объясняет правило.</div></div>'+
+'<div class="lab">Правила (из ui-ux-pro-max и design-system)</div><div class="gr" style="grid-template-columns:repeat(4,1fr);font-size:13.5px;line-height:1.5">'+['Один главный CTA на экран; вторичные тише','Касание не меньше 44 px, зазор 8 px','Иконки только SVG, один набор, одна толщина 1,8','Цвет не единственный носитель смысла: рядом иконка или текст','Анимации 150–300 мс, уважаем reduced-motion','Токены вместо «сырых» hex в компонентах','Тёмная и светлая темы проектируются вместе','Числа показываем по правилам округления «по существу»'].map(function(t){return '<div class="card flat" style="padding:14px">'+t+'</div>'}).join('')+'</div></div></div></div>';
+html+=ds;
+world.innerHTML=html+'<svg id="wires" width="'+WW+'" height="'+WH+'"></svg><div id="wl"></div>';
+pos.ds={x:0,y:300,col:-9,row:0,h:1500};
+/* ---- связи ---- */
+var wires=$('#wires'),wl=$('#wl');
+function frEl(id){return document.getElementById('f-'+id)}
+var lastRects=[];
+function drawWires(){
+ var prev=world.style.transform;world.style.transform='none';var wr=world.getBoundingClientRect();
+ var d='<defs><marker id="ar" viewBox="0 0 10 10" refX="8.500" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0D99FF"/></marker><marker id="arg" viewBox="0 0 10 10" refX="8.500" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9b9b9b"/></marker></defs>',L='',inc={},out={};
+ lastRects=[];
+ NL.flows.forEach(function(f,i){
+  var s=pos[f.from],t=pos[f.to],fe=frEl(f.from).querySelector('.scr');
+  var els=[].slice.call(fe.querySelectorAll('[data-go="'+f.to+'"]')).filter(function(e){return !e.hasAttribute('data-nav')});if(!els.length)return;
+  var er=els[0].getBoundingClientRect(),ex=er.left-wr.left,ey=er.top-wr.top,ew=er.width,eh=er.height;
+  var k=t.col-s.col,slot=(inc[f.to]=(inc[f.to]||0)),oslot=(out[f.from]=(out[f.from]||0));inc[f.to]++;out[f.from]++;
+  var sx,sy=ey+eh/2,tx,ty=t.y+96+slot*38,p;
+  if(k>0){sx=ex+ew;tx=t.x;var m=(tx-sx)/2;p='M'+sx+' '+sy+'C'+(sx+Math.max(m,90))+' '+sy+' '+(tx-Math.max(m,90))+' '+ty+' '+tx+' '+ty}
+  else if(k<0){sx=ex;tx=t.x+W;var m2=(sx-tx)/2;p='M'+sx+' '+sy+'C'+(sx-Math.max(m2,90))+' '+sy+' '+(tx+Math.max(m2,90))+' '+ty+' '+tx+' '+ty}
+  else{sx=ex+ew;tx=t.x+W;var lo=36+oslot*18;p='M'+sx+' '+sy+'C'+(s.x+W+lo+30)+' '+sy+' '+(tx+lo+30)+' '+ty+' '+tx+' '+ty}
+  /* середина кривой */
+  var nums=p.replace(/[MC]/g,' ').trim().split(/\s+/).map(Number),mx=(nums[0]+3*nums[2]+3*nums[4]+nums[6])/8,my=(nums[1]+3*nums[3]+3*nums[5]+nums[7])/8;
+  if(k===0){mx=Math.max(nums[2],nums[4])-6}
+  d+='<path data-f="'+f.from+'" data-t="'+f.to+'" d="'+p+'" marker-end="url(#ar)"/><circle data-f="'+f.from+'" cx="'+sx+'" cy="'+sy+'" r="5.500"/>';
+  if(f.label)L+='<div class="wl" data-f="'+f.from+'" data-t="'+f.to+'" style="left:'+mx+'px;top:'+my+'px">'+f.label+'</div>';
+ });
+ /* нижняя панель */
+ var tabs=['today','week','goals','habits','me'];
+ for(var q=0;q<4;q++){var a=pos[tabs[q]],b=pos[tabs[q+1]],y=a.y+a.h-43;d+='<path class="dash" data-f="'+tabs[q]+'" data-t="'+tabs[q+1]+'" d="M'+(a.x+W-18)+' '+y+'L'+(b.x+18)+' '+y+'" marker-end="url(#arg)"/>'}
+ L+='<div class="wl gy" style="left:'+(pos.today.x+W+PX*0+(PX-W)/2)+'px;top:'+(pos.today.y+pos.today.h-43)+'px">нижняя панель</div>';
+ wires.innerHTML=d;$('#wl').innerHTML=L;world.style.transform=prev;
+}
+drawWires();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){drawWires();});
+setTimeout(drawWires,1200);
+/* ---- камера ---- */
+var cam={x:0,y:0,z:.25,rx:0,rz:0},tgt=null,vw=0,vh=0,wiresOn=true;
+function size(){var r=view.getBoundingClientRect();vw=r.width;vh=r.height}
+function apply(){world.style.transform='translate('+vw/2+'px,'+vh/2+'px) scale('+cam.z+') rotateX('+cam.rx+'deg) rotateZ('+cam.rz+'deg) translate('+(-cam.x)+'px,'+(-cam.y)+'px)';$('#zm').textContent=Math.round(cam.z*100)+'%'}
+function fly(t,ms){tgt={from:{x:cam.x,y:cam.y,z:cam.z,rx:cam.rx,rz:cam.rz},to:t,t0:performance.now(),ms:ms||800}}
+function tick(now){if(tgt){var k=Math.min(1,(now-tgt.t0)/tgt.ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;['x','y','rx','rz'].forEach(function(p){cam[p]=tgt.from[p]+(tgt.to[p]-tgt.from[p])*e});cam.z=Math.exp(Math.log(tgt.from.z)+(Math.log(tgt.to.z)-Math.log(tgt.from.z))*e);if(k>=1)tgt=null;apply()}requestAnimationFrame(tick)}
+var VIEW3={rx:40,rz:-12},mode3='3d';
+function viewAngles(){return mode3==='2d'?{rx:0,rz:0}:VIEW3}
+function fitRect(x,y,w,h,flat){var a=flat?{rx:0,rz:0}:viewAngles(),pad=flat?90:60,z=Math.min((vw-pad)/w,(vh-pad)/(h*(flat?1:.85)));return {x:x+w/2,y:y+h/2,z:Math.min(z,1.4),rx:a.rx,rz:a.rz}}
+function focusFrame(id,ms){var p=pos[id],ex=document.body.classList.contains('exp'),t=fitRect(p.x,p.y,id==='ds'?1500:W,p.h,true);if(ex){t.rx=50;t.rz=-30;t.z*=.8}fly(t,ms||850)}
+function overview(){var x0=OFFX,y0=rowY[2]-40,w=6*PX+W,h=rowY[7]+844-rowY[2]+80;fly(fitRect(x0,y0,w,h,false),1000)}
+function hub(){fly(fitRect(OFFX+PX*.5,rowY[2]-80,5*PX,rowH[2]+160,false),1000)}
+/* ---- выбор ---- */
+var sel=null,mode='design',hist=[];
+function select(id,fl,silentHist){
+ if(sel&&frEl(sel))frEl(sel).classList.remove('sel');sel=id;
+ if(id&&frEl(id))frEl(id).classList.add('sel');
+ [].forEach.call(document.querySelectorAll('#tree .it'),function(e){e.classList.toggle('on',e.dataset.id===id)});
+ var on=document.querySelector('#tree .it.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest'});
+ [].forEach.call(wires.querySelectorAll('path,circle'),function(e){e.classList.toggle('hi',!!id&&(e.dataset.f===id||e.dataset.t===id)&&!e.classList.contains('dash'))});
+ [].forEach.call(document.querySelectorAll('.wl'),function(e){e.classList.toggle('hi',!!id&&(e.dataset.f===id||e.dataset.t===id))});
+ inspector();if(fl&&id)focusFrame(id)}
+/* ---- панели ---- */
+var tree=$('#tree'),th='',gorder=['Вход','Знакомство','Вкладки','Сегодня','Неделя','Цели','Привычки','Я'];
+var fico='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v18M17 3v18M3 7h18M3 17h18"/></svg>';
+gorder.forEach(function(g){var it=SC.filter(function(s){return s.grp===g});th+='<div class="gwrap" data-g="'+g+'"><div class="g"><i style="background:'+NL.groups[g]+'"></i>'+g+'<em>'+it.length+'</em></div>'+it.map(function(s){return '<div class="it" data-id="'+s.id+'" data-t="'+s.title.toLowerCase()+'">'+fico+'<span>'+s.title+'</span></div>'}).join('')+'</div>'});
+tree.innerHTML=th;
+tree.addEventListener('click',function(e){var it=e.target.closest('.it');if(it){select(it.dataset.id,true);return}var g=e.target.closest('.g');if(g){var first=g.parentNode.querySelector('.it');if(first)select(first.dataset.id,true)}});
+$('#srch').addEventListener('input',function(){var q=this.value.trim().toLowerCase();[].forEach.call(tree.querySelectorAll('.it'),function(e){e.style.display=!q||e.dataset.t.indexOf(q)>-1?'':'none'})});
+var tabI='design';
+function inspector(){
+ var R=$('#right'),s=sel&&BY[sel];
+ var head='<div class="tabs2"><button data-t="design" class="'+(tabI==='design'?'on':'')+'">Дизайн</button><button data-t="proto" class="'+(tabI==='proto'?'on':'')+'">Прототип</button></div>';
+ if(!s){R.innerHTML=head+'<div class="empty">Выберите кадр на холсте или в слоях.<br>Здесь появятся описание, функции и переходы.<br><br><b style="color:#ddd">Что куда ведёт</b><br>В режиме «Прототип» все кликабельные элементы подсвечены, а стрелки показывают переходы между экранами.</div>';bind();return}
+ var c=NL.groups[s.grp],body='';
+ if(tabI==='design'){
+  body='<div class="sec2"><div style="font:600 14px Inter;color:#fff;margin-bottom:3px">'+s.title+'</div><div style="color:#9b9b9b"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+c+';margin-right:6px"></span>'+s.grp+'</div></div>'+
+  '<div class="sec2"><h4>Кадр</h4><div class="f2"><div><span>W</span>390</div><div><span>H</span>'+s.h+'</div><div><span>X</span>'+Math.round(pos[s.id].x-OFFX)+'</div><div><span>Y</span>'+Math.round(pos[s.id].y)+'</div></div></div>'+
+  '<div class="sec2"><h4>Что делает экран</h4><div class="desc">'+s.desc+'</div></div>'+
+  '<div class="sec2"><h4>Функции</h4><ul class="fl">'+s.feat.map(function(f){return '<li>'+f+'</li>'}).join('')+'</ul></div>'+
+  '<div class="sec2"><h4>Стили</h4><div class="sw">'+['#15120F','#1E1A16','#2E2822','#F3ECE3','#FFB648','#1FBE8C'].map(function(h){return '<i style="background:'+h+'" title="'+h+'"></i>'}).join('')+'</div><div style="margin-top:8px;color:#8f8f8f">Unbounded · Golos Text</div></div>'}
+ else{
+  var arrow='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  body='<div class="sec2"><h4>Куда ведёт · '+s.out.length+'</h4>'+(s.out.length?s.out.map(function(f){return '<div class="ix" data-go="'+f.to+'">'+arrow+'<div><b>'+(BY[f.to].title)+'</b><span>по нажатию: '+(f.label||'элемент')+'</span></div></div>'}).join(''):'<div style="color:#8f8f8f">Конечный экран: возврат кнопкой «Назад».</div>')+'</div>'+
+  '<div class="sec2"><h4>Откуда приходят · '+s.inn.length+'</h4>'+(s.inn.length?s.inn.map(function(f){return '<div class="ix" data-go="'+f.from+'">'+arrow+'<div><b>'+BY[f.from].title+'</b><span>'+(f.label||'элемент')+'</span></div></div>'}).join(''):'<div style="color:#8f8f8f">'+(s.id==='tg'?'Точка входа в приложение.':'Через нижнюю панель.')+'</div>')+'</div>'+
+  '<div class="sec2"><h4>Анимация</h4><div class="f2"><div><span>Тип</span>Смещение</div><div><span>Время</span>250 мс</div></div></div>'}
+ R.innerHTML=head+body;bind()}
+function bind(){var R=$('#right');[].forEach.call(R.querySelectorAll('.tabs2 button'),function(b){b.onclick=function(){tabI=b.dataset.t;inspector()}});[].forEach.call(R.querySelectorAll('.ix'),function(b){b.onclick=function(){select(b.dataset.go,true)}})}
+/* ---- режимы ---- */
+function setMode(m){mode=m;document.body.classList.toggle('proto',m==='proto');[].forEach.call(document.querySelectorAll('#mode button'),function(b){b.classList.toggle('on',b.dataset.m===m)});if(m==='proto'){tabI='proto';inspector();tip('Режим «Прототип»: синие зоны кликабельны, клик по элементу перелетает к следующему экрану')}else{tabI='design';inspector()}}
+$('#mode').onclick=function(e){var b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+function setView(v){mode3=v==='2d'?'2d':'3d';document.body.classList.toggle('exp',v==='exp');[].forEach.call(document.querySelectorAll('#vw button'),function(b){b.classList.toggle('on',b.dataset.v===v)});$('#tgl3d').classList.toggle('on',v!=='2d');
+ var a=v==='2d'?{rx:0,rz:0}:VIEW3;if(v==='exp'){a={rx:52,rz:-24}}fly({x:cam.x,y:cam.y,z:cam.z,rx:a.rx,rz:a.rz},800);if(v==='exp')tip('Слои: фон, карточки, кнопки и нижняя панель разнесены по глубине, стрелки переходов над ними')}
+$('#vw').onclick=function(e){var b=e.target.closest('button');if(b)setView(b.dataset.v)};
+$('#tgl3d').onclick=function(){setView(mode3==='2d'?'3d':'2d')};
+$('#wiresBtn').onclick=function(){wiresOn=!wiresOn;wires.style.display=wiresOn?'':'none';$('#wl').style.display=wiresOn?'':'none';this.classList.toggle('on',!wiresOn)};
+$('#fitAll').onclick=function(){overview()};
+[].forEach.call(document.querySelectorAll('.pg button'),function(b){b.onclick=function(){[].forEach.call(document.querySelectorAll('.pg button'),function(x){x.classList.toggle('on',x===b)});if(b.dataset.pg==='ds')select('ds',true);else hub()}});
+var tipT=0;function tip(t){var e=$('#tip');e.textContent=t;e.classList.add('on');clearTimeout(tipT);tipT=setTimeout(function(){e.classList.remove('on')},3600)}
+/* ---- ввод ---- */
+var drag=null,moved=0;
+view.addEventListener('contextmenu',function(e){e.preventDefault()});
+view.addEventListener('pointerdown',function(e){if(e.target.closest('#tool'))return;tgt=null;moved=0;drag={x:e.clientX,y:e.clientY,orbit:e.button===2||e.altKey||e.shiftKey};view.setPointerCapture(e.pointerId);view.classList.add('pan')});
+view.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+ if(drag.orbit){cam.rz+=dx*.22;cam.rx=Math.max(0,Math.min(78,cam.rx-dy*.22))}
+ else{var a=-cam.rz*Math.PI/180,cx=Math.cos(a),sn=Math.sin(a),ky=1/Math.max(.4,Math.cos(cam.rx*Math.PI/180)),wx=-dx/cam.z,wy=-dy/cam.z*ky;cam.x+=wx*cx-wy*sn;cam.y+=wx*sn+wy*cx}
+ apply()});
+function up(e){if(!drag)return;view.classList.remove('pan');var was=moved<5;drag=null;if(was)clickAt(e)}
+view.addEventListener('pointerup',up);view.addEventListener('pointercancel',function(){drag=null;view.classList.remove('pan')});
+view.addEventListener('wheel',function(e){e.preventDefault();tgt=null;var f=Math.exp(-e.deltaY*.0012),nz=Math.max(.04,Math.min(2.2,cam.z*f));
+ if(cam.rx<1&&Math.abs(cam.rz)<1){var r=view.getBoundingClientRect(),mx=e.clientX-r.left-vw/2,my=e.clientY-r.top-vh/2;cam.x+=mx/cam.z-mx/nz;cam.y+=my/cam.z-my/nz}cam.z=nz;apply()},{passive:false});
+function clickAt(e){
+ var el=document.elementFromPoint(e.clientX,e.clientY);if(!el)return;
+ var go=el.closest&&el.closest('[data-go]'),fr=el.closest&&el.closest('.fr');
+ if(mode==='proto'&&go&&fr&&!go.hasAttribute('data-nav')||(mode==='proto'&&go&&go.hasAttribute('data-nav'))){var to=go.dataset.go;if(BY[to]){select(to,true);return}}
+ if(fr){select(fr.dataset.id,false);var p=pos[fr.dataset.id];if(!e.shiftKey)focusFrame(fr.dataset.id,700)}else{select(null)}
+}
+$('#presBtn').onclick=function(){present(sel&&BY[sel]?sel:'tg')};
+window.addEventListener('keydown',function(e){if(e.target.tagName==='INPUT')return;
+ if(e.key==='Escape'){if($('#pres').classList.contains('on'))closePres();else select(null)}
+ else if(e.key==='f'||e.key==='F'){if(sel)focusFrame(sel)}
+ else if(e.key==='p'||e.key==='P'){present(sel&&BY[sel]?sel:'tg')}
+ else if(e.key==='1'){overview()}
+ else if(e.key==='2'){hub()}});
+window.addEventListener('resize',function(){size();apply()});
+/* ---- показ ---- */
+var ph=[],cur=null,pw=$('#presW');
+function fitPres(){var h=Math.min(844,pw.firstChild?pw.firstChild.scrollHeight:844),k=Math.min((window.innerHeight-60)/Math.min(h,844),(window.innerWidth-560)/390,1.25);pw.style.transform='scale('+k+')'}
+function show(id,dir){cur=id;var s=BY[id];pw.innerHTML=s.html;var scr=pw.firstChild;scr.style.animation=(dir<0?'sr':'sl')+' .28s ease both';
+ if(s.h>844){scr.style.height='844px';var bd=scr.querySelector('.body');if(bd){bd.style.height=(s.tab?710:796)+'px';bd.style.overflowY='auto';bd.style.paddingBottom=s.tab?'40px':'120px';bd.style.scrollbarWidth='none'}}
+ $('#presL').innerHTML='<h3>'+s.title+'</h3><p>'+s.desc+'</p><div class="eyb" style="margin-bottom:8px;color:#8f8f8f">Куда можно пойти</div>'+(s.out.length?s.out.map(function(f){return '<div class="ix" data-go="'+f.to+'"><div><b>'+BY[f.to].title+'</b><span>'+(f.label||'')+'</span></div></div>'}).join(''):'<div style="color:#777;margin-bottom:12px">Возврат кнопкой «Назад»</div>');
+ $('#presR').innerHTML='<h3 style="margin:0 0 10px;color:#fff;font:600 15px Inter">Функции</h3><ul class="fl">'+s.feat.map(function(f){return '<li>'+f+'</li>'}).join('')+'</ul>';
+ [].forEach.call($('#presL').querySelectorAll('.ix'),function(b){b.onclick=function(){ph.push(cur);show(b.dataset.go,1)}});
+ fitPres()}
+function present(id){ph=[];$('#pres').classList.add('on');show(id,1)}
+function closePres(){$('#pres').classList.remove('on');if(cur)select(cur,true)}
+$('#presX').onclick=closePres;
+pw.addEventListener('click',function(e){var b=e.target.closest('[data-back]');if(b){if(ph.length)show(ph.pop(),-1);return}var g=e.target.closest('[data-go]');if(g&&BY[g.dataset.go]){ph.push(cur);show(g.dataset.go,1)}});
+window.addEventListener('resize',fitPres);
+/* ---- старт ---- */
+size();cam.x=OFFX+W*3;cam.y=rowY[4];cam.z=.05;cam.rx=0;cam.rz=0;apply();
+select(null);
+setTimeout(function(){hub();setTimeout(function(){tip('Выберите кадр: он увеличится. «Показ» запускает кликабельный прототип')},1200)},300);
+tick(performance.now());
+window.__nl={select:select,present:present,hub:hub,setView:setView,setMode:setMode,cam:cam,fly:fly,focusFrame:focusFrame,overview:overview};
+})();
+</script>
+</body>
+</html>
