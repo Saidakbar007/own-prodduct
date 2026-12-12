@@ -10,6 +10,7 @@ import { HabitsScreen } from "../screens/habits/HabitsScreen";
 import { MeScreen } from "../screens/me/MeScreen";
 import { UniverseScreen } from "../screens/universe/UniverseScreen";
 import { SphereScreen } from "../screens/sphere/SphereScreen";
+import { OnboardingWizard } from "../screens/onboarding/OnboardingWizard";
 import "../styles/fonts.css";
 import "../styles/tokens.css";
 import "./App.css";
@@ -38,6 +39,7 @@ function AppRoutes() {
       <Route path="/me" element={<TabLayout><MeScreen /></TabLayout>} />
       <Route path="/universe" element={<UniverseScreen />} />
       <Route path="/sphere/:sphereId" element={<SphereScreen />} />
+      <Route path="/onboarding" element={<OnboardingWizard />} />
     </Routes>
   );
 }
