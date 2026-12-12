@@ -11,6 +11,8 @@ import { MeScreen } from "../screens/me/MeScreen";
 import { UniverseScreen } from "../screens/universe/UniverseScreen";
 import { SphereScreen } from "../screens/sphere/SphereScreen";
 import { OnboardingWizard } from "../screens/onboarding/OnboardingWizard";
+import { AddHabitScreen } from "../screens/habits/AddHabitScreen";
+import { AddBadHabitScreen } from "../screens/habits/AddBadHabitScreen";
 import "../styles/fonts.css";
 import "../styles/tokens.css";
 import "./App.css";
@@ -36,6 +38,8 @@ function AppRoutes() {
       <Route path="/week" element={<TabLayout><WeekScreen /></TabLayout>} />
       <Route path="/goals" element={<TabLayout><GoalsScreen /></TabLayout>} />
       <Route path="/habits" element={<TabLayout><HabitsScreen /></TabLayout>} />
+      <Route path="/habits/add" element={<AddHabitScreen />} />
+      <Route path="/habits/bad/add" element={<AddBadHabitScreen />} />
       <Route path="/me" element={<TabLayout><MeScreen /></TabLayout>} />
       <Route path="/universe" element={<UniverseScreen />} />
       <Route path="/sphere/:sphereId" element={<SphereScreen />} />
