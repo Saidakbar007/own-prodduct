@@ -1,66 +1,119 @@
-import { useRef } from "react";
-import { useFrame } from "@react-three/fiber";
-import { Billboard, Text } from "@react-three/drei";
-import { Color, Group } from "three";
+import { useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import { Line } from "@react-three/drei";
+import { Color, Group, Mesh, Vector3 } from "three";
 import "./shaders/planetMaterial";
+import { glowTexture } from "./glowTexture";
+import { LabelSprite } from "./LabelSprite";
+import { AdditiveBlending } from "three";
 
 export interface PlanetDatum {
   id: string;
   name: string;
   color: string;
-  level: number | null; // 1..10, null -> ещё не выбрана
+  level: number | null; // 1..10, null -> уровень ещё не выбран
   live: boolean;
-  orbitRadius: number;
-  orbitTilt: number; // рад
-  orbitSpeed: number; // рад/сек
-  orbitPhase: number;
 }
 
 interface Props {
+  index: number; // 0..10, позиция в SPHERE_META — определяет орбиту 1:1 из blender.html
   planet: PlanetDatum;
   selected: boolean;
   showLabel: boolean;
-  onSelect: (id: string, worldPosition: [number, number, number]) => void;
+  distancesRef: React.MutableRefObject<number[]>;
+  onSelect: (id: string, getWorldPosition: () => [number, number, number]) => void;
 }
 
-export function Planet({ planet, selected, showLabel, onSelect }: Props) {
-  const groupRef = useRef<Group>(null);
-  const level = planet.level ?? 1;
-  const size = 0.14 + (level / 10) * 0.22;
-  const brightness = level / 10;
+// Орбита и скорость — 1:1 из docs/mockups/blender.html (строки ~680-684):
+// r = 250 + i*24, плоскость орбиты своя у каждой планеты (rotation.x по
+// (i%4), rotation.z по i), старт i*0.9, скорость 0.14+(i%5)*0.03.
+export function Planet({ index, planet, selected, showLabel, distancesRef, onSelect }: Props) {
+  const i = index;
+  const radius = 250 + i * 24;
+  const tiltX = ((i % 4) - 1.5) * 0.34;
+  const tiltZ = i * 0.55;
+  const speed = 0.14 + (i % 5) * 0.03;
+  const initialAngle = i * 0.9;
 
-  useFrame((state) => {
-    const g = groupRef.current;
-    if (!g) return;
-    const angle = planet.orbitPhase + state.clock.elapsedTime * planet.orbitSpeed;
-    const x = Math.cos(angle) * planet.orbitRadius;
-    const z = Math.sin(angle) * planet.orbitRadius;
-    const y = Math.sin(planet.orbitTilt) * z * 0.5;
-    g.position.set(x, y, Math.cos(planet.orbitTilt) * z);
+  const pvRef = useRef<Group>(null);
+  const meshRef = useRef<Mesh>(null);
+
+  const level = planet.level ?? 1;
+  const size = 9 + level * 1.4;
+  const brightness = level / 10;
+  const color = useMemo(() => new Color(planet.color), [planet.color]);
+  const glow = useMemo(() => glowTexture(planet.color), [planet.color]);
+  const glowSize = planet.live ? 120 : 70;
+
+  const ringPoints = useMemo<[number, number, number][]>(() => {
+    const pts: [number, number, number][] = [];
+    for (let k = 0; k <= 128; k++) {
+      const a = (k / 128) * Math.PI * 2;
+      pts.push([Math.cos(a) * radius, 0, Math.sin(a) * radius]);
+    }
+    return pts;
+  }, [radius]);
+
+  const { camera } = useThree();
+  const worldPos = useMemo(() => new Vector3(), []);
+
+  useFrame((_, delta) => {
+    if (pvRef.current) pvRef.current.rotation.y += speed * delta;
+    if (meshRef.current) {
+      meshRef.current.getWorldPosition(worldPos);
+      distancesRef.current[index] = camera.position.distanceTo(worldPos);
+    }
   });
 
   const handleClick = (e: { stopPropagation: () => void }) => {
     e.stopPropagation();
-    const g = groupRef.current;
-    if (!g) return;
-    const p = g.position;
-    onSelect(planet.id, [p.x, p.y, p.z]);
+    onSelect(planet.id, () => {
+      const v = new Vector3();
+      meshRef.current?.getWorldPosition(v);
+      return [v.x, v.y, v.z];
+    });
   };
 
   return (
-    <group ref={groupRef}>
-      <mesh onClick={handleClick}>
-        <sphereGeometry args={[size, 32, 32]} />
-        <planetMaterial uColor={new Color(planet.color)} uBrightness={brightness} uMuted={planet.live ? 0 : 1} />
-      </mesh>
-      {(showLabel || selected) && (
-        <Billboard position={[0, size + 0.16, 0]}>
-          <Text fontSize={0.1} color="#eaf3ff" anchorX="center" anchorY="middle" outlineWidth={0.004} outlineColor="#0b1220">
-            {planet.name}
-            {planet.level ? ` · ${planet.level}` : ""}
-          </Text>
-        </Billboard>
-      )}
+    <group rotation={[tiltX, 0, tiltZ]}>
+      <Line
+        points={ringPoints}
+        color={planet.color}
+        lineWidth={1}
+        transparent
+        opacity={planet.live ? 0.28 : 0.16}
+        depthTest
+        depthWrite={false}
+      />
+      <group ref={pvRef} rotation={[0, initialAngle, 0]}>
+        <mesh ref={meshRef} position={[radius, 0, 0]} onClick={handleClick}>
+          <sphereGeometry args={[size, 24, 18]} />
+          <planetMaterial uColor={color} uBrightness={brightness} uMuted={planet.live ? 0 : 1} transparent />
+          <sprite scale={[glowSize, glowSize, 1]} position={[0, 0, 0]}>
+            <spriteMaterial map={glow} transparent depthWrite={false} blending={AdditiveBlending} opacity={planet.live ? 0.55 : 0.3} />
+          </sprite>
+          {(showLabel || selected) && (
+            <>
+              <Line
+                points={[
+                  [0, 0, 0],
+                  [size * 1.6, size * 1.6, 0],
+                ]}
+                color="#8fa3c0"
+                lineWidth={1}
+                transparent
+                opacity={0.5}
+                depthTest={false}
+              />
+              <LabelSprite
+                text={planet.name + (planet.level ? ` · ${planet.level}` : "")}
+                position={[size * 2.1, size * 1.9, 0]}
+                scale={size / 14}
+              />
+            </>
+          )}
+        </mesh>
+      </group>
     </group>
   );
 }

@@ -1,13 +1,13 @@
 import { useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Lightformer, Environment } from "@react-three/drei";
 import { Core } from "./Core";
-import { Orbits } from "./Orbits";
 import { Planet, type PlanetDatum } from "./Planet";
 import { StarDust } from "./StarDust";
-import { CameraRig, type CameraRigHandle, IDLE_DISTANCE } from "./CameraRig";
+import { CameraRig, type CameraRigHandle } from "./CameraRig";
+import { IDLE_DISTANCE_X, IDLE_DISTANCE_Y } from "./camera";
 import { downgrade, FpsMonitor, QUALITY_PRESETS, type Quality } from "./quality";
 import type { WheelSphere } from "../api/profile";
+import { readThemeColors } from "./themeColors";
 
 interface Props {
   spheres: WheelSphere[];
@@ -16,28 +16,7 @@ interface Props {
   onOpenSphere: (id: string) => void;
 }
 
-const ORBIT_RINGS = [
-  { radius: 2.0, tilt: 0.1, speed: 0.045 },
-  { radius: 2.8, tilt: -0.28, speed: 0.03 },
-  { radius: 3.6, tilt: 0.4, speed: 0.022 },
-];
-
-function buildPlanets(spheres: WheelSphere[]): PlanetDatum[] {
-  return spheres.map((s, i) => {
-    const ring = ORBIT_RINGS[i % ORBIT_RINGS.length];
-    return {
-      id: s.id,
-      name: s.name,
-      color: s.color,
-      level: s.level,
-      live: s.live,
-      orbitRadius: ring.radius,
-      orbitTilt: ring.tilt,
-      orbitSpeed: ring.speed,
-      orbitPhase: (i / spheres.length) * Math.PI * 2,
-    };
-  });
-}
+const NEAR_COUNT = 2; // сколько ближайших к камере планет подписываем, кроме выбранной
 
 // Единственный <Canvas> во всём приложении. Монтируется только внутри
 // UniverseScreen, пока он открыт — размонтируется целиком при переходе
@@ -45,19 +24,22 @@ function buildPlanets(spheres: WheelSphere[]): PlanetDatum[] {
 export function Universe({ spheres, energy, stress, onOpenSphere }: Props) {
   const [quality, setQuality] = useState<Quality>("high");
   const preset = QUALITY_PRESETS[quality];
-  const planets = useMemo(() => buildPlanets(spheres), [spheres]);
   const flightRef = useRef<CameraRigHandle | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [flying, setFlying] = useState(false);
+  const theme = useMemo(() => readThemeColors(), []);
 
-  const handleSelect = (id: string, worldPosition: [number, number, number]) => {
+  const distancesRef = useRef<number[]>(Array.from({ length: spheres.length }, () => Infinity));
+  const [nearIds, setNearIds] = useState<Set<string>>(new Set());
+
+  const handleSelect = (id: string, getWorldPosition: () => [number, number, number]) => {
     if (flying) {
       flightRef.current?.finishNow();
       return;
     }
     setSelected(id);
     setFlying(true);
-    flightRef.current?.flyTo(worldPosition, () => {
+    flightRef.current?.flyTo(getWorldPosition(), () => {
       setFlying(false);
       onOpenSphere(id);
     });
@@ -66,28 +48,31 @@ export function Universe({ spheres, energy, stress, onOpenSphere }: Props) {
   return (
     <Canvas
       dpr={preset.dpr}
-      camera={{ position: [0, 0.9, IDLE_DISTANCE], fov: 50 }}
+      camera={{ position: [0, IDLE_DISTANCE_Y, IDLE_DISTANCE_X], fov: 38, near: 10, far: 6000 }}
       gl={{ antialias: true, alpha: false }}
     >
       <color attach="background" args={["#060912"]} />
+      <fog attach="fog" args={["#060912", 900, 2800]} />
       <FpsWatcher quality={quality} onDowngrade={() => setQuality((q) => downgrade(q))} />
-      <ambientLight intensity={0.25} />
-      <directionalLight position={[4, 6, 4]} intensity={1.1} />
-      <Environment resolution={64}>
-        <Lightformer form="rect" intensity={1.5} position={[0, 4, -4]} scale={[8, 4, 1]} color="#8ec5ff" />
-      </Environment>
+      <LabelRanker distancesRef={distancesRef} count={NEAR_COUNT} ids={spheres.map((s) => s.id)} onChange={setNearIds} />
+      <ambientLight intensity={0.3} />
+      <directionalLight position={[300, 400, 300]} intensity={0.8} />
       <StarDust count={preset.starCount} />
-      <Orbits radii={planets.map((p) => p.orbitRadius)} tilts={planets.map((p) => p.orbitTilt)} segments={preset.orbitSegments} />
-      <Core energy={energy} stress={stress} />
-      {planets.map((planet) => (
-        <Planet
-          key={planet.id}
-          planet={planet}
-          selected={selected === planet.id}
-          showLabel={planet.orbitRadius <= ORBIT_RINGS[0].radius + 0.2}
-          onSelect={handleSelect}
-        />
-      ))}
+      <Core energy={energy} stress={stress} accent={theme.accent} accent2={theme.accent2} />
+      {spheres.map((s, i) => {
+        const planet: PlanetDatum = { id: s.id, name: s.name, color: s.color, level: s.level, live: s.live };
+        return (
+          <Planet
+            key={s.id}
+            index={i}
+            planet={planet}
+            selected={selected === s.id}
+            showLabel={nearIds.has(s.id)}
+            distancesRef={distancesRef}
+            onSelect={handleSelect}
+          />
+        );
+      })}
       <CameraRig flightRef={flightRef} flying={flying} />
     </Canvas>
   );
@@ -98,6 +83,40 @@ function FpsWatcher({ quality, onDowngrade }: { quality: Quality; onDowngrade: (
   useFrame(() => {
     if (quality === "low") return;
     if (monitor.current.tick()) onDowngrade();
+  });
+  return null;
+}
+
+// Подписи только у ближайших к камере планет + у выбранной (newlife-
+// universe §Поведение) — ранжирование дистанций пересчитывается не
+// каждый кадр, раз в ~20 кадров достаточно и дешевле.
+function LabelRanker({
+  distancesRef,
+  count,
+  ids,
+  onChange,
+}: {
+  distancesRef: React.MutableRefObject<number[]>;
+  count: number;
+  ids: string[];
+  onChange: (ids: Set<string>) => void;
+}) {
+  const frame = useRef(0);
+  const lastKey = useRef("");
+  useFrame(() => {
+    frame.current += 1;
+    if (frame.current % 20 !== 0) return;
+    const order = ids
+      .map((id, i) => ({ id, d: distancesRef.current[i] ?? Infinity }))
+      .sort((a, b) => a.d - b.d)
+      .slice(0, count)
+      .map((x) => x.id)
+      .sort();
+    const key = order.join(",");
+    if (key !== lastKey.current) {
+      lastKey.current = key;
+      onChange(new Set(order));
+    }
   });
   return null;
 }

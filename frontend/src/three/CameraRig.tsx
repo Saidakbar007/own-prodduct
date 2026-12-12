@@ -3,7 +3,7 @@ import { OrbitControls } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import gsap from "gsap";
 import { Vector3 } from "three";
-import { arcPoint, FLIGHT_DURATION, IDLE_DISTANCE, MAX_DISTANCE, MIN_DISTANCE } from "./camera";
+import { arcPoint, FLIGHT_DURATION, MAX_DISTANCE, MIN_DISTANCE, PLANET_APPROACH_OFFSET } from "./camera";
 
 export interface CameraRigHandle {
   flyTo: (target: [number, number, number], onArrive: () => void) => void;
@@ -29,7 +29,7 @@ export function CameraRig({ flightRef, flying }: Props) {
         tweenRef.current?.kill();
         const start = camera.position.clone();
         const planetPos = new Vector3(...target);
-        const outward = planetPos.clone().normalize().multiplyScalar(0.9);
+        const outward = planetPos.clone().normalize().multiplyScalar(PLANET_APPROACH_OFFSET);
         const end = planetPos.clone().add(outward);
         const proxy = { t: 0 };
         tweenRef.current = gsap.to(proxy, {
@@ -68,5 +68,3 @@ export function CameraRig({ flightRef, flying }: Props) {
     />
   );
 }
-
-export { IDLE_DISTANCE };

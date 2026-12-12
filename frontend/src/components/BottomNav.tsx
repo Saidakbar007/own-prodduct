@@ -1,15 +1,8 @@
 import { NavLink } from "react-router-dom";
 import { useI18n } from "../i18n";
 import { TAB_ROUTES } from "../routes";
+import { Icon } from "./icons";
 import "./BottomNav.css";
-
-const ICON: Record<string, string> = {
-  today: "☀",
-  week: "▦",
-  goals: "◎",
-  habits: "✓",
-  me: "☺",
-};
 
 export function BottomNav() {
   const { t } = useI18n();
@@ -21,10 +14,12 @@ export function BottomNav() {
           to={tab.path}
           className={({ isActive }) => "bottom-nav__item" + (isActive ? " bottom-nav__item--active" : "")}
         >
-          <span className="bottom-nav__icon" aria-hidden="true">
-            {ICON[tab.id]}
-          </span>
-          <span className="bottom-nav__label">{t(`nav.${tab.id}`)}</span>
+          {({ isActive }) => (
+            <>
+              <Icon name={tab.id} size={22} strokeWidth={isActive ? 2 : 1.7} className="bottom-nav__icon" />
+              <span className="bottom-nav__label">{t(`nav.${tab.id}`)}</span>
+            </>
+          )}
         </NavLink>
       ))}
     </nav>

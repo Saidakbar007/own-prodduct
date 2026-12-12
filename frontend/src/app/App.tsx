@@ -10,6 +10,7 @@ import { HabitsScreen } from "../screens/habits/HabitsScreen";
 import { MeScreen } from "../screens/me/MeScreen";
 import { UniverseScreen } from "../screens/universe/UniverseScreen";
 import { SphereScreen } from "../screens/sphere/SphereScreen";
+import "../styles/fonts.css";
 import "../styles/tokens.css";
 import "./App.css";
 

@@ -3,29 +3,31 @@ import { extend } from "@react-three/fiber";
 import { Color } from "three";
 
 // Живое ядро (newlife-universe §Живое ядро): энергия чек-ина = яркость и
-// скорость пульса, стресс = турбулентность поверхности. Процедурный шум
-// (не текстура), разница между 25% и 90% стресса видна сразу по амплитуде.
-// Геометрия сферы остаётся идеально гладкой (без смещения вершин) —
-// турбулентность выражена только цветом/яркостью поверхности, иначе на
-// редкой сетке получается гранёный "камень" вместо мягкого свечения.
+// скорость пульса, стресс = турбулентность поверхности. Геометрия гладкая
+// (сфера без смещения вершин — на редкой сетке смещение даёт гранёный
+// "камень"), турбулентность и fresnel-свечение по краю — целиком в цвете.
 const vertexShader = /* glsl */ `
-  uniform float uTime;
   varying vec3 vNormal;
+  varying vec3 vViewDir;
   varying vec3 vPos;
 
   void main() {
     vNormal = normalize(normalMatrix * normal);
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vViewDir = normalize(-mv.xyz);
     vPos = position;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    gl_Position = projectionMatrix * mv;
   }
 `;
 
 const fragmentShader = /* glsl */ `
   uniform vec3 uColor;
+  uniform vec3 uColor2;
   uniform float uEnergy;
   uniform float uStress;
   uniform float uTime;
   varying vec3 vNormal;
+  varying vec3 vViewDir;
   varying vec3 vPos;
 
   float hash(vec3 p) {
@@ -44,18 +46,27 @@ const fragmentShader = /* glsl */ `
   }
 
   void main() {
-    float speed = 0.25 + uEnergy * 0.4;
-    float turbulence = noise(vPos * 2.4 + uTime * speed) * (0.3 + uStress * 0.8);
-    float rim = pow(1.0 - abs(dot(vNormal, vec3(0.0, 0.0, 1.0))), 1.6);
-    float glow = 0.6 + uEnergy * 0.4;
-    vec3 color = uColor * (0.65 + turbulence * 0.45) * glow;
-    color += uColor * rim * 0.45;
+    float speed = 0.2 + uEnergy * 0.35;
+    // Два слоя шума, плывущих в разные стороны — "движение внутри", не
+    // статичная мраморная текстура.
+    float n1 = noise(vPos * 2.1 + vec3(uTime * speed, uTime * speed * 0.6, 0.0));
+    float n2 = noise(vPos * 3.6 - vec3(0.0, uTime * speed * 0.8, uTime * speed * 0.5));
+    float turbulence = mix(n1, n2, 0.5) * (0.35 + uStress * 0.75);
+
+    vec3 viewN = normalize(vNormal);
+    float fresnel = pow(1.0 - max(dot(viewN, vViewDir), 0.0), 2.2);
+
+    vec3 base = mix(uColor, uColor2, turbulence * 0.6);
+    float glow = 0.55 + uEnergy * 0.5;
+    vec3 color = base * (0.55 + turbulence * 0.35) * glow;
+    color += uColor2 * fresnel * (0.8 + uEnergy * 0.6);
+
     gl_FragColor = vec4(color, 1.0);
   }
 `;
 
 export const CoreMaterial = shaderMaterial(
-  { uTime: 0, uStress: 0.2, uEnergy: 0.5, uColor: new Color("#8ec5ff") },
+  { uTime: 0, uStress: 0.2, uEnergy: 0.5, uColor: new Color("#8ec5ff"), uColor2: new Color("#bfd8ff") },
   vertexShader,
   fragmentShader,
 );
