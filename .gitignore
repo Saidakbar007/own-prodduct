@@ -10,6 +10,7 @@ __pycache__/
 app.db
 app.db.bak-*
 *_local.db
+stage7_*.db
 
 # загруженные фото-доказательства
 uploads/

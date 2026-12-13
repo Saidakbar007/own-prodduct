@@ -66,6 +66,31 @@
   color: var(--text);
 }
 
+.goal-detail-screen__sparkline {
+  width: 100%;
+  height: 48px;
+  margin-top: var(--space-2);
+}
+
+.goal-detail-screen__sparkline-area {
+  fill: var(--accent);
+  fill-opacity: 0.12;
+  stroke: none;
+}
+
+.goal-detail-screen__sparkline-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.goal-detail-screen__sparkline-dot {
+  fill: var(--accent-2);
+}
+
 .goal-detail-screen__guide-line {
   color: var(--text-muted);
   font-size: 13px;

@@ -144,3 +144,36 @@ def test_reveal_video_generates_mp4_when_proof_photos_exist(client, unique, db_s
     assert resp.status_code == 200
     assert resp.headers["content-type"] == "video/mp4"
     assert len(resp.content) > 1000
+
+
+def test_reveal_card_long_title_does_not_overflow_canvas():
+    """Найдено на Reveal-экране нового фронтенда (Этап 7, docs/design/
+    design_review/final/): заголовок "Сезон: 50 отжиманий подряд" на
+    фиксированных 76px вылезал за оба края карточки 1080px. Автоподбор
+    размера (app/services/cards.py::_fit_text_size) должен держать текст в
+    пределах CARD_W - 2*MARGIN независимо от длины названия."""
+    from PIL import ImageDraw
+
+    from app.services.cards import CARD_W, MARGIN, _background, _fit_text_size
+
+    long_title = "Сезон: 50 отжиманий подряд"
+    img = _background()
+    draw = ImageDraw.Draw(img)
+    font = _fit_text_size(draw, long_title, "display", "Bold", 76, 36, CARD_W - 2 * MARGIN)
+    assert draw.textlength(long_title, font=font) <= CARD_W - 2 * MARGIN
+
+
+def test_reveal_card_png_renders_for_long_title(client, unique, db_session):
+    from app.services.cards import render_reveal_card
+
+    png_bytes = render_reveal_card(
+        season_title="Сезон: 50 отжиманий подряд без остановки и пропусков",
+        tier_label="ЧИСТЫЙ СЕЗОН",
+        before_label="повторения · день 0",
+        after_label="повторения · день 30",
+        before_value="5.0",
+        after_value="38.0",
+        quote="Ты сделал то, на что решаются единицы.",
+        next_season_label="Новый сезон",
+    )
+    assert len(png_bytes) > 1000

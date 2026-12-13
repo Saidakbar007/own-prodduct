@@ -31,6 +31,13 @@ export function TodayScreen() {
   const [dayPhrase, setDayPhrase] = useState<string | null>(null);
 
   if (data?.onboarding_required) return <Navigate to="/onboarding" replace />;
+  // Совсем новый гость (нет cookie-сессии вовсе) получает 401 от
+  // /api/v1/today ("no-access"), а не {onboarding_required:true} — у этого
+  // SPA нет отдельного экрана входа, единственный путь получить аккаунт —
+  // через онбординг. Без этой проверки "/" (ведёт на /today по умолчанию)
+  // был тупиком для первого визита: честный, но бесполезный "Нет доступа"
+  // вместо перехода к регистрации. Найдено при записи видео Этапа 7.
+  if (status === "no-access") return <Navigate to="/onboarding" replace />;
 
   return (
     <ScreenState status={status} onRetry={reload}>

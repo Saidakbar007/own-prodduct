@@ -46,6 +46,23 @@ def _font(family: str, size: int, weight: str = "Regular") -> ImageFont.FreeType
     return _FONT_CACHE[key]
 
 
+def _fit_text_size(
+    draw: ImageDraw.ImageDraw, text: str, family: str, weight: str, start_size: int, min_size: int, max_width: int
+) -> ImageFont.FreeTypeFont:
+    """Подбирает наибольший размер шрифта (кратно 4, не меньше min_size), на
+    котором однострочный текст укладывается в max_width — иначе длинные
+    названия (например "Сезон: 50 отжиманий подряд") вылезают за края
+    карточки 1080px с обеих сторон (anchor="ma" центрирует без учёта
+    переполнения). Найдено на Reveal-экране нового фронтенда, Этап 7."""
+    size = start_size
+    while size > min_size:
+        font = _font(family, size, weight)
+        if draw.textlength(text, font=font) <= max_width:
+            return font
+        size -= 4
+    return _font(family, min_size, weight)
+
+
 def _vertical_glow(height_ratio: float, color: tuple[int, int, int], strength: float = 0.4):
     """Тёплое свечение сверху карточки (как radial-gradient в CSS), только
     по вертикали — дёшево и достаточно похоже на /design/story."""
@@ -197,7 +214,7 @@ def render_reveal_card(
     _rounded_rect(draw, tier_box, 32, fill=COLOR_DONE_SOFT)
     draw.text((CARD_W / 2, 230 + 32), tier_label, font=tier_font, fill=COLOR_DONE, anchor="mm")
 
-    title_font = _font("display", 76, "Bold")
+    title_font = _fit_text_size(draw, season_title, "display", "Bold", 76, 36, CARD_W - 2 * MARGIN)
     draw.text((CARD_W / 2, 400), season_title, font=title_font, fill=COLOR_TEXT, anchor="ma")
 
     y = 620

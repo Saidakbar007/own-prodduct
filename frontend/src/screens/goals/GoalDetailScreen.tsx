@@ -30,6 +30,16 @@ export function GoalDetailScreen() {
             <div className="goal-detail-screen__card">
               <p>{t("goals.day_of", { current: data.today_number, total: data.length_days })}</p>
               <p>{t("goal.forecast", { value: data.forecast })}</p>
+
+              {data.sparkline?.has_data && (
+                <svg className="goal-detail-screen__sparkline" viewBox="0 0 280 48" preserveAspectRatio="none">
+                  <path className="goal-detail-screen__sparkline-area" d={data.sparkline.area} />
+                  <path className="goal-detail-screen__sparkline-line" d={data.sparkline.line} />
+                  {data.sparkline.last_x != null && data.sparkline.last_y != null && (
+                    <circle className="goal-detail-screen__sparkline-dot" cx={data.sparkline.last_x} cy={data.sparkline.last_y} r={4} />
+                  )}
+                </svg>
+              )}
             </div>
 
             {data.roadmap && (

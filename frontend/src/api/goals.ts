@@ -57,7 +57,7 @@ export interface GoalDetailOut {
   today_number?: number;
   length_days?: number;
   forecast?: number;
-  sparkline?: { line: string; area: string; has_data: boolean };
+  sparkline?: { line: string; area: string; has_data: boolean; last_x?: number; last_y?: number };
   guide?: { steps: string[]; mistakes: string[]; first_week_example: string };
   ladder?: LadderOut | null;
   roadmap?: { sphere_id: string; steps: RoadmapStep[]; current_number: number; total: number } | null;
