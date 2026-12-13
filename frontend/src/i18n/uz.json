@@ -50,6 +50,12 @@
   "sphere.lifestyle": "Hayot tarzi",
   "sphere.energy": "Energiya va stress",
   "sphere.to_goal": "Maqsadga",
+  "sphere.stages_label": "Bosqichlar",
+  "sphere.today_task_label": "Bugungi vazifa",
+  "sphere.mistakes_label": "Xatolar",
+  "sphere.outlook_label": "Seni nima kutmoqda",
+  "sphere.outlook_days": "{n} kun",
+  "sphere.why_label": "Bu nega ishlaydi",
 
   "today.day_of": "{current}-kun / {total}",
   "today.forecast": "Prognoz: {value}",

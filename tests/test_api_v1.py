@@ -331,15 +331,25 @@ def test_api_sphere_live_with_active_season(client, unique, db_session):
     assert body["has_active_season"] is True
     assert body["roadmap"] is not None
     assert body["guide"] is not None
+    assert body["page"]["id"] == "body"  # YAML-страница сферы (INTEGRATE.md) добавлена поверх роудмапа сезона
 
 
-def test_api_sphere_soon_for_sphere_without_roadmap(client, unique):
+def test_api_sphere_live_without_roadmap_season_but_has_page_content(client, unique):
+    """После INTEGRATE.md все 11 сфер "живые" (есть content/sphere_pages/
+    *.yaml) — заглушка "скоро" убрана. Роудмап по активному сезону
+    (`_ROADMAP_SPHERES`) остаётся только у body/mind/energy, поэтому для
+    career этих полей по-прежнему нет, но страница сферы (page) есть."""
     _register(client, unique)
     resp = client.get("/api/v1/sphere/career")
     assert resp.status_code == 200
     body = resp.json()
-    assert body["live"] is False
+    assert body["live"] is True
     assert body["has_active_season"] is False
+    assert body["roadmap"] is None
+    assert body["page"]["id"] == "career"
+    assert body["page"]["outlook"]["kind"] == "observable"
+    assert len(body["page"]["stages"]) == 4
+    assert len(body["page"]["sources"]) >= 1
 
 
 # ---------------------------------------------------------------------------

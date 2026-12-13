@@ -50,6 +50,12 @@
   "sphere.lifestyle": "Образ жизни",
   "sphere.energy": "Энергия и стресс",
   "sphere.to_goal": "К цели",
+  "sphere.stages_label": "Этапы",
+  "sphere.today_task_label": "Задача на сегодня",
+  "sphere.mistakes_label": "Ошибки",
+  "sphere.outlook_label": "Что тебя ждёт",
+  "sphere.outlook_days": "{n} дней",
+  "sphere.why_label": "Почему это работает",
 
   "today.day_of": "День {current} / {total}",
   "today.forecast": "Прогноз: {value}",
