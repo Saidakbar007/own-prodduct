@@ -8,7 +8,7 @@ import { useThemeStore, type ThemeId } from "../../state/theme";
 import { useEffectsStore } from "../../state/effects";
 import "./SettingsScreen.css";
 
-const THEMES: ThemeId[] = ["ice", "blue", "cyberpunk"];
+const THEMES: ThemeId[] = ["cyberpunk", "ice", "blue"];
 
 export function SettingsScreen() {
   const navigate = useNavigate();

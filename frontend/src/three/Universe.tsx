@@ -68,7 +68,7 @@ export function Universe({ spheres, energy, stress, onOpenSphere }: Props) {
       <ambientLight intensity={0.3} />
       <directionalLight position={[300, 400, 300]} intensity={0.8} />
       <StarDust count={preset.starCount} />
-      <Core energy={energy} stress={stress} accent={theme.accent} accent2={theme.accent2} />
+      <Core energy={energy} stress={stress} accent={theme.accent} accent2={theme.accent2} core={theme.core} />
       {spheres.map((s, i) => {
         const planet: PlanetDatum = { id: s.id, name: s.name, color: s.color, level: s.level, live: s.live };
         return (

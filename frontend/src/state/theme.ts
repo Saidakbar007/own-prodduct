@@ -8,9 +8,12 @@ function apply(theme: ThemeId) {
   document.documentElement.setAttribute("data-theme", theme);
 }
 
+// Киберпанк — тема по умолчанию для нового пользователя (решение
+// владельца). Лёд/Синий остаются доступны в настройках, но больше не
+// стартовый выбор.
 function initial(): ThemeId {
   const saved = localStorage.getItem(STORAGE_KEY) as ThemeId | null;
-  return saved === "ice" || saved === "blue" || saved === "cyberpunk" ? saved : "ice";
+  return saved === "ice" || saved === "blue" || saved === "cyberpunk" ? saved : "cyberpunk";
 }
 
 interface ThemeState {

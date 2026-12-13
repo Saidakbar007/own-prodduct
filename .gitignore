@@ -12,6 +12,7 @@ app.db.bak-*
 *_local.db
 stage7_*.db
 sphere_pages_screens.db
+cyberpunk_screens.db
 
 # загруженные фото-доказательства
 uploads/

@@ -10,6 +10,7 @@ interface Props {
   stress: number; // 0..1
   accent: string;
   accent2: string;
+  core: string; // --core-color текущей темы, см. themeColors.ts
 }
 
 interface CoreUniforms {
@@ -18,24 +19,25 @@ interface CoreUniforms {
   uStress: number;
 }
 
-const AMBER = "#FFB648"; // фиксированный, не меняется темой — см. DECISIONS.md
-
 // Геометрия и пропорции — 1:1 из docs/mockups/blender.html (ядро радиуса
 // 44, каркасная оболочка 78/detail 1, три кольца-тора 100/118/136, два
-// спрайта-ореола 520/360). Ядро — ВСЕГДА янтарное (единственное тёплое
-// пятно в холодной сцене, владелец прямо запретил красить его в акцент
-// темы); оболочка/кольца/дальний ореол — холодные цвета темы. Материал
-// ядра — свой живой шейдер (fresnel + турбулентность + пульс от
-// энергии) поверх фиксированного янтаря, не плоский MeshBasic мокапа.
-export function Core({ energy, stress, accent, accent2 }: Props) {
+// спрайта-ореола 520/360). Ядро — ВСЕГДА единственное тёплое пятно в
+// холодной сцене (владелец явно против покраски его в акцент темы) —
+// цвет берётся из токена темы `--core-color` (не хардкод), чтобы его
+// можно было подобрать под конкретную тему (см. DECISIONS.md "Киберпанк
+// по умолчанию" — сравнение янтаря и жёлтого для фиолетового фона);
+// оболочка/кольца/дальний ореол — холодные цвета темы. Материал ядра —
+// свой живой шейдер (fresnel + турбулентность + пульс от энергии) поверх
+// цвета темы, не плоский MeshBasic мокапа.
+export function Core({ energy, stress, accent, accent2, core }: Props) {
   const meshRef = useRef<Mesh>(null);
   const matRef = useRef<(ShaderMaterial & CoreUniforms) | null>(null);
   const groupRef = useRef<Group>(null);
 
-  const amber = useMemo(() => new Color(AMBER), []);
+  const amber = useMemo(() => new Color(core), [core]);
   const cool = useMemo(() => vividColor(accent2), [accent2]); // оболочка + дальний ореол
   const coolRing = useMemo(() => vividColor(accent), [accent]); // средний тор
-  const glowAmber = useMemo(() => glowTexture(AMBER), []);
+  const glowAmber = useMemo(() => glowTexture(core), [core]);
   const glowCool = useMemo(() => glowTexture(accent2), [accent2]);
 
   useFrame((state) => {

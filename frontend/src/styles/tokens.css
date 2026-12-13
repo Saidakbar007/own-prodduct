@@ -1,7 +1,28 @@
-/* Три темы NewLife: Лёд (по умолчанию), Синий, Киберпанк.
-   Цвета сфер (см. src/state/spheres.ts) фиксированы и темой не меняются. */
+/* Три темы NewLife: Киберпанк (по умолчанию для нового пользователя),
+   Лёд, Синий — обе доступны в настройках. Цвета сфер (см.
+   src/state/spheres.ts) фиксированы и темой не меняются. Бare :root
+   дублирует cyberpunk как истинный фоллбэк на случай, если JS ещё не
+   успел поставить data-theme (defense in depth — на практике
+   state/theme.ts ставит атрибут синхронно при загрузке модуля). */
 
 :root,
+:root[data-theme="cyberpunk"] {
+  --bg: #0d0221;
+  --surface: #1a0b3b;
+  --surface-2: #25104f;
+  --line: #3a1b73;
+  --text: #f4eaff;
+  --text-muted: #a68fc0;
+  --accent: #ff2e97;
+  --accent-ink: #0d0221;
+  --accent-2: #00e5ff;
+  --accent-3: #f5d300;
+  /* Ядро Вселенной (newlife-universe: "единственное тёплое пятно") — см.
+     DECISIONS.md "Киберпанк по умолчанию" за сравнение янтаря и жёлтого
+     --accent-3 на скриншотах и финальный выбор. */
+  --core-color: #ffb648;
+}
+
 :root[data-theme="ice"] {
   --bg: #0b1220;
   --surface: #121b2e;
@@ -13,6 +34,7 @@
   --accent-ink: #0b1220;
   --accent-2: #bfd8ff;
   --accent-3: #bfd8ff;
+  --core-color: #ffb648;
 }
 
 :root[data-theme="blue"] {
@@ -26,19 +48,7 @@
   --accent-ink: #e6ecff;
   --accent-2: #7fa2ff;
   --accent-3: #7fa2ff;
-}
-
-:root[data-theme="cyberpunk"] {
-  --bg: #0d0221;
-  --surface: #1a0b3b;
-  --surface-2: #25104f;
-  --line: #3a1b73;
-  --text: #f4eaff;
-  --text-muted: #a68fc0;
-  --accent: #ff2e97;
-  --accent-ink: #0d0221;
-  --accent-2: #00e5ff;
-  --accent-3: #f5d300;
+  --core-color: #ffb648;
 }
 
 :root {

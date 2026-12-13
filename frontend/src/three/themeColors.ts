@@ -12,12 +12,14 @@ export function themeColor(varName: string, fallback: string): string {
 export interface ThemeColors {
   accent: string;
   accent2: string;
+  core: string;
 }
 
 export function readThemeColors(): ThemeColors {
   return {
     accent: themeColor("--accent", "#8ec5ff"),
     accent2: themeColor("--accent-2", "#bfd8ff"),
+    core: themeColor("--core-color", "#ffb648"),
   };
 }
 
