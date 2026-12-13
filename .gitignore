@@ -13,6 +13,7 @@ app.db.bak-*
 stage7_*.db
 sphere_pages_screens.db
 cyberpunk_screens.db
+telegram_test.db
 
 # загруженные фото-доказательства
 uploads/
@@ -26,6 +27,7 @@ skills_extract/
 
 # секреты
 .env
+.env.telegram_test
 
 # служебные файлы IDE/ОС
 .vscode/
