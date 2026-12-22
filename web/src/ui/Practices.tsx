@@ -20,7 +20,7 @@ export function DayPlan({ now }: { now: number }) {
   if (!list.length) return null;
   return (
     <section className="deeds">
-      <h2>{s.focus.length ? 'И по одному делу из твоих сфер' : 'И одно полезное дело'}</h2>
+      <h2>{!extra.length || (!s.focus.length && list.length > 1) ? 'Дела на сегодня' : s.focus.length ? 'И по одному делу из твоих сфер' : 'И одно полезное дело'}</h2>
       {list.map((c, i) => {
         const p = s.practices.find((x) => x.card === c.id);
         const on = !!p?.days.includes(today);
