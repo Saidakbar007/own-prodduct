@@ -1,0 +1,43 @@
+import { program } from '../domain/programs';
+import { nextTraining, addDays } from '../domain/dates';
+import type { Plan } from '../domain/types';
+
+/** На телефоне открываем «Поделиться», на компьютере скачиваем файл. */
+export async function saveFile(name: string, text: string, type: string): Promise<void> {
+  const file = new File([text], name, { type });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return;
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return;
+    }
+  }
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+const BYDAY = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+const pad = (n: number) => String(n).padStart(2, '0');
+
+export function calendarFile(plan: Plan, now = Date.now()): string {
+  const first = new Date(nextTraining(plan.days, addDays(now, -1))!);
+  const [h, m] = plan.time.split(':').map(Number);
+  const date = `${first.getFullYear()}${pad(first.getMonth() + 1)}${pad(first.getDate())}`;
+  const weeks = program(plan.programId).weeks;
+  // Без часового пояса: время останется местным в любой стране.
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NewLife//RU', 'BEGIN:VEVENT',
+    `UID:${plan.runId}@newlife`,
+    `DTSTAMP:${new Date(now).toISOString().replace(/[-:]|\.\d+/g, '')}`,
+    `DTSTART:${date}T${pad(h)}${pad(m)}00`, 'DURATION:PT1H',
+    `RRULE:FREQ=WEEKLY;COUNT=${weeks * plan.days.length};BYDAY=${[...plan.days].sort().map((d) => BYDAY[d]).join(',')}`,
+    'SUMMARY:Тренировка NewLife',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Скоро тренировка', 'TRIGGER:-PT30M', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR', '',
+  ].join('\r\n');
+}

@@ -1,0 +1,25 @@
+import { useEffect, useSyncExternalStore } from 'react';
+import themes from '../content/themes.json' with { type: 'json' };
+import type { Look } from '../domain/types';
+
+const query = matchMedia('(prefers-color-scheme: light)');
+const useSystemLight = () =>
+  useSyncExternalStore((l) => { query.addEventListener('change', l); return () => query.removeEventListener('change', l); }, () => query.matches);
+
+export function useIsLight(look: Look): boolean {
+  const system = useSystemLight();
+  return look.mode === 'light' || (look.mode === 'auto' && system);
+}
+
+export const accent = (color: Look['color'], light: boolean) => themes[`${color}-${light ? 'light' : 'dark'}`].ac;
+
+export function useTheme(look: Look): void {
+  const light = useIsLight(look);
+  useEffect(() => {
+    const t = themes[`${look.color}-${light ? 'light' : 'dark'}`];
+    const root = document.documentElement;
+    for (const [k, v] of Object.entries(t)) root.style.setProperty(`--${k}`, v);
+    root.style.colorScheme = light ? 'light' : 'dark';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.bg);
+  }, [look.color, light]);
+}
