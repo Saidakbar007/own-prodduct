@@ -70,6 +70,18 @@ test('замена, боль и отмена', async ({ page }) => {
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('newlife')!).workouts.length)).toBe(1);
 });
 
+test('поставить на телефон можно до знакомства, шаги зависят от телефона', async ({ browser, baseURL }) => {
+  for (const [userAgent, step] of [['Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)', 'Нажми «Поделиться»'], ['Mozilla/5.0 (Linux; Android 15)', 'Выбери «Установить приложение»']]) {
+    const c = await browser.newContext({ userAgent, baseURL, viewport: { width: 320, height: 640 } });
+    const p = await c.newPage();
+    await p.goto('./');
+    await p.getByRole('link', { name: 'Установить' }).click();
+    await expect(p.getByText(step)).toBeVisible();
+    await noOverflow(p, step);
+    await c.close();
+  }
+});
+
 test('замену можно оставить до конца программы', async ({ page }) => {
   await seed(page, history({ count: 1 }));
   await page.goto('./#/');

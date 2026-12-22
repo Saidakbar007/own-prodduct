@@ -41,7 +41,7 @@ export function App() {
 
 function screen(name: string | undefined, arg: string | undefined, arg2: string | undefined, known: boolean) {
   if (name === 'start') return <Onboarding step={(arg ?? 'age') as never} />;
-  if (name === 'settings' && (known || arg === 'data' || arg === 'privacy' || arg === 'rules')) return <Settings page={arg} />;
+  if (name === 'settings' && (known || arg === 'data' || arg === 'install' || arg === 'privacy' || arg === 'rules')) return <Settings page={arg} />;
   if (!known) return <Welcome />;
   switch (name) {
     case 'workout': return <WorkoutScreen />;

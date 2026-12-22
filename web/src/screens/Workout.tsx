@@ -313,12 +313,12 @@ function Swap({ n, onClose, onSkip }: { n: number; onClose: () => void; onSkip: 
     <Sheet title="Замена" onClose={onClose}>
       <h2>Чем заменить</h2>
       {started && <p className="mu">Сделанные подходы этого упражнения не сохранятся.</p>}
+      {list.length > 0 && <label className="check"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /><span>Оставить замену до конца программы</span></label>}
       <div className="rows">
         {list.map((id) => (
           <button type="button" className="row-link" key={id} onClick={() => pick(id)}><Thumb id={id} /><span>{title(id)}</span><Icon n="next" s={18} /></button>
         ))}
       </div>
-      {list.length > 0 && <label className="check"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /><span>Оставить замену до конца программы</span></label>}
       {!list.length && <p className="mu">Все замены уже есть в этой тренировке.</p>}
       <button type="button" className="btn second" onClick={onSkip}>Пропустить упражнение</button>
       <button type="button" className="btn-text" onClick={onClose}>Оставить как есть</button>
