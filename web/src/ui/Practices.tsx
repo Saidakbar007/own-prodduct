@@ -1,48 +1,46 @@
 import { useState } from 'react';
 import { card, sphereOf } from '../content/kb';
-import { daysBetween, plural } from '../domain/dates';
+import { daysBetween } from '../domain/dates';
 import { isMinor } from '../domain/levels';
-import { active, canTake, cardOfDay, dayKey, drop, MAX_PRACTICES, take, toggleDay } from '../domain/practices';
+import { active, canTake, cardOfDay, dayKey, drop, markToday, MAX_PRACTICES, take, unmarkToday } from '../domain/practices';
 import { setState, useStore } from '../domain/store';
 import { Icon } from './icons';
-import { Learn } from './kit';
-import { sphereIcon } from './sphereIcon';
+import { hasPhoto, Photo } from './Photo';
 
-/** Дела на сегодня из карточек. Пропуск ничего не обнуляет, считаем только сделанное. */
+/** Дела на сегодня: взятые в план и по одному из выбранных сфер. Пропуск ничего не обнуляет. */
 export function DayPlan({ now }: { now: number }) {
   const s = useStore();
   const minor = !!s.profile && isMinor(s.profile.age);
-  const list = active(s.practices).filter((p) => card(p.card));
-  const next = cardOfDay(minor, s.focus, list.map((p) => p.card), daysBetween(0, now));
   const today = dayKey(now);
+  const mine = active(s.practices).map((p) => card(p.card)).filter((c) => !!c);
+  const taken = mine.map((c) => c.id);
+  const free = s.focus.filter((f) => !mine.some((c) => c.sphere === f));
+  const extra = (free.length || mine.length ? free.map((f) => cardOfDay(minor, [f], taken, daysBetween(0, now))) : [cardOfDay(minor, [], [], daysBetween(0, now))]).filter((c) => !!c);
+  const list = [...mine, ...extra];
+  if (!list.length) return null;
   return (
-    <>
-      {list.length > 0 && (
-        <section className="card col">
-          <div className="between"><h2>Дела на сегодня</h2><small className="mu">{list.filter((p) => p.days.includes(today)).length} из {list.length}</small></div>
-          <div className="rows">
-            {list.map((p) => {
-              const c = card(p.card)!;
-              const on = p.days.includes(today);
-              return (
-                <div className="practice" key={p.card}>
-                  <button type="button" className="tick" role="checkbox" aria-checked={on} aria-label={c.title}
-                    onClick={() => setState((x) => ({ practices: toggleDay(x.practices, p.card, Date.now()) }))}>{on && <Icon n="check" s={20} w={2.6} />}</button>
-                  <a href={`#/card/${p.card}`}><b>{c.title}</b><small className="mu">{sphereOf(c)}{p.days.length ? `, сделано ${p.days.length} ${plural(p.days.length, 'раз', 'раза', 'раз')}` : ''}</small></a>
-                </div>
-              );
-            })}
+    <section className="deeds">
+      <h2>{s.focus.length ? 'И по одному делу из твоих сфер' : 'И одно полезное дело'}</h2>
+      {list.map((c, i) => {
+        const p = s.practices.find((x) => x.card === c.id);
+        const on = !!p?.days.includes(today);
+        const photo = c.sphere ?? c.topic;
+        return (
+          <div className="deed card rise" key={c.id} style={{ '--i': i + 2 } as React.CSSProperties}>
+            <a className="deed-link" href={`#/card/${c.id}`}>
+              <span className="deed-photo"><Photo name={hasPhoto(photo) ? photo : sphereOf(c)} size="tile" /></span>
+              <span><small className="mu">{sphereOf(c)}{p?.active ? ', каждый день' : ''}</small><b>{c.title}</b></span>
+            </a>
+            <button type="button" className="tick" role="checkbox" aria-checked={on} aria-label={`Сделано: ${c.title}`}
+              onClick={() => setState((x) => ({ practices: on ? unmarkToday(x.practices, c.id, Date.now()) : markToday(x.practices, c.id, Date.now()) }))}><Icon n="check" s={22} w={on ? 2.8 : 1.9} /></button>
           </div>
-        </section>
-      )}
-      {next && list.length < MAX_PRACTICES && (
-        <Learn icon={sphereIcon(next.sphere ?? next.topic)} sub={list.length ? 'Ещё одно полезное дело' : 'Возьми одно дело на каждый день'} title={next.title} to={`card/${next.id}`} />
-      )}
-    </>
+        );
+      })}
+    </section>
   );
 }
 
-export function TakeButton({ id }: { id: string }) {
+export function TakeButton({ id, second = false }: { id: string; second?: boolean }) {
   const { practices } = useStore();
   const [full, setFull] = useState(false);
   const c = card(id);
@@ -51,7 +49,7 @@ export function TakeButton({ id }: { id: string }) {
   if (on) return <button type="button" className="btn second" onClick={() => setState({ practices: drop(practices, id) })}><Icon n="check" s={20} />В плане. Убрать</button>;
   return (
     <>
-      <button type="button" className="btn" onClick={() => {
+      <button type="button" className={`btn${second ? ' second' : ''}`} onClick={() => {
         if (active(practices).length >= MAX_PRACTICES) setFull(true);
         else setState({ practices: take(practices, id, Date.now()) });
       }}>Делать каждый день</button>

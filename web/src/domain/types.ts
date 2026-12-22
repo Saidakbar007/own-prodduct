@@ -92,5 +92,7 @@ export interface State {
   focus: string[];
   /** Напоминания о тренировке, только в Android-приложении. */
   reminders: boolean;
+  /** Запас на чёрный день: цель, отложено, взнос в месяц. */
+  cushion: { goal: number; have: number; save: number } | null;
   installHintHidden: boolean;
 }

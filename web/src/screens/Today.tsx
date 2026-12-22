@@ -9,6 +9,7 @@ import type { Plan, Profile, SessionKind } from '../domain/types';
 import { META, type Part } from '../content/exerciseMeta';
 import { Barbell } from '../ui/Barbell';
 import { BodyMap, Thumb } from '../ui/BodyMap';
+import { Photo } from '../ui/Photo';
 import { DayPlan } from '../ui/Practices';
 import { InstallHint } from '../ui/install';
 import { Learn, Screen, Sheet } from '../ui/kit';
@@ -101,36 +102,31 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
           ? `Прошло ${gap} ${plural(gap, 'день', 'дня', 'дней')}. Начнём с первой недели и половины прежнего веса, дальше быстро вернёшься. Все блины на месте.`
           : `Прошло ${gap} ${plural(gap, 'день', 'дня', 'дней')}. Сделай короткую тренировку, засчитаем как полную. Все блины на месте.`}</p>
       )}
-      <section className="card col">
-        <div className="between top">
-          <div className="col">
-            <div>
-              <h2>{p.days[epos.day].name}</h2>
-              <small className="mu">Неделя {epos.week} из {p.weeks}{trainingDay && <><br />Начало в {plan.time}</>}</small>
-            </div>
-            <div className="metas">
-              <div><b>{minutes}</b> минут</div>
-              <div><b>{items.length}</b> {plural(items.length, 'упражнение', 'упражнения', 'упражнений')}</div>
-              <div><b>{setsCount}</b> {plural(setsCount, 'подход', 'подхода', 'подходов')}</div>
-            </div>
-          </div>
-          <div className="maps"><BodyMap parts={parts as Part[]} side="front" h={164} label="Мышцы спереди" /><BodyMap parts={parts as Part[]} side="back" h={164} label="Мышцы сзади" /></div>
+      <section className="train on-photo rise">
+        <Photo name="Тело" size="hero" />
+        <h2>{p.days[epos.day].name}</h2>
+        <p>Неделя {epos.week} из {p.weeks}{trainingDay ? `, начало в ${plan.time}` : ''}</p>
+        <div className="metas">
+          <div><b>{minutes}</b> минут</div>
+          <div><b>{items.length}</b> {plural(items.length, 'упражнение', 'упражнения', 'упражнений')}</div>
+          <div><b>{setsCount}</b> {plural(setsCount, 'подход', 'подхода', 'подходов')}</div>
         </div>
-        <p className="week-note">{kind === 'short' ? 'Первые два упражнения, вес на 10% меньше прошлого.' : p.weekNotes[epos.week - 1]}</p>
+        <p>{kind === 'short' ? 'Первые два упражнения, вес на 10% меньше прошлого.' : p.weekNotes[epos.week - 1]}</p>
         <button type="button" className={`btn${trainingDay || !last || returning ? '' : ' second'}`} onClick={() => begin(profile, plan, kind)}>
           {trainingDay || !last || returning ? 'Начать тренировку' : 'Потренироваться сегодня'}
         </button>
-        <button type="button" className="btn-text" onClick={() => setList(true)}>Посмотреть упражнения</button>
+        <button type="button" className="btn-text" onClick={() => setList(true)}>Упражнения и мышцы</button>
         {auto === 'short' && <button type="button" className="btn-text" onClick={() => setFull(!fullAnyway)}>{fullAnyway ? 'Вернуть короткую' : 'Хочу полную тренировку'}</button>}
       </section>
       {epos.week >= 5 && epos.week <= 7 && !plan.lagging && !p.beginner && <Lagging plan={plan} />}
-      {barbell}
       <DayPlan now={now} />
+      {barbell}
       {(trainingDay || returning) && <Learn icon="clock" sub="Перед тренировкой, 1 минута" {...before(p.beginner, isMinor(profile.age), returning)} />}
       <InstallHint />
       {list && (
         <Sheet title="Упражнения" onClose={() => setList(false)}>
           <h2>{p.days[epos.day].name}</h2>
+          <div className="maps"><BodyMap parts={parts as Part[]} side="front" h={164} label="Мышцы спереди" /><BodyMap parts={parts as Part[]} side="back" h={164} label="Мышцы сзади" /></div>
           <div className="rows">
             {items.map((i) => (
               <button type="button" className="row-link" key={i.slot} onClick={() => { setList(false); go(`card/${i.card}`); }}>

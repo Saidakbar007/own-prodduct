@@ -8,9 +8,8 @@ import type { AgeGroup, Goal, Lift, Look, Plan, Profile } from '../domain/types'
 import { Figure } from '../ui/Figure';
 import { Icon, type IconName } from '../ui/icons';
 import { NumberField, Option, Screen, Seg, Steps, TopBar } from '../ui/kit';
-import { Photo } from '../ui/Photo';
+import { SphereGrid, SphereToggle } from '../ui/SphereTiles';
 import { back, go } from '../ui/router';
-import { sphereIcon } from '../ui/sphereIcon';
 import { accent, useIsLight } from '../ui/theme';
 import { MAX_FOCUS } from './Knowledge';
 
@@ -243,11 +242,11 @@ function SpheresStep({ minor, next }: { minor: boolean; next: () => void }) {
   const flip = (n: string) => setState({ focus: focus.includes(n) ? focus.filter((f) => f !== n) : [...focus, n].slice(-MAX_FOCUS) });
   return (
     <>
-      <Head t="Что ещё хочешь развивать?" s={`Тренировки уже в плане. Выбери до ${MAX_FOCUS} сфер, по ним будем предлагать дела на день.`} />
-      <div className="topics photos">{withCards(minor).map((x) => (
-        <button type="button" className="on-photo" key={x.name} aria-pressed={focus.includes(x.name)} onClick={() => flip(x.name)}><Photo name={x.name} size="tile" /><span><Icon n={sphereIcon(x.name)} s={26} />{focus.includes(x.name) && <Icon n="check" s={20} />}</span>{x.name}</button>
-      ))}</div>
-      <Bottom onClick={next} label={focus.length ? 'Дальше' : 'Пока только тренировки'} />
+      <Head t="Что прокачаем кроме тела?" s="Выбери одну или две сферы. Остальные всегда открыты." />
+      <SphereGrid>{withCards(minor).map((x, i) => (
+        <SphereToggle key={x.name} name={x.name} i={i} on={focus.includes(x.name)} onClick={() => flip(x.name)} />
+      ))}</SphereGrid>
+      <Bottom onClick={next} label={focus.length ? `Дальше, выбрано ${focus.length}` : 'Пока только тело'} />
     </>
   );
 }

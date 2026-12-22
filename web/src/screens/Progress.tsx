@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { spheres } from '../content/kb';
 import type { Group } from '../content/exerciseMeta';
 import { fmtDay, num, plural } from '../domain/dates';
 import { program } from '../domain/programs';
+import { isMinor } from '../domain/levels';
 import { bySphere } from '../domain/practices';
 import { groupGain, trends } from '../domain/progress';
 import { position, title } from '../domain/session';
@@ -9,21 +11,38 @@ import { removeWorkout, useStore } from '../domain/store';
 import { Barbell } from '../ui/Barbell';
 import { Thumb } from '../ui/BodyMap';
 import { Figure } from '../ui/Figure';
-import { Icon } from '../ui/icons';
 import { Screen, Sheet } from '../ui/kit';
+import { Rays } from '../ui/Rays';
 import { go } from '../ui/router';
-import { sphereIcon } from '../ui/sphereIcon';
 
 const CALLS: [Group, string, string][] = [['arm', 'Плечи и руки', 'tl'], ['chest', 'Грудь', 'tr'], ['back', 'Спина', 'bl'], ['leg', 'Ноги', 'br']];
 
-export function Progress() {
+export function Progress({ spheres: all }: { spheres: boolean }) {
+  return (
+    <Screen tabs="prog">
+      <h1>Мой прогресс</h1>
+      <nav className="switch" aria-label="Что показать">
+        <a href="#/progress" aria-current={all ? undefined : 'page'}>Тело</a>
+        <a href="#/progress/spheres" aria-current={all ? 'page' : undefined}>Все сферы</a>
+      </nav>
+      {all ? <SphereProgress /> : <BodyProgress />}
+    </Screen>
+  );
+}
+
+function SphereProgress() {
+  const s = useStore();
+  const [now] = useState(() => Date.now());
+  const count = bySphere(s.practices, now, s.workouts);
+  return <Rays data={spheres(!!s.profile && isMinor(s.profile.age)).map((x) => [x.name, count.get(x.name) ?? 0])} />;
+}
+
+function BodyProgress() {
   const s = useStore();
   const [sel, setSel] = useState<Group | null>(null);
   const [all, setAll] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
-  const [now] = useState(() => Date.now());
-  const done = [...bySphere(s.practices, now)].sort((a, b) => b[1] - a[1]);
   const list = trends(s.workouts);
   const gains = Object.fromEntries(CALLS.map(([g]) => [g, groupGain(list, g)])) as Record<Group, ReturnType<typeof groupGain>>;
   const shown = list.filter((t) => t.points.length > 1 && (!sel || t.group === sel)).sort((a, b) => b.gain / (b.first || 1) - a.gain / (a.first || 1));
@@ -31,8 +50,7 @@ export function Progress() {
   const history = [...s.workouts].reverse();
   const any = CALLS.some(([g]) => gains[g]);
   return (
-    <Screen tabs="prog">
-      <h1>Мой прогресс</h1>
+    <>
       <section className="fig-stage" aria-label="Что стало сильнее">
         <div className="glow" />
         <Figure look={s.look} level={(g) => (sel ? (g === sel ? 1 : 0.12) : gains[g] ? 1 : 0.12)} alt="Фигура: подсвечены мышцы, которые стали сильнее" />
@@ -67,14 +85,6 @@ export function Progress() {
         </section>
       )}
       {sel && !shown.length && <p className="lead">Для этой группы пока нет двух записей одного упражнения.</p>}
-      {done.length > 0 && (
-        <section className="card col">
-          <div className="between"><h2>Полезные дела</h2><small className="mu">за 4 недели</small></div>
-          {done.map(([name, n]) => (
-            <div className="change" key={name}><Icon n={sphereIcon(name)} s={24} /><span>{name}</span><b>{n} {plural(n, 'раз', 'раза', 'раз')}</b></div>
-          ))}
-        </section>
-      )}
       {history.length > 0 && (
         <section className="card col">
           <h2>История</h2>
@@ -98,7 +108,7 @@ export function Progress() {
         </section>
       )}
       {open && <ExerciseHistory id={open} onClose={() => setOpen(null)} />}
-    </Screen>
+    </>
   );
 }
 

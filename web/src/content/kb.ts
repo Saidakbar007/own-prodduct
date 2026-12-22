@@ -76,7 +76,8 @@ interface KB {
   };
   programs: RawProgram[];
   health_screening: { questions: string[] };
-  emergency: { numbers: Record<string, string>; note: string };
+  /** Поля note и unconfirmed в базе служебные, людям их не показываем. */
+  emergency: { numbers: Record<string, string> };
   experts_note: string;
   core_sphere: { sphere: string; about: string; experts?: Expert[] };
   other_spheres: Sphere[];
@@ -94,6 +95,9 @@ export function exercise(id: string): ExerciseCard {
   if (c?.type !== 'exercise') throw new Error(`Нет карточки упражнения: ${id}`);
   return c;
 }
+
+/** Карточки о прямой опасности: открываются сразу целиком, звонок стоит первым. В дело дня не попадают. */
+export const URGENT_CARDS = new Set(['emo-crisis', 'social-hurt', 'social-blackmail', 'couple-control']);
 
 /** Подросткам не показываем вес тела, похудение, набор массы и добавки (teen_rules). */
 const HIDDEN_FROM_MINORS = new Set(['weight-loss', 'supplements', 'gain-mass']);

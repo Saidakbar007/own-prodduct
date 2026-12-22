@@ -1,6 +1,6 @@
-import { card, sphereOf, visibleCards, type Card, type KnowledgeCard } from '../content/kb';
+import { card, CORE, sphereOf, URGENT_CARDS, visibleCards, type Card, type KnowledgeCard } from '../content/kb';
 import { addDays } from './dates';
-import type { Practice } from './types';
+import type { Practice, Workout } from './types';
 
 /** Больше трёх дел сразу не даём: лишние мешают делать главное. */
 export const MAX_PRACTICES = 3;
@@ -26,10 +26,21 @@ export function toggleDay(list: Practice[], id: string, now: number): Practice[]
   return list.map((p) => (p.card !== id ? p : { ...p, days: p.days.includes(k) ? p.days.filter((d) => d !== k) : [...p.days, k] }));
 }
 
-/** Сколько раз сделано за последние 28 дней по сферам. */
-export function bySphere(list: Practice[], now: number): Map<string, number> {
-  const from = dayKey(addDays(now, -27));
+/** Дело сделано один раз сегодня, без обещания повторять каждый день. */
+export function markToday(list: Practice[], id: string, now: number): Practice[] {
+  const k = dayKey(now);
+  if (!list.some((p) => p.card === id)) return [...list, { card: id, since: now, days: [k], active: false }];
+  return list.map((p) => (p.card !== id || p.days.includes(k) ? p : { ...p, days: [...p.days, k] }));
+}
+export const unmarkToday = (list: Practice[], id: string, now: number) =>
+  list.map((p) => (p.card === id ? { ...p, days: p.days.filter((d) => d !== dayKey(now)) } : p)).filter((p) => p.active || p.days.length);
+
+/** Сколько дел сделано за последние 30 дней по сферам. Тренировка тоже дело для тела. */
+export function bySphere(list: Practice[], now: number, workouts: Workout[] = []): Map<string, number> {
+  const from = dayKey(addDays(now, -29));
   const out = new Map<string, number>();
+  const trained = workouts.filter((w) => dayKey(w.endedAt) >= from).length;
+  if (trained) out.set(CORE, trained);
   for (const p of list) {
     const c = card(p.card);
     const n = p.days.filter((d) => d >= from).length;
@@ -42,12 +53,12 @@ export function bySphere(list: Practice[], now: number): Map<string, number> {
 const DAILY_TOPICS = new Set(['Сон и восстановление', 'Питание', 'Привычки']);
 /** Разовые шаги и срочные случаи: делать их каждый день незачем, советовать «на сегодня» тоже. */
 const NOT_DAILY = new Set([
-  'stress-panic', 'stress-exam', 'emo-when-help', 'emo-crisis', 'career-offer', 'career-interview', 'career-first-experience',
-  'money-auto', 'money-debt', 'money-scam', 'money-trading', 'money-gambling', 'social-hurt', 'social-blackmail',
-  'couple-control', 'couple-apology', 'couple-third-view', 'focus-notify', 'focus-friction', 'char-story',
+  'stress-panic', 'stress-exam', 'emo-when-help', 'career-offer', 'career-interview', 'career-first-experience',
+  'money-auto', 'money-debt', 'money-scam', 'money-trading', 'money-gambling',
+  'couple-apology', 'couple-third-view', 'focus-notify', 'focus-friction', 'char-story',
 ]);
 export const canTake = (c: Card): c is KnowledgeCard =>
-  c.type === 'knowledge' && !NOT_DAILY.has(c.id) && (c.sphere !== undefined || DAILY_TOPICS.has(c.topic));
+  c.type === 'knowledge' && !NOT_DAILY.has(c.id) && !URGENT_CARDS.has(c.id) && (c.sphere !== undefined || DAILY_TOPICS.has(c.topic));
 
 /** Карточка дня: сначала из выбранных сфер, потом про сон, еду и привычки. По кругу, без случайности. */
 export function cardOfDay(minor: boolean, focus: string[], taken: string[], dayNumber: number): KnowledgeCard | null {

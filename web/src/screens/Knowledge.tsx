@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { card, exercise, CORE, kb, spheres, visibleCards, type Card, type ExerciseCard, type Expert, type KnowledgeCard } from '../content/kb';
+import { card, exercise, CORE, kb, spheres, URGENT_CARDS, visibleCards, type Card, type ExerciseCard, type Expert, type KnowledgeCard } from '../content/kb';
 import { isMinor } from '../domain/levels';
 import { setState, useStore } from '../domain/store';
 import { ExerciseMap, Thumb } from '../ui/BodyMap';
@@ -9,6 +9,8 @@ import { CallNow, Phones } from '../ui/Phones';
 import { hasPhoto, Photo, PhotoCredit, PhotoHead } from '../ui/Photo';
 import { TakeButton } from '../ui/Practices';
 import { back } from '../ui/router';
+import { SphereGrid, SphereLink } from '../ui/SphereTiles';
+import { Lesson } from './Lesson';
 import { sphereIcon } from '../ui/sphereIcon';
 
 const TOPICS: [string, IconName][] = [
@@ -48,7 +50,7 @@ export function search(cards: Card[], q: string): Card[] {
 const row = (c: Card) => <CardRow key={c.id} card={c} thumb={c.type === 'exercise' ? <Thumb id={c.id} /> : undefined} />;
 
 /** Сколько сфер можно развивать одновременно, кроме тела. */
-export const MAX_FOCUS = 3;
+export const MAX_FOCUS = 2;
 const useMinor = () => { const { profile } = useStore(); return !!profile && isMinor(profile.age); };
 const enc = encodeURIComponent;
 
@@ -60,10 +62,9 @@ export function Knowledge() {
   const first = urgent(cards, q);
   const found = [...first, ...search(cards, q).filter((c) => !first.includes(c))];
   const [core, ...rest] = spheres(minor);
-  const sorted = [...rest].sort((a, b) => Number(focus.includes(b.name)) - Number(focus.includes(a.name)) || Number(!!b.cards.length) - Number(!!a.cards.length));
   return (
     <Screen tabs="know">
-      <h1>Сферы жизни</h1>
+      <h1>Сферы</h1>
       <label className="search"><Icon n="search" /><input type="search" aria-label="Поиск по карточкам" placeholder="Болит спина, что есть, как спать" value={q} onChange={(e) => setQ(e.target.value)} /></label>
       {q.trim().length > 2 ? (
         found.length ? <div className="card rows">{found.map(row)}</div> : <p className="lead">Ничего не нашли. Попробуй одно слово, например «сон» или «спина».</p>
@@ -72,13 +73,7 @@ export function Knowledge() {
           <a className="sphere-main on-photo" href={`#/sphere/${enc(CORE)}`}>
             <Photo name={CORE} size="hero" /><b>{CORE}</b><small>{core.about}</small>
           </a>
-          <div className="topics photos">{sorted.map((s) => (
-            <a key={s.name} href={`#/sphere/${enc(s.name)}`} className={`on-photo${focus.includes(s.name) ? ' mine' : ''}`}>
-              <Photo name={s.name} size="tile" />
-              <span><Icon n={sphereIcon(s.name)} s={26} />{focus.includes(s.name) && <Icon n="check" s={20} />}</span>
-              <span className="topic-tx">{s.name}<small>{s.about}</small></span>
-            </a>
-          ))}</div>
+<SphereGrid>{rest.map((s, i) => <SphereLink key={s.name} name={s.name} i={i + 1} on={focus.includes(s.name)} />)}</SphereGrid>
         </>
       )}
     </Screen>
@@ -104,24 +99,31 @@ export function SphereScreen({ name }: { name: string }) {
   const s = spheres(useMinor()).find((x) => x.name === name);
   if (!s) return <Screen><TopBar onBack={() => back('know')} /><p className="lead">Такого раздела нет.</p></Screen>;
   const mine = focus.includes(name);
+  const first = s.info ? s.cards[0] : undefined;
   const known = TOPICS.map(([t]) => t);
   const topics = [...new Set(s.cards.map((c) => c.topic))].sort((a, b) => known.indexOf(a) - known.indexOf(b));
   return (
     <Screen>
       <TopBar onBack={() => back('know')} />
       <PhotoHead name={name} about={s.about} />
+      {first && (
+        <a className="start-here rise" href={`#/card/${first.id}`}><span><small>Начни с этого</small><b>{first.title}</b></span><Icon n="next" s={24} w={2.4} /></a>
+      )}
       {s.info && s.cards.length > 0 && (
-        <button type="button" className={`btn${mine ? ' second' : ''}`} disabled={!mine && focus.length >= MAX_FOCUS}
+        <button type="button" className="btn second" disabled={!mine && focus.length >= MAX_FOCUS}
           onClick={() => setState({ focus: mine ? focus.filter((f) => f !== name) : [...focus, name] })}>
-          {mine ? 'Развиваю. Убрать' : focus.length >= MAX_FOCUS ? `Уже выбрано ${MAX_FOCUS} сферы` : 'Развивать эту сферу'}
+          {mine ? 'Развиваю. Убрать' : focus.length >= MAX_FOCUS ? 'Уже выбрано две сферы' : 'Развивать эту сферу'}
         </button>
       )}
       {topics.length > 1 ? (
         <div className="topics">{topics.map((t) => (
           <a key={t} href={`#/know/${enc(name)}/${enc(t)}`}><span><Icon n={TOPIC_ICONS.get(t) ?? sphereIcon(t)} s={26} /><b>{s.cards.filter((c) => c.topic === t).length}</b></span>{t}</a>
         ))}</div>
-      ) : s.cards.length > 0 ? <div className="card rows">{s.cards.map(row)}</div>
+      ) : s.cards.length > 0 ? <div className="card rows">{s.cards.filter((c) => c !== first).map(row)}</div>
         : <p className="lead">Карточки этой сферы готовим. Пока вот лучшая книга, с которой стоит начать.</p>}
+      {s.cards.some((c) => c.id === 'emo-crisis') || name === 'Стресс' ? (
+        <a className="alert" href="#/card/emo-crisis"><Icon n="warn" /><p>Если совсем тяжело, не оставайся с этим один. Открой помощь и номера.</p></a>
+      ) : null}
       {s.info && (
         <>
           <section className="card col"><small className="mu">Главная книга</small><h2>{s.info.book}</h2></section>
@@ -154,6 +156,7 @@ export function CardScreen({ id }: { id: string }) {
   const minor = !!profile && isMinor(profile.age);
   const c = card(id);
   const ok = c && visibleCards(minor).includes(c);
+  if (ok && c.type === 'knowledge' && c.sphere && !URGENT_CARDS.has(id)) return <Lesson key={id} c={c} minor={minor} />;
   return (
     <Screen>
       <TopBar onBack={() => back('know')}>{ok && <small className="mu">{c.sphere ?? c.topic}</small>}</TopBar>
@@ -167,17 +170,22 @@ export function CardScreen({ id }: { id: string }) {
   );
 }
 
+export function Evidence({ c }: { c: Card }) {
+  if (!c.evidence) return null;
+  return (
+    <section className="fact">
+      <h2>Что известно</h2>
+      <p>{c.evidence}</p>
+      <small>Уровень доказательств: {c.evidence_level}</small>
+      {c.sources.map((s) => <Source key={s} url={kb.sources[s].url} title={kb.sources[s].title} />)}
+    </section>
+  );
+}
+
 function Facts({ c, minor }: { c: Card; minor: boolean }) {
   return (
     <>
-      {c.evidence && (
-        <section className="fact">
-          <h2>Что известно</h2>
-          <p>{c.evidence}</p>
-          <small>Уровень доказательств: {c.evidence_level}</small>
-          {c.sources.map((s) => <Source key={s} url={kb.sources[s].url} title={kb.sources[s].title} />)}
-        </section>
-      )}
+      <Evidence c={c} />
       {c.type === 'knowledge' && c.our_advice && <section className="advice"><h2>Наш совет</h2><p>{c.our_advice}</p></section>}
       {minor && c.teen && <section className="advice"><h2>До 18 лет</h2><p>{c.teen}</p></section>}
       {c.doctor && <section className="alert"><Icon n="warn" /><p><Phones text={c.doctor} /></p></section>}

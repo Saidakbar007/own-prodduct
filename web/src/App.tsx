@@ -9,6 +9,7 @@ import { Settings } from './screens/Settings';
 import { Today } from './screens/Today';
 import { Welcome } from './screens/Welcome';
 import { WorkoutScreen } from './screens/Workout';
+import { Breath, Cushion } from './screens/Tools';
 import { useRoute } from './ui/router';
 import { useReminders } from './ui/reminders';
 import { useTheme } from './ui/theme';
@@ -36,7 +37,8 @@ function screen(name: string | undefined, arg: string | undefined, arg2: string 
   switch (name) {
     case 'workout': return <WorkoutScreen />;
     case 'done': return <Done id={arg ?? ''} />;
-    case 'progress': return <Progress />;
+    case 'progress': return <Progress spheres={arg === 'spheres'} />;
+    case 'tool': return arg === 'breath' ? <Breath /> : <Cushion />;
     case 'know': return arg && arg2 ? <Topic sphere={arg} topic={arg2} /> : <Knowledge />;
     case 'sphere': return <SphereScreen name={arg ?? ''} />;
     case 'card': return <CardScreen id={arg ?? ''} />;

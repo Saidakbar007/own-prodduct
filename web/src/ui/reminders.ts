@@ -3,15 +3,16 @@ import { wantedReminders } from '../domain/reminders';
 import type { State } from '../domain/types';
 import { native } from './native';
 
-const plugin = async () => (await import('@capacitor/local-notifications')).LocalNotifications;
+// Возвращаем модуль, а не сам плагин: у плагина «есть» любой метод, и await принял бы его за промис.
+const load = () => import('@capacitor/local-notifications');
 
 export async function askReminders(): Promise<boolean> {
-  const n = await plugin();
+  const { LocalNotifications: n } = await load();
   return (await n.requestPermissions()).display === 'granted';
 }
 
 async function sync(times: number[]): Promise<void> {
-  const n = await plugin();
+  const { LocalNotifications: n } = await load();
   const { notifications } = await n.getPending();
   if (notifications.length) await n.cancel({ notifications: notifications.map(({ id }) => ({ id })) });
   if (!times.length) return;
