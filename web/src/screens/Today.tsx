@@ -103,7 +103,6 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
     <Screen tabs="today">
       <header className="page-head"><h1>{heading}</h1><Gear /></header>
       <Week plan={plan} now={now} />
-      {!returning && <LastWeek plan={plan} now={now} />}
       {returning && (
         <p className="lead">{auto === 'restart'
           ? `Прошло ${gap} ${plural(gap, 'день', 'дня', 'дней')}. Начнём с первой недели и половины прежнего веса, дальше быстро вернёшься. Все блины на месте.`
@@ -125,6 +124,7 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
         <button type="button" className="btn-text" onClick={() => setList(true)}>Упражнения и мышцы</button>
         {auto === 'short' && <button type="button" className="btn-text" onClick={() => setFull(!fullAnyway)}>{fullAnyway ? 'Вернуть короткую' : 'Хочу полную тренировку'}</button>}
       </section>
+      {!returning && <LastWeek plan={plan} now={now} />}
       {epos.week >= 5 && epos.week <= 7 && !plan.lagging && !p.beginner && <Lagging plan={plan} />}
       <DayPlan now={now} />
       {barbell}

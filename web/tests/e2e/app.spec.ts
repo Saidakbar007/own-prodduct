@@ -207,9 +207,13 @@ test('дело из карточки: взять, отметить, увидет
 });
 
 const ROUTES = ['', 'progress', 'know', 'know/Тело/Питание', 'sphere/Тело', 'card/bench-press', 'card/missed-week', 'sphere/Деньги', 'sphere/Характер и смысл', 'know/Тело/Привычки', 'card/emo-crisis', 'card/couple-control', 'start/spheres', 'progress/spheres', 'tool/breath', 'tool/cushion', 'tool/timer/emo-write', 'tool/timer/stress-nature', 'card/study-space', 'card/stress-breath', 'settings', 'settings/plan', 'settings/look', 'settings/install', 'settings/data', 'settings/privacy', 'settings/rules', 'start/age', 'workout'];
-for (const width of [320, 375]) for (const [color, mode] of [['lime', 'dark'], ['fire', 'light'], ['ice', 'dark']] as const) {
-  test(`ничего не вылезает: ${width}px, ${color}, ${mode}`, async ({ page }) => {
+// Последние два прохода: крупный шрифт, выбранный в настройках телефона (обычный 16).
+for (const [width, color, mode, font] of [[320, 'lime', 'dark', 16], [320, 'fire', 'light', 16], [320, 'ice', 'dark', 16], [375, 'lime', 'dark', 16], [375, 'fire', 'light', 16], [375, 'ice', 'dark', 16], [320, 'ice', 'light', 20], [375, 'lime', 'light', 24]] as const) {
+  test(`ничего не вылезает: ${width}px, ${color}, ${mode}, шрифт ${font}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 720 });
+    // Без анимаций снимки экранов не ловят середину перехода.
+    if (process.env.SHOTS) await page.emulateMedia({ reducedMotion: 'reduce' });
+    if (font !== 16) await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: font, fixed: font } });
     const s = history({ programId: 'gym-adv-5', days: [0, 1, 2, 4, 5], count: 22, gap: 1, ago: 1, look: { color, mode } });
     await seed(page, s);
     for (const r of ROUTES) {
@@ -218,11 +222,11 @@ for (const width of [320, 375]) for (const [color, mode] of [['lime', 'dark'], [
       else await page.goto(`./#/${r}`);
       await expect(page.locator('main')).toBeVisible();
       await noOverflow(page, r);
-      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${width}-${color}-${r.replace('/', '_') || 'today'}.png`, fullPage: true });
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${width}-${color}-${font}-${r.replaceAll('/', '_') || 'today'}.png`, fullPage: true });
       if (r === 'workout') {
         await click(page, /Подход 1 готов/);
         await noOverflow(page, 'отдых');
-        if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${width}-${color}-rest.png` });
+        if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${width}-${color}-${font}-rest.png` });
       }
     }
   });
