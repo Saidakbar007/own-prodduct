@@ -1,4 +1,5 @@
 import { kb, type Level, type Place, type RawExercise, type RawProgram } from '../content/kb';
+import { ONE_SIDE } from '../content/exerciseMeta';
 import type { Rx } from './types';
 
 export interface ProgramExercise { card: string; rx: Rx }
@@ -33,7 +34,7 @@ function parse(e: RawExercise): ProgramExercise {
       lo,
       hi,
       unit: /\d\s*с$/.test(e.reps) ? 'sec' : 'reps',
-      per: e.reps.match(/на [а-я]+$/)?.[0] ?? '',
+      per: e.reps.match(/на [а-я]+$/)?.[0] ?? ONE_SIDE[e.card] ?? '',
       reserve: e.reserve ? range(e.reserve) : [2, 3],
       rest: e.rest_sec,
     },
@@ -73,6 +74,18 @@ export const programs: Program[] = kb.programs.map((p) => {
     beginner: p.level === 'новичок',
   };
 });
+
+const native = new Map<string, Rx[]>();
+for (const p of programs) for (const d of p.days) for (const e of d.exercises) native.set(e.card, [...(native.get(e.card) ?? []), e.rx]);
+
+/** Счёт заменённого упражнения: планку держат секундами, выпады считают на каждую ногу, жим ногами нет. */
+export function rxFor(card: string, rx: Rx, minor: boolean): Rx {
+  const own = native.get(card) ?? [];
+  const per = ONE_SIDE[card] ?? own[0]?.per ?? '';
+  if (!own.length || own[0].unit === rx.unit) return { ...rx, per };
+  const teen = minor && own[0].unit === 'reps';
+  return { ...rx, unit: own[0].unit, per, lo: teen ? 10 : own[0].lo, hi: teen ? 15 : own[0].hi };
+}
 
 export function program(id: string): Program {
   const p = programs.find((x) => x.id === id);

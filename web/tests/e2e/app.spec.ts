@@ -70,6 +70,24 @@ test('замена, боль и отмена', async ({ page }) => {
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('newlife')!).workouts.length)).toBe(1);
 });
 
+test('замену можно оставить до конца программы', async ({ page }) => {
+  await seed(page, history({ count: 1 }));
+  await page.goto('./#/');
+  await click(page, /Начать тренировку|Потренироваться/);
+  await click(page, 'Занято');
+  await page.getByRole('checkbox', { name: 'Оставить замену до конца программы' }).check();
+  await page.getByRole('dialog').getByRole('button', { name: 'Гоблет-присед' }).click();
+  await heading(page, 'Гоблет-присед');
+  await click(page, 'Закрыть тренировку');
+  await click(page, 'Отменить тренировку');
+  await click(page, /Начать тренировку|Потренироваться/);
+  await heading(page, 'Гоблет-присед');
+  await click(page, 'Занято');
+  await page.getByRole('checkbox').check();
+  await page.getByRole('dialog').getByRole('button', { name: 'Жим ногами' }).click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('newlife')!).plan.variants)).toEqual({});
+});
+
 test('подросток: согласие, только начальная программа, скрытые карточки', async ({ page }) => {
   await page.goto('./');
   await click(page, 'Начать');
@@ -164,9 +182,15 @@ test('работает без интернета после первого от�
 });
 
 test('копия: сохранить, удалить, вернуть; чужой файл отклонить', async ({ page }) => {
-  await seed(page, history({ count: 3 }));
+  // Заполняем всё, что умеет хранить приложение: копия должна вернуть каждое поле.
+  await seed(page, {
+    ...history({ count: 3, look: { color: 'ice', mode: 'light', figure: 'female' } }), focus: ['Деньги', 'Стресс'], notes: { 'leg-press': 'сиденье на 4' },
+    body: [{ day: '2026-12-20', kg: 71.5 }], cushion: { goal: 1000000, have: 200000, save: 50000 }, installHintHidden: true,
+    practices: [{ card: 'money-track', days: ['2026-12-20', '2026-12-21'], active: true }],
+  });
   await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); });
   await page.goto('./#/settings/data');
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('newlife')!));
   const wait = page.waitForEvent('download');
   await click(page, 'Сохранить копию');
   const path = await (await wait).path();
@@ -178,6 +202,8 @@ test('копия: сохранить, удалить, вернуть; чужой
   await page.getByTestId('import').setInputFiles(path);
   await heading(page, /Сегодня|возвращением/);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('newlife')!).workouts.length)).toBe(3);
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem('newlife')!));
+  expect({ ...after, backupAt: 0 }).toEqual({ ...before, backupAt: 0 });
 });
 
 test('дело из карточки: взять, отметить, увидеть в прогрессе; удалить тренировку', async ({ page }) => {

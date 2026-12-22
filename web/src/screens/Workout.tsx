@@ -3,7 +3,7 @@ import { exercise } from '../content/kb';
 import { hasKg, LOAD_LABEL, META } from '../content/exerciseMeta';
 import { num, plural } from '../domain/dates';
 import { isMinor } from '../domain/levels';
-import { adjustAfter, endOf, freshSets, namedWeight, position, target, title, tooEasy, tooHard, variantChanges } from '../domain/session';
+import { adjustAfter, endOf, namedWeight, position, swapped, title, tooEasy, tooHard, variantChanges } from '../domain/session';
 import { getState, setState, useStore } from '../domain/store';
 import type { Active, ItemLog, Rx } from '../domain/types';
 import { Thumb } from '../ui/BodyMap';
@@ -298,22 +298,27 @@ function Swap({ n, onClose, onSkip }: { n: number; onClose: () => void; onSkip: 
   const minor = isMinor(s.profile!.age);
   const used = new Set(a.workout.items.map((i) => i.card));
   const started = item.sets.some((x) => x.done);
+  const [keep, setKeep] = useState(false);
   const list = [...new Set([item.slot, ...exercise(item.card).swaps, ...exercise(item.slot).swaps])]
     .filter((id) => id !== item.card && !used.has(id) && !(minor && exercise(id).level_from !== 'новичок'));
   const pick = (id: string) => {
-    const pos = { plan: s.plan!, profile: s.profile!, workouts: s.workouts, kind: a.workout.kind, week: a.workout.week, day: a.workout.day };
-    patchItem(n, (i) => ({ ...i, card: id, skipped: false, sets: freshSets(i.rx, target(id, i.rx, pos)) }));
+    patchItem(n, (i) => swapped(s.profile!, s.plan!, s.workouts, a.workout.kind, i, id));
+    if (keep) {
+      const { [item.slot]: _old, ...rest } = s.plan!.variants;
+      setState({ plan: { ...s.plan!, variants: id === item.slot ? rest : { ...rest, [item.slot]: id } } });
+    }
     onClose();
   };
   return (
     <Sheet title="Замена" onClose={onClose}>
-      <h2>Чем заменить сегодня</h2>
+      <h2>Чем заменить</h2>
       {started && <p className="mu">Сделанные подходы этого упражнения не сохранятся.</p>}
       <div className="rows">
         {list.map((id) => (
           <button type="button" className="row-link" key={id} onClick={() => pick(id)}><Thumb id={id} /><span>{title(id)}</span><Icon n="next" s={18} /></button>
         ))}
       </div>
+      {list.length > 0 && <label className="check"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /><span>Оставить замену до конца программы</span></label>}
       {!list.length && <p className="mu">Все замены уже есть в этой тренировке.</p>}
       <button type="button" className="btn second" onClick={onSkip}>Пропустить упражнение</button>
       <button type="button" className="btn-text" onClick={onClose}>Оставить как есть</button>

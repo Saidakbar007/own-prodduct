@@ -113,3 +113,8 @@ export const LOAD_LABEL: Record<Load, string> = {
   band: '',
   body: '',
 };
+
+/** Упражнения на одну сторону: так следует из их описания в базе, а в таблицах программ это указано не везде. */
+export const ONE_SIDE: Record<string, string> = {
+  'db-row': 'на руку', 'backpack-row': 'на руку', 'bulgarian-squat': 'на ногу', 'home-bulgarian': 'на ногу', 'single-bridge': 'на ногу',
+};

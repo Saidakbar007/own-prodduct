@@ -2,7 +2,8 @@ import { card as findCard } from '../content/kb';
 import { hasKg, LEVEL_START, META, RELATED, type Meta } from '../content/exerciseMeta';
 import { daysBetween } from './dates';
 import { estimateMax, isMinor } from './levels';
-import { program, type Program } from './programs';
+import { BAR_KG } from './plates';
+import { program, rxFor, type Program } from './programs';
 import type { ItemLog, Lift, Plan, Profile, Rx, SessionKind, SetLog, Workout } from './types';
 
 /** Через сколько дней перерыва предлагаем короткую тренировку и возврат на первую неделю. */
@@ -88,12 +89,21 @@ const LIFT: Record<string, Lift> = { 'bench-press': 'bench', 'back-squat': 'squa
 export const namedWeight = (id: string, p: Profile) =>
   !isMinor(p.age) && !!(p.strength?.max[LIFT[id]] ?? p.strength?.max[RELATED[id]?.[0]]);
 
+/** Легче пустого грифа штанга не бывает. Если стартовый вес ниже 20, значит, начинают с лёгкого грифа. */
+const floorOf = (m: Meta) => (m.load === 'bar' ? Math.min(BAR_KG, m.start || BAR_KG) : 0);
+
 export interface Target { kg: number; reps: number; reason: 'first' | 'same' | 'up' | 'down' | 'return' | 'record' }
 
 interface Ctx { plan: Plan; profile: Profile; workouts: Workout[]; kind: SessionKind; week: number; day: number }
 
 /** С какого веса и на сколько повторов начать сегодня. */
 export function target(id: string, rx: Rx, c: Ctx): Target {
+  const t = estimate(id, rx, c);
+  // Человек сам записал меньше: значит, у него лёгкий гриф, и ниже этого веса тоже не идём.
+  const used = c.workouts.flatMap((w) => w.items.filter((i) => i.card === id).flatMap((i) => doneSets(i).map((s) => s.kg)));
+  return { ...t, kg: Math.max(Math.min(floorOf(META[id]), ...used), t.kg) };
+}
+function estimate(id: string, rx: Rx, c: Ctx): Target {
   const m = META[id];
   const kgBased = hasKg(m.load);
   const minor = isMinor(c.profile.age);
@@ -167,11 +177,11 @@ export function planSession(profile: Profile, plan: Plan, workouts: Workout[], k
   const p = program(plan.programId);
   const pos = position(plan, workouts);
   const minor = isMinor(profile.age);
-  let list = p.days[pos.day].exercises.map((e, i) => ({
-    slot: e.card,
-    card: plan.variants[e.card] ?? e.card,
-    rx: prescribe(p, e.rx, i, pos.week, { minor, half: plan.halfFirstWeek, lagging: plan.lagging === e.card }),
-  }));
+  let list = p.days[pos.day].exercises.map((e, i) => {
+    const card = plan.variants[e.card] ?? e.card;
+    const rx = prescribe(p, e.rx, i, pos.week, { minor, half: plan.halfFirstWeek, lagging: plan.lagging === e.card });
+    return { slot: e.card, card, rx: card === e.card ? rx : rxFor(card, rx, minor) };
+  });
   if (kind === 'short') list = list.slice(0, 2).map((x) => ({ ...x, rx: { ...x.rx, sets: Math.min(2, x.rx.sets) } }));
   return list.map((x) => ({
     ...x,
@@ -196,6 +206,12 @@ export function startWorkout(profile: Profile, plan: Plan, workouts: Workout[], 
   };
 }
 
+/** То же место в тренировке, но с другим упражнением: счёт, вес и повторы считаются заново. */
+export function swapped(profile: Profile, plan: Plan, workouts: Workout[], kind: SessionKind, i: ItemLog, card: string): ItemLog {
+  const x = planSession(profile, { ...plan, variants: { ...plan.variants, [i.slot]: card } }, workouts, kind).find((q) => q.slot === i.slot);
+  return x ? { slot: i.slot, card, rx: x.rx, skipped: false, sets: freshSets(x.rx, x.target) } : i;
+}
+
 export const freshSets = (rx: Rx, t: Pick<Target, 'kg' | 'reps'>): SetLog[] =>
   Array.from({ length: rx.sets }, () => ({ kg: t.kg, reps: t.reps, done: false, rir: null }));
 
@@ -208,7 +224,7 @@ export function adjustAfter(i: ItemLog, rir: number): ItemLog {
   const now = i.sets.findLast((s) => s.done)?.kg ?? 0;
   const jump = dir > 0 && rir >= 5 && i.rx.reserve[0] < 3 ? Math.max(m.step, roundTo(now * 0.1, m.step)) : m.step;
   const by = (m.load === 'assist' ? -dir : dir) * jump;
-  return { ...i, sets: i.sets.map((s) => (s.done ? s : { ...s, kg: Math.max(0, s.kg + by) })) };
+  return { ...i, sets: i.sets.map((s) => (s.done ? s : { ...s, kg: Math.max(Math.min(floorOf(m), s.kg), s.kg + by) })) };
 }
 
 /** Забытая тренировка: после последнего подхода прошло больше двух часов. */
