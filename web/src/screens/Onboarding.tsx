@@ -6,9 +6,9 @@ import { program } from '../domain/programs';
 import { setState, useStore } from '../domain/store';
 import type { AgeGroup, Goal, Lift, Look, Plan, Profile } from '../domain/types';
 import { Figure } from '../ui/Figure';
-import { Icon, type IconName } from '../ui/icons';
+import { Icon } from '../ui/icons';
 import { NumberField, Option, Screen, Seg, Steps, TopBar } from '../ui/kit';
-import { Photo } from '../ui/Photo';
+import { dayPhoto, Photo } from '../ui/Photo';
 import { SphereGrid, SphereToggle } from '../ui/SphereTiles';
 import { back, go } from '../ui/router';
 import { accent, useIsLight } from '../ui/theme';
@@ -35,10 +35,10 @@ interface Draft {
 const EMPTY_LIFT: LiftDraft = { kg: null, reps: null };
 
 const DEFAULT_DAYS: Record<number, number[]> = { 2: [1, 4], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 4, 5] };
-const GOALS: [Goal, string, string, IconName][] = [
-  ['strength', 'Стать сильнее', 'Поднимать больше в базовых упражнениях', 'bolt'],
-  ['muscle', 'Набрать мышцы', 'Больше подходов на каждую группу', 'gym'],
-  ['fit', 'Быть в форме', 'Тренироваться регулярно и чувствовать себя бодро', 'star'],
+const GOALS: [Goal, string, string, string][] = [
+  ['strength', 'Стать сильнее', 'Поднимать больше в базовых упражнениях', 'deadlift'],
+  ['muscle', 'Набрать мышцы', 'Больше подходов на каждую группу', 'dumbbell'],
+  ['fit', 'Быть в форме', 'Тренироваться регулярно и чувствовать себя бодро', 'lunge'],
   ['lose', 'Похудеть', 'Без голода и цели по весу: сила, белок, сон', 'food'],
 ];
 
@@ -137,7 +137,7 @@ export function Onboarding({ step }: { step: Step }) {
         <>
           <Head t="Чего хочешь добиться?" />
           {GOALS.filter(([g]) => !(minor && g === 'lose')).map(([g, t, s, i]) => (
-            <Option key={g} on={d.goal === g} icon={i} title={t} sub={s} onClick={() => goAfter({ goal: g, programId: null })} />
+            <Option key={g} on={d.goal === g} photo={i} title={t} sub={s} onClick={() => goAfter({ goal: g, programId: null })} />
           ))}
         </>
       )}
@@ -170,7 +170,7 @@ export function Onboarding({ step }: { step: Step }) {
           {[...availablePrograms(d.age!, level, place)]
             .sort((a, b) => Number(b.id === recommend(d.age!, level, place, d.goal ?? 'fit')) - Number(a.id === recommend(d.age!, level, place, d.goal ?? 'fit')))
             .map((p) => (
-              <Option key={p.id} on={p.id === programId} title={p.title} onClick={() => set({ programId: p.id, days: [] })}
+              <Option key={p.id} on={p.id === programId} photo={dayPhoto(p.id, 0)} title={p.title} onClick={() => set({ programId: p.id, days: [] })}
                 sub={`${p.level}, ${p.weeks} ${plural(p.weeks, 'неделя', 'недели', 'недель')}${p.equipment ? `. ${p.equipment}` : ''}`} />
             ))}
           {d.goal === 'lose' && <p className="note">Приложение не ставит цель по весу и не считает калории. Смотрим на силу и самочувствие.</p>}
@@ -185,6 +185,10 @@ export function Onboarding({ step }: { step: Step }) {
             : `В этой программе ${chosen.perWeek[0]} ${plural(chosen.perWeek[0], 'тренировка', 'тренировки', 'тренировок')} в неделю.`} />
           <DayPicker days={d.days} onChange={(v) => set({ days: v })} />
           <label className="field">Время<input type="time" value={d.time} onChange={(e) => e.target.value && set({ time: e.target.value })} /></label>
+          <h2>Что будет на тренировках</h2>
+          <div className="topic-grid">{chosen.days.map((x, i) => (
+            <div className="sphere-tile topic-tile day-tile on-photo rise" key={x.name} style={{ '--i': i } as React.CSSProperties}><Photo name={dayPhoto(chosen.id, i)} size="tile" /><b>{x.name}</b><small>{x.exercises.length} {plural(x.exercises.length, 'упражнение', 'упражнения', 'упражнений')}</small></div>
+          ))}</div>
           <p className="note">Заранее выбранные день и время помогают не бросить. Поменять их можно когда угодно.</p>
           <Bottom disabled={!days.length} onClick={next}
             label={days.length ? 'Дальше' : `Нужно ${chosen.perWeek.join(' или ')} ${plural(chosen.perWeek.at(-1)!, 'день', 'дня', 'дней')}`} />

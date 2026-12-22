@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { sphereOf, type KnowledgeCard } from '../content/kb';
-import { dayKey, markToday, unmarkToday } from '../domain/practices';
+import { bySphere, dayKey, markToday, unmarkToday } from '../domain/practices';
 import { setState, useStore } from '../domain/store';
 import { Icon } from '../ui/icons';
 import { DraftBadge, Learn, Screen } from '../ui/kit';
@@ -8,6 +8,7 @@ import { Explain } from '../ui/Explain';
 import { MemoryGraph } from '../ui/MemoryGraph';
 import { Phones } from '../ui/Phones';
 import { Photo } from '../ui/Photo';
+import { FULL } from '../ui/Rays';
 import { TakeButton } from '../ui/Practices';
 import { back } from '../ui/router';
 import { plural } from '../domain/dates';
@@ -29,6 +30,7 @@ export function Lesson({ c, minor }: { c: KnowledgeCard; minor: boolean }) {
   const min = TIMERS[c.id];
   const tool = TOOLS[c.id] ?? (min ? { to: `tool/timer/${c.id}`, title: 'Включить таймер', sub: `${min} ${plural(min, 'минута', 'минуты', 'минут')}` } : undefined);
   const done = practices.some((p) => p.card === c.id && p.days.includes(dayKey(Date.now())));
+  const deeds = bySphere(practices, Date.now()).get(sphere) ?? 0;
   const move = (n: number) => { setI(n); scrollTo(0, 0); };
   const finish = () => { if (!done) setState((s) => ({ practices: markToday(s.practices, c.id, Date.now()) })); move(3); };
   return (
@@ -67,6 +69,7 @@ export function Lesson({ c, minor }: { c: KnowledgeCard; minor: boolean }) {
               <path className="on draw late" pathLength="1" strokeWidth="10" d="M48 77l19 19 36-40" />
             </svg>
             <h1>Луч «{sphere}» стал длиннее</h1>
+            <div className="ray-row" role="img" aria-label={`Дел за 30 дней: ${deeds}`}>{Array.from({ length: FULL }, (_, k) => <i key={k} className={k < deeds - 1 ? 'on' : k === Math.min(deeds, FULL) - 1 ? 'on new' : ''} />)}</div>
             <p className="mu">Одно дело уже сделано. Хочешь закрепить, добавь его в план на каждый день.</p>
             <TakeButton id={c.id} second />
             <button type="button" className="btn-text" onClick={() => { setState((s) => ({ practices: unmarkToday(s.practices, c.id, Date.now()) })); move(2); }}>Ещё не сделал</button>

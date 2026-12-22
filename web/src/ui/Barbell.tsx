@@ -23,7 +23,7 @@ export function Barbell({ done, total, perWeek, h = 56, next = false }: {
                     <i key={d} className={plate(w * perWeek + d)} style={{ height: (w * perWeek + d) % 2 ? height * 0.7 : height }} />
                   ))}
                 </div>
-                <span className={w === current ? 'cur' : ''}>Неделя {w + 1}</span>
+                <span className={w === current ? 'cur' : ''}><i>Неделя </i>{w + 1}</span>
               </div>
             );
           })}

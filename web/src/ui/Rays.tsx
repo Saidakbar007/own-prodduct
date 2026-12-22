@@ -6,7 +6,7 @@ import { sphereIcon } from './sphereIcon';
 
 const C = 179;
 /** Луч полной длины: столько дел за 30 дней. Дальше он не растёт, чтобы не гнаться за числом. */
-const FULL = 12;
+export const FULL = 12;
 
 /** Дела по сферам. Общей оценки человека нет и не будет. */
 export function Rays({ data }: { data: [name: string, count: number][] }) {

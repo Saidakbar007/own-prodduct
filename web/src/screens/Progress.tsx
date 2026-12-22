@@ -80,7 +80,7 @@ function BodyProgress() {
           {(allEx ? shown : shown.slice(0, 5)).map((t) => (
             <button type="button" className="trend" key={t.card} onClick={() => setOpen(t.card)}>
               <Thumb id={t.card} />
-              <span><b>{title(t.card)}</b><small className="mu">Начал с {num(t.first)} {t.unit}</small></span>
+              <span><b>{title(t.card)}</b><small className="mu">{t.first ? `Начал с ${num(t.first)} ${t.unit}` : 'Начал без веса'}</small></span>
               <Spark v={t.points} />
               <span className="trend-n"><b>{num(t.last)}</b> <small className="mu">{t.unit}</small></span>
             </button>

@@ -3,21 +3,17 @@ import { card, exercise, CORE, kb, spheres, URGENT_CARDS, visibleCards, type Car
 import { isMinor } from '../domain/levels';
 import { setState, useStore } from '../domain/store';
 import { ExerciseMap, Thumb } from '../ui/BodyMap';
-import { Icon, type IconName } from '../ui/icons';
+import { Icon } from '../ui/icons';
 import { CardRow, DraftBadge, Learn, Screen, TopBar } from '../ui/kit';
 import { CallNow, Phones } from '../ui/Phones';
 import { hasPhoto, Photo, PhotoCredit, PhotoHead } from '../ui/Photo';
 import { Move } from '../ui/Move';
 import { TakeButton } from '../ui/Practices';
 import { back } from '../ui/router';
-import { SphereGrid, SphereLink } from '../ui/SphereTiles';
+import { SphereGrid, SphereLink, TopicLink } from '../ui/SphereTiles';
 import { Lesson } from './Lesson';
-import { sphereIcon } from '../ui/sphereIcon';
 
-const TOPICS: [string, IconName][] = [
-  ['Упражнения для зала', 'gym'], ['Упражнения для дома', 'home'], ['Как тренироваться', 'list'], ['Тяжёлые тренировки', 'bolt'],
-  ['Первые дни и безопасность', 'shield'], ['Питание', 'food'], ['Сон и восстановление', 'sleep'], ['Привычки', 'star'], ['Возвращение', 'ret'],
-];
+const TOPICS = ['Упражнения для зала', 'Упражнения для дома', 'Как тренироваться', 'Тяжёлые тренировки', 'Первые дни и безопасность', 'Питание', 'Сон и восстановление', 'Привычки', 'Возвращение'];
 const norm = (s: string) => s.toLowerCase().replaceAll('ё', 'е');
 
 /** О таком пишут своими словами, поэтому нужную карточку ставим первой без обычного поиска. */
@@ -93,16 +89,13 @@ export function Topic({ sphere, topic }: { sphere: string; topic: string }) {
   );
 }
 
-const TOPIC_ICONS = new Map(TOPICS);
-
 export function SphereScreen({ name }: { name: string }) {
   const { focus } = useStore();
   const s = spheres(useMinor()).find((x) => x.name === name);
   if (!s) return <Screen><TopBar onBack={() => back('know')} /><p className="lead">Такого раздела нет.</p></Screen>;
   const mine = focus.includes(name);
   const first = s.info ? s.cards[0] : undefined;
-  const known = TOPICS.map(([t]) => t);
-  const topics = [...new Set(s.cards.map((c) => c.topic))].sort((a, b) => known.indexOf(a) - known.indexOf(b));
+  const topics = [...new Set(s.cards.map((c) => c.topic))].sort((a, b) => TOPICS.indexOf(a) - TOPICS.indexOf(b));
   return (
     <Screen>
       <TopBar onBack={() => back('know')} />
@@ -119,9 +112,7 @@ export function SphereScreen({ name }: { name: string }) {
         <a className="start-here rise" href={`#/card/${first.id}`}><span><small>Начни с этого</small><b>{first.title}</b></span><Icon n="next" s={24} w={2.4} /></a>
       )}
       {topics.length > 1 ? (
-        <div className="topics">{topics.map((t) => (
-          <a key={t} href={`#/know/${enc(name)}/${enc(t)}`}><span><Icon n={TOPIC_ICONS.get(t) ?? sphereIcon(t)} s={26} /><b>{s.cards.filter((c) => c.topic === t).length}</b></span>{t}</a>
-        ))}</div>
+        <div className="topic-grid">{topics.map((t, i) => <TopicLink key={t} sphere={name} topic={t} n={s.cards.filter((c) => c.topic === t).length} i={i} />)}</div>
       ) : s.cards.length > 0 ? <div className="card rows">{s.cards.filter((c) => c !== first).map(row)}</div>
         : <p className="lead">Карточки этой сферы готовим. Пока вот лучшая книга, с которой стоит начать.</p>}
       {s.cards.some((c) => c.id === 'emo-crisis') || name === 'Стресс' ? (

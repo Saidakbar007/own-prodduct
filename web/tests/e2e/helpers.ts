@@ -39,5 +39,5 @@ export async function noOverflow(p: Page, where: string) {
     }
     return out;
   });
-  expect(bad, where).toEqual([]);
+  expect.soft(bad, where).toEqual([]);
 }

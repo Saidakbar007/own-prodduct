@@ -119,8 +119,8 @@ h1:focus { outline: none; }
 .legal h2 { color: var(--tx); }
 
 /* Сферы */
-.sphere-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.sphere-tile { height: 136px; padding: 10px; border-radius: 18px; display: flex; align-items: flex-end; text-align: left; font-size: 0.875rem; line-height: 1.2; }
+.sphere-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: 8px; }
+.sphere-tile { min-height: 136px; padding: 10px; border-radius: 18px; display: flex; align-items: flex-end; text-align: left; font-size: 0.875rem; line-height: 1.2; }
 .sphere-tile[aria-pressed='true'] { outline: 3px solid var(--mark); outline-offset: -3px; }
 .tile-check { position: absolute; right: 8px; top: 8px; width: 24px; height: 24px; border-radius: 12px; background: var(--ac); color: var(--on); display: flex; align-items: center; justify-content: center; animation: pop .26s cubic-bezier(.3, 1.4, .5, 1); }
 .sphere-top { position: relative; }
@@ -236,7 +236,7 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
 .done .bb-plates i.on.fresh { animation: drop .52s .2s cubic-bezier(.3, 1.4, .5, 1) both; }
 @keyframes drop { from { opacity: 0; transform: translateY(-46px); } }
 
-@media (max-width: 350px) { .sphere-tile { padding: 8px; font-size: 0.8125rem; letter-spacing: -.02em; } }
+@media (max-width: 21.875rem) { .sphere-tile { padding: 8px; font-size: 0.8125rem; letter-spacing: -.02em; } }
 
 /* Знакомство */
 .option { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 14px 16px; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 2px transparent; text-align: left; }
@@ -249,7 +249,7 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
 .chips > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .chips button, .seg button, .days button { min-height: 50px; padding: 8px 10px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 2px transparent; font-size: 0.9375rem; font-weight: 600; line-height: 1.25; }
 .chips button[aria-pressed='true'], .seg button[aria-pressed='true'], .days button[aria-pressed='true'], .colors button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--mark); }
-.seg > div { display: flex; gap: 8px; }
+.seg > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .seg button { flex: 1; }
 .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .days button { padding: 0; min-height: 56px; }
@@ -319,7 +319,7 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
 .sets { border-top: 1px solid var(--line); padding-top: 8px; display: flex; flex-direction: column; }
 .sets button { display: flex; align-items: center; gap: 12px; min-height: 40px; text-align: left; border-radius: 10px; }
 .sets button:disabled { color: inherit; }
-.sets small { width: 76px; color: var(--mu); }
+.sets small { width: 4.75rem; white-space: nowrap; color: var(--mu); }
 .sets b { flex: 1; }
 .sets button:not(.cur):disabled b { color: var(--mu); font-weight: 400; }
 .sets i { width: 26px; height: 26px; border-radius: 9px; background: var(--ac); color: var(--on); display: flex; align-items: center; justify-content: center; }
@@ -389,14 +389,6 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
 .search:focus-within { outline: 2px solid var(--know); }
 .search input { flex: 1; min-width: 0; height: 52px; border: 0; outline: 0; background: none; color: var(--tx); }
 .search input::placeholder { color: var(--mu); opacity: 1; }
-.topics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.topics a, .topics button { min-height: 96px; padding: 12px 14px; border-radius: 20px; background: var(--card); display: flex; flex-direction: column; justify-content: space-between; gap: 8px; font-weight: 600; line-height: 1.25; }
-.topics a > span:first-child { display: flex; justify-content: space-between; align-items: center; color: var(--know); }
-.topics span b { font: 800 1.5rem/1 var(--num); color: var(--mu); }
-.topics button { text-align: left; box-shadow: inset 0 0 0 2px transparent; }
-.topics button .icon { color: var(--know); }
-.topics button[aria-pressed='true'], .topics .mine { box-shadow: inset 0 0 0 2px var(--mark); }
-.topic-tx small { display: block; margin-top: 2px; font-weight: 400; color: var(--mu); }
 .sphere-main { min-height: 190px; padding: 16px; border-radius: 24px; display: flex; flex-direction: column; justify-content: flex-end; }
 .sphere-main .photo { object-position: 50% 30%; }
 .sphere-main b { font: 800 52px/.9 var(--num); text-transform: uppercase; }
@@ -424,7 +416,7 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
 .toast { position: fixed; z-index: 20; inset: auto 12px calc(90px + var(--safe-b)); max-width: 496px; margin: auto; padding: 12px 16px; border-radius: 16px; background: var(--tx); color: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .toast button { min-height: 44px; font-weight: 700; }
 
-@media (max-width: 359px) {
+@media (max-width: 22.4375rem) {
   .maps .bodymap:last-child { display: none; }
   .trend .spark { display: none; }
   .stepper > div { width: 176px; }
@@ -498,7 +490,7 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
 
 /* Низкий экран: главная кнопка должна помещаться без прокрутки */
 @media (max-height: 640px) {
-  .train { padding-top: 84px; gap: 6px; }
+  .train { padding-top: 64px; gap: 6px; }
   .train .metas b { font-size: 1.75rem; }
   .page-head h1 { font-size: 1.5625rem; }
   .train .photo { height: 190px; }
@@ -506,4 +498,30 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
   .train h2 { font-size: 40px; }
   .move.mini { width: 78px; }
   .tech-tx small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+}
+
+/* Темы и дни программы фотографиями */
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 10px; }
+.topic-tile { min-height: 128px; padding: 14px; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px; border-radius: 20px; font-size: 1rem; }
+.topic-tile .photo { object-position: 50% 28%; }
+.topic-tile::after { background: linear-gradient(to top, var(--photo-shade) 12%, transparent); }
+.topic-tile small { font-size: 0.8125rem; font-weight: 400; }
+.topic-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.day-tile { min-height: 104px; }
+.option .deed-photo { width: 60px; height: 66px; }
+
+/* Луч после урока */
+.ray-row { display: flex; gap: 5px; width: 100%; max-width: 300px; }
+.ray-row i { flex: 1; height: 14px; border-radius: 7px; background: var(--pl); }
+.ray-row i.on { background: var(--mark); }
+.ray-row i.new { animation: ray-new .5s .8s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes ray-new { from { background: var(--pl); transform: scaleY(.4); } 60% { transform: scaleY(1.7); } }
+
+/* Крупный шрифт в настройках телефона: длинные подписи уступают место */
+.bb-week span i { font-style: normal; }
+@media (max-width: 18rem) {
+  .bb-week span i { display: none; }
+  .bb-week { font-size: 0.875rem; }
+  .ex-top { flex-wrap: wrap; }
+  .look-side small { display: none; }
 }
