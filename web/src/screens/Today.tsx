@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { card, exercise, visibleCards } from '../content/kb';
+import { card, exercise } from '../content/kb';
 import { daysBetween, fmtDay, nextTraining, plural, sameDay, WEEKDAYS, weekday, weekOf } from '../domain/dates';
 import { isMinor } from '../domain/levels';
 import { program } from '../domain/programs';
@@ -9,9 +9,10 @@ import type { Plan, Profile, SessionKind } from '../domain/types';
 import { META, type Part } from '../content/exerciseMeta';
 import { Barbell } from '../ui/Barbell';
 import { BodyMap, Thumb } from '../ui/BodyMap';
+import { DayPlan } from '../ui/Practices';
 import { InstallHint } from '../ui/install';
 import { Learn, Screen, Sheet } from '../ui/kit';
-import { Icon, type IconName } from '../ui/icons';
+import { Icon } from '../ui/icons';
 import { go } from '../ui/router';
 
 const Gear = () => <button type="button" className="ib" aria-label="Настройки" onClick={() => go('settings')}><Icon n="gear" /></button>;
@@ -83,7 +84,7 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
       <Week plan={plan} now={now} />
       {barbell}
       {next && <section className="card between"><span>Следующая: {fmtDay(next)}, {plan.time}</span><a className="link" href="#/settings/plan">Сменить</a></section>}
-      <Daily profile={profile} now={now} topics={['Сон и восстановление', 'Питание']} sub="Помогает восстановиться" />
+      <DayPlan now={now} />
       <InstallHint />
     </Screen>
   );
@@ -124,9 +125,8 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
       </section>
       {epos.week >= 5 && epos.week <= 7 && !plan.lagging && !p.beginner && <Lagging plan={plan} />}
       {barbell}
-      {trainingDay || returning
-        ? <Learn icon="clock" sub="Прочитай перед тренировкой, 1 минута" {...before(p.beginner, isMinor(profile.age), returning)} />
-        : <Daily profile={profile} now={now} topics={['Сон и восстановление', 'Привычки', 'Питание']} sub="На день отдыха, 1 минута" />}
+      <DayPlan now={now} />
+      {(trainingDay || returning) && <Learn icon="clock" sub="Перед тренировкой, 1 минута" {...before(p.beginner, isMinor(profile.age), returning)} />}
       <InstallHint />
       {list && (
         <Sheet title="Упражнения" onClose={() => setList(false)}>
@@ -192,15 +192,6 @@ function Week({ plan, now }: { plan: Plan | null; now: number }) {
   );
 }
 
-const TOPIC_ICON: Record<string, IconName> = { 'Сон и восстановление': 'sleep', Питание: 'food', Привычки: 'star' };
-
-/** Одна карточка на день, меняется каждый день по кругу. */
-function Daily({ profile, now, topics, sub }: { profile: Profile; now: number; topics: string[]; sub: string }) {
-  const list = visibleCards(isMinor(profile.age)).filter((c) => topics.includes(c.topic) && c.level_from === 'новичок' && c.id !== 'ramadan');
-  const c = list[daysBetween(0, now) % list.length];
-  return <Learn icon={TOPIC_ICON[c.topic]} sub={sub} title={c.title} to={`card/${c.id}`} />;
-}
-
 function NoProgram({ profile }: { profile: Profile }) {
   const [now] = useState(() => Date.now());
   const child = profile.access === 'cards';
@@ -223,8 +214,8 @@ function NoProgram({ profile }: { profile: Profile }) {
           </>
         )}
       </section>
-      <Daily profile={profile} now={now} topics={['Сон и восстановление', 'Питание']} sub="На сегодня, 1 минута" />
-      <Learn icon="know" sub="Можно читать без программы" title="Все карточки знаний" to="know" />
+      <DayPlan now={now} />
+      <Learn icon="know" sub="Можно читать без программы" title="Все сферы и карточки" to="know" />
       <InstallHint />
     </Screen>
   );

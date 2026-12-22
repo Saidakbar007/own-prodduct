@@ -12,6 +12,9 @@ export const EMPTY: State = {
   plan: null,
   workouts: [],
   active: null,
+  practices: [],
+  focus: [],
+  reminders: false,
   installHintHidden: false,
 };
 
@@ -28,6 +31,9 @@ export function parseState(text: string): State | null {
     w.items.every((i) => isObj(i) && META[i.card as string] && isObj(i.rx) && Array.isArray(i.sets) &&
       i.sets.every((q) => isObj(q) && Number.isFinite(q.kg) && Number.isFinite(q.reps)));
   if (!s.workouts.every(knownWorkout)) return null;
+  const okPractice = (p: unknown) => isObj(p) && typeof p.card === 'string' && Array.isArray(p.days) && p.days.every((d) => typeof d === 'string');
+  if (!Array.isArray(s.practices) || !s.practices.every(okPractice)) return null;
+  if (!Array.isArray(s.focus) || !s.focus.every((f) => typeof f === 'string')) return null;
   if (s.active !== null && !(isObj(s.active) && knownWorkout(s.active.workout))) return null;
   if (s.profile !== null && !(isObj(s.profile) && typeof s.profile.age === 'string')) return null;
   if (s.plan !== null) {
@@ -67,6 +73,20 @@ export function setState(patch: Partial<State> | ((s: State) => Partial<State>))
     saveFailed = true;
   }
   emit();
+}
+
+/** Убирает ошибочную запись. Если она была до долгого перерыва, отсчёт недель сдвигается вместе с ней. */
+export function removeWorkout(id: string): void {
+  setState((s) => {
+    const w = s.workouts.find((x) => x.id === id);
+    if (!w) return {};
+    const place = s.workouts.filter((x) => x.runId === w.runId).indexOf(w);
+    const shift = s.plan && w.runId === s.plan.runId && place < s.plan.weekBase;
+    return {
+      workouts: s.workouts.filter((x) => x.id !== id),
+      plan: s.plan && shift ? { ...s.plan, weekBase: s.plan.weekBase - 1 } : s.plan,
+    };
+  });
 }
 
 export function wipe(): void {

@@ -13,6 +13,7 @@ export default defineConfig({
     viewport: { width: 375, height: 812 },
     hasTouch: true,
     isMobile: true,
+    actionTimeout: 8_000,
     locale: 'ru-RU',
     launchOptions: existsSync(local) ? { executablePath: local } : {},
   },

@@ -16,5 +16,5 @@ export function history(o: { programId?: string; days?: number[]; count: number;
     for (const i of w.items) i.sets = i.sets.map((s) => ({ ...s, reps: n % 3 ? i.rx.hi : Math.max(i.rx.lo, i.rx.hi - 1), done: true, rir: i.rx.reserve[1] }));
     workouts.push(w);
   }
-  return { v: 1, look: { color: 'lime', mode: 'dark', figure: 'male', ...o.look }, profile, plan, workouts, active: null, installHintHidden: false };
+  return { v: 1, look: { color: 'lime', mode: 'dark', figure: 'male', ...o.look }, profile, plan, workouts, active: null, practices: [], focus: [], reminders: false, installHintHidden: false };
 }

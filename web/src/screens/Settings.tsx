@@ -1,10 +1,13 @@
 import { useRef, useState } from 'react';
+import { LEGAL } from '../content/legal';
 import { plural, WEEKDAYS } from '../domain/dates';
 import { program } from '../domain/programs';
 import { getState, parseState, setState, useStore, wipe } from '../domain/store';
 import type { Plan } from '../domain/types';
 import { calendarFile, saveFile } from '../ui/files';
 import { isIOS, isStandalone, useInstallPrompt } from '../ui/install';
+import { native } from '../ui/native';
+import { askReminders } from '../ui/reminders';
 import { Icon } from '../ui/icons';
 import { Screen, Sheet, TopBar } from '../ui/kit';
 import { back, go } from '../ui/router';
@@ -18,6 +21,7 @@ export function Settings({ page }: { page?: string }) {
   if (page === 'plan') return <PlanPage />;
   if (page === 'install') return <InstallPage />;
   if (page === 'data') return <DataPage />;
+  if (page === 'privacy' || page === 'rules') return <LegalPage id={page} />;
   return <Home />;
 }
 
@@ -41,9 +45,27 @@ function Home() {
         {!isStandalone() && <Row to="settings/install" t="Поставить на телефон" s="Как обычное приложение" />}
         <Row to="settings/data" t="Мои данные" s={`${workouts.length} ${plural(workouts.length, 'тренировка', 'тренировки', 'тренировок')} на этом телефоне`} />
       </div>
+      <div className="card rows">
+        <Row to="settings/privacy" t="Личные данные" s="Что хранится и где" />
+        <Row to="settings/rules" t="Правила" s="Здоровье, возраст, ответственность" />
+      </div>
       <p className="note">NewLife не заменяет врача и тренера. При острой боли остановись.</p>
       <p className="note">Версия {__APP_VERSION__}, до релиза</p>
     </Screen>
+  );
+}
+
+function LegalPage({ id }: { id: 'privacy' | 'rules' }) {
+  const l = LEGAL[id];
+  return (
+    <Page>
+      <span className="draft">Черновик: ждёт проверки юриста</span>
+      <h1>{l.title}</h1>
+      <p className="lead">{l.intro}</p>
+      {l.parts.map(([t, list]) => (
+        <section className="legal" key={t}><h2>{t}</h2>{list.map((p) => <p key={p}>{p}</p>)}</section>
+      ))}
+    </Page>
   );
 }
 
@@ -51,6 +73,8 @@ function PlanPage() {
   const { plan } = useStore();
   const [days, setDays] = useState(plan?.days ?? []);
   const [time, setTime] = useState(plan?.time ?? '18:30');
+  const { reminders } = useStore();
+  const [denied, setDenied] = useState(false);
   if (!plan) return <Page><p className="lead">Сначала подбери программу.</p></Page>;
   const p = program(plan.programId);
   // Число дней внутри программы не меняем: по нему считаются недели и блины.
@@ -63,10 +87,19 @@ function PlanPage() {
       <p className="mu">{p.title}: {need} {plural(need, 'тренировка', 'тренировки', 'тренировок')} в неделю.</p>
       <DayPicker days={days} onChange={setDays} />
       <label className="field">Время<input type="time" value={time} onChange={(e) => e.target.value && setTime(e.target.value)} /></label>
-      <button type="button" className="btn second" disabled={!ok} onClick={() => void saveFile('newlife-trenirovki.ics', calendarFile({ ...plan, days, time } as Plan), 'text/calendar')}>
+      {native ? (
+        <>
+          <label className="check"><input type="checkbox" checked={reminders} onChange={async (e) => {
+            const on = e.target.checked && (await askReminders());
+            setDenied(e.target.checked && !on);
+            setState({ reminders: on });
+          }} /><span>Напоминать за 30 минут до тренировки</span></label>
+          {denied && <p className="note" role="status">Телефон не разрешил уведомления. Включи их для NewLife в настройках телефона.</p>}
+        </>
+      ) : <><button type="button" className="btn second" disabled={!ok} onClick={() => void saveFile('newlife-trenirovki.ics', calendarFile({ ...plan, days, time } as Plan), 'text/calendar')}>
         <Icon n="clock" s={20} />Напоминания в календарь телефона
       </button>
-      <p className="note">Календарь напомнит за 30 минут до тренировки. Если поменяешь дни, удали старые события и добавь новые.</p>
+      <p className="note">Календарь напомнит за 30 минут до тренировки. Если поменяешь дни, удали старые события и добавь новые.</p></>}
       <div className="bottom"><button type="button" className="btn" disabled={!ok} onClick={save}>{ok ? 'Сохранить' : `Нужно ${need} ${plural(need, 'день', 'дня', 'дней')}`}</button></div>
     </Page>
   );

@@ -4,7 +4,7 @@ import { Icon, type IconName } from './icons';
 import { back, go } from './router';
 
 export function Tabs({ active }: { active: 'today' | 'prog' | 'know' }) {
-  const items = [['today', 'Сегодня', ''], ['prog', 'Прогресс', 'progress'], ['know', 'Знания', 'know']] as const;
+  const items = [['today', 'Сегодня', ''], ['prog', 'Прогресс', 'progress'], ['know', 'Сферы', 'know']] as const;
   return (
     <nav className="tabs" aria-label="Разделы">
       {items.map(([k, t, path]) => (
@@ -118,9 +118,10 @@ export function NumberField({ label, value, onChange, placeholder }: {
   );
 }
 
+const REVIEWER: Record<string, string> = { trainer: 'тренера', doctor: 'врача', psychologist: 'психолога', finance: 'специалиста по финансам' };
 export function DraftBadge({ card }: { card: Card }) {
   if (!card.expert_review_required || card.status !== 'draft') return null;
-  return <span className="draft">Черновик: ждёт проверки {card.reviewer === 'doctor' ? 'врача' : 'тренера'}</span>;
+  return <span className="draft">Черновик: ждёт проверки {REVIEWER[card.reviewer ?? ''] ?? 'специалиста'}</span>;
 }
 
 export function CardRow({ card, thumb }: { card: Card; thumb?: ReactNode }) {

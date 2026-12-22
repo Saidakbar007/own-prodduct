@@ -1,7 +1,7 @@
 {
   "name": "newlife",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,15 +9,22 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "test": "vitest run",
+    "android": "vite build --mode android && cap sync android",
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/share": "^9.0.3",
     "@fontsource-variable/onest": "^5.3.2",
     "@fontsource/sofia-sans-extra-condensed": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",

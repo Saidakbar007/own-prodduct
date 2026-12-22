@@ -82,6 +82,7 @@ test('подросток: согласие, только начальная пр
   await allow.click();
   await expect(page.getByRole('button', { name: 'Похудеть' })).toHaveCount(0);
   await click(page, /Быть в форме/);
+  await click(page, 'Пока только тренировки');
   await click(page, /В зале/);
   await expect(page.getByRole('button', { name: 'Дальше' })).toBeDisabled();
   await page.getByRole('checkbox').check();
@@ -94,8 +95,11 @@ test('подросток: согласие, только начальная пр
   await click(page, 'Готово');
   await page.goto('./#/card/weight-loss');
   await expect(page.getByText('Эта карточка недоступна.')).toBeVisible();
-  await page.goto('./#/know');
+  await page.goto('./#/sphere/Тело');
+  await heading(page, 'Тело');
   await expect(page.getByText('Тяжёлые тренировки')).toHaveCount(0);
+  await page.goto('./#/know');
+  await expect(page.getByText('Стресс')).toBeVisible();
   await expect(page.getByText('Отношения')).toHaveCount(0);
 });
 
@@ -115,6 +119,7 @@ test('ответ «да» о здоровье закрывает програм�
   await click(page, 'Начать');
   await click(page, '18 или больше');
   await click(page, /Стать сильнее/);
+  await click(page, 'Пока только тренировки');
   await click(page, /Дома/);
   for (const a of ['меньше 2', 'больше 8 месяцев назад', 'не умею']) await page.getByRole('button', { name: a, exact: true }).click();
   await click(page, 'Дальше');
@@ -175,7 +180,27 @@ test('копия: сохранить, удалить, вернуть; чужой
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('newlife')!).workouts.length)).toBe(3);
 });
 
-const ROUTES = ['', 'progress', 'know', 'know/Питание', 'card/bench-press', 'card/missed-week', 'sphere/Финансы', 'settings', 'settings/plan', 'settings/look', 'settings/install', 'settings/data', 'start/age', 'workout'];
+test('дело из карточки: взять, отметить, увидеть в прогрессе; удалить тренировку', async ({ page }) => {
+  await seed(page, history({ count: 3 }));
+  await page.goto('./#/card/phone-before-bed');
+  await click(page, 'Делать каждый день');
+  await expect(page.getByRole('button', { name: 'В плане. Убрать' })).toBeVisible();
+  await page.goto('./#/');
+  await page.getByRole('checkbox', { name: 'Телефон перед сном' }).click();
+  await expect(page.getByText('1 из 1')).toBeVisible();
+  await page.goto('./#/progress');
+  await heading(page, 'Полезные дела');
+  await expect(page.locator('.change').getByText('1 раз')).toBeVisible();
+  await page.locator('.trend').first().click();
+  await expect(page.getByRole('dialog').locator('.hist-rows p')).not.toHaveCount(0);
+  await click(page, 'Закрыть');
+  await page.locator('.hist summary').first().click();
+  await click(page, 'Удалить, если записал по ошибке');
+  await page.getByRole('button', { name: 'Удалить', exact: true }).click();
+  await heading(page, '2 из 12 тренировок');
+});
+
+const ROUTES = ['', 'progress', 'know', 'know/Тело/Питание', 'sphere/Тело', 'card/bench-press', 'card/missed-week', 'sphere/Деньги', 'sphere/Характер и смысл', 'know/Тело/Привычки', 'card/emo-crisis', 'card/couple-control', 'start/spheres', 'settings', 'settings/plan', 'settings/look', 'settings/install', 'settings/data', 'settings/privacy', 'settings/rules', 'start/age', 'workout'];
 for (const width of [320, 375]) for (const [color, mode] of [['lime', 'dark'], ['fire', 'light'], ['ice', 'dark']] as const) {
   test(`ничего не вылезает: ${width}px, ${color}, ${mode}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 720 });
@@ -196,3 +221,17 @@ for (const width of [320, 375]) for (const [color, mode] of [['lime', 'dark'], [
     }
   });
 }
+
+test('сферы: выбор на старте, дело дня, помощь в беде', async ({ page }) => {
+  await adult(page, { sphere: 'Деньги' });
+  await page.goto('./#/know');
+  await expect(page.locator('.photos .mine')).toHaveCount(1);
+  await page.getByRole('searchbox').fill('не хочу жить');
+  await page.locator('.rows > *').first().click();
+  await heading(page, 'Мысли о том, чтобы не жить');
+  await expect(page.locator('.calls a[href="tel:112"]')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Делать каждый день' })).toHaveCount(0);
+  await page.goto('./#/card/money-track');
+  await click(page, 'Делать каждый день');
+  await expect(page.getByRole('button', { name: /В плане/ })).toBeVisible();
+});

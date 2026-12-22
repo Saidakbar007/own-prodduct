@@ -3,13 +3,15 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 import pkg from './package.json' with { type: 'json' };
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   // Относительные пути: сайт живёт в подпапке GitHub Pages, а Android-сборка в корне.
   base: './',
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     react(),
     VitePWA({
+      // В Android-приложении файлы уже лежат внутри, кэш мешал бы обновлениям.
+      disable: mode === 'android',
       registerType: 'prompt',
       includeAssets: ['icons/apple-touch-icon.png', 'icons/favicon.svg'],
       manifest: {
@@ -33,4 +35,4 @@ export default defineConfig({
     }),
   ],
   test: { include: ['tests/unit/**/*.test.ts'] },
-});
+}));

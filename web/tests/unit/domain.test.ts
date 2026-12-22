@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { exercise, kb, visibleCards } from '../../src/content/kb';
+import { CORE, exercise, kb, spheres, visibleCards } from '../../src/content/kb';
 import { META } from '../../src/content/exerciseMeta';
 import { DAY_MS, nextTraining, plural, weekday } from '../../src/domain/dates';
 import { availablePrograms, levelFor, recommend } from '../../src/domain/levels';
 import { program, programs } from '../../src/domain/programs';
 import { groupGain, trends } from '../../src/domain/progress';
 import { adjustAfter, planSession, position, prescribe, sessionKind, startWorkout, variantChanges } from '../../src/domain/session';
-import { EMPTY, parseState } from '../../src/domain/store';
+import { active, bySphere, canTake, cardOfDay, drop, take, toggleDay } from '../../src/domain/practices';
+import { EMPTY, getState, parseState, removeWorkout, setState } from '../../src/domain/store';
+import { reminderTimes } from '../../src/domain/reminders';
 import type { Plan, Profile, Workout } from '../../src/domain/types';
 
 const T0 = new Date(2026, 11, 28, 18, 30).getTime(); // понедельник
@@ -219,5 +221,61 @@ describe('прогресс и данные', () => {
     expect(weekday(nextTraining([0, 2], T0)!)).toBe(2);
     expect(weekday(nextTraining([0], T0)!)).toBe(0);
     expect([1, 2, 5, 11, 21, 112].map((n) => plural(n, 'а', 'б', 'в'))).toEqual(['а', 'б', 'в', 'в', 'а', 'в']);
+  });
+});
+
+describe('сферы и дела', () => {
+  it('карточка сферы ссылается на существующую сферу, id не повторяются', () => {
+    const names = new Set(kb.other_spheres.map((x) => x.sphere));
+    for (const c of kb.cards) if (c.sphere !== undefined) expect(names.has(c.sphere), c.id).toBe(true);
+    expect(new Set(kb.cards.map((c) => c.id)).size).toBe(kb.cards.length);
+    expect(spheres(false)[0].name).toBe(CORE);
+    expect(spheres(true).some((x) => x.name === 'Отношения')).toBe(false);
+    expect(spheres(false).reduce((n, x) => n + x.cards.length, 0)).toBe(kb.cards.length);
+  });
+  it('не больше трёх дел, возврат дела сохраняет историю', () => {
+    const ids = kb.cards.filter(canTake).slice(0, 4).map((c) => c.id);
+    let list = ids.reduce((l, id) => take(l, id, T0), [] as ReturnType<typeof take>);
+    expect(active(list)).toHaveLength(3);
+    list = toggleDay(toggleDay(list, ids[0], T0), ids[0], T0 + DAY_MS);
+    expect(bySphere(list, T0 + DAY_MS).get(CORE)).toBe(2);
+    expect(bySphere(list, T0 + 40 * DAY_MS).size).toBe(0);
+    expect(toggleDay(list, ids[0], T0)[0].days).toHaveLength(1);
+    list = drop(drop(list, ids[0]), ids[1]);
+    expect(list).toHaveLength(2);
+    expect(take(list, ids[0], T0)[0]).toMatchObject({ active: true, days: list[0].days });
+    expect(cardOfDay(true, [], ids, 5)).not.toBeNull();
+    for (const x of kb.other_spheres) for (let d = 0; d < 10; d++) expect(cardOfDay(false, [x.sphere], [], d)?.id ?? '', x.sphere).not.toMatch(/^$|crisis|panic|hurt|blackmail|control/);
+  });
+  it('старые данные без дел открываются', () => {
+    const { practices: _p, focus: _f, ...old } = EMPTY;
+    expect(parseState(JSON.stringify(old))).toEqual(EMPTY);
+    expect(parseState(JSON.stringify({ ...EMPTY, practices: [{}] }))).toBeNull();
+  });
+  it('удаление записи до перерыва сдвигает отсчёт недель', () => {
+    (globalThis as { localStorage?: unknown }).localStorage ??= { setItem() {}, getItem: () => null };
+    const p = plan('gym-4w', [0, 2, 4], { weekBase: 2 });
+    const all: Workout[] = [];
+    for (let i = 0; i < 3; i++) all.push(run(adult, { ...p, weekBase: 0 }, all, T0 + i * 2 * DAY_MS, 9, 2));
+    setState({ ...EMPTY, profile: adult, plan: p, workouts: all });
+    removeWorkout(all[2].id);
+    expect(getState().plan!.weekBase).toBe(2);
+    removeWorkout(all[0].id);
+    expect(getState()).toMatchObject({ plan: { weekBase: 1 }, workouts: [{ id: all[1].id }] });
+  });
+});
+
+describe('напоминания', () => {
+  it('за 30 минут, без сегодняшнего дня после тренировки, не больше остатка программы', () => {
+    const p = plan('gym-4w', [0, 2, 4]);
+    const morning = new Date(2026, 11, 28, 9).getTime();
+    const times = reminderTimes(p, [], morning);
+    expect(times).toHaveLength(12);
+    expect(new Date(times[0])).toEqual(new Date(2026, 11, 28, 18, 0));
+    const w = run(adult, p, [], morning, 9, 2);
+    const later = reminderTimes(p, [w], morning + 2 * 3_600_000);
+    expect(later).toHaveLength(11);
+    expect(weekday(later[0])).toBe(2);
+    expect(reminderTimes({ ...p, time: '00:10' }, [], morning)[0]).toBe(new Date(2026, 11, 29, 23, 40).getTime());
   });
 });
