@@ -11,7 +11,7 @@ import type { Plan, Profile, SessionKind } from '../domain/types';
 import { META, type Part } from '../content/exerciseMeta';
 import { Barbell } from '../ui/Barbell';
 import { BodyMap, Thumb } from '../ui/BodyMap';
-import { Photo } from '../ui/Photo';
+import { dayPhoto, Photo } from '../ui/Photo';
 import { DayPlan } from '../ui/Practices';
 import { InstallHint } from '../ui/install';
 import { Learn, Screen, Sheet } from '../ui/kit';
@@ -110,7 +110,7 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
           : `Прошло ${gap} ${plural(gap, 'день', 'дня', 'дней')}. Сделай короткую тренировку, засчитаем как полную. Все блины на месте.`}</p>
       )}
       <section className="train on-photo rise">
-        <Photo name="Тело" size="hero" />
+        <Photo name={dayPhoto(p.id, epos.day)} size="hero" />
         <h2>{p.days[epos.day].name}</h2>
         <p>Неделя {epos.week} из {p.weeks}{trainingDay ? `, начало в ${plan.time}` : ''}</p>
         <div className="metas">

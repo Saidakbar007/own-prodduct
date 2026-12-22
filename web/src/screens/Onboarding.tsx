@@ -8,6 +8,7 @@ import type { AgeGroup, Goal, Lift, Look, Plan, Profile } from '../domain/types'
 import { Figure } from '../ui/Figure';
 import { Icon, type IconName } from '../ui/icons';
 import { NumberField, Option, Screen, Seg, Steps, TopBar } from '../ui/kit';
+import { Photo } from '../ui/Photo';
 import { SphereGrid, SphereToggle } from '../ui/SphereTiles';
 import { back, go } from '../ui/router';
 import { accent, useIsLight } from '../ui/theme';
@@ -250,14 +251,24 @@ function SpheresStep({ minor, next }: { minor: boolean; next: () => void }) {
   );
 }
 
+function PlaceCard({ on, photo, title, sub, onClick }: { on: boolean; photo: string; title: string; sub: string; onClick: () => void }) {
+  return (
+    <button type="button" className="place on-photo rise" aria-pressed={on} onClick={onClick}>
+      <Photo name={photo} size="hero" />
+      {on && <i className="tile-check"><Icon n="check" s={16} w={2.8} /></i>}
+      <b>{title}</b><small>{sub}</small>
+    </button>
+  );
+}
+
 function PlaceStep({ d, set, goAfter, minor }: StepProps & { minor: boolean }) {
   const blocked = minor && d.place === 'зал' && !d.gymAdult;
   return (
     <>
       <Head t="Где будешь тренироваться?" s="Место можно сменить позже в настройках." />
-      <Option on={d.place === 'зал'} icon="gym" title="В зале" sub="Тренажёры, гантели, штанга"
+      <PlaceCard on={d.place === 'зал'} photo="bar" title="В зале" sub="Тренажёры, гантели, штанга"
         onClick={() => (minor ? set({ place: 'зал', programId: null }) : goAfter({ place: 'зал', programId: null }))} />
-      <Option on={d.place === 'дом'} icon="home" title="Дома" sub="Свой вес, резинка или рюкзак. Опытным нужен турник"
+      <PlaceCard on={d.place === 'дом'} photo="pushup" title="Дома" sub="Свой вес, резинка или рюкзак. Опытным нужен турник"
         onClick={() => goAfter({ place: 'дом', programId: null })} />
       {minor && d.place === 'зал' && (
         <>

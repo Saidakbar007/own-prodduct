@@ -128,14 +128,15 @@ h1:focus { outline: none; }
 .pick[aria-pressed='true'] { background: var(--ac); color: var(--on); }
 .start-here { min-height: 78px; padding: 14px 16px; border-radius: 20px; background: var(--ac); color: var(--on); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .start-here b { display: block; font-size: 18px; line-height: 1.25; font-weight: 700; }
-.train { padding: 18px; border-radius: 24px; min-height: 440px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
-.train .photo { height: 68%; object-position: 50% 25%; animation-name: photo-zoom; animation-duration: .9s; }
-.train::after { background: linear-gradient(to top, var(--photo-bg) 34%, transparent 82%); }
+.train { padding: 212px 18px 14px; border-radius: 24px; display: flex; flex-direction: column; gap: 10px; }
+.train .photo { height: 310px; object-position: 50% 30%; animation-name: photo-zoom; animation-duration: .9s; }
+.train::after { background: linear-gradient(to bottom, transparent 130px, var(--photo-bg) 300px); }
 .train h2 { font: 800 52px/.9 var(--num); text-transform: uppercase; }
-.train .metas { flex-flow: row wrap; gap: 4px 16px; color: var(--photo-tx2); }
-.train .metas b { color: var(--photo-tx); }
-.train .btn.second, .train .btn-text { background: rgb(255 255 255 / .16); color: var(--photo-tx); }
-.train .btn-text { border-radius: 14px; }
+.train .metas { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; color: var(--photo-tx2); }
+.train .metas div { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.train .metas b { font-size: 34px; line-height: 1; color: var(--photo-tx); }
+.train .btn.second { background: rgb(255 255 255 / .16); color: var(--photo-tx); }
+.train .btn-text { color: var(--photo-tx2); }
 .deeds { display: flex; flex-direction: column; gap: 10px; }
 .deed { padding: 10px; display: flex; align-items: center; gap: 10px; }
 .deed-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; }
@@ -289,17 +290,16 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
 .metas b { font: 800 32px/.95 var(--num); color: var(--tx); margin-right: 3px; }
 .maps { display: flex; gap: 2px; }
 .week-note { font-size: 15px; color: var(--tx2); text-wrap: pretty; }
-.barbell { position: relative; display: flex; justify-content: space-between; padding: 0 10px; }
-.barbell::before { content: ''; position: absolute; left: 0; right: 0; top: calc(var(--h) / 2 - 3px); height: 6px; border-radius: 3px; background: var(--rod); }
-.bb-week { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; color: var(--mu); }
+.barbell { display: flex; flex-direction: column; gap: 14px; }
+.bb-bar { position: relative; display: flex; padding: 0 12px; gap: 10px; }
+.bb-bar::before { content: ''; position: absolute; left: 0; right: 0; top: calc(var(--h) / 2 - 3px); height: 6px; border-radius: 3px; background: var(--rod); }
+.bb-week { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; color: var(--mu); }
+.bb-week.blank { visibility: hidden; }
 .bb-week .cur { color: var(--tx); font-weight: 600; }
-.bb-plates { height: var(--h); display: flex; align-items: center; gap: 4px; }
-.bb-plates i { width: 14px; border-radius: 5px; background: var(--pl); }
+.bb-plates { width: 100%; height: var(--h); display: flex; align-items: center; justify-content: center; gap: 3px; }
+.bb-plates i { flex: 1; max-width: 14px; border-radius: 5px; background: var(--pl); }
 .bb-plates i.on { background: var(--mark); }
 .bb-plates i.next { background: var(--card); box-shadow: inset 0 0 0 2px var(--mark); }
-.dense .bb-plates { gap: 2px; }
-.dense .bb-plates i { width: 5px; border-radius: 2px; }
-.dense .bb-plates i.next { box-shadow: inset 0 0 0 1.5px var(--mark); }
 
 /* Тренировка */
 .tech { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 16px 10px 8px; text-align: left; }
@@ -430,3 +430,80 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
   .stepper > div { width: 176px; }
 }
 @media (prefers-reduced-motion: reduce) { *, .sheet[open] { animation: none !important; transition: none !important; } }
+
+/* Показ движения */
+.move { position: relative; display: flex; gap: 8px; border-radius: 20px; background: var(--card); overflow: hidden; }
+.move svg:not(.icon) { display: block; flex: 1; min-width: 0; width: 100%; max-height: 300px; }
+.move.mini { width: 112px; align-self: center; flex: none; background: none; border-radius: 12px; }
+.sheet .move { background: var(--card); }
+.mv-body { fill: color-mix(in srgb, var(--mu) 72%, var(--card)); }
+.mv-near { fill: var(--mu); }
+.mv-far { fill: color-mix(in srgb, var(--mu) 38%, var(--card)); }
+.mv-mus { fill: var(--mark); }
+.mv-gear { fill: color-mix(in srgb, var(--tx) 84%, var(--card)); }
+.mv-pad { fill: color-mix(in srgb, var(--mu) 24%, var(--card)); }
+.mv-line { fill: none; stroke: color-mix(in srgb, var(--mu) 52%, var(--card)); stroke-width: 2.4; stroke-linecap: round; }
+.move-word { position: absolute; left: 8px; bottom: 8px; min-height: 44px; padding: 0 12px; border-radius: 14px; display: flex; align-items: center; background: var(--card); font-size: 14px; font-weight: 600; color: var(--mu); }
+.move-btn { position: absolute; right: 8px; bottom: 8px; width: 44px; height: 44px; border-radius: 14px; background: var(--up); display: flex; align-items: center; justify-content: center; }
+
+/* Место тренировок */
+.place { width: 100%; height: clamp(150px, 31dvh, 280px); padding: 18px; border-radius: 24px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; text-align: left; }
+.place b { font: 800 44px/.95 var(--num); text-transform: uppercase; }
+.place[aria-pressed='true'] { outline: 3px solid var(--mark); outline-offset: -3px; }
+
+/* Смена экрана */
+.tabs { view-transition-name: tabbar; }
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { animation: page-out .12s ease-in both; }
+::view-transition-new(root) { animation: page-in .24s cubic-bezier(.2, .8, .2, 1) both; --shift: 22px; }
+[data-nav='back']::view-transition-new(root) { --shift: -22px; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateX(var(--shift)); } }
+
+/* Финиш: число сменяется, блин падает, гриф отзывается */
+.roll { position: relative; display: inline-block; overflow: hidden; }
+.roll i { position: absolute; inset: 0; text-align: center; font-style: normal; animation: roll-out .4s .45s ease-in both; }
+.roll span { display: block; animation: roll-in .5s .6s cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes roll-out { to { transform: translateY(-105%); } }
+@keyframes roll-in { from { transform: translateY(105%); } }
+.done .bb-bar:has(.fresh) { animation: bar-hit .4s .5s ease-out both; }
+@keyframes bar-hit { 30% { transform: translateY(5px); } 65% { transform: translateY(-2px); } }
+
+/* Живые помощники в уроках */
+.why p { font-size: 24px; line-height: 1.3; font-weight: 600; color: var(--tx); }
+.ex { padding: 16px; border-radius: 20px; background: var(--card); display: flex; flex-direction: column; gap: 14px; }
+.ex .base { stroke: var(--line); }
+.bubble { align-self: flex-end; max-width: 88%; padding: 12px 16px; border-radius: 20px 20px 6px 20px; background: var(--ac); color: var(--on); font-size: 17px; font-weight: 600; line-height: 1.3; transform-origin: 100% 100%; animation: pop .32s 1s cubic-bezier(.3, 1.4, .5, 1) both; }
+.typing { align-self: flex-end; height: 0; display: flex; gap: 5px; padding-right: 14px; animation: typing 1s ease-in both; }
+.typing i { width: 8px; height: 8px; margin-top: 10px; border-radius: 4px; background: var(--mu); animation: dot .5s ease-in-out infinite alternate; }
+.typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes typing { 85% { opacity: 1; } to { opacity: 0; } }
+@keyframes dot { to { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .typing, .roll i { display: none; } }
+.part { display: flex; align-items: center; gap: 12px; min-height: 52px; width: 100%; text-align: left; font-weight: 600; }
+.part i { width: 32px; height: 32px; border-radius: 16px; flex: none; display: grid; place-items: center; font: 800 20px/1 var(--num); background: var(--up); color: var(--tx2); }
+.part[aria-checked='true'] i { background: var(--ac); color: var(--on); animation: pop .26s cubic-bezier(.3, 1.4, .5, 1); }
+.part[aria-checked='true'] span { color: var(--mu); }
+.stairs { display: flex; align-items: flex-end; gap: 6px; height: 140px; }
+.stairs i { flex: 1; border-radius: 10px 10px 4px 4px; background: var(--pl); transform-origin: 0 100%; animation: grow .45s calc(var(--i) * 90ms) cubic-bezier(.2, .8, .2, 1) both; }
+.stairs i:first-child { background: var(--mark); }
+@keyframes grow { from { transform: scaleY(0); } }
+.mix { position: relative; height: 52px; }
+.mix i { position: absolute; top: 0; width: 10%; height: 52px; border-radius: 10px; display: grid; place-items: center; font: 800 20px/1 var(--num); transition: left .6s cubic-bezier(.3, 1.2, .5, 1); }
+.mix .k0 { background: var(--ac); color: var(--on); } .mix .k1 { background: var(--kbg); color: var(--know); } .mix .k2 { background: var(--up); color: var(--tx); }
+.piles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.piles button { min-height: 150px; padding: 10px 6px; border-radius: 16px; background: var(--up); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; font-size: 14px; font-weight: 600; }
+.piles i { width: 46px; height: 11px; border-radius: 6px; background: var(--mark); animation: drop .34s cubic-bezier(.3, 1.3, .5, 1) both; }
+.piles span { margin-top: 7px; line-height: 1.2; min-height: 2.4em; display: grid; place-items: center; }
+
+/* Низкий экран: главная кнопка должна помещаться без прокрутки */
+@media (max-height: 640px) {
+  .train { padding-top: 84px; gap: 6px; }
+  .train .metas b { font-size: 28px; }
+  .page-head h1 { font-size: 25px; }
+  .train .photo { height: 190px; }
+  .train::after { background: linear-gradient(to bottom, transparent 40px, var(--photo-bg) 180px); }
+  .train h2 { font-size: 40px; }
+  .move.mini { width: 78px; }
+  .tech-tx small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+}

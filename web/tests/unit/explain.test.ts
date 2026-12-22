@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { card, kb } from '../../src/content/kb';
+import { programs } from '../../src/domain/programs';
+import { MIX, PARTS, PHRASE, phraseOf, PILES, SEND, STAIRS } from '../../src/ui/explainData';
+import { TIMERS } from '../../src/screens/Tools';
+import { bounds, frame, MOVES } from '../../src/ui/moves';
+import { dayPhoto } from '../../src/ui/Photo';
+import photos from '../../src/content/photos/photos.json';
+
+const action = (id: string) => { const c = card(id); if (!c || c.type === 'exercise') throw new Error(`нет карточки ${id}`); return c.action; };
+const words = (t: string) => t.toLowerCase().match(/[а-яё0-9]+/g) ?? [];
+
+describe('помощники в уроках', () => {
+  it('таймер и фраза берутся из карточки', () => {
+    for (const [id, min] of Object.entries(TIMERS)) expect(action(id), id).toMatch(new RegExp(`(^|\\D)${min}(\\D|$)${min === 7 ? "|Семь минут" : ""}`));
+    for (const id of PHRASE) expect(phraseOf(action(id)), id).toBeTruthy();
+    for (const id of SEND) expect(PHRASE.has(id)).toBe(true);
+  });
+  it('подписи не добавляют ничего к карточке', () => {
+    for (const [id, list] of [...Object.entries(PARTS), [PILES.id, PILES.list] as const]) {
+      const known = words(action(id));
+      for (const t of list) for (const w of words(t)) expect(known, `${id}: ${w}`).toContain(w);
+    }
+    expect(action(STAIRS.id)).toContain(`${STAIRS.steps} шагов`);
+    expect([...MIX.order].sort((a, b) => a - b)).toEqual(MIX.order.map((_, i) => i));
+  });
+});
+
+describe('показ движения', () => {
+  it('есть у каждого упражнения, число фигур не меняется по ходу', () => {
+    expect(Object.keys(MOVES).sort()).toEqual(kb.cards.filter((c) => c.type === 'exercise').map((c) => c.id).sort());
+    for (const [id, m] of Object.entries(MOVES)) {
+      const n = frame(m, 0).length;
+      for (const t of [0, 0.3, 0.7, 1]) {
+        const f = frame(m, t);
+        expect(f.length, id).toBe(n);
+        expect(f.map((s) => s.d).join(), id).not.toMatch(/NaN|undefined/);
+      }
+      expect(bounds(m).split(' ').every((x) => Number.isFinite(+x)), id).toBe(true);
+    }
+  });
+});
+
+it('у каждого тренировочного дня своё существующее фото', () => {
+  const keys = photos.map((p) => p.key);
+  for (const p of programs) {
+    const list = p.days.map((_, i) => dayPhoto(p.id, i));
+    for (const k of list) expect(keys, p.id).toContain(k);
+    expect(new Set(list).size, p.id).toBeGreaterThan(1);
+  }
+});

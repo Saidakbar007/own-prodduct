@@ -4,6 +4,7 @@ import { dayKey, markToday, unmarkToday } from '../domain/practices';
 import { setState, useStore } from '../domain/store';
 import { Icon } from '../ui/icons';
 import { DraftBadge, Learn, Screen } from '../ui/kit';
+import { Explain } from '../ui/Explain';
 import { MemoryGraph } from '../ui/MemoryGraph';
 import { Phones } from '../ui/Phones';
 import { Photo } from '../ui/Photo';
@@ -41,8 +42,8 @@ export function Lesson({ c, minor }: { c: KnowledgeCard; minor: boolean }) {
         {i === 0 && <div className="cover-tx rise"><DraftBadge card={c} /><h1>{c.title}</h1><p>{c.situation}</p></div>}
         {i === 1 && (
           <>
-            <div className="head rise"><h1>Почему так</h1><p>{c.why}</p></div>
-            {c.id === 'study-space' && <MemoryGraph />}
+            <div className="head why rise"><h1>Почему так</h1><p>{c.why}</p></div>
+            {(c.id === 'study-space' || c.id === 'study-test') && <MemoryGraph />}
             <Evidence c={c} />
           </>
         )}
@@ -50,6 +51,7 @@ export function Lesson({ c, minor }: { c: KnowledgeCard; minor: boolean }) {
           <>
             <h1 className="rise">Что сделать</h1>
             <section className="do rise"><p><Phones text={c.action} /></p></section>
+            <Explain c={c} />
             {tool && <Learn icon="clock" sub={tool.sub} title={tool.title} to={tool.to} />}
             {c.dont && <section className="card dont"><Icon n="x" /><p>{c.dont}</p></section>}
             {c.our_advice && <section className="advice"><h2>Наш совет</h2><p>{c.our_advice}</p></section>}

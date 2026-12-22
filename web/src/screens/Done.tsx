@@ -34,7 +34,7 @@ export function Done({ id }: { id: string }) {
   return (
     <Screen className="done">
       <div className="done-top">
-        <b className="big-num">{pos.done}</b>
+        <b className="big-num roll"><i aria-hidden="true">{pos.done - 1}</i><span>{pos.done}</span></b>
         <h1>{heading}</h1>
         <p className="mu">{pos.finished ? 'Вся штанга собрана. Дальше выберем следующую программу.' : half ? 'Больше половины программы позади.' : 'Блины не снимаются, даже если пропустишь неделю.'}</p>
       </div>

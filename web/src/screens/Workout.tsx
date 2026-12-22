@@ -6,7 +6,8 @@ import { isMinor } from '../domain/levels';
 import { adjustAfter, endOf, freshSets, position, target, title, tooEasy, tooHard, variantChanges } from '../domain/session';
 import { getState, setState, useStore } from '../domain/store';
 import type { Active, ItemLog, Rx } from '../domain/types';
-import { ExerciseMap, Thumb } from '../ui/BodyMap';
+import { Thumb } from '../ui/BodyMap';
+import { Move } from '../ui/Move';
 import { Icon } from '../ui/icons';
 import { PlateLine } from '../ui/PlateLine';
 import { Sheet, Stepper, Steps } from '../ui/kit';
@@ -72,7 +73,7 @@ export function WorkoutScreen() {
       </div>
       <div><h1>{c.title}</h1><p className="mu">{c.muscles}</p></div>
       <button type="button" className="card tech" onClick={() => setSheet('tech')} aria-label={`Техника: ${c.title}`}>
-        <ExerciseMap id={item.card} h={112} />
+        <Move key={item.card} id={item.card} label="" mini />
         <span className="tech-tx"><b>{c.cue}</b><small>{c.setup}</small><em>Вся техника</em></span>
       </button>
 
@@ -157,6 +158,7 @@ export function WorkoutScreen() {
       {sheet === 'tech' && (
         <Sheet title="Техника" onClose={() => setSheet(null)}>
           <h2>{c.title}</h2>
+          <Move id={item.card} label={`Движение: ${c.title}`} />
           <dl className="tech-list">
             <dt>Встань</dt><dd>{c.setup}</dd>
             <dt>Двигайся</dt><dd>{c.movement}</dd>

@@ -7,6 +7,7 @@ import { Icon, type IconName } from '../ui/icons';
 import { CardRow, DraftBadge, Learn, Screen, TopBar } from '../ui/kit';
 import { CallNow, Phones } from '../ui/Phones';
 import { hasPhoto, Photo, PhotoCredit, PhotoHead } from '../ui/Photo';
+import { Move } from '../ui/Move';
 import { TakeButton } from '../ui/Practices';
 import { back } from '../ui/router';
 import { SphereGrid, SphereLink } from '../ui/SphereTiles';
@@ -212,6 +213,7 @@ function ExerciseBody({ c, minor }: { c: ExerciseCard; minor: boolean }) {
   return (
     <>
       <div className="head"><h1>{c.title}</h1><p>{c.muscles}</p></div>
+      <Move id={c.id} label={`Движение: ${c.title}`} />
       <section className="card ex-top"><ExerciseMap id={c.id} h={150} label={`Работают: ${c.muscles}`} /><b>{c.cue}</b></section>
       <section className="card">
         <dl className="tech-list">
