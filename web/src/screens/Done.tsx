@@ -1,0 +1,45 @@
+import { fmtDay, nextTraining, plural } from '../domain/dates';
+import { program } from '../domain/programs';
+import { changes } from '../domain/progress';
+import { position, title, variantChanges } from '../domain/session';
+import { useStore } from '../domain/store';
+import { Barbell } from '../ui/Barbell';
+import { Thumb } from '../ui/BodyMap';
+import { Icon } from '../ui/icons';
+import { Screen } from '../ui/kit';
+import { go } from '../ui/router';
+
+export function Done({ id }: { id: string }) {
+  const { workouts, plan } = useStore();
+  const w = workouts.find((x) => x.id === id);
+  if (!w || !plan) { queueMicrotask(() => go('', true)); return null; }
+  const pos = position(plan, workouts);
+  const better = changes(w, workouts);
+  const variants = variantChanges(w);
+  const next = nextTraining(plan.days, w.endedAt);
+  const sets = w.items.flatMap((i) => i.sets).filter((s) => s.done).length;
+  const minutes = Math.max(1, Math.round((w.endedAt - w.startedAt) / 60_000));
+  const share = pos.done / pos.total;
+  return (
+    <Screen className="done">
+      <div className="done-top">
+        <b className="big-num">{pos.done}</b>
+        <h1>{pos.finished ? 'Программа пройдена' : pos.done === 1 ? 'Первый блин на штанге' : 'Ещё один блин на штанге'}</h1>
+        <p className="mu">{pos.finished ? 'Вся штанга собрана. Дальше выберем следующую программу.' : share > 0.5 ? 'Больше половины программы позади.' : 'Блины не снимаются, даже если пропустишь неделю.'}</p>
+      </div>
+      <Barbell done={pos.done} total={pos.total} perWeek={plan.days.length} h={80} />
+      <section className="card col">
+        <h2>{better.length ? 'Что выросло' : 'Итог'}</h2>
+        {better.map((c) => <div className="change" key={c.card}><Thumb id={c.card} /><span>{title(c.card)}</span><b>{c.text}</b></div>)}
+        {variants.map((v) => (
+          <div className="change" key={v.slot}><Thumb id={v.to} /><span>{v.dir === 'up' ? 'В следующий раз сложнее' : 'В следующий раз легче'}: {title(v.to)}</span></div>
+        ))}
+        <p className="mu">{sets} {plural(sets, 'подход', 'подхода', 'подходов')} за {minutes} {plural(minutes, 'минуту', 'минуты', 'минут')}{w.kind === 'short' ? ', короткая тренировка засчитана как полная' : ''}</p>
+      </section>
+      {!pos.finished && next && (
+        <section className="card between"><span><Icon n="clock" s={20} /> {program(plan.programId).days[pos.day].name}: {fmtDay(next)}, {plan.time}</span><a className="link" href="#/settings/plan">Сменить</a></section>
+      )}
+      <div className="bottom"><button type="button" className="btn" onClick={() => go('', true)}>Готово</button></div>
+    </Screen>
+  );
+}

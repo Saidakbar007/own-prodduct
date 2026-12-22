@@ -1,0 +1,131 @@
+import { useRef, useState } from 'react';
+import { plural, WEEKDAYS } from '../domain/dates';
+import { program } from '../domain/programs';
+import { getState, parseState, setState, useStore, wipe } from '../domain/store';
+import type { Plan } from '../domain/types';
+import { calendarFile, saveFile } from '../ui/files';
+import { isIOS, isStandalone, useInstallPrompt } from '../ui/install';
+import { Icon } from '../ui/icons';
+import { Screen, Sheet, TopBar } from '../ui/kit';
+import { back, go } from '../ui/router';
+import { DayPicker, LookPicker } from './Onboarding';
+
+const COLOR = { lime: 'Лайм', fire: 'Огонь', ice: 'Лёд' };
+const MODE = { dark: 'тёмная', light: 'светлая', auto: 'как в телефоне' };
+
+export function Settings({ page }: { page?: string }) {
+  if (page === 'look') return <Page><LookPicker /></Page>;
+  if (page === 'plan') return <PlanPage />;
+  if (page === 'install') return <InstallPage />;
+  if (page === 'data') return <DataPage />;
+  return <Home />;
+}
+
+const Page = ({ children }: { children: React.ReactNode }) => <Screen><TopBar onBack={() => back('settings')} />{children}</Screen>;
+
+function Home() {
+  const { plan, look, workouts } = useStore();
+  const Row = ({ to, t, s }: { to: string; t: string; s: string }) => (
+    <a className="row-link" href={`#/${to}`}><span>{t}<small className="mu">{s}</small></span><Icon n="next" s={18} /></a>
+  );
+  return (
+    <Screen>
+      <TopBar onBack={() => back('')} />
+      <h1>Настройки</h1>
+      <div className="card rows">
+        {plan && <Row to="settings/plan" t="Дни и время" s={`${[...plan.days].sort().map((d) => WEEKDAYS[d]).join(', ')} в ${plan.time}`} />}
+        <Row to="start/age" t={plan ? 'Сменить программу' : 'Подобрать программу'} s={plan ? program(plan.programId).title : 'Место, уровень и цель'} />
+        <Row to="settings/look" t="Стиль" s={`${COLOR[look.color]}, тема ${MODE[look.mode]}`} />
+      </div>
+      <div className="card rows">
+        {!isStandalone() && <Row to="settings/install" t="Поставить на телефон" s="Как обычное приложение" />}
+        <Row to="settings/data" t="Мои данные" s={`${workouts.length} ${plural(workouts.length, 'тренировка', 'тренировки', 'тренировок')} на этом телефоне`} />
+      </div>
+      <p className="note">NewLife не заменяет врача и тренера. При острой боли остановись.</p>
+      <p className="note">Версия {__APP_VERSION__}, до релиза</p>
+    </Screen>
+  );
+}
+
+function PlanPage() {
+  const { plan } = useStore();
+  const [days, setDays] = useState(plan?.days ?? []);
+  const [time, setTime] = useState(plan?.time ?? '18:30');
+  if (!plan) return <Page><p className="lead">Сначала подбери программу.</p></Page>;
+  const p = program(plan.programId);
+  // Число дней внутри программы не меняем: по нему считаются недели и блины.
+  const need = plan.days.length;
+  const ok = days.length === need;
+  const save = () => { setState({ plan: { ...plan, days: [...days].sort(), time } }); back('settings'); };
+  return (
+    <Page>
+      <h1>Дни и время</h1>
+      <p className="mu">{p.title}: {need} {plural(need, 'тренировка', 'тренировки', 'тренировок')} в неделю.</p>
+      <DayPicker days={days} onChange={setDays} />
+      <label className="field">Время<input type="time" value={time} onChange={(e) => e.target.value && setTime(e.target.value)} /></label>
+      <button type="button" className="btn second" disabled={!ok} onClick={() => void saveFile('newlife-trenirovki.ics', calendarFile({ ...plan, days, time } as Plan), 'text/calendar')}>
+        <Icon n="clock" s={20} />Напоминания в календарь телефона
+      </button>
+      <p className="note">Календарь напомнит за 30 минут до тренировки. Если поменяешь дни, удали старые события и добавь новые.</p>
+      <div className="bottom"><button type="button" className="btn" disabled={!ok} onClick={save}>{ok ? 'Сохранить' : `Нужно ${need} ${plural(need, 'день', 'дня', 'дней')}`}</button></div>
+    </Page>
+  );
+}
+
+function InstallPage() {
+  const prompt = useInstallPrompt();
+  const ios = isIOS();
+  const steps = ios
+    ? ['Открой эту страницу в Safari', 'Нажми «Поделиться»: квадрат со стрелкой вверх', 'Выбери «На экран „Домой“» и нажми «Добавить»']
+    : ['Открой эту страницу в Chrome', 'Нажми три точки в углу', 'Выбери «Установить приложение» или «Добавить на главный экран»'];
+  return (
+    <Page>
+      <h1>Поставь на телефон</h1>
+      {isStandalone() ? <p className="lead">Уже установлено.</p> : (
+        <>
+          {prompt && <button type="button" className="btn" onClick={prompt}>Установить</button>}
+          <ol className="install">{steps.map((t) => <li key={t}>{t}</li>)}</ol>
+          {ios && <p className="note">Поставь до первой тренировки: у значка на экране своя память, записи из Safari туда не перейдут. Перенести их можно через копию в разделе «Мои данные».</p>}
+        </>
+      )}
+    </Page>
+  );
+}
+
+function DataPage() {
+  const { profile } = useStore();
+  const file = useRef<HTMLInputElement>(null);
+  const [msg, setMsg] = useState('');
+  const [ask, setAsk] = useState<'wipe' | { text: string } | null>(null);
+  const load = (text: string) => {
+    const s = parseState(text);
+    if (!s) { setMsg('Этот файл не похож на копию NewLife. Ничего не изменили.'); return; }
+    setState(s);
+    go('', true);
+  };
+  return (
+    <Page>
+      <h1>Мои данные</h1>
+      <p className="mu">Профиль и тренировки хранятся только на этом телефоне. Если удалить приложение или очистить браузер, они пропадут, поэтому иногда сохраняй копию.</p>
+      {profile && <button type="button" className="btn" onClick={() => void saveFile('newlife-kopiya.json', JSON.stringify(getState()), 'application/json')}>Сохранить копию</button>}
+      <button type="button" className="btn second" onClick={() => file.current?.click()}>Загрузить копию</button>
+      <input ref={file} type="file" accept=".json,application/json" hidden data-testid="import" onChange={async (e) => {
+        const f = e.target.files?.[0];
+        e.target.value = '';
+        if (!f) return;
+        const text = await f.text();
+        if (profile) setAsk({ text }); else load(text);
+      }} />
+      <p role="status" className="note">{msg}</p>
+      {profile && <button type="button" className="btn-text danger" onClick={() => setAsk('wipe')}>Удалить все данные</button>}
+      {ask && (
+        <Sheet title="Подтверждение" onClose={() => setAsk(null)}>
+          <h2>{ask === 'wipe' ? 'Удалить все данные?' : 'Заменить данные копией?'}</h2>
+          <p className="mu">{ask === 'wipe' ? 'Профиль, программа и все тренировки исчезнут. Вернуть их можно только из копии.' : 'Всё, что сейчас на телефоне, заменит содержимое файла.'}</p>
+          <button type="button" className="btn" onClick={() => { const x = ask; setAsk(null); if (x === 'wipe') { wipe(); go('', true); } else load(x.text); }}>{ask === 'wipe' ? 'Удалить' : 'Заменить'}</button>
+          <button type="button" className="btn second" onClick={() => setAsk(null)}>Отмена</button>
+        </Sheet>
+      )}
+    </Page>
+  );
+}

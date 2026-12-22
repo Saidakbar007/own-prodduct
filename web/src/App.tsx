@@ -1,0 +1,52 @@
+import { useEffect } from 'react';
+import { useRegisterSW } from 'virtual:pwa-register/react';
+import { useSaveFailed, useStore } from './domain/store';
+import { Done } from './screens/Done';
+import { CardScreen, Knowledge, Sphere, Topic } from './screens/Knowledge';
+import { Onboarding } from './screens/Onboarding';
+import { Progress } from './screens/Progress';
+import { Settings } from './screens/Settings';
+import { Today } from './screens/Today';
+import { Welcome } from './screens/Welcome';
+import { WorkoutScreen } from './screens/Workout';
+import { useRoute } from './ui/router';
+import { useTheme } from './ui/theme';
+
+export function App() {
+  const s = useStore();
+  const route = useRoute();
+  const [name, arg] = route;
+  useTheme(s.look);
+  const path = route.join('/');
+  useEffect(() => { scrollTo(0, 0); }, [path]);
+  return (
+    <>
+      {screen(name, arg, !!s.profile)}
+      <Notices busy={name === 'workout'} />
+    </>
+  );
+}
+
+function screen(name: string | undefined, arg: string | undefined, known: boolean) {
+  if (name === 'start') return <Onboarding step={(arg ?? 'age') as never} />;
+  if (name === 'settings' && (known || arg === 'data')) return <Settings page={arg} />;
+  if (!known) return <Welcome />;
+  switch (name) {
+    case 'workout': return <WorkoutScreen />;
+    case 'done': return <Done id={arg ?? ''} />;
+    case 'progress': return <Progress />;
+    case 'know': return arg ? <Topic topic={arg} /> : <Knowledge />;
+    case 'sphere': return <Sphere name={arg ?? ''} />;
+    case 'card': return <CardScreen id={arg ?? ''} />;
+    default: return <Today />;
+  }
+}
+
+function Notices({ busy }: { busy: boolean }) {
+  const failed = useSaveFailed();
+  const { needRefresh: [fresh], updateServiceWorker } = useRegisterSW();
+  if (failed) return <div className="toast" role="alert">Телефон не даёт сохранить данные. Освободи место или выйди из приватного режима.</div>;
+  // Посреди тренировки не отвлекаем обновлением.
+  if (fresh && !busy) return <div className="toast" role="status">Вышла новая версия<button type="button" onClick={() => void updateServiceWorker(true)}>Обновить</button></div>;
+  return null;
+}

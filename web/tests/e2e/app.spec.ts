@@ -1,0 +1,198 @@
+import { expect, test } from '@playwright/test';
+import { history } from './fixture';
+import { adult, click, heading, noOverflow, seed } from './helpers';
+
+test('взрослый: знакомство, вся тренировка, финиш, прогресс', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await adult(page);
+  await click(page, /Начать тренировку|Потренироваться сегодня/);
+  await heading(page, 'Жим штанги лёжа');
+  await page.getByRole('button', { name: 'Вес с грифом, кг: больше' }).click();
+  await expect(page.getByRole('textbox', { name: 'Вес с грифом, кг' })).toHaveValue('32,5');
+  let sets = 0;
+  for (let i = 0; i < 60; i++) {
+    if (await page.getByRole('heading', { name: /блин на штанге/ }).isVisible()) break;
+    await click(page, /Подход \d готов/);
+    sets++;
+    const rir = page.getByRole('dialog').getByRole('button', { name: '2', exact: true });
+    if (await rir.isVisible()) await rir.click();
+    await page.getByRole('dialog').getByRole('button', { name: /К следующему|Дальше|Закончить/ }).click();
+  }
+  await heading(page, 'Первый блин на штанге');
+  expect(sets).toBeGreaterThan(15);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('newlife')!));
+  expect(saved.workouts).toHaveLength(1);
+  expect(saved.active).toBeNull();
+  expect(saved.workouts[0].items.flatMap((i: { sets: { done: boolean }[] }) => i.sets).filter((s: { done: boolean }) => s.done)).toHaveLength(sets);
+  await click(page, 'Готово');
+  await heading(page, 'На сегодня всё');
+  await page.getByRole('link', { name: 'Прогресс' }).click();
+  await heading(page, '1 из 32 тренировок');
+  expect(errors).toEqual([]);
+});
+
+test('тренировка переживает перезагрузку, таймер идёт по часам', async ({ page }) => {
+  await page.clock.install();
+  await seed(page, history({ count: 1 }));
+  await page.goto('./');
+  await click(page, /Начать тренировку|Потренироваться/);
+  await click(page, 'Подход 1 готов');
+  await expect(page.getByRole('timer')).toHaveText('2:00');
+  await page.clock.fastForward(65_000);
+  await expect(page.getByRole('timer')).toHaveText('0:55');
+  await page.reload();
+  await expect(page.getByRole('timer')).toHaveText(/0:5\d/);
+  await page.clock.fastForward(60_000);
+  await heading(page, 'Пора');
+  await page.getByRole('button', { name: '0', exact: true }).click();
+  await expect(page.getByText('Это предел. В следующем подходе возьмём легче.')).toBeVisible();
+  await click(page, 'К следующему подходу');
+  await expect(page.getByRole('button', { name: 'Подход 1 сделан. Исправить' })).toBeVisible();
+});
+
+test('замена, боль и отмена', async ({ page }) => {
+  await seed(page, history({ count: 1 }));
+  await page.goto('./#/');
+  await click(page, /Начать тренировку|Потренироваться/);
+  await heading(page, 'Жим ногами');
+  await click(page, 'Занято');
+  await page.getByRole('dialog').getByRole('button', { name: 'Гоблет-присед' }).click();
+  await heading(page, 'Гоблет-присед');
+  await click(page, 'Больно');
+  await expect(page.getByText('вызывай скорую, 103 или 112')).toBeVisible();
+  await click(page, 'Пропустить упражнение');
+  await heading(page, 'Жим гантелей на наклонной скамье');
+  await click(page, 'Закрыть тренировку');
+  await click(page, 'Отменить тренировку');
+  await heading(page, /Сегодня|начинать/);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('newlife')!).workouts.length)).toBe(1);
+});
+
+test('подросток: согласие, только начальная программа, скрытые карточки', async ({ page }) => {
+  await page.goto('./');
+  await click(page, 'Начать');
+  await click(page, 'От 14 до 17');
+  const allow = page.getByRole('button', { name: 'Разрешаю' });
+  await expect(allow).toBeDisabled();
+  await page.getByRole('checkbox').check();
+  const [a, b] = (await page.locator('.field').innerText()).match(/\d+/g)!.map(Number);
+  await page.locator('.field input').fill(String(a * b));
+  await allow.click();
+  await expect(page.getByRole('button', { name: 'Похудеть' })).toHaveCount(0);
+  await click(page, /Быть в форме/);
+  await click(page, /В зале/);
+  await expect(page.getByRole('button', { name: 'Дальше' })).toBeDisabled();
+  await page.getByRole('checkbox').check();
+  await click(page, 'Дальше');
+  await click(page, 'Ничего из этого');
+  await heading(page, 'Твоя программа');
+  await expect(page.locator('.option')).toHaveCount(1);
+  await click(page, 'Дальше');
+  await click(page, 'Дальше');
+  await click(page, 'Готово');
+  await page.goto('./#/card/weight-loss');
+  await expect(page.getByText('Эта карточка недоступна.')).toBeVisible();
+  await page.goto('./#/know');
+  await expect(page.getByText('Тяжёлые тренировки')).toHaveCount(0);
+  await expect(page.getByText('Отношения')).toHaveCount(0);
+});
+
+test('младше 14 без взрослого: программы нет', async ({ page }) => {
+  await page.goto('./');
+  await click(page, 'Начать');
+  await click(page, 'Меньше 14');
+  await click(page, 'Без программы, только знания');
+  await click(page, 'Готово');
+  await heading(page, 'Двигайся сегодня');
+  await page.goto('./#/workout');
+  await heading(page, 'Двигайся сегодня');
+});
+
+test('ответ «да» о здоровье закрывает программу, сами ответы не сохраняются', async ({ page }) => {
+  await page.goto('./');
+  await click(page, 'Начать');
+  await click(page, '18 или больше');
+  await click(page, /Стать сильнее/);
+  await click(page, /Дома/);
+  for (const a of ['меньше 2', 'больше 8 месяцев назад', 'не умею']) await page.getByRole('button', { name: a, exact: true }).click();
+  await click(page, 'Дальше');
+  await page.getByText('Просил ли врач ограничить нагрузку?').click();
+  await click(page, 'Дальше');
+  await click(page, 'Пока только знания');
+  await click(page, 'Готово');
+  await heading(page, 'Сначала к врачу');
+  const raw = await page.evaluate(() => localStorage.getItem('newlife')!);
+  expect(raw).not.toContain('врач');
+  expect(JSON.parse(raw)).toMatchObject({ plan: null, profile: { access: 'health' } });
+});
+
+test('возвращение: короткая через 9 дней, первая неделя через 40', async ({ browser }) => {
+  for (const [ago, text, base] of [[9, 'короткую тренировку', 0], [40, 'Начнём с первой недели', 5]] as const) {
+    const page = await browser.newPage();
+    await seed(page, history({ count: 5, ago }));
+    await page.goto('http://localhost:4173/');
+    await heading(page, 'С возвращением');
+    await expect(page.getByText(text)).toBeVisible();
+    await click(page, 'Начать тренировку');
+    const s = await page.evaluate(() => JSON.parse(localStorage.getItem('newlife')!));
+    expect(s.plan.weekBase).toBe(base);
+    expect(s.active.workout.items.length).toBe(ago === 9 ? 2 : 6);
+    await page.close();
+  }
+});
+
+test('работает без интернета после первого открытия', async ({ page, context }) => {
+  await seed(page, history({ count: 3 }));
+  await page.goto('./');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  await page.reload();
+  await click(page, /Начать тренировку|Потренироваться/);
+  await click(page, 'Подход 1 готов');
+  await expect(page.getByRole('timer')).toBeVisible();
+  await page.goto('./#/progress');
+  await expect.poll(() => page.locator('.figure img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+});
+
+test('копия: сохранить, удалить, вернуть; чужой файл отклонить', async ({ page }) => {
+  await seed(page, history({ count: 3 }));
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); });
+  await page.goto('./#/settings/data');
+  const wait = page.waitForEvent('download');
+  await click(page, 'Сохранить копию');
+  const path = await (await wait).path();
+  await click(page, 'Удалить все данные');
+  await page.getByRole('dialog').getByRole('button', { name: 'Удалить' }).click();
+  await click(page, 'Загрузить свою копию');
+  await page.getByTestId('import').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
+  await expect(page.getByText('не похож на копию')).toBeVisible();
+  await page.getByTestId('import').setInputFiles(path);
+  await heading(page, /Сегодня|возвращением/);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('newlife')!).workouts.length)).toBe(3);
+});
+
+const ROUTES = ['', 'progress', 'know', 'know/Питание', 'card/bench-press', 'card/missed-week', 'sphere/Финансы', 'settings', 'settings/plan', 'settings/look', 'settings/install', 'settings/data', 'start/age', 'workout'];
+for (const width of [320, 375]) for (const [color, mode] of [['lime', 'dark'], ['fire', 'light'], ['ice', 'dark']] as const) {
+  test(`ничего не вылезает: ${width}px, ${color}, ${mode}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 });
+    const s = history({ programId: 'gym-adv-5', days: [0, 1, 2, 4, 5], count: 22, gap: 1, ago: 1, look: { color, mode } });
+    await seed(page, s);
+    for (const r of ROUTES) {
+      await page.goto('./#/');
+      if (r === 'workout') await click(page, /Начать тренировку|Потренироваться/);
+      else await page.goto(`./#/${r}`);
+      await expect(page.locator('main')).toBeVisible();
+      await noOverflow(page, r);
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${width}-${color}-${r.replace('/', '_') || 'today'}.png`, fullPage: true });
+      if (r === 'workout') {
+        await click(page, /Подход 1 готов/);
+        await noOverflow(page, 'отдых');
+        if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${width}-${color}-rest.png` });
+      }
+    }
+  });
+}

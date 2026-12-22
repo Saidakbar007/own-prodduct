@@ -1,0 +1,91 @@
+import { useSyncExternalStore } from 'react';
+import { META } from '../content/exerciseMeta';
+import { programs } from './programs';
+import type { State } from './types';
+
+const KEY = 'newlife';
+
+export const EMPTY: State = {
+  v: 1,
+  look: { color: 'lime', mode: 'auto', figure: 'male' },
+  profile: null,
+  plan: null,
+  workouts: [],
+  active: null,
+  installHintHidden: false,
+};
+
+const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null;
+
+/** Проверяет копию перед загрузкой: битый файл не должен сломать приложение. */
+export function parseState(text: string): State | null {
+  let x: unknown;
+  try { x = JSON.parse(text); } catch { return null; }
+  if (!isObj(x) || x.v !== 1 || !Array.isArray(x.workouts) || !isObj(x.look)) return null;
+  const s = { ...EMPTY, ...x } as State;
+  const knownWorkout = (w: unknown) =>
+    isObj(w) && typeof w.endedAt === 'number' && typeof w.runId === 'string' && Array.isArray(w.items) &&
+    w.items.every((i) => isObj(i) && META[i.card as string] && isObj(i.rx) && Array.isArray(i.sets) &&
+      i.sets.every((q) => isObj(q) && Number.isFinite(q.kg) && Number.isFinite(q.reps)));
+  if (!s.workouts.every(knownWorkout)) return null;
+  if (s.active !== null && !(isObj(s.active) && knownWorkout(s.active.workout))) return null;
+  if (s.profile !== null && !(isObj(s.profile) && typeof s.profile.age === 'string')) return null;
+  if (s.plan !== null) {
+    const p = s.plan;
+    if (!isObj(p) || !Array.isArray(p.days) || !p.days.length || !isObj(p.variants)) return null;
+    if (!programs.some((q) => q.id === p.programId)) return null;
+  }
+  return s;
+}
+
+function load(): State {
+  try {
+    const text = localStorage.getItem(KEY);
+    if (!text) return EMPTY;
+    const s = parseState(text);
+    // Нечитаемые данные не затираем, а откладываем: их ещё можно восстановить.
+    if (!s) localStorage.setItem(`${KEY}-broken`, text);
+    return s ?? EMPTY;
+  } catch {
+    return EMPTY;
+  }
+}
+
+let state = load();
+let saveFailed = false;
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+
+export const getState = () => state;
+
+export function setState(patch: Partial<State> | ((s: State) => Partial<State>)): void {
+  state = { ...state, ...(typeof patch === 'function' ? patch(state) : patch) };
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    saveFailed = false;
+  } catch {
+    saveFailed = true;
+  }
+  emit();
+}
+
+export function wipe(): void {
+  localStorage.removeItem(KEY);
+  localStorage.removeItem(`${KEY}-broken`);
+  state = EMPTY;
+  emit();
+}
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+export const useStore = () => useSyncExternalStore(subscribe, getState);
+export const useSaveFailed = () => useSyncExternalStore(subscribe, () => saveFailed);
+
+// Вторая открытая вкладка не должна перезаписать свежие подходы старыми.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key === KEY) { state = load(); emit(); }
+  });
+}
