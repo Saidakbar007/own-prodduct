@@ -56,3 +56,21 @@ it('у каждой карточки есть обложка, каждая об�
   for (const k of keys.filter((x) => /-[23]$/.test(x))) expect(used, k).toContain(k);
   for (const name of used) expect(hasPhoto(name), name).toBe(true);
 });
+
+describe('обложки карточек сфер', () => {
+  const list = kb.cards.filter((c) => c.sphere);
+  it('у каждой своё решение, соседние в сфере не повторяются', () => {
+    const last = new Map<string, string>();
+    for (const c of list) {
+      const cover = coverOf(c);
+      expect(photos.map((p) => p.key), `${c.id}: добавь карточку в COVERS`).toContain(cover);
+      expect(cover, c.id).not.toBe(last.get(c.sphere!));
+      last.set(c.sphere!, cover);
+    }
+  });
+  it('узнаваемых лиц нет рядом с болезнью, долгами и насилием', () => {
+    const faces = ['people', 'people-2', 'people-3', 'emotions-3', 'career-3', 'focus', 'body', 'press', 'pull', 'warmup', 'study', 'dumbbell'];
+    const sensitive = /^(stress-(panic|burnout)|emo-(low-mood|when-help|crisis|grief|social-anxiety|anger|move|fear-steps)|money-|social-(hurt|blackmail|bullying|lonely)|couple-(control|consent|breakup))/;
+    for (const c of list.filter((x) => sensitive.test(x.id))) expect(faces, c.id).not.toContain(coverOf(c));
+  });
+});

@@ -16,17 +16,42 @@ const DAYS: Record<string, string[]> = {
 };
 export const dayPhoto = (programId: string, day: number) => DAYS[programId]?.[day] ?? 'body';
 
-/** Свои обложки карточек, чтобы фото в сфере не повторялось. У остальных фото сферы. Людей с узнаваемым лицом не ставим к болезни, долгам и насилию. */
+/**
+ * Обложки карточек: фото своей сферы, а где подходит по смыслу, соседней. У соседних карточек фото разные.
+ * Людей с узнаваемым лицом не ставим к болезни, долгам и насилию (условия Pexels). И то и другое проверяет тест.
+ */
 const COVERS: Record<string, string[]> = {
-  'stress-2': ['stress-break', 'stress-nature', 'stress-panic'], 'stress-3': ['stress-worry-time', 'stress-switch-off'],
-  'emotions-2': ['emo-check-thought', 'emo-write', 'emo-when-help'], 'emotions-3': ['emo-kind'],
-  'study-2': ['study-space', 'study-explain'], 'study-3': ['study-phone', 'study-plan-time'],
-  'career-2': ['career-practice', 'career-search'], 'career-3': ['career-ties', 'career-first-experience'],
-  'money-2': ['money-cushion', 'money-auto'], 'money-3': ['money-track', 'money-debt', 'money-gambling'],
-  'people-2': ['social-questions', 'social-reach'], 'people-3': ['social-liking', 'social-hours'],
-  'love-2': ['couple-good-news', 'couple-new'], 'love-3': ['couple-third-view', 'couple-appreciate'],
-  'focus-2': ['focus-friction', 'focus-batch'], 'focus-3': ['focus-day-plan', 'focus-no-internet'],
-  'character-2': ['char-start', 'char-change', 'char-story'], 'character-3': ['char-values', 'char-gratitude'],
+  stress: ['stress-breath', 'stress-worry-time', 'stress-muscles', 'emo-social-anxiety', 'social-lonely', 'social-bullying', 'couple-breakup', 'focus-mindful', 'char-forgive-other'],
+  'stress-3': ['stress-break', 'stress-switch-off', 'stress-burnout', 'emo-grief'],
+  'stress-2': ['stress-nature', 'stress-panic', 'emo-anger', 'focus-no-internet'],
+  'focus-3': ['stress-too-much', 'study-ai', 'money-trading', 'focus-day-plan'],
+  'study-2': ['stress-exam', 'study-space', 'study-explain', 'study-example'],
+  shoes: ['stress-move', 'emo-move', 'focus-walk'],
+  'focus-2': ['stress-news', 'study-phone', 'money-scam', 'social-blackmail', 'couple-phone', 'focus-notify', 'focus-batch', 'char-compare'],
+  sleep: ['stress-sleep', 'study-sleep'],
+  emotions: ['emo-low-mood', 'emo-thought-is-thought', 'emo-crisis', 'social-hurt'],
+  'emotions-2': ['emo-check-thought', 'emo-write', 'emo-when-help', 'study-handwrite', 'focus-return'],
+  'emotions-3': ['emo-kind'],
+  'character-2': ['emo-fear-steps', 'char-start', 'char-story'],
+  study: ['study-test', 'study-highlight', 'focus-music'],
+  'study-3': ['study-mix', 'study-plan-time', 'study-styles'],
+  career: ['career-feedback', 'career-offer', 'career-initiative'],
+  'career-2': ['career-practice', 'career-search', 'career-impostor'],
+  'career-3': ['career-ties', 'career-first-experience', 'career-ai'],
+  'people-2': ['career-interview', 'social-reach', 'social-listen', 'social-no', 'char-humble'],
+  'character-3': ['career-goal', 'social-speech', 'char-change', 'char-gratitude'],
+  'people-3': ['career-mentor', 'social-liking', 'social-hours', 'social-ask-help', 'char-kind'],
+  'money-3': ['money-track', 'money-debt', 'money-subs', 'money-installments'],
+  'money-2': ['money-cushion', 'money-inflation', 'money-spread', 'couple-money'],
+  money: ['money-auto', 'money-gambling', 'money-pyramid', 'money-give'],
+  people: ['social-questions', 'social-deep', 'social-compliment'],
+  'love-2': ['couple-good-news', 'couple-new'],
+  love: ['couple-soft-start', 'couple-apology', 'couple-control', 'couple-consent'],
+  'love-3': ['couple-third-view', 'couple-appreciate', 'couple-chores'],
+  focus: ['focus-friction', 'focus-limit', 'focus-short-video'],
+  food: ['char-remove-temptation'],
+  character: ['char-forgive', 'char-values', 'char-awe'],
+  warmup: ['char-discomfort'],
 };
 const COVER = new Map(Object.entries(COVERS).flatMap(([key, ids]) => ids.map((id) => [id, key] as const)));
 /** Имя фото для карточки: своя обложка, тема тела или сфера. */
