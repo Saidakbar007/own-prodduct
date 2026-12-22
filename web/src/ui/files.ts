@@ -4,16 +4,23 @@ import { getState, setState } from '../domain/store';
 import { native } from './native';
 import type { Plan } from '../domain/types';
 
+const base64 = (b: Blob) => new Promise<string>((ok, no) => {
+  const r = new FileReader();
+  r.onload = () => ok(String(r.result).split(',')[1]);
+  r.onerror = () => no(r.error);
+  r.readAsDataURL(b);
+});
+
 /** На телефоне открываем «Поделиться», на компьютере скачиваем файл. */
-export async function saveFile(name: string, text: string, type: string): Promise<void> {
+export async function saveFile(name: string, data: string | Blob, type: string): Promise<void> {
   if (native) {
     const [{ Directory, Encoding, Filesystem }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')]);
-    const { uri } = await Filesystem.writeFile({ path: name, data: text, directory: Directory.Cache, encoding: Encoding.UTF8 });
+    const { uri } = await Filesystem.writeFile({ path: name, ...(typeof data === 'string' ? { data, encoding: Encoding.UTF8 } : { data: await base64(data) }), directory: Directory.Cache });
     // Закрытое окно «Поделиться» приходит как ошибка, для нас это обычная отмена.
     await Share.share({ files: [uri] }).catch(() => undefined);
     return;
   }
-  const file = new File([text], name, { type });
+  const file = new File([data], name, { type });
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });

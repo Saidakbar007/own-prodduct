@@ -12,7 +12,7 @@ export function Figure({ look, level, style, alt = '' }: {
   const light = useIsLight(look);
   return (
     <div className="figure" style={style}>
-      <img src={`./figure/${look.figure}-${light ? 'light' : 'clay'}.webp`} alt={alt} />
+      <img src={`./figure/${look.figure}-${light ? 'light' : 'clay'}.webp`} alt={alt} fetchPriority="high" />
       {GROUPS.map((g) => {
         const url = `url(./figure/${look.figure}-${g}.webp)`;
         return <div key={g} style={{ opacity: level(g), maskImage: url, WebkitMaskImage: url }} />;

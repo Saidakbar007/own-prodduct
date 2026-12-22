@@ -305,3 +305,36 @@ test('до 18 лет вес тела не спрашиваем', async ({ page }
   await heading(page, 'Мой прогресс');
   await expect(page.getByText('Вес тела')).toHaveCount(0);
 });
+
+test('картинкой с итогом можно поделиться', async ({ page }) => {
+  await seed(page, history({ count: 6 }));
+  await page.goto('./#/');
+  await page.evaluate(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); });
+  const id = await page.evaluate(() => JSON.parse(localStorage.getItem('newlife')!).workouts.at(-1).id as string);
+  await page.evaluate((x) => { location.hash = `/done/${x}`; }, id);
+  const file = page.waitForEvent('download');
+  await click(page, 'Поделиться картинкой');
+  const path = await (await file).path();
+  expect((await import('node:fs')).statSync(path).size).toBeGreaterThan(20_000);
+  if (process.env.SHOTS) (await import('node:fs')).copyFileSync(path, `${process.env.SHOTS}/share.png`);
+});
+
+test('веса без веса тела не теряются', async ({ page }) => {
+  await page.goto('./');
+  await click(page, 'Начать');
+  await click(page, '18 или больше');
+  await click(page, /Набрать мышцы/);
+  await click(page, 'Пока только тело');
+  await click(page, /В зале/);
+  for (const a of ['больше 36', 'меньше месяца назад', 'уверенно, с мелкими ошибками']) await page.getByRole('button', { name: a, exact: true }).click();
+  await click(page, 'Дальше');
+  for (const [l, v] of [['Жим лёжа: вес, кг', '100'], ['Жим лёжа: повторы', '5']]) { const e = page.getByLabel(l, { exact: true }); await e.fill(v); await e.blur(); }
+  await click(page, 'Дальше');
+  await click(page, 'Ничего из этого');
+  await click(page, 'Дальше');
+  await click(page, 'Дальше');
+  await click(page, 'Готово');
+  await click(page, 'Начать тренировку');
+  await heading(page, 'Жим штанги лёжа');
+  expect(Number((await page.getByRole('textbox', { name: 'Вес с грифом, кг' }).inputValue()).replace(',', '.'))).toBeGreaterThan(70);
+});

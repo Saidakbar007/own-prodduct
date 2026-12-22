@@ -84,10 +84,9 @@ export function Onboarding({ step }: { step: Step }) {
   const minor = d.age !== null && isMinor(d.age);
   const place: Place = d.age === 'u14' ? 'дом' : (d.place ?? 'зал');
   const strength = useMemo(() => {
-    if (!d.bodyKg) return null;
     const max: Partial<Record<Lift, number>> = {};
     for (const [k, v] of Object.entries(d.lifts) as [Lift, LiftDraft][]) if (v.kg && v.reps) max[k] = estimateMax(v.kg, v.reps);
-    return Object.keys(max).length ? { bodyKg: d.bodyKg, sex: d.sex, max } : null;
+    return Object.keys(max).length ? { bodyKg: d.bodyKg ?? 0, sex: d.sex, max } : null;
   }, [d.bodyKg, d.sex, d.lifts]);
   const answered = d.answers.months && d.answers.break && d.answers.technique;
   const level: Level = minor ? 'новичок' : answered ? levelFor(d.answers as LevelAnswers, strength) : (profile?.level ?? 'новичок');
@@ -278,7 +277,8 @@ function StrengthStep({ d, set, next }: StepProps) {
   const any = LIFTS.some(([k]) => d.lifts[k].kg || d.lifts[k].reps);
   const badReps = LIFTS.some(([k]) => d.lifts[k].reps !== null && (d.lifts[k].reps! < 3 || d.lifts[k].reps! > 8));
   const half = LIFTS.some(([k]) => !d.lifts[k].kg !== !d.lifts[k].reps);
-  const problem = badReps ? 'Нужен подход на 3–8 повторов.' : half ? 'Заполни и вес, и повторы.' : any && !d.bodyKg ? 'Добавь свой вес, без него уровень не посчитать.' : '';
+  const problem = badReps ? 'Нужен подход на 3–8 повторов.' : half ? 'Заполни и вес, и повторы.' : '';
+  const tip = any && d.sex && !d.bodyKg ? 'Добавь свой вес, если хочешь уточнить и уровень. Стартовые веса посчитаем и без него.' : '';
   return (
     <>
       <Head t="Какие веса берёшь?" s="Необязательно. Поможет точнее определить уровень и начать с верного веса." />
@@ -292,7 +292,7 @@ function StrengthStep({ d, set, next }: StepProps) {
           <NumberField label={`${t}: повторы`} placeholder="раз" value={d.lifts[k].reps} onChange={(v) => lift(k, { reps: Math.round(v) || null })} />
         </div>
       ))}
-      <p className="note" role="status">{problem || 'Впиши последний тяжёлый подход на 3–8 повторов. Максимум на один раз проверять не нужно.'}</p>
+      <p className="note" role="status">{problem || tip || 'Впиши последний тяжёлый подход на 3–8 повторов. Максимум на один раз проверять не нужно.'}</p>
       <Bottom disabled={!!problem} onClick={next} label={any ? 'Дальше' : 'Пропустить'} />
     </>
   );

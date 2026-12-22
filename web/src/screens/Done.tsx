@@ -2,33 +2,41 @@ import { fmtDay, nextTraining, plural } from '../domain/dates';
 import { program } from '../domain/programs';
 import { changes, records } from '../domain/progress';
 import { position, title, variantChanges } from '../domain/session';
-import { useStore } from '../domain/store';
+import { getState, useStore } from '../domain/store';
 import { Barbell } from '../ui/Barbell';
 import { Thumb } from '../ui/BodyMap';
-import { saveCopy } from '../ui/files';
+import { saveCopy, saveFile } from '../ui/files';
 import { Icon } from '../ui/icons';
 import { Screen } from '../ui/kit';
 import { go } from '../ui/router';
+import { drawResult } from '../ui/share';
+import { useIsLight } from '../ui/theme';
 
 export function Done({ id }: { id: string }) {
-  const { workouts, plan, backupAt } = useStore();
+  const { workouts, plan, backupAt, look } = useStore();
+  const light = useIsLight(look);
   const w = workouts.find((x) => x.id === id);
   if (!w || !plan) { queueMicrotask(() => go('', true)); return null; }
   const pos = position(plan, workouts);
   const better = changes(w, workouts);
   const best = records(w, workouts);
   const variants = variantChanges(w);
+  const heading = pos.finished ? 'Программа пройдена' : pos.done === 1 ? 'Первый блин на штанге' : 'Ещё один блин на штанге';
+  const share = async () => {
+    const png = await drawResult({ big: String(pos.done), title: heading, done: pos.done, total: pos.total, perWeek: plan.days.length, lines: better.map((c) => [title(c.card), c.text]) }, getState().look, light);
+    if (png) await saveFile('newlife-itog.png', png, 'image/png');
+  };
   const copyDue = workouts.length - backupAt >= 10;
   const next = nextTraining(plan.days, w.endedAt);
   const sets = w.items.flatMap((i) => i.sets).filter((s) => s.done).length;
   const minutes = Math.max(1, Math.round((w.endedAt - w.startedAt) / 60_000));
-  const share = pos.done / pos.total;
+  const half = pos.done / pos.total > 0.5;
   return (
     <Screen className="done">
       <div className="done-top">
         <b className="big-num">{pos.done}</b>
-        <h1>{pos.finished ? 'Программа пройдена' : pos.done === 1 ? 'Первый блин на штанге' : 'Ещё один блин на штанге'}</h1>
-        <p className="mu">{pos.finished ? 'Вся штанга собрана. Дальше выберем следующую программу.' : share > 0.5 ? 'Больше половины программы позади.' : 'Блины не снимаются, даже если пропустишь неделю.'}</p>
+        <h1>{heading}</h1>
+        <p className="mu">{pos.finished ? 'Вся штанга собрана. Дальше выберем следующую программу.' : half ? 'Больше половины программы позади.' : 'Блины не снимаются, даже если пропустишь неделю.'}</p>
       </div>
       <Barbell done={pos.done} total={pos.total} perWeek={plan.days.length} h={80} />
       <section className="card col">
@@ -43,7 +51,7 @@ export function Done({ id }: { id: string }) {
         <section className="card between"><span><Icon n="clock" s={20} /> {program(plan.programId).days[pos.day].name}: {fmtDay(next)}, {plan.time}</span><a className="link" href="#/settings/plan">Сменить</a></section>
       )}
       {copyDue && <section className="card between"><span>Записи живут только на этом телефоне. Сохрани копию.</span><button type="button" className="link" onClick={() => void saveCopy()}>Сохранить</button></section>}
-      <div className="bottom"><button type="button" className="btn" onClick={() => go('', true)}>Готово</button></div>
+      <div className="bottom"><button type="button" className="btn" onClick={() => go('', true)}>Готово</button><button type="button" className="btn-text" onClick={() => void share()}>Поделиться картинкой</button></div>
     </Screen>
   );
 }

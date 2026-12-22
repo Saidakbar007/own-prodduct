@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { card, exercise } from '../content/kb';
-import { daysBetween, fmtDay, nextTraining, plural, sameDay, WEEKDAYS, weekday, weekOf } from '../domain/dates';
+import { addDays, daysBetween, fmtDay, nextTraining, num, plural, sameDay, WEEKDAYS, weekday, weekOf } from '../domain/dates';
 import { isMinor } from '../domain/levels';
+import { trends } from '../domain/progress';
+import { dayKey } from '../domain/practices';
 import { program } from '../domain/programs';
 import { isForgotten, planSession, position, runWorkouts, sessionKind, startWorkout, title } from '../domain/session';
 import { setState, useStore } from '../domain/store';
@@ -101,6 +103,7 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
     <Screen tabs="today">
       <header className="page-head"><h1>{heading}</h1><Gear /></header>
       <Week plan={plan} now={now} />
+      {!returning && <LastWeek plan={plan} now={now} />}
       {returning && (
         <p className="lead">{auto === 'restart'
           ? `Прошло ${gap} ${plural(gap, 'день', 'дня', 'дней')}. Начнём с первой недели и половины прежнего веса, дальше быстро вернёшься. Все блины на месте.`
@@ -144,6 +147,19 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
       )}
     </Screen>
   );
+}
+
+/** В начале недели коротко показываем прошлую. Только сделанное, без упрёков. */
+function LastWeek({ plan, now }: { plan: Plan; now: number }) {
+  const s = useStore();
+  if (weekday(now) > 1) return null;
+  const from = weekOf(addDays(now, -7))[0];
+  const to = weekOf(now)[0];
+  const trained = s.workouts.filter((w) => w.endedAt >= from && w.endedAt < to).length;
+  const deeds = s.practices.reduce((n, p) => n + p.days.filter((d) => d >= dayKey(from) && d < dayKey(to)).length, 0);
+  if (!trained && !deeds) return null;
+  const parts = [trained && `${trained} ${plural(trained, 'тренировка', 'тренировки', 'тренировок')}`, deeds && `${deeds} ${plural(deeds, 'дело', 'дела', 'дел')} из сфер`].filter(Boolean);
+  return <p className="lead">За прошлую неделю: {parts.join(' и ')}.{trained >= plan.days.length ? ' План выполнен целиком.' : ''}</p>;
 }
 
 function before(beginner: boolean, minor: boolean, returning: boolean) {
@@ -224,6 +240,7 @@ function NoProgram({ profile }: { profile: Profile }) {
 function Finished({ plan, now }: { plan: Plan; now: number }) {
   const s = useStore();
   const pos = position(plan, s.workouts);
+  const grown = trends(runWorkouts(plan, s.workouts)).filter((t) => t.gain > 0).sort((a, b) => Number(b.unit === 'кг') - Number(a.unit === 'кг') || b.gain / (b.first || 1) - a.gain / (a.first || 1)).slice(0, 4);
   return (
     <Screen tabs="today">
       <header className="page-head"><h1>Программа пройдена</h1><Gear /></header>
@@ -231,11 +248,14 @@ function Finished({ plan, now }: { plan: Plan; now: number }) {
       <section className="card col">
         <h2>Штанга собрана: {pos.done} {plural(pos.done, 'блин', 'блина', 'блинов')}</h2>
         <Barbell done={pos.done} total={pos.total} perWeek={plan.days.length} h={72} />
-        <p className="mu">Посмотри, что изменилось с первой недели, и выбери следующую программу.</p>
+        {grown.length > 0 && <h2>Что выросло с первой недели</h2>}
+        {grown.map((t) => <div className="change" key={t.card}><Thumb id={t.card} /><span>{title(t.card)}</span><b>+{num(t.gain)} {t.unit}</b></div>)}
+        <p className="mu">Выбери следующую программу. Веса мы помним, начинать с нуля не придётся.</p>
         <button type="button" className="btn" onClick={() => go('start/age')}>Выбрать следующую</button>
         <button type="button" className="btn second" onClick={() => go('progress')}>Мой прогресс</button>
         <button type="button" className="btn-text" onClick={() => setState({ plan: { ...plan, runId: `r${Date.now()}`, weekBase: 0, halfFirstWeek: false, lagging: null } })}>Пройти эту ещё раз</button>
       </section>
+      <DayPlan now={now} />
     </Screen>
   );
 }
