@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CORE, exercise, kb, spheres, visibleCards } from '../../src/content/kb';
-import { META } from '../../src/content/exerciseMeta';
+import { hasKg, META } from '../../src/content/exerciseMeta';
 import { DAY_MS, nextTraining, plural, weekday } from '../../src/domain/dates';
 import { availablePrograms, levelFor, recommend } from '../../src/domain/levels';
 import { program, programs } from '../../src/domain/programs';
@@ -330,4 +330,61 @@ describe('блины, рекорды и забытая тренировка', ()
     expect(isForgotten(w, T0 + DAY_MS)).toBe(true);
     expect(endOf(w, T0 + DAY_MS)).toBe(T0 + 600_000);
   });
+});
+
+describe('все программы от начала до конца', () => {
+  /** Человек с заданной силой: сколько повторов выйдет с этим весом, решает оценка максимума. */
+  const simulate = (profile: Profile, programId: string, days: number[], strong: number) => {
+    const p = plan(programId, days);
+    const all: Workout[] = [];
+    let current = p;
+    let at = T0;
+    while (!position(current, all).finished) {
+      const w = startWorkout(profile, current, all, sessionKind(current, all, at), at);
+      for (const [n, item] of w.items.entries()) {
+        const m = META[item.card];
+        let i = item;
+        for (let k = 0; k < i.sets.length; k++) {
+          const s = i.sets[k];
+          const max = m.load === 'assist' ? 0 : Math.max(1, m.start * strong * (1 + all.length * 0.004));
+          const can = m.load === 'assist' ? 12 : hasKg(m.load) && m.start ? Math.max(1, Math.round((max / Math.max(s.kg, 0.5) - 1) * 30)) : 14;
+          const reps = Math.max(1, Math.min(can, i.rx.hi));
+          const rir = Math.min(5, Math.max(0, can - reps));
+          i = { ...i, sets: i.sets.map((x, q) => (q === k ? { ...x, reps, done: true, rir } : x)) };
+          i = adjustAfter(i, rir);
+        }
+        w.items[n] = i;
+      }
+      w.endedAt = at + 3_600_000;
+      const variants = { ...current.variants };
+      for (const v of variantChanges(w)) variants[v.slot] = v.to;
+      current = { ...current, variants };
+      all.push(w);
+      at += 2 * DAY_MS;
+    }
+    return all;
+  };
+  const minorP: Profile = { ...adult, age: '14-17', level: 'новичок' };
+  for (const p of programs) for (const [who, strong] of [['слабый', 1.1], ['средний', 2], ['сильный', 3.5]] as const)
+    it(`${p.id}, ${who}`, () => {
+      const profile = p.beginner ? minorP : { ...adult, level: p.minLevel };
+      const days = [0, 2, 4, 5, 6].slice(0, p.perWeek[0]).sort();
+      const all = simulate(profile, p.id, days, strong);
+      expect(all).toHaveLength(p.weeks * p.perWeek[0]);
+      for (const w of all) for (const i of w.items) for (const s of i.sets) {
+        expect(Number.isFinite(s.kg) && s.kg >= 0, `${i.card} ${s.kg}`).toBe(true);
+        expect(s.reps).toBeGreaterThan(0);
+      }
+      // К концу программы рабочий вес близок к силе человека: не застрял внизу и не улетел выше предела.
+      for (const id of new Set(all.flatMap((w) => w.items.map((i) => i.card)))) {
+        const m = META[id];
+        if (!hasKg(m.load) || !m.start || m.load === 'assist') continue;
+        // На восьмой неделе вес возвращают к первой, это проверка роста, поэтому смотрим недели до неё.
+        const last = all.filter((w) => w.week < 8).flatMap((w) => w.items).filter((i) => i.card === id).at(-1)!;
+        const max = m.start * strong * (1 + all.length * 0.004);
+        const load = last.sets.at(-1)!.kg / max;
+        expect(load, `${id}: ${last.sets.at(-1)!.kg} из ${max.toFixed(0)}`).toBeLessThanOrEqual(1.05);
+        if (process.env.SIM) console.log(p.id, who, id, last.rx.lo, last.rx.hi, last.sets.at(-1)!.kg, max.toFixed(0), load.toFixed(2));
+      }
+    });
 });

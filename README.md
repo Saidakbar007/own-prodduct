@@ -18,6 +18,19 @@ npm run dev
 
 После слияния в `master` проверки запускаются сами, затем сайт обновляется.
 
+## Приложение для Android
+
+Каждый запрос на слияние собирает проверочный файл и открывает его на эмуляторе. У него временная подпись, людям его раздавать нельзя.
+
+Для выпуска один раз нужен постоянный ключ. Сделай его на своём компьютере и сохрани в надёжном месте: без него нельзя будет выпустить обновление.
+
+```bash
+keytool -genkeypair -v -storetype PKCS12 -keystore newlife.jks -alias newlife -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 newlife.jks
+```
+
+В репозитории открой Settings, Secrets and variables, Actions и добавь `ANDROID_KEYSTORE_BASE64` (вывод второй команды), `ANDROID_KEYSTORE_PASSWORD` и `ANDROID_KEY_ALIAS` (`newlife`). Потом Actions, «Android: выпуск», Run workflow. Файл ключа в репозиторий не клади.
+
 ## Где что лежит
 
 | Путь | Что там |

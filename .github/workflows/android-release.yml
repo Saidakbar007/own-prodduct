@@ -1,0 +1,45 @@
+# Файл для установки с постоянной подписью. Запускается вручную: Actions, «Android: выпуск», Run workflow.
+# Нужны секреты репозитория: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS. Как их сделать, написано в README.
+name: 'Android: выпуск'
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  apk:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEYSTORE_FILE: ${{ github.workspace }}/../newlife.jks
+      # Своя шкала, чтобы номер всегда рос и не путался с проверочными сборками.
+      VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ключ подписи
+        env:
+          KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          [ -n "$KEY" ] || { echo "::error::Нет секрета ANDROID_KEYSTORE_BASE64, см. README"; exit 1; }
+          printf %s "$KEY" | base64 -d > "$ANDROID_KEYSTORE_FILE"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - working-directory: web
+        run: npm ci && npm test && npm run android
+      - working-directory: web/android
+        run: ./gradlew assembleRelease --console=plain
+      - run: rm -f "$ANDROID_KEYSTORE_FILE"
+        if: always()
+      - uses: actions/upload-artifact@v7
+        with:
+          name: newlife-apk
+          path: web/android/app/build/outputs/apk/release/app-release.apk
