@@ -9,7 +9,9 @@ import { Phones } from '../ui/Phones';
 import { Photo } from '../ui/Photo';
 import { TakeButton } from '../ui/Practices';
 import { back } from '../ui/router';
+import { plural } from '../domain/dates';
 import { Evidence } from './Knowledge';
+import { TIMERS } from './Tools';
 
 const STEPS = 4;
 /** К некоторым карточкам есть живой инструмент. */
@@ -23,7 +25,8 @@ export function Lesson({ c, minor }: { c: KnowledgeCard; minor: boolean }) {
   const { practices } = useStore();
   const [i, setI] = useState(0);
   const sphere = sphereOf(c);
-  const tool = TOOLS[c.id];
+  const min = TIMERS[c.id];
+  const tool = TOOLS[c.id] ?? (min ? { to: `tool/timer/${c.id}`, title: 'Включить таймер', sub: `${min} ${plural(min, 'минута', 'минуты', 'минут')}` } : undefined);
   const done = practices.some((p) => p.card === c.id && p.days.includes(dayKey(Date.now())));
   const move = (n: number) => { setI(n); scrollTo(0, 0); };
   const finish = () => { if (!done) setState((s) => ({ practices: markToday(s.practices, c.id, Date.now()) })); move(3); };
@@ -47,7 +50,7 @@ export function Lesson({ c, minor }: { c: KnowledgeCard; minor: boolean }) {
           <>
             <h1 className="rise">Что сделать</h1>
             <section className="do rise"><p><Phones text={c.action} /></p></section>
-            {tool && <Learn icon="next" sub={tool.sub} title={tool.title} to={tool.to} />}
+            {tool && <Learn icon="clock" sub={tool.sub} title={tool.title} to={tool.to} />}
             {c.dont && <section className="card dont"><Icon n="x" /><p>{c.dont}</p></section>}
             {c.our_advice && <section className="advice"><h2>Наш совет</h2><p>{c.our_advice}</p></section>}
             {minor && c.teen && <section className="advice"><h2>До 18 лет</h2><p>{c.teen}</p></section>}

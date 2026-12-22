@@ -65,7 +65,7 @@ export function Knowledge() {
   return (
     <Screen tabs="know">
       <h1>Сферы</h1>
-      <label className="search"><Icon n="search" /><input type="search" aria-label="Поиск по карточкам" placeholder="Болит спина, что есть, как спать" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+      <label className="search"><Icon n="search" /><input type="search" aria-label="Поиск по карточкам" placeholder="Спина, тревога, долги, сон" value={q} onChange={(e) => setQ(e.target.value)} /></label>
       {q.trim().length > 2 ? (
         found.length ? <div className="card rows">{found.map(row)}</div> : <p className="lead">Ничего не нашли. Попробуй одно слово, например «сон» или «спина».</p>
       ) : (

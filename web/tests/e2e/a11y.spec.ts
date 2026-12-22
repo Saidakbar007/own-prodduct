@@ -4,7 +4,7 @@ import type { Look } from '../../src/domain/types';
 import { history } from './fixture';
 import { seed } from './helpers';
 
-const ROUTES = ['', 'progress', 'progress/spheres', 'know', 'know/Тело/Питание', 'sphere/Тело', 'sphere/Стресс', 'card/bench-press', 'card/emo-crisis', 'card/study-space', 'card/missed-week', 'tool/breath', 'tool/cushion', 'settings', 'settings/plan', 'settings/look', 'settings/data', 'settings/rules', 'start/age', 'start/spheres', 'workout'];
+const ROUTES = ['', 'progress', 'progress/spheres', 'know', 'know/Тело/Питание', 'sphere/Тело', 'sphere/Стресс', 'card/bench-press', 'card/emo-crisis', 'card/study-space', 'card/missed-week', 'tool/breath', 'tool/cushion', 'tool/timer/char-start', 'settings', 'settings/plan', 'settings/look', 'settings/data', 'settings/rules', 'start/age', 'start/spheres', 'workout'];
 for (const color of ['lime', 'fire', 'ice'] as Look['color'][])
   for (const mode of ['dark', 'light'] as const)
     test(`доступность: ${color}, ${mode}`, async ({ page }) => {

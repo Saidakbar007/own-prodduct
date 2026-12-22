@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { card } from '../content/kb';
+import { card, CORE } from '../content/kb';
 import { plural } from '../domain/dates';
 import { markToday } from '../domain/practices';
 import { setState, useStore } from '../domain/store';
@@ -7,6 +7,7 @@ import { Icon } from '../ui/icons';
 import { DraftBadge, Screen, Stepper, TopBar } from '../ui/kit';
 import { Photo } from '../ui/Photo';
 import { back } from '../ui/router';
+import { primeSound, signal, useWakeLock } from '../ui/signal';
 
 /** Счёт и длительность взяты из карточки «Успокоиться за пять минут». */
 const IN = 4;
@@ -16,6 +17,7 @@ const TOTAL = 300;
 export function Breath() {
   const [on, setOn] = useState(false);
   const [sec, setSec] = useState(0);
+  useWakeLock();
   const end = sec >= TOTAL;
   useEffect(() => {
     if (!on) return;
@@ -87,5 +89,52 @@ export function Cushion() {
       </section>
       <p className="note">Числа остаются на телефоне. Это общая информация, а не личный финансовый совет.</p>
     </Screen>
+  );
+}
+
+/** Минуты взяты из текста самих карточек. «Телефон в другой комнате» сюда не входит: там таймер в телефоне мешал бы. */
+export const TIMERS: Record<string, number> = {
+  'emo-write': 15, 'char-start': 5, 'career-practice': 30, 'stress-nature': 20,
+  'stress-worry-time': 15, 'emo-low-mood': 10, 'couple-third-view': 7, 'stress-break': 5,
+};
+
+export function Timer({ id }: { id: string }) {
+  const c = card(id);
+  const total = (TIMERS[id] ?? 5) * 60;
+  const [until, setUntil] = useState<number | null>(null);
+  const [left, setLeft] = useState(total);
+  useWakeLock();
+  useEffect(() => {
+    if (until === null) return;
+    const tick = () => {
+      const s = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+      setLeft(s);
+      if (s) return;
+      setUntil(null);
+      signal();
+      setState((x) => ({ practices: markToday(x.practices, id, Date.now()) }));
+    };
+    const t = setInterval(tick, 250);
+    return () => clearInterval(t);
+  }, [until, id]);
+  if (c?.type !== 'knowledge') return <Screen><TopBar /><h1>Таймер не найден</h1></Screen>;
+  const end = left === 0;
+  const on = until !== null;
+  return (
+    <main className="breath timer on-photo">
+      <Photo name={c.sphere ?? CORE} size="hero" />
+      <div className="breath-top"><button type="button" className="ib" aria-label="Закрыть" onClick={() => back(`card/${id}`)}><Icon n="x" /></button></div>
+      <div className="timer-stage">
+        <svg aria-hidden="true" viewBox="0 0 132 132"><circle cx="66" cy="66" r="60" /><circle cx="66" cy="66" r="60" className="run" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - left / total} /></svg>
+        <b role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</b>
+      </div>
+      <h1>{end ? 'Готово, дело засчитано' : c.title}</h1>
+      <p>{end ? 'Луч этой сферы стал длиннее.' : c.action}</p>
+      <button type="button" className="btn" onClick={() => {
+        primeSound();
+        if (on) setUntil(null);
+        else { const from = end ? total : left; setLeft(from); setUntil(Date.now() + from * 1000); }
+      }}>{on ? 'Пауза' : end ? 'Ещё раз' : left < total ? 'Продолжить' : `Начать, ${TIMERS[id] ?? 5} ${plural(TIMERS[id] ?? 5, 'минута', 'минуты', 'минут')}`}</button>
+    </main>
   );
 }

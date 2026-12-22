@@ -206,7 +206,7 @@ test('дело из карточки: взять, отметить, увидет
   await heading(page, '2 из 12 тренировок');
 });
 
-const ROUTES = ['', 'progress', 'know', 'know/Тело/Питание', 'sphere/Тело', 'card/bench-press', 'card/missed-week', 'sphere/Деньги', 'sphere/Характер и смысл', 'know/Тело/Привычки', 'card/emo-crisis', 'card/couple-control', 'start/spheres', 'progress/spheres', 'tool/breath', 'tool/cushion', 'card/study-space', 'card/stress-breath', 'settings', 'settings/plan', 'settings/look', 'settings/install', 'settings/data', 'settings/privacy', 'settings/rules', 'start/age', 'workout'];
+const ROUTES = ['', 'progress', 'know', 'know/Тело/Питание', 'sphere/Тело', 'card/bench-press', 'card/missed-week', 'sphere/Деньги', 'sphere/Характер и смысл', 'know/Тело/Привычки', 'card/emo-crisis', 'card/couple-control', 'start/spheres', 'progress/spheres', 'tool/breath', 'tool/cushion', 'tool/timer/emo-write', 'tool/timer/stress-nature', 'card/study-space', 'card/stress-breath', 'settings', 'settings/plan', 'settings/look', 'settings/install', 'settings/data', 'settings/privacy', 'settings/rules', 'start/age', 'workout'];
 for (const width of [320, 375]) for (const [color, mode] of [['lime', 'dark'], ['fire', 'light'], ['ice', 'dark']] as const) {
   test(`ничего не вылезает: ${width}px, ${color}, ${mode}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 720 });
@@ -337,4 +337,17 @@ test('веса без веса тела не теряются', async ({ page })
   await click(page, 'Начать тренировку');
   await heading(page, 'Жим штанги лёжа');
   expect(Number((await page.getByRole('textbox', { name: 'Вес с грифом, кг' }).inputValue()).replace(',', '.'))).toBeGreaterThan(70);
+});
+
+test('таймер из карточки доходит до конца и засчитывает дело', async ({ page }) => {
+  await page.clock.install();
+  await seed(page, { ...history({ count: 2 }), focus: ['Карьера'] });
+  await page.goto('./#/tool/timer/career-practice');
+  await click(page, 'Начать, 30 минут');
+  await page.clock.fastForward('10:00');
+  await expect(page.getByRole('timer')).toHaveText('20:00');
+  await page.clock.fastForward('20:01');
+  await heading(page, 'Готово, дело засчитано');
+  await page.goto('./#/progress/spheres');
+  await expect(page.getByRole('button', { name: 'Карьера: 1' })).toBeVisible();
 });
