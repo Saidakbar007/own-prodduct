@@ -1,3 +1,4 @@
+import { sphereOf, type Card } from '../content/kb';
 import photos from '../content/photos/photos.json';
 
 const files = import.meta.glob<string>('../content/photos/*.webp', { eager: true, query: '?url', import: 'default' });
@@ -14,6 +15,22 @@ const DAYS: Record<string, string[]> = {
   'home-int-4': ['pushup', 'lunge', 'pushup', 'rest'], 'home-adv-4': ['pushup', 'lunge', 'pushup', 'rest'],
 };
 export const dayPhoto = (programId: string, day: number) => DAYS[programId]?.[day] ?? 'body';
+
+/** Свои обложки карточек, чтобы фото в сфере не повторялось. У остальных фото сферы. Людей с узнаваемым лицом не ставим к болезни, долгам и насилию. */
+const COVERS: Record<string, string[]> = {
+  'stress-2': ['stress-break', 'stress-nature', 'stress-panic'], 'stress-3': ['stress-worry-time', 'stress-switch-off'],
+  'emotions-2': ['emo-check-thought', 'emo-write', 'emo-when-help'], 'emotions-3': ['emo-kind'],
+  'study-2': ['study-space', 'study-explain'], 'study-3': ['study-phone', 'study-plan-time'],
+  'career-2': ['career-practice', 'career-search'], 'career-3': ['career-ties', 'career-first-experience'],
+  'money-2': ['money-cushion', 'money-auto'], 'money-3': ['money-track', 'money-debt', 'money-gambling'],
+  'people-2': ['social-questions', 'social-reach'], 'people-3': ['social-liking', 'social-hours'],
+  'love-2': ['couple-good-news', 'couple-new'], 'love-3': ['couple-third-view', 'couple-appreciate'],
+  'focus-2': ['focus-friction', 'focus-batch'], 'focus-3': ['focus-day-plan', 'focus-no-internet'],
+  'character-2': ['char-start', 'char-change', 'char-story'], 'character-3': ['char-values', 'char-gratitude'],
+};
+const COVER = new Map(Object.entries(COVERS).flatMap(([key, ids]) => ids.map((id) => [id, key] as const)));
+/** Имя фото для карточки: своя обложка, тема тела или сфера. */
+export const coverOf = (c: Card) => COVER.get(c.id) ?? (hasPhoto(c.sphere ?? c.topic) ? c.sphere ?? c.topic : sphereOf(c));
 
 const find = (name: string) => photos.find((p) => p.sphere === name || p.key === (TOPICS[name] ?? name));
 export const hasPhoto = (name: string) => !!find(name);

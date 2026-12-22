@@ -7,7 +7,7 @@ import { DraftBadge, Learn, Screen } from '../ui/kit';
 import { Explain } from '../ui/Explain';
 import { MemoryGraph } from '../ui/MemoryGraph';
 import { Phones } from '../ui/Phones';
-import { Photo } from '../ui/Photo';
+import { coverOf, Photo } from '../ui/Photo';
 import { FULL } from '../ui/Rays';
 import { TakeButton } from '../ui/Practices';
 import { back } from '../ui/router';
@@ -35,7 +35,7 @@ export function Lesson({ c, minor }: { c: KnowledgeCard; minor: boolean }) {
   const finish = () => { if (!done) setState((s) => ({ practices: markToday(s.practices, c.id, Date.now()) })); move(3); };
   return (
     <Screen className={`lesson${i ? '' : ' on-photo cover'}`}>
-      {!i && <Photo name={sphere} size="hero" />}
+      {!i && <Photo name={coverOf(c)} size="hero" />}
       <div className="topbar">
         <button type="button" className="ib" aria-label="Закрыть" onClick={() => back(`sphere/${encodeURIComponent(sphere)}`)}><Icon n="x" /></button>
         <div className="steps" role="img" aria-label={`Шаг ${i + 1} из ${STEPS}`}>{Array.from({ length: STEPS }, (_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>

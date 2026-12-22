@@ -4,7 +4,7 @@ import { programs } from '../../src/domain/programs';
 import { MIX, PARTS, PHRASE, phraseOf, PILES, SEND, STAIRS } from '../../src/ui/explainData';
 import { TIMERS } from '../../src/screens/Tools';
 import { bounds, frame, MOVES } from '../../src/ui/moves';
-import { dayPhoto } from '../../src/ui/Photo';
+import { coverOf, dayPhoto, hasPhoto } from '../../src/ui/Photo';
 import photos from '../../src/content/photos/photos.json';
 
 const action = (id: string) => { const c = card(id); if (!c || c.type === 'exercise') throw new Error(`нет карточки ${id}`); return c.action; };
@@ -48,4 +48,11 @@ it('у каждого тренировочного дня своё сущест�
     for (const k of list) expect(keys, p.id).toContain(k);
     expect(new Set(list).size, p.id).toBeGreaterThan(1);
   }
+});
+
+it('у каждой карточки есть обложка, каждая обложка используется', () => {
+  const keys = photos.map((p) => p.key);
+  const used = new Set(kb.cards.map(coverOf));
+  for (const k of keys.filter((x) => /-[23]$/.test(x))) expect(used, k).toContain(k);
+  for (const name of used) expect(hasPhoto(name), name).toBe(true);
 });

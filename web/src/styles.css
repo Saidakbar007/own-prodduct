@@ -525,3 +525,5 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
   .ex-top { flex-wrap: wrap; }
   .look-side small { display: none; }
 }
+/* Обложки со светлым небом: шаги урока должны читаться */
+.cover::after { background: linear-gradient(to bottom, color-mix(in srgb, var(--photo-bg) 55%, transparent), transparent 110px), linear-gradient(to top, var(--photo-bg) 30%, transparent 75%); }

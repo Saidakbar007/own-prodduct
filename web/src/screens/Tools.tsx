@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { card, CORE } from '../content/kb';
+import { card } from '../content/kb';
 import { plural } from '../domain/dates';
 import { markToday } from '../domain/practices';
 import { setState, useStore } from '../domain/store';
 import { Icon } from '../ui/icons';
 import { DraftBadge, Screen, Stepper, TopBar } from '../ui/kit';
-import { Photo } from '../ui/Photo';
+import { coverOf, Photo } from '../ui/Photo';
 import { back } from '../ui/router';
 import { primeSound, signal, useWakeLock } from '../ui/signal';
 
@@ -122,7 +122,7 @@ export function Timer({ id }: { id: string }) {
   const on = until !== null;
   return (
     <main className="breath timer on-photo">
-      <Photo name={c.sphere ?? CORE} size="hero" />
+      <Photo name={coverOf(c)} size="hero" />
       <div className="breath-top"><button type="button" className="ib" aria-label="Закрыть" onClick={() => back(`card/${id}`)}><Icon n="x" /></button></div>
       <div className="timer-stage">
         <svg aria-hidden="true" viewBox="0 0 132 132"><circle cx="66" cy="66" r="60" /><circle cx="66" cy="66" r="60" className="run" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - left / total} /></svg>
