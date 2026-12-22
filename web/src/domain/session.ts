@@ -1,5 +1,5 @@
 import { card as findCard } from '../content/kb';
-import { hasKg, META, type Meta } from '../content/exerciseMeta';
+import { hasKg, LEVEL_START, META, RELATED, type Meta } from '../content/exerciseMeta';
 import { daysBetween } from './dates';
 import { estimateMax, isMinor } from './levels';
 import { program, type Program } from './programs';
@@ -109,8 +109,15 @@ export function target(id: string, rx: Rx, c: Ctx): Target {
     m.load === 'assist' ? clean(kg * (2 - share)) : Math.min(clean(kg * share), kg);
 
   if (!last) {
-    const max = LIFT[id] && c.profile.strength?.max[LIFT[id]];
-    const kg = max ? Math.max(20, Math.floor(max / (1 + (rx.hi + rx.reserve[1]) / 30) / step) * step) : m.start;
+    const maxes = c.profile.strength?.max;
+    const own = LIFT[id] && maxes?.[LIFT[id]];
+    const rel = RELATED[id];
+    // Для похожего упражнения берём ещё на 10% меньше: перевод приблизительный.
+    const max = own ?? (rel && maxes?.[rel[0]] ? maxes[rel[0]]! * rel[1] * 0.9 : undefined);
+    const factor = minor || c.profile.hadBreak || !m.start || m.load === 'assist' || m.load === 'bag' ? 1 : LEVEL_START[c.profile.level];
+    const kg = max && !minor
+      ? Math.max(m.load === 'bar' ? 20 : step, Math.floor(max / (1 + (rx.hi + rx.reserve[1]) / 30) / step) * step)
+      : Math.floor((m.start * factor) / step) * step;
     return { kg: kgBased ? kg : 0, reps: rx.lo, reason: 'first' };
   }
 
@@ -198,6 +205,12 @@ export function adjustAfter(i: ItemLog, rir: number): ItemLog {
   const by = (m.load === 'assist' ? -dir : dir) * jump;
   return { ...i, sets: i.sets.map((s) => (s.done ? s : { ...s, kg: Math.max(0, s.kg + by) })) };
 }
+
+/** Забытая тренировка: после последнего подхода прошло больше двух часов. */
+const FORGOTTEN_MS = 2 * 3_600_000;
+const lastSetAt = (w: Workout) => Math.max(w.startedAt, ...w.items.flatMap((i) => i.sets.map((s) => (s.done ? s.at ?? 0 : 0))));
+export const isForgotten = (w: Workout, now: number) => now - lastSetAt(w) > FORGOTTEN_MS;
+export const endOf = (w: Workout, now: number) => (isForgotten(w, now) ? lastSetAt(w) : now);
 
 export interface VariantChange { slot: string; from: string; to: string; dir: 'up' | 'down' }
 

@@ -71,3 +71,22 @@ export function changes(w: Workout, all: Workout[]): Change[] {
     return [];
   });
 }
+
+const weighs = (id: string) => hasKg(META[id].load) && META[id].load !== 'assist';
+
+/** Самый тяжёлый подход упражнения, при равном весе тот, где больше повторов. */
+export function bestSet(all: Workout[], id: string): { kg: number; reps: number; at: number } | null {
+  if (!weighs(id)) return null;
+  const sets = all.flatMap((w) => w.items.filter((i) => i.card === id).flatMap((i) => done(i).map((s) => ({ kg: s.kg, reps: s.reps, at: w.endedAt }))));
+  return sets.filter((s) => s.kg > 0).sort((a, b) => b.kg - a.kg || b.reps - a.reps || a.at - b.at)[0] ?? null;
+}
+
+/** Упражнения, в которых сегодня поднят вес больше, чем когда-либо раньше. Первая запись рекордом не считается. */
+export function records(w: Workout, all: Workout[]): Set<string> {
+  const before = all.filter((x) => x.endedAt < w.endedAt);
+  return new Set([...new Set(w.items.map((i) => i.card))].filter((id) => {
+    const now = bestSet([w], id);
+    const old = bestSet(before, id);
+    return !!now && !!old && now.kg > old.kg;
+  }));
+}

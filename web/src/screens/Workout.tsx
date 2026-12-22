@@ -3,12 +3,14 @@ import { exercise } from '../content/kb';
 import { hasKg, LOAD_LABEL, META } from '../content/exerciseMeta';
 import { num, plural } from '../domain/dates';
 import { isMinor } from '../domain/levels';
-import { adjustAfter, freshSets, position, target, title, tooEasy, tooHard, variantChanges } from '../domain/session';
+import { adjustAfter, endOf, freshSets, position, target, title, tooEasy, tooHard, variantChanges } from '../domain/session';
 import { getState, setState, useStore } from '../domain/store';
 import type { Active, ItemLog, Rx } from '../domain/types';
 import { ExerciseMap, Thumb } from '../ui/BodyMap';
 import { Icon } from '../ui/icons';
+import { PlateLine } from '../ui/PlateLine';
 import { Sheet, Stepper, Steps } from '../ui/kit';
+import { notifyRest } from '../ui/reminders';
 import { go } from '../ui/router';
 import { primeSound, signal, useWakeLock } from '../ui/signal';
 
@@ -47,7 +49,7 @@ export function WorkoutScreen() {
 
   const finishSet = () => {
     primeSound();
-    patchItem(n, (i) => ({ ...i, sets: i.sets.map((x, k) => (k === cur ? { ...x, done: true } : x)) }));
+    patchItem(n, (i) => ({ ...i, sets: i.sets.map((x, k) => (k === cur ? { ...x, done: true, at: Date.now() } : x)) }));
     patchActive((x) => ({ ...x, rest: { until: Date.now() + item.rx.rest * 1000, total: item.rx.rest, item: n, set: cur } }));
   };
   const show = (index: number) => { patchActive((x) => ({ ...x, index, rest: null })); scrollTo(0, 0); };
@@ -58,7 +60,7 @@ export function WorkoutScreen() {
   };
 
   const last = [...s.workouts].reverse().flatMap((w) => w.items).find((i) => i.card === item.card && i.sets.some((x) => x.done));
-  const prev = last && last.sets.filter((x) => x.done).map((x) => (kg && x.kg ? `${num(x.kg)} × ${x.reps}` : x.reps)).join(', ');
+  const prev = last && last.sets.filter((x) => x.done).map((x) => (kg && x.kg ? `${num(x.kg)}\u00a0×\u00a0${x.reps}` : x.reps)).join(', ');
   const heavy = m.load === 'bar' && !started && n < 2 && item.sets[0].kg >= 40;
 
   return (
@@ -84,6 +86,7 @@ export function WorkoutScreen() {
           <Stepper label={`${item.rx.unit === 'sec' ? 'Секунды' : 'Повторы'}${item.rx.per ? ` ${item.rx.per}` : ''}`} value={shown.reps} min={1}
             step={item.rx.unit === 'sec' ? 5 : 1} onChange={(v) => change({ reps: Math.round(v) })} />
         </div>
+        {m.load === 'bar' && cur >= 0 && <PlateLine kg={shown.kg} />}
         {item.rx.unit === 'sec' && cur >= 0 && <Stopwatch key={`${n}-${cur}`} onStop={(sec) => change({ reps: Math.max(1, sec) })} />}
         <div className="sets">
           {item.sets.map((x, k) => (
@@ -99,6 +102,7 @@ export function WorkoutScreen() {
         <small className="mu">{prev ? `В прошлый раз: ${prev}` : kg ? 'Первый раз. Возьми лёгкий вес и подбери рабочий по запасу.' : 'Первый раз. Запомним результат.'}</small>
       </section>
 
+      <Note key={item.card} id={item.card} />
       <div className="pair">
         <button type="button" className="btn-s" onClick={() => setSheet('swap')}><Icon n="swap" s={18} />{c.place === 'дом' ? 'Не подходит' : 'Занято'}</button>
         <button type="button" className="btn-s" onClick={() => setSheet('pain')}><Icon n="warn" s={18} />Больно</button>
@@ -176,6 +180,24 @@ function goal(rx: Rx): string {
   return `Цель: ${r} ${rx.lo === rx.hi ? plural(rx.hi, 'раз', 'раза', 'раз') : 'раз'}${rx.per ? ` ${rx.per}` : ''}, ${reserve}`;
 }
 
+/** Пометка к упражнению: остаётся до следующего раза. */
+function Note({ id }: { id: string }) {
+  const { notes } = useStore();
+  const [open, setOpen] = useState(false);
+  const text = notes[id] ?? '';
+  const save = (v: string) => {
+    const { [id]: _old, ...rest } = notes;
+    setState({ notes: v.trim() ? { ...rest, [id]: v.trim() } : rest });
+    setOpen(false);
+  };
+  if (!open) return <button type="button" className={text ? 'memo' : 'btn-text'} onClick={() => setOpen(true)}>{text ? <><small className="mu">Твоя пометка</small>{text}</> : 'Добавить пометку'}</button>;
+  return (
+    <label className="memo">Твоя пометка
+      <textarea autoFocus rows={2} maxLength={200} defaultValue={text} placeholder="Например: сиденье на 4, узкий хват" onBlur={(e) => save(e.target.value)} />
+    </label>
+  );
+}
+
 function WarmUp({ kg }: { kg: number }) {
   const w = (share: number) => num(Math.max(20, Math.round((kg * share) / 2.5) * 2.5));
   return (
@@ -221,6 +243,12 @@ function Rest({ a, onNext, nextLabel }: { a: Active; onNext: (rir: number | null
   const rang = useRef(over);
   useEffect(() => { if (over && !rang.current) { rang.current = true; signal(); } }, [over]);
   const last = nextLabel === 'Закончить тренировку';
+  useEffect(() => {
+    // На открытом экране сигналит сам таймер, уведомление нужно только в фоне.
+    const sync = () => void notifyRest(document.hidden && !last ? r.until : null);
+    document.addEventListener('visibilitychange', sync);
+    return () => { document.removeEventListener('visibilitychange', sync); void notifyRest(null); };
+  }, [r.until, last]);
   return (
     <Sheet title="Отдых" onClose={() => undefined} dismissible={false}>
       {!last && (
@@ -290,7 +318,8 @@ function Swap({ n, onClose, onSkip }: { n: number; onClose: () => void; onSkip: 
   );
 }
 
-function finish() {
+/** Засчитать тренировку. Если её забыли закрыть, временем конца станет последний подход. */
+export function finish() {
   const s = getState();
   const a = s.active;
   if (!a || !s.plan) return;
@@ -299,7 +328,7 @@ function finish() {
     go('', true);
     return;
   }
-  const w = { ...a.workout, endedAt: Date.now() };
+  const w = { ...a.workout, endedAt: endOf(a.workout, Date.now()) };
   const pos = position(s.plan, s.workouts);
   const variants = { ...s.plan.variants };
   for (const v of variantChanges(w)) variants[v.slot] = v.to;

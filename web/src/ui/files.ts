@@ -1,5 +1,6 @@
 import { program } from '../domain/programs';
 import { nextTraining, addDays } from '../domain/dates';
+import { getState, setState } from '../domain/store';
 import { native } from './native';
 import type { Plan } from '../domain/types';
 
@@ -27,6 +28,12 @@ export async function saveFile(name: string, text: string, type: string): Promis
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/** Копия всех данных. Запоминаем, на какой тренировке её сделали, чтобы не напоминать зря. */
+export async function saveCopy(): Promise<void> {
+  setState((s) => ({ backupAt: s.workouts.length }));
+  await saveFile('newlife-kopiya.json', JSON.stringify(getState()), 'application/json');
 }
 
 const BYDAY = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];

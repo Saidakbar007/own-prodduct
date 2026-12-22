@@ -4,8 +4,9 @@ import { META } from '../../src/content/exerciseMeta';
 import { DAY_MS, nextTraining, plural, weekday } from '../../src/domain/dates';
 import { availablePrograms, levelFor, recommend } from '../../src/domain/levels';
 import { program, programs } from '../../src/domain/programs';
-import { groupGain, trends } from '../../src/domain/progress';
-import { adjustAfter, planSession, position, prescribe, sessionKind, startWorkout, variantChanges } from '../../src/domain/session';
+import { platesPerSide } from '../../src/domain/plates';
+import { bestSet, groupGain, records, trends } from '../../src/domain/progress';
+import { adjustAfter, endOf, isForgotten, planSession, position, prescribe, sessionKind, startWorkout, variantChanges } from '../../src/domain/session';
 import { active, bySphere, canTake, cardOfDay, drop, take, toggleDay } from '../../src/domain/practices';
 import { EMPTY, getState, parseState, removeWorkout, setState } from '../../src/domain/store';
 import { reminderTimes } from '../../src/domain/reminders';
@@ -146,8 +147,8 @@ describe('рост нагрузки', () => {
   it('ответ о запасе меняет вес только оставшихся подходов', () => {
     const w = startWorkout(adult, p, [], 'full', T0);
     const i = { ...w.items[0], sets: w.items[0].sets.map((s, n) => ({ ...s, done: n === 0 })) };
-    expect(adjustAfter(i, 0).sets.map((s) => s.kg)).toEqual([40, 37.5, 37.5, 37.5]);
-    expect(adjustAfter(i, 5).sets.map((s) => s.kg)).toEqual([40, 45, 45, 45]);
+    expect(adjustAfter(i, 0).sets.map((s) => s.kg)).toEqual([50, 47.5, 47.5, 47.5]);
+    expect(adjustAfter(i, 5).sets.map((s) => s.kg)).toEqual([50, 55, 55, 55]);
     expect(adjustAfter(i, 2)).toBe(i);
   });
   it('дома 15 чистых повторов дают вариант сложнее', () => {
@@ -196,7 +197,7 @@ describe('после возвращения', () => {
     expect(first).toMatchObject({ kind: 'restart', week: 1, day: 0 });
     const second = planSession(adult, b, [...all, first], 'full')[0];
     expect(second.card).toBe('leg-press');
-    expect(second.target).toMatchObject({ kg: 20, reason: 'return' });
+    expect(second.target).toMatchObject({ kg: 25, reason: 'return' });
   });
 });
 
@@ -277,5 +278,56 @@ describe('напоминания', () => {
     expect(later).toHaveLength(11);
     expect(weekday(later[0])).toBe(2);
     expect(reminderTimes({ ...p, time: '00:10' }, [], morning)[0]).toBe(new Date(2026, 11, 29, 23, 40).getTime());
+  });
+});
+
+describe('старт опытного', () => {
+  const first = (profile: Profile, id: string) => {
+    const p = plan('gym-adv-5', [0, 1, 3, 4, 5]);
+    for (let done = 0; done < 5; done++) {
+      const all = Array.from({ length: done }, (_, n) => ({ ...startWorkout(profile, p, [], 'full', T0), items: [], endedAt: T0 + n }));
+      const x = planSession(profile, p, all, 'full').find((i) => i.card === id);
+      if (x) return x.target.kg;
+    }
+    throw new Error(id);
+  };
+  const pro: Profile = { ...adult, level: 'продвинутый' };
+  it('без названных весов старт выше, чем у новичка, а после перерыва нет', () => {
+    expect(first(pro, 'back-squat')).toBeGreaterThan(META['back-squat'].start * 1.5);
+    expect(first({ ...pro, hadBreak: true }, 'back-squat')).toBe(META['back-squat'].start);
+  });
+  it('жим 100 на 5 даёт похожим упражнениям разумный вес', () => {
+    const s: Profile = { ...pro, strength: { bodyKg: 80, sex: 'men', max: { bench: 116 } } };
+    expect(first(s, 'incline-db')).toBeGreaterThanOrEqual(20);
+    expect(first(s, 'incline-db')).toBeLessThanOrEqual(30);
+    expect(first(s, 'overhead-press')).toBeLessThan(60);
+    expect(first(s, 'lateral-raise')).toBeLessThanOrEqual(10);
+  });
+});
+
+describe('блины, рекорды и забытая тренировка', () => {
+  it('раскладывает блины на сторону', () => {
+    expect(platesPerSide(100)).toEqual({ plates: [25, 15], rest: 0 });
+    expect(platesPerSide(62.5)).toEqual({ plates: [20, 1.25], rest: 0 });
+    expect(platesPerSide(20).plates).toEqual([]);
+    expect(platesPerSide(21).rest).toBeCloseTo(0.5);
+  });
+  it('первая запись не рекорд, больший вес рекорд, лёгкая тренировка нет', () => {
+    const p = plan('gym-adv-5', [0, 1, 3, 4, 5]);
+    const a = run(adult, p, [], T0, 5, 1);
+    const id = a.items.find((i) => bestSet([a], i.card))!.card;
+    const at = (kg: number, day: number): Workout => ({ ...a, id: `x${day}`, endedAt: a.endedAt + day * DAY_MS, items: a.items.map((i) => ({ ...i, sets: i.sets.map((s) => ({ ...s, kg })) })) });
+    const [x, y, z] = [at(50, 1), at(60, 2), at(55, 3)];
+    expect(records(x, [x]).size).toBe(0);
+    expect(records(y, [x, y]).has(id)).toBe(true);
+    expect(records(z, [x, y, z]).size).toBe(0);
+    expect(bestSet([x, y, z], id)).toMatchObject({ kg: 60, at: y.endedAt });
+  });
+  it('забытая тренировка заканчивается последним подходом', () => {
+    const w = startWorkout(adult, plan('gym-4w', [0, 2, 4]), [], 'full', T0);
+    w.items[0].sets[0] = { ...w.items[0].sets[0], done: true, at: T0 + 600_000 };
+    expect(endOf(w, T0 + 1_200_000)).toBe(T0 + 1_200_000);
+    expect(isForgotten(w, T0 + DAY_MS)).toBe(true);
+    expect(endOf(w, T0 + DAY_MS)).toBe(T0 + 600_000);
   });
 });

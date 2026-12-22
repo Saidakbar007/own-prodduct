@@ -38,6 +38,7 @@ export function Breath() {
   return (
     <main className="breath on-photo">
       <Photo name="Стресс" size="hero" />
+      <h1 className="sr">Дыхание</h1>
       <div className="breath-top">
         <button type="button" className="ib" aria-label="Закрыть" onClick={() => back('card/stress-breath')}><Icon n="x" /></button>
         <b>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</b>

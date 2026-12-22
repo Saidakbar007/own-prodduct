@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useSaveFailed, useStore } from './domain/store';
 import { Done } from './screens/Done';
@@ -10,6 +10,7 @@ import { Today } from './screens/Today';
 import { Welcome } from './screens/Welcome';
 import { WorkoutScreen } from './screens/Workout';
 import { Breath, Cushion } from './screens/Tools';
+import { Boundary } from './ui/Boundary';
 import { useRoute } from './ui/router';
 import { useReminders } from './ui/reminders';
 import { useTheme } from './ui/theme';
@@ -21,10 +22,18 @@ export function App() {
   useTheme(s.look);
   useReminders(s);
   const path = route.join('/');
-  useEffect(() => { scrollTo(0, 0); }, [path]);
+  const first = useRef(true);
+  useEffect(() => {
+    scrollTo(0, 0);
+    const h = document.querySelector('h1');
+    document.title = h?.textContent ? `${h.textContent}. NewLife` : 'NewLife';
+    // Чтение с экрана начинается с заголовка нового экрана, а не с места прошлой кнопки.
+    if (!first.current && h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    first.current = false;
+  }, [path]);
   return (
     <>
-      {screen(name, arg, arg2, !!s.profile)}
+      <Boundary key={name}>{screen(name, arg, arg2, !!s.profile)}</Boundary>
       <Notices busy={name === 'workout'} />
     </>
   );

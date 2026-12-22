@@ -2,9 +2,9 @@ import { useRef, useState } from 'react';
 import { LEGAL } from '../content/legal';
 import { plural, WEEKDAYS } from '../domain/dates';
 import { program } from '../domain/programs';
-import { getState, parseState, setState, useStore, wipe } from '../domain/store';
+import { parseState, setState, useStore, wipe } from '../domain/store';
 import type { Plan } from '../domain/types';
-import { calendarFile, saveFile } from '../ui/files';
+import { calendarFile, saveCopy, saveFile } from '../ui/files';
 import { isIOS, isStandalone, useInstallPrompt } from '../ui/install';
 import { native } from '../ui/native';
 import { askReminders } from '../ui/reminders';
@@ -140,7 +140,7 @@ function DataPage() {
     <Page>
       <h1>Мои данные</h1>
       <p className="mu">Профиль и тренировки хранятся только на этом телефоне. Если удалить приложение или очистить браузер, они пропадут, поэтому иногда сохраняй копию.</p>
-      {profile && <button type="button" className="btn" onClick={() => void saveFile('newlife-kopiya.json', JSON.stringify(getState()), 'application/json')}>Сохранить копию</button>}
+      {profile && <button type="button" className="btn" onClick={() => void saveCopy()}>Сохранить копию</button>}
       <button type="button" className="btn second" onClick={() => file.current?.click()}>Загрузить копию</button>
       <input ref={file} type="file" accept=".json,application/json" hidden data-testid="import" onChange={async (e) => {
         const f = e.target.files?.[0];

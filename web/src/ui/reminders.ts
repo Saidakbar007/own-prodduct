@@ -13,7 +13,7 @@ export async function askReminders(): Promise<boolean> {
 
 async function sync(times: number[]): Promise<void> {
   const { LocalNotifications: n } = await load();
-  const { notifications } = await n.getPending();
+  const notifications = (await n.getPending()).notifications.filter((x) => x.id !== REST_ID);
   if (notifications.length) await n.cancel({ notifications: notifications.map(({ id }) => ({ id })) });
   if (!times.length) return;
   await n.schedule({
@@ -25,6 +25,18 @@ async function sync(times: number[]): Promise<void> {
       isExactNotification: false,
     })),
   });
+}
+
+/** Конец отдыха: в Android телефон позовёт, даже если экран погас. Разрешение не выпрашиваем, берём уже данное. */
+const REST_ID = 900;
+export async function notifyRest(until: number | null): Promise<void> {
+  if (!native) return;
+  try {
+    const { LocalNotifications: n } = await load();
+    await n.cancel({ notifications: [{ id: REST_ID }] });
+    if (until === null || until <= Date.now() || (await n.checkPermissions()).display !== 'granted') return;
+    await n.schedule({ notifications: [{ id: REST_ID, title: 'Отдых закончился', body: 'Пора к следующему подходу.', schedule: { at: new Date(until), allowWhileIdle: true }, isExactNotification: false }] });
+  } catch (e) { console.warn('Сигнал об отдыхе не поставлен', e); }
 }
 
 let queue = Promise.resolve();

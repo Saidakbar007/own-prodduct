@@ -3,7 +3,7 @@ import { card, exercise } from '../content/kb';
 import { daysBetween, fmtDay, nextTraining, plural, sameDay, WEEKDAYS, weekday, weekOf } from '../domain/dates';
 import { isMinor } from '../domain/levels';
 import { program } from '../domain/programs';
-import { planSession, position, runWorkouts, sessionKind, startWorkout, title } from '../domain/session';
+import { isForgotten, planSession, position, runWorkouts, sessionKind, startWorkout, title } from '../domain/session';
 import { setState, useStore } from '../domain/store';
 import type { Plan, Profile, SessionKind } from '../domain/types';
 import { META, type Part } from '../content/exerciseMeta';
@@ -15,6 +15,7 @@ import { InstallHint } from '../ui/install';
 import { Learn, Screen, Sheet } from '../ui/kit';
 import { Icon } from '../ui/icons';
 import { go } from '../ui/router';
+import { finish } from './Workout';
 
 const Gear = () => <button type="button" className="ib" aria-label="Настройки" onClick={() => go('settings')}><Icon n="gear" /></button>;
 
@@ -53,14 +54,17 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
   if (s.active) {
     const a = s.active;
     const sets = a.workout.items.flatMap((i) => i.sets);
+    const forgotten = isForgotten(a.workout, now);
     return (
       <Screen tabs="today">
-        <header className="page-head"><h1>Тренировка идёт</h1><Gear /></header>
+        <header className="page-head"><h1>{forgotten ? 'Тренировка не закрыта' : 'Тренировка идёт'}</h1><Gear /></header>
         <Week plan={plan} now={now} />
         <section className="card col">
           <h2>{title(a.workout.items[a.index].card)}</h2>
           <p className="mu">Сделано {sets.filter((x) => x.done).length} из {sets.length} подходов</p>
+          {forgotten && <p className="mu">Похоже, её забыли закрыть. Засчитаем то, что сделано, или продолжай.</p>}
           <button type="button" className="btn" onClick={() => go('workout')}>Продолжить</button>
+          {forgotten && <button type="button" className="btn second" onClick={finish}>{sets.some((x) => x.done) ? 'Закончить и засчитать' : 'Отменить тренировку'}</button>}
         </section>
       </Screen>
     );

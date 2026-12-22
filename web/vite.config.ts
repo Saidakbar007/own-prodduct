@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => ({
       manifest: {
         name: 'NewLife',
         short_name: 'NewLife',
-        description: 'Программы тренировок для зала и дома',
+        description: 'Тренировки под твой опыт и другие сферы жизни',
         lang: 'ru',
         display: 'standalone',
         orientation: 'portrait',

@@ -105,15 +105,17 @@ export function SphereScreen({ name }: { name: string }) {
   return (
     <Screen>
       <TopBar onBack={() => back('know')} />
-      <PhotoHead name={name} about={s.about} />
+      <div className="sphere-top">
+        <PhotoHead name={name} about={s.about} />
+        {s.info && s.cards.length > 0 && (
+          <button type="button" className="pick" aria-pressed={mine} disabled={!mine && focus.length >= MAX_FOCUS}
+            onClick={() => setState({ focus: mine ? focus.filter((f) => f !== name) : [...focus, name] })}>
+            <Icon n={mine ? 'check' : 'plus'} s={18} w={2.4} />{mine ? 'Моя сфера' : focus.length >= MAX_FOCUS ? 'Уже выбрано две' : 'Развивать'}
+          </button>
+        )}
+      </div>
       {first && (
         <a className="start-here rise" href={`#/card/${first.id}`}><span><small>Начни с этого</small><b>{first.title}</b></span><Icon n="next" s={24} w={2.4} /></a>
-      )}
-      {s.info && s.cards.length > 0 && (
-        <button type="button" className="btn second" disabled={!mine && focus.length >= MAX_FOCUS}
-          onClick={() => setState({ focus: mine ? focus.filter((f) => f !== name) : [...focus, name] })}>
-          {mine ? 'Развиваю. Убрать' : focus.length >= MAX_FOCUS ? 'Уже выбрано две сферы' : 'Развивать эту сферу'}
-        </button>
       )}
       {topics.length > 1 ? (
         <div className="topics">{topics.map((t) => (

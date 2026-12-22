@@ -10,7 +10,7 @@ test('взрослый: знакомство, вся тренировка, фи�
   await click(page, /Начать тренировку|Потренироваться сегодня/);
   await heading(page, 'Жим штанги лёжа');
   await page.getByRole('button', { name: 'Вес с грифом, кг: больше' }).click();
-  await expect(page.getByRole('textbox', { name: 'Вес с грифом, кг' })).toHaveValue('32,5');
+  await expect(page.getByRole('textbox', { name: 'Вес с грифом, кг' })).toHaveValue('40');
   let sets = 0;
   for (let i = 0; i < 60; i++) {
     if (await page.getByRole('heading', { name: /блин на штанге/ }).isVisible()) break;
@@ -266,4 +266,42 @@ test('дыхание идёт по кругу, запас считается и 
   await expect(page.getByText('Ещё 3 месяца')).toBeVisible();
   await page.reload();
   await expect(page.getByText('50%')).toBeVisible();
+});
+
+test('пометка, блины, забытая тренировка и вес тела', async ({ page }) => {
+  await seed(page, history({ programId: 'gym-heavy-3', count: 3, profile: { level: 'продвинутый' } }));
+  await page.goto('./#/');
+  await click(page, /Начать тренировку|Потренироваться/);
+  await expect(page.locator('.plates')).toBeVisible();
+  await click(page, 'Добавить пометку');
+  await page.getByRole('textbox', { name: 'Твоя пометка' }).fill('Стойка на 7');
+  await page.getByRole('heading').first().click();
+  await expect(page.getByRole('button', { name: /Стойка на 7/ })).toBeVisible();
+  await click(page, /Подход 1 готов/);
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('newlife')!);
+    const old = Date.now() - 86_400_000;
+    s.active.workout.startedAt = old;
+    for (const i of s.active.workout.items) for (const x of i.sets) if (x.done) x.at = old + 600_000;
+    s.active.rest = null;
+    localStorage.setItem('newlife', JSON.stringify(s));
+  });
+  await page.goto('./#/');
+  await page.reload();
+  await heading(page, 'Тренировка не закрыта');
+  await click(page, 'Закончить и засчитать');
+  await expect(page.getByText(/1 подход за 10 минут/)).toBeVisible();
+  await page.goto('./#/progress');
+  await click(page, 'Записать вес');
+  const kg = page.getByLabel('Вес тела, кг', { exact: true });
+  await kg.fill('72,5');
+  await kg.press('Enter');
+  await expect(page.getByText('72,5')).toBeVisible();
+});
+
+test('до 18 лет вес тела не спрашиваем', async ({ page }) => {
+  await seed(page, history({ count: 2, profile: { age: '14-17', level: 'новичок' } }));
+  await page.goto('./#/progress');
+  await heading(page, 'Мой прогресс');
+  await expect(page.getByText('Вес тела')).toHaveCount(0);
 });

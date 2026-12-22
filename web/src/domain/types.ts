@@ -41,7 +41,7 @@ export interface Plan {
   /** Отстающее упражнение, +1 подход на неделях 5–7. */
   lagging: string | null;
 }
-export interface SetLog { kg: number; reps: number; done: boolean; rir: number | null }
+export interface SetLog { kg: number; reps: number; done: boolean; rir: number | null; /** Когда отметили подход. */ at?: number }
 export interface ItemLog {
   /** Упражнение из программы; card может отличаться, если его заменили. */
   slot: string;
@@ -94,5 +94,11 @@ export interface State {
   reminders: boolean;
   /** Запас на чёрный день: цель, отложено, взнос в месяц. */
   cushion: { goal: number; have: number; save: number } | null;
+  /** Личные пометки к упражнениям: высота сиденья, хват. */
+  notes: Record<string, string>;
+  /** Вес тела по дням, только 18+. */
+  body: { day: string; kg: number }[];
+  /** Сколько тренировок было, когда в последний раз сохраняли копию. */
+  backupAt: number;
   installHintHidden: boolean;
 }
