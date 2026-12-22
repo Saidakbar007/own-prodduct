@@ -531,3 +531,23 @@ it('второй круг программы продолжает с веса с
     expect(i.target.kg, i.card).toBeGreaterThanOrEqual(kg(7));
   }
 });
+
+it('следующая программа начинается не легче, чем позволяет сила седьмой недели', () => {
+  const p = plan('gym-int-4', [0, 1, 3, 4]);
+  const all: Workout[] = [];
+  while (!position(p, all).finished) all.push(run(adult, p, all, T0 + all.length * 2 * DAY_MS, 'hi', 2));
+  const next: Plan = { ...plan('gym-adv-5', [0, 1, 2, 4, 5]), runId: 'r2' };
+  let seen = 0;
+  for (let day = 0; day < 5; day++) {
+    const fill = Array.from({ length: day }, (_, q) => ({ ...all[0], id: `f${q}`, runId: 'r2', programId: 'gym-adv-5', day: q, week: 1, items: [], endedAt: all.at(-1)!.endedAt + q + 1 }));
+    for (const i of planSession(adult, next, [...all, ...fill], 'full')) {
+      if (META[i.card].load !== 'bar' && META[i.card].load !== 'machine') continue;
+      const w7 = all.filter((w) => w.week === 7).flatMap((w) => w.items).filter((x) => x.card === i.card).at(-1);
+      if (!w7) continue;
+      seen++;
+      const max = (kg: number, reps: number) => kg * (1 + reps / 30);
+      expect(max(i.target.kg, i.rx.hi + i.rx.reserve[0]), i.card).toBeGreaterThan(max(w7.sets.at(-1)!.kg, w7.rx.hi) * 0.93);
+    }
+  }
+  expect(seen).toBeGreaterThan(3);
+});

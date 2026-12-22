@@ -148,8 +148,9 @@ function estimate(id: string, rx: Rx, c: Ctx): Target {
   }
   if (!ref) {
     // Это же упражнение было в другой день с другим диапазоном: пересчитываем через оценку максимума.
-    const s = top(last.i);
-    const convertible = kgBased && m.load !== 'assist' && s.kg > 0 && last.i.rx.unit === 'reps';
+    const from = past.findLast(({ w }) => w.week < 8)?.i ?? last.i;
+    const s = top(from);
+    const convertible = kgBased && m.load !== 'assist' && s.kg > 0 && from.rx.unit === 'reps';
     const kg = convertible
       ? clean(estimateMax(s.kg, s.reps + (s.rir ?? 1)) / (1 + (rx.hi + rx.reserve[0]) / 30))
       : s.kg;
