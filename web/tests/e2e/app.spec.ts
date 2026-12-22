@@ -172,7 +172,7 @@ test('копия: сохранить, удалить, вернуть; чужой
   const path = await (await wait).path();
   await click(page, 'Удалить все данные');
   await page.getByRole('dialog').getByRole('button', { name: 'Удалить' }).click();
-  await click(page, 'Загрузить свою копию');
+  await click(page, 'У меня есть копия');
   await page.getByTestId('import').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
   await expect(page.getByText('не похож на копию')).toBeVisible();
   await page.getByTestId('import').setInputFiles(path);
@@ -206,7 +206,7 @@ test('дело из карточки: взять, отметить, увидет
   await heading(page, '2 из 12 тренировок');
 });
 
-const ROUTES = ['', 'progress', 'know', 'know/Тело/Питание', 'sphere/Тело', 'card/bench-press', 'card/missed-week', 'sphere/Деньги', 'sphere/Характер и смысл', 'know/Тело/Привычки', 'card/emo-crisis', 'card/couple-control', 'start/spheres', 'progress/spheres', 'tool/breath', 'tool/cushion', 'tool/timer/emo-write', 'tool/timer/stress-nature', 'card/study-space', 'card/stress-breath', 'settings', 'settings/plan', 'settings/look', 'settings/install', 'settings/data', 'settings/privacy', 'settings/rules', 'start/age', 'workout'];
+const ROUTES = ['', 'progress', 'know', 'know/Тело/Питание', 'sphere/Тело', 'card/bench-press', 'card/missed-week', 'sphere/Деньги', 'sphere/Характер и смысл', 'know/Тело/Привычки', 'card/emo-crisis', 'card/couple-control', 'card/social-bullying', 'card/couple-consent', 'card/money-pyramid', 'start/spheres', 'progress/spheres', 'tool/breath', 'tool/cushion', 'tool/timer/emo-write', 'tool/timer/stress-nature', 'card/study-space', 'card/stress-breath', 'settings', 'settings/plan', 'settings/look', 'settings/install', 'settings/data', 'settings/privacy', 'settings/rules', 'start/age', 'workout'];
 // Последние два прохода: крупный шрифт, выбранный в настройках телефона (обычный 16).
 for (const [width, color, mode, font] of [[320, 'lime', 'dark', 16], [320, 'fire', 'light', 16], [320, 'ice', 'dark', 16], [375, 'lime', 'dark', 16], [375, 'fire', 'light', 16], [375, 'ice', 'dark', 16], [320, 'ice', 'light', 20], [375, 'lime', 'light', 24]] as const) {
   test(`ничего не вылезает: ${width}px, ${color}, ${mode}, шрифт ${font}`, async ({ page }) => {
@@ -365,4 +365,12 @@ test('таймер из карточки доходит до конца и за�
   await heading(page, 'Готово, дело засчитано');
   await page.goto('./#/progress/spheres');
   await expect(page.getByRole('button', { name: 'Карьера: 1' })).toBeVisible();
+});
+
+test('после урока открывается луч той же сферы', async ({ page }) => {
+  await seed(page, history({ count: 3 }));
+  await page.goto('./#/card/money-track');
+  for (const b of ['Почему так', 'Что сделать', 'Сделано']) await click(page, b);
+  await page.getByRole('link', { name: 'Посмотреть лучи' }).click();
+  await expect(page.getByRole('button', { name: 'Деньги: 1' })).toHaveAttribute('aria-pressed', 'true');
 });

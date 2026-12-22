@@ -227,7 +227,7 @@ function GuardianStep({ d, goAfter }: StepProps) {
   return (
     <>
       <Head t={young ? 'Позови взрослого' : 'Нужно согласие родителей'}
-        s={young ? 'До 14 лет программу открывает родитель или опекун.' : 'Покажи приложение родителю или опекуну. Дальше отвечает взрослый.'} />
+        s={young ? 'До 14 лет программу открывает родитель или опекун.' : 'Покажи приложение родителю или опекуну. Дальше отвечайте вместе.'} />
       <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
         <span>Я родитель или опекун и разрешаю тренироваться по начальной программе</span></label>
       <label className="field">Чтобы ребёнок не ответил за вас: сколько будет {q[0]} × {q[1]}?
@@ -272,7 +272,7 @@ function PlaceStep({ d, set, goAfter, minor }: StepProps & { minor: boolean }) {
       <Head t="Где будешь тренироваться?" s="Место можно сменить позже в настройках." />
       <PlaceCard on={d.place === 'зал'} photo="bar" title="В зале" sub="Тренажёры, гантели, штанга"
         onClick={() => (minor ? set({ place: 'зал', programId: null }) : goAfter({ place: 'зал', programId: null }))} />
-      <PlaceCard on={d.place === 'дом'} photo="pushup" title="Дома" sub="Свой вес, резинка или рюкзак. Опытным нужен турник"
+      <PlaceCard on={d.place === 'дом'} photo="pushup" title="Дома" sub={minor ? 'Свой вес, резинка или рюкзак' : 'Свой вес, резинка или рюкзак. Опытным нужен турник'}
         onClick={() => goAfter({ place: 'дом', programId: null })} />
       {minor && d.place === 'зал' && (
         <>
@@ -364,7 +364,7 @@ export function LookPicker() {
       <section className="look-preview" aria-label="Пример">
         <div className="glow" />
         <Figure look={look} level={() => 1} />
-        <div className="look-side"><div><b className="big-num">7</b><small>тренировок из 12</small></div><span className="btn fake" aria-hidden="true">Начать</span></div>
+        <div className="look-side"><div><b className="big-num">7</b><small>тренировок из&nbsp;12</small></div><span className="btn fake" aria-hidden="true">Начать</span></div>
       </section>
       <fieldset className="colors">
         <legend>Цвет</legend>

@@ -289,6 +289,7 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
 .metas { display: flex; flex-direction: column; gap: 8px; font-size: 0.9375rem; color: var(--mu); }
 .metas b { font: 800 2rem/.95 var(--num); color: var(--tx); margin-right: 3px; }
 .maps { display: flex; gap: 2px; }
+.sheet .maps { justify-content: center; gap: 20px; }
 .week-note { font-size: 0.9375rem; color: var(--tx2); text-wrap: pretty; }
 .barbell { display: flex; flex-direction: column; gap: 14px; }
 .bb-bar { position: relative; display: flex; padding: 0 12px; gap: 10px; }
@@ -417,7 +418,13 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
 .toast button { min-height: 44px; font-weight: 700; }
 
 @media (max-width: 22.4375rem) {
-  .maps .bodymap:last-child { display: none; }
+  .ex-top .maps .bodymap:last-child { display: none; }
+  .btn-s { padding: 0 8px; font-size: 0.875rem; }
+  /* Фигура левее, подпись под числом не ложится на плечо */
+  .look-preview .figure { left: -34px; }
+  .look-side { width: 104px; }
+  /* Подписи не закрывают лицо фигуры */
+  .fig-stage .figure { width: 270px; height: 338px; top: 66px; }
   .trend .spark { display: none; }
   .stepper > div { width: 176px; }
 }
@@ -501,8 +508,13 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
   .train .photo { height: 190px; }
   .train::after { background: linear-gradient(to bottom, transparent 40px, var(--photo-bg) 180px); }
   .train h2 { font-size: 40px; }
-  .move.mini { width: 78px; }
-  .tech-tx small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  /* Ниже кнопки подхода строка «Предыдущее, Следующее» видна после прокрутки: важнее поле повторов */
+  .workout .bottom { bottom: calc(-46px - var(--safe-b)); }
+  .move.mini { width: 56px; }
+  /* Подробности техники на низком экране остаются по нажатию */
+  .tech-tx small { display: none; }
+  .lesson-done { padding-top: 0; gap: 10px; }
+  .lesson-done svg { width: 96px; height: 96px; }
 }
 
 /* Темы и дни программы фотографиями */

@@ -47,7 +47,7 @@ export function Breath() {
       </div>
       <div className="breath-stage" style={{ '--sc': on ? (inhale ? 1 : 0.62) : 0.8, '--dur': on ? `${inhale ? IN : OUT}s` : '.6s' } as React.CSSProperties}>
         <i /><i /><i />
-        <div><b aria-live="polite">{end ? 'Готово' : on ? (inhale ? 'Вдох' : 'Выдох') : sec ? 'Пауза' : 'Готов?'}</b>{on && <span>{inhale ? IN - at : IN + OUT - at}</span>}</div>
+        <div><b aria-live="polite">{end ? 'Готово' : on ? (inhale ? 'Вдох' : 'Выдох') : sec ? 'Пауза' : 'Начнём?'}</b>{on && <span>{inhale ? IN - at : IN + OUT - at}</span>}</div>
       </div>
       <p>Вдох носом на {IN}, выдох на {OUT}. Закружилась голова: дыши как обычно.</p>
       <button type="button" className="btn" onClick={() => { if (end) setSec(0); setOn(!on); }}>
@@ -96,6 +96,7 @@ export function Cushion() {
 export const TIMERS: Record<string, number> = {
   'emo-write': 15, 'char-start': 5, 'career-practice': 30, 'stress-nature': 20,
   'stress-worry-time': 15, 'emo-low-mood': 10, 'couple-third-view': 7, 'stress-break': 5,
+  'stress-move': 20, 'emo-anger': 20, 'emo-move': 10, 'focus-walk': 10, 'focus-mindful': 5, 'char-awe': 15,
 };
 
 export function Timer({ id }: { id: string }) {

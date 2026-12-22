@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CORE, exercise, kb, spheres, visibleCards } from '../../src/content/kb';
+import { card, CORE, exercise, kb, spheres, visibleCards } from '../../src/content/kb';
 import { hasKg, META } from '../../src/content/exerciseMeta';
 import { DAY_MS, nextTraining, plural, weekday } from '../../src/domain/dates';
 import { availablePrograms, levelFor, recommend } from '../../src/domain/levels';
 import { program, programs } from '../../src/domain/programs';
 import { platesPerSide } from '../../src/domain/plates';
 import { bestSet, groupGain, records, trends } from '../../src/domain/progress';
-import { adjustAfter, endOf, isForgotten, planSession, position, prescribe, sessionKind, startWorkout, variantChanges } from '../../src/domain/session';
+import { adjustAfter, endOf, isForgotten, namedWeight, planSession, position, prescribe, sessionKind, startWorkout, variantChanges } from '../../src/domain/session';
 import { active, bySphere, canTake, cardOfDay, drop, take, toggleDay } from '../../src/domain/practices';
 import { EMPTY, getState, parseState, removeWorkout, setState } from '../../src/domain/store';
 import { reminderTimes } from '../../src/domain/reminders';
@@ -394,4 +394,16 @@ describe('все программы от начала до конца', () => {
         if (process.env.SIM) console.log(p.id, who, id, last.rx.lo, last.rx.hi, last.sets.at(-1)!.kg, max.toFixed(0), load.toFixed(2));
       }
     });
+});
+
+it('подсказка «вес посчитан по твоим данным» только там, где он правда посчитан', () => {
+  const s: Profile = { ...adult, strength: { bodyKg: 80, sex: 'men', max: { squat: 150 } } };
+  expect(namedWeight('back-squat', s)).toBe(true);
+  expect(namedWeight('bench-press', s)).toBe(false);
+  expect(namedWeight('back-squat', adult)).toBe(false);
+  expect(namedWeight('back-squat', { ...s, age: '14-17' })).toBe(false);
+});
+
+it('тяжёлые темы не выпадают делом дня', () => {
+  for (const id of ['emo-crisis', 'social-hurt', 'social-blackmail', 'social-bullying', 'couple-control', 'emo-grief', 'couple-breakup', 'couple-consent', 'money-pyramid', 'char-forgive-other']) expect(canTake(card(id)!), id).toBe(false);
 });

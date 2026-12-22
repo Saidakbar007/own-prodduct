@@ -46,7 +46,7 @@ function screen(name: string | undefined, arg: string | undefined, arg2: string 
   switch (name) {
     case 'workout': return <WorkoutScreen />;
     case 'done': return <Done id={arg ?? ''} />;
-    case 'progress': return <Progress spheres={arg === 'spheres'} />;
+    case 'progress': return <Progress spheres={arg === 'spheres'} first={arg2} />;
     case 'tool': return arg === 'breath' ? <Breath /> : arg === 'timer' ? <Timer key={arg2} id={arg2 ?? ''} /> : <Cushion />;
     case 'know': return arg && arg2 ? <Topic sphere={arg} topic={arg2} /> : <Knowledge />;
     case 'sphere': return <SphereScreen name={arg ?? ''} />;

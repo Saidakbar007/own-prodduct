@@ -19,7 +19,7 @@ import { go } from '../ui/router';
 
 const CALLS: [Group, string, string][] = [['arm', 'Плечи и руки', 'tl'], ['chest', 'Грудь', 'tr'], ['back', 'Спина', 'bl'], ['leg', 'Ноги', 'br']];
 
-export function Progress({ spheres: all }: { spheres: boolean }) {
+export function Progress({ spheres: all, first }: { spheres: boolean; first?: string }) {
   return (
     <Screen tabs="prog">
       <h1>Мой прогресс</h1>
@@ -27,16 +27,16 @@ export function Progress({ spheres: all }: { spheres: boolean }) {
         <a href="#/progress" aria-current={all ? undefined : 'page'}>Тело</a>
         <a href="#/progress/spheres" aria-current={all ? 'page' : undefined}>Все сферы</a>
       </nav>
-      {all ? <SphereProgress /> : <BodyProgress />}
+      {all ? <SphereProgress first={first} /> : <BodyProgress />}
     </Screen>
   );
 }
 
-function SphereProgress() {
+function SphereProgress({ first }: { first?: string }) {
   const s = useStore();
   const [now] = useState(() => Date.now());
   const count = bySphere(s.practices, now, s.workouts);
-  return <Rays data={spheres(!!s.profile && isMinor(s.profile.age)).map((x) => [x.name, count.get(x.name) ?? 0])} />;
+  return <Rays first={first} data={spheres(!!s.profile && isMinor(s.profile.age)).map((x) => [x.name, count.get(x.name) ?? 0])} />;
 }
 
 function BodyProgress() {
@@ -62,7 +62,7 @@ function BodyProgress() {
           return (
             <button type="button" key={g} className={`call ${p}`} aria-pressed={sel === g} onClick={() => setSel(sel === g ? null : g)}>
               <small>{t}</small>
-              {x ? <span><b>+{num(x.gain)}</b> {x.unit}</span> : <span className="mu">{s.workouts.length ? 'пока ровно' : 'впереди'}</span>}
+              {x ? <span><b>+{num(x.gain)}</b> {x.unit}</span> : <span className="mu">{s.workouts.length ? 'как было' : 'впереди'}</span>}
             </button>
           );
         })}

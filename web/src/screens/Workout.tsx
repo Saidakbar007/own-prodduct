@@ -3,7 +3,7 @@ import { exercise } from '../content/kb';
 import { hasKg, LOAD_LABEL, META } from '../content/exerciseMeta';
 import { num, plural } from '../domain/dates';
 import { isMinor } from '../domain/levels';
-import { adjustAfter, endOf, freshSets, position, target, title, tooEasy, tooHard, variantChanges } from '../domain/session';
+import { adjustAfter, endOf, freshSets, namedWeight, position, target, title, tooEasy, tooHard, variantChanges } from '../domain/session';
 import { getState, setState, useStore } from '../domain/store';
 import type { Active, ItemLog, Rx } from '../domain/types';
 import { Thumb } from '../ui/BodyMap';
@@ -62,6 +62,7 @@ export function WorkoutScreen() {
 
   const last = [...s.workouts].reverse().flatMap((w) => w.items).find((i) => i.card === item.card && i.sets.some((x) => x.done));
   const prev = last && last.sets.filter((x) => x.done).map((x) => (kg && x.kg ? `${num(x.kg)}\u00a0×\u00a0${x.reps}` : x.reps)).join(', ');
+  const named = !prev && !!s.profile!.strength && namedWeight(item.card, s.profile!);
   const heavy = m.load === 'bar' && !started && n < 2 && item.sets[0].kg >= 40;
 
   return (
@@ -100,7 +101,7 @@ export function WorkoutScreen() {
             </button>
           ))}
         </div>
-        <small className="mu">{prev ? `В прошлый раз: ${prev}` : kg ? 'Первый раз. Возьми лёгкий вес и подбери рабочий по запасу.' : 'Первый раз. Запомним результат.'}</small>
+        <small className="mu">{prev ? `В прошлый раз: ${prev}` : kg ? named ? 'Вес посчитан по твоим данным. Если тяжело, убавь и держи запас.' : 'Первый раз. Возьми лёгкий вес и подбери рабочий по запасу.' : 'Первый раз. Запомним результат.'}</small>
       </section>
 
       <Note key={item.card} id={item.card} />
@@ -260,7 +261,7 @@ function Rest({ a, onNext, nextLabel }: { a: Active; onNext: (rir: number | null
             <b role="timer">{Math.floor(sec / 60)}:{String(sec % 60).padStart(2, '0')}</b>
           </div>
           <div className="col">
-            <div><h2>{over ? 'Пора' : 'Отдыхай'}</h2><p className="mu">{over ? 'Начинай, когда готов.' : 'Подыши спокойно, попей воды.'}</p></div>
+            <div><h2>{over ? 'Пора' : 'Отдыхай'}</h2><p className="mu">{over ? 'Начинай, когда отдышишься.' : 'Подыши спокойно, попей воды.'}</p></div>
             <button type="button" className="btn-s up" onClick={() => {
               rang.current = false;
               patchActive((x) => ({ ...x, rest: x.rest && { ...x.rest, until: Math.max(Date.now(), x.rest.until) + 30_000, total: x.rest.total + 30 } }));
@@ -270,7 +271,7 @@ function Rest({ a, onNext, nextLabel }: { a: Active; onNext: (rir: number | null
       )}
       {item.rx.unit === 'reps' && (
         <fieldset className="rir">
-          <legend>Сколько ещё раз ты бы смог?</legend>
+          <legend>Сколько повторов в запасе?</legend>
           <div>{[0, 1, 2, 3, 4, 5].map((v) => <button type="button" key={v} aria-pressed={rir === v} onClick={() => setRir(v)}>{v === 5 ? '5+' : v}</button>)}</div>
           <p className="mu" role="status">{rir === null ? 'Честный ответ поможет подобрать вес.' : hint(item, rir)}</p>
         </fieldset>

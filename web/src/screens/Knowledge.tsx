@@ -21,6 +21,7 @@ const URGENT: [RegExp, string][] = [
   [/суицид|самоуби|не хочу жить|не хочется жить|не жить|умереть|покончить|убить себя|резать себя|порез|навредить себе/, 'emo-crisis'],
   [/бьет|бьют|избил|избива|насили|угрожа/, 'social-hurt'],
   [/шантаж|интимн/, 'social-blackmail'],
+  [/травят|травля|буллинг|обзывают|издева/, 'social-bullying'],
 ];
 export function urgent(cards: Card[], q: string): Card[] {
   const id = URGENT.find(([r]) => r.test(norm(q)))?.[1];
@@ -93,6 +94,7 @@ export function SphereScreen({ name }: { name: string }) {
   const { focus } = useStore();
   const s = spheres(useMinor()).find((x) => x.name === name);
   if (!s) return <Screen><TopBar onBack={() => back('know')} /><p className="lead">Такого раздела нет.</p></Screen>;
+  const about = s.info ?? kb.core_sphere;
   const mine = focus.includes(name);
   const first = s.info ? s.cards[0] : undefined;
   const topics = [...new Set(s.cards.map((c) => c.topic))].sort((a, b) => TOPICS.indexOf(a) - TOPICS.indexOf(b));
@@ -118,13 +120,9 @@ export function SphereScreen({ name }: { name: string }) {
       {s.cards.some((c) => c.id === 'emo-crisis') || name === 'Стресс' ? (
         <a className="alert" href="#/card/emo-crisis"><Icon n="warn" /><p>Если совсем тяжело, не оставайся с этим один. Открой помощь и номера.</p></a>
       ) : null}
-      {s.info && (
-        <>
-          <section className="card col"><small className="mu">Главная книга</small><h2>{s.info.book}</h2></section>
-          <section className="fact"><h2>Насколько можно верить</h2><p>{s.info.note}</p><Source url={s.info.evidence_url} title="Открыть источник" /></section>
-        </>
-      )}
-      <Experts list={(s.info ?? kb.core_sphere).experts ?? []} />
+      <section className="card col"><small className="mu">Главная книга</small><h2>{about.book}</h2></section>
+      <section className="fact"><h2>Насколько можно верить</h2><p>{about.note}</p><Source url={about.evidence_url} title="Открыть источник" /></section>
+      <Experts list={about.experts ?? []} />
       <PhotoCredit name={name} />
     </Screen>
   );

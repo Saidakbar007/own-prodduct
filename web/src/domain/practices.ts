@@ -56,6 +56,9 @@ const NOT_DAILY = new Set([
   'stress-panic', 'stress-exam', 'emo-when-help', 'career-offer', 'career-interview', 'career-first-experience',
   'money-auto', 'money-debt', 'money-scam', 'money-trading', 'money-gambling',
   'couple-apology', 'couple-third-view', 'focus-notify', 'focus-friction', 'char-story',
+  // Горе, разрыв, выгорание и подобное приходят не по расписанию: их ищут, а не получают делом дня.
+  'stress-burnout', 'emo-grief', 'emo-social-anxiety', 'career-impostor', 'couple-breakup', 'couple-consent', 'couple-money',
+  'money-pyramid', 'money-installments', 'char-forgive-other',
 ]);
 export const canTake = (c: Card): c is KnowledgeCard =>
   c.type === 'knowledge' && !NOT_DAILY.has(c.id) && !URGENT_CARDS.has(c.id) && (c.sphere !== undefined || DAILY_TOPICS.has(c.topic));

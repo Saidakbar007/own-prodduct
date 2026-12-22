@@ -79,7 +79,7 @@ interface KB {
   /** Поля note и unconfirmed в базе служебные, людям их не показываем. */
   emergency: { numbers: Record<string, string> };
   experts_note: string;
-  core_sphere: { sphere: string; about: string; experts?: Expert[] };
+  core_sphere: Omit<Sphere, 'min_age'>;
   other_spheres: Sphere[];
 }
 
@@ -97,7 +97,7 @@ export function exercise(id: string): ExerciseCard {
 }
 
 /** Карточки о прямой опасности: открываются сразу целиком, звонок стоит первым. В дело дня не попадают. */
-export const URGENT_CARDS = new Set(['emo-crisis', 'social-hurt', 'social-blackmail', 'couple-control']);
+export const URGENT_CARDS = new Set(['emo-crisis', 'social-hurt', 'social-blackmail', 'social-bullying', 'couple-control']);
 
 /** Подросткам не показываем вес тела, похудение, набор массы и добавки (teen_rules). */
 const HIDDEN_FROM_MINORS = new Set(['weight-loss', 'supplements', 'gain-mass']);

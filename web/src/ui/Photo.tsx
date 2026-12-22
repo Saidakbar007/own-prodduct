@@ -12,7 +12,7 @@ const TOPICS: Record<string, string> = {
 const DAYS: Record<string, string[]> = {
   'gym-4w': ['bar', 'dumbbell'], 'home-4w': ['pushup', 'lunge'], 'gym-int-4': ['press', 'body', 'pull', 'deadlift'],
   'gym-heavy-3': ['body', 'press', 'deadlift'], 'gym-adv-5': ['pull', 'deadlift', 'press', 'dumbbell', 'body'],
-  'home-int-4': ['pushup', 'lunge', 'pushup', 'rest'], 'home-adv-4': ['pushup', 'lunge', 'pushup', 'rest'],
+  'home-int-4': ['pull', 'lunge', 'pushup', 'rest'], 'home-adv-4': ['warmup', 'lunge', 'pull', 'rest'],
 };
 export const dayPhoto = (programId: string, day: number) => DAYS[programId]?.[day] ?? 'body';
 

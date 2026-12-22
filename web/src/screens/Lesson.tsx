@@ -72,7 +72,7 @@ export function Lesson({ c, minor }: { c: KnowledgeCard; minor: boolean }) {
             <div className="ray-row" role="img" aria-label={`Дел за 30 дней: ${deeds}`}>{Array.from({ length: FULL }, (_, k) => <i key={k} className={k < deeds - 1 ? 'on' : k === Math.min(deeds, FULL) - 1 ? 'on new' : ''} />)}</div>
             <p className="mu">Одно дело уже сделано. Хочешь закрепить, добавь его в план на каждый день.</p>
             <TakeButton id={c.id} second />
-            <button type="button" className="btn-text" onClick={() => { setState((s) => ({ practices: unmarkToday(s.practices, c.id, Date.now()) })); move(2); }}>Ещё не сделал</button>
+            <button type="button" className="btn-text" onClick={() => { setState((s) => ({ practices: unmarkToday(s.practices, c.id, Date.now()) })); move(2); }}>Ещё не сделано</button>
           </div>
         )}
       </div>
@@ -80,7 +80,7 @@ export function Lesson({ c, minor }: { c: KnowledgeCard; minor: boolean }) {
         {i > 0 && i < 3 && <button type="button" className="btn second" aria-label="Предыдущий шаг" onClick={() => move(i - 1)}><Icon n="back" /></button>}
         {i < 2 && <button type="button" className="btn" onClick={() => move(i + 1)}>{i ? 'Что сделать' : 'Почему так'}</button>}
         {i === 2 && <button type="button" className="btn" onClick={finish}>Сделано</button>}
-        {i === 3 && <a className="btn" href="#/progress/spheres">Посмотреть лучи</a>}
+        {i === 3 && <a className="btn" href={`#/progress/spheres/${encodeURIComponent(sphere)}`}>Посмотреть лучи</a>}
       </div>
     </Screen>
   );

@@ -84,6 +84,9 @@ function increment(id: string, m: Meta, kg: number, i: ItemLog, minor: boolean):
 }
 
 const LIFT: Record<string, Lift> = { 'bench-press': 'bench', 'back-squat': 'squat', deadlift: 'deadlift' };
+/** Первый вес посчитан по жиму, приседу или тяге из знакомства, а не взят общий для уровня. */
+export const namedWeight = (id: string, p: Profile) =>
+  !isMinor(p.age) && !!(p.strength?.max[LIFT[id]] ?? p.strength?.max[RELATED[id]?.[0]]);
 
 export interface Target { kg: number; reps: number; reason: 'first' | 'same' | 'up' | 'down' | 'return' | 'record' }
 
