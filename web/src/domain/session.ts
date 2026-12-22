@@ -137,7 +137,9 @@ function estimate(id: string, rx: Rx, c: Ctx): Target {
   }
 
   const same = past.filter(({ w }) => w.kind !== 'short' && w.endedAt > cutoff && w.programId === c.plan.programId && w.day === c.day);
-  const ref = same.at(-1);
+  // На восьмой неделе берут вес первой, чтобы сравнить себя. Второй круг начинаем не с него, а с последнего рабочего.
+  const working = same.filter(({ w }) => w.week < 8);
+  const ref = working.at(-1) ?? same.at(-1);
   const top = (i: ItemLog) => doneSets(i).at(-1)!;
 
   const beforeBreak = c.kind === 'restart' || last.w.endedAt <= cutoff;
@@ -163,7 +165,7 @@ function estimate(id: string, rx: Rx, c: Ctx): Target {
   if (earnedMore(ref.i)) {
     return { kg: harder(s.kg, increment(id, m, s.kg, ref.i, minor)), reps: rx.lo, reason: 'up' };
   }
-  const prev = same.at(-2);
+  const prev = working.at(-2);
   if (prev && below(ref.i) && below(prev.i) && s.kg > 0) {
     const kg = lighter(s.kg, 0.95);
     return { kg: kg === s.kg && m.load !== 'assist' ? Math.max(0, s.kg - step) : kg, reps: rx.lo, reason: 'down' };

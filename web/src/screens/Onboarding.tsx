@@ -112,7 +112,7 @@ export function Onboarding({ step }: { step: Step }) {
   const finish = () => {
     const access = d.age === 'u14' && d.noProgram ? 'cards' : d.access;
     const newProfile: Profile = {
-      age: d.age!, goal: d.goal ?? 'fit', place, level, hadBreak: (d.answers.break ?? 4) < 4, strength, access,
+      age: d.age!, goal: d.goal ?? 'fit', place, level, hadBreak: (d.answers.break ?? 4) < 4, strength: strength ?? profile?.strength ?? null, access,
     };
     const newPlan: Plan | null = access === 'program'
       ? {

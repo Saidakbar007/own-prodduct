@@ -517,3 +517,17 @@ it('штанга не бывает легче грифа, а свой лёгки
   expect(next(20)).toBe(20);
   expect(next(15)).toBe(15);
 });
+
+it('второй круг программы продолжает с веса седьмой недели, а не первой', () => {
+  const p = plan('gym-int-4', [0, 1, 3, 4]);
+  const all: Workout[] = [];
+  while (!position(p, all).finished) all.push(run(adult, p, all, T0 + all.length * 2 * DAY_MS, 'hi', 2));
+  const again: Plan = { ...p, runId: 'r2' };
+  const first = planSession(adult, again, all, 'full').filter((i) => hasKg(META[i.card].load) && META[i.card].load !== 'assist' && META[i.card].start);
+  expect(first.length).toBeGreaterThan(0);
+  for (const i of first) {
+    const kg = (week: number) => all.find((w) => w.week === week && w.day === 0)!.items.find((x) => x.card === i.card)!.sets.at(-1)!.kg;
+    expect(kg(7), i.card).toBeGreaterThan(kg(1));
+    expect(i.target.kg, i.card).toBeGreaterThanOrEqual(kg(7));
+  }
+});
