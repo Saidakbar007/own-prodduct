@@ -296,6 +296,13 @@ describe('старт опытного', () => {
     expect(first(pro, 'back-squat')).toBeGreaterThan(META['back-squat'].start * 1.5);
     expect(first({ ...pro, hadBreak: true }, 'back-squat')).toBe(META['back-squat'].start);
   });
+  it('после долгого перерыва названный вес делится пополам', () => {
+    const s: Profile = { ...pro, strength: { bodyKg: 80, sex: 'men', max: { squat: 150 } } };
+    const full = first(s, 'back-squat');
+    const back = first({ ...s, hadBreak: true }, 'back-squat');
+    expect(back).toBeLessThanOrEqual(full / 2);
+    expect(back).toBeGreaterThan(full / 2 - 2.5);
+  });
   it('жим 100 на 5 даёт похожим упражнениям разумный вес', () => {
     const s: Profile = { ...pro, strength: { bodyKg: 80, sex: 'men', max: { bench: 116 } } };
     expect(first(s, 'incline-db')).toBeGreaterThanOrEqual(20);

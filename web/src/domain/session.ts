@@ -115,8 +115,10 @@ export function target(id: string, rx: Rx, c: Ctx): Target {
     // Для похожего упражнения берём ещё на 10% меньше: перевод приблизительный.
     const max = own ?? (rel && maxes?.[rel[0]] ? maxes[rel[0]]! * rel[1] * 0.9 : undefined);
     const factor = minor || c.profile.hadBreak || !m.start || m.load === 'assist' || m.load === 'bag' ? 1 : LEVEL_START[c.profile.level];
+    // После долгого перерыва половина прежнего веса, как в карточке long-break.
+    const back = c.profile.hadBreak ? 0.5 : 1;
     const kg = max && !minor
-      ? Math.max(m.load === 'bar' ? 20 : step, Math.floor(max / (1 + (rx.hi + rx.reserve[1]) / 30) / step) * step)
+      ? Math.max(m.load === 'bar' ? 20 : step, Math.floor((max * back) / (1 + (rx.hi + rx.reserve[1]) / 30) / step) * step)
       : Math.floor((m.start * factor) / step) * step;
     return { kg: kgBased ? kg : 0, reps: rx.lo, reason: 'first' };
   }
