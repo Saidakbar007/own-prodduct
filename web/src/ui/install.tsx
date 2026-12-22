@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { setState, useStore } from '../domain/store';
+import { native } from './native';
 import { Icon } from './icons';
 import { go } from './router';
 
@@ -19,7 +20,7 @@ export const useInstallPrompt = () => {
 };
 
 export const isStandalone = () =>
-  matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
+  native || matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 export const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 export function InstallHint() {

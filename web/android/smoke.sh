@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Ставит приложение на эмулятор и проверяет, что первый экран открылся и ничего не упало.
+set -euo pipefail
+app=io.github.saidakbar007.newlife
+adb install -r web/android/app/build/outputs/apk/debug/app-debug.apk
+adb logcat -c
+adb shell am start -W -n "$app/.MainActivity"
+for _ in $(seq 1 20); do
+  sleep 3
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || continue
+  if adb shell cat /sdcard/ui.xml | grep -qi 'Начать'; then
+    sleep 3
+    if adb logcat -d | grep -E "E Capacitor/Console|FATAL EXCEPTION"; then echo "Экран открылся, но в журнале ошибки"; exit 1; fi
+    echo "Первый экран открылся"
+    exit 0
+  fi
+done
+echo "Первый экран не появился"
+adb shell cat /sdcard/ui.xml || true
+adb logcat -d | grep -E "Capacitor|AndroidRuntime|chromium" | tail -60
+exit 1

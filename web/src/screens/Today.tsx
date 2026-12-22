@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { card, exercise, visibleCards } from '../content/kb';
+import { card, exercise } from '../content/kb';
 import { daysBetween, fmtDay, nextTraining, plural, sameDay, WEEKDAYS, weekday, weekOf } from '../domain/dates';
 import { isMinor } from '../domain/levels';
 import { program } from '../domain/programs';
@@ -9,9 +9,11 @@ import type { Plan, Profile, SessionKind } from '../domain/types';
 import { META, type Part } from '../content/exerciseMeta';
 import { Barbell } from '../ui/Barbell';
 import { BodyMap, Thumb } from '../ui/BodyMap';
+import { Photo } from '../ui/Photo';
+import { DayPlan } from '../ui/Practices';
 import { InstallHint } from '../ui/install';
 import { Learn, Screen, Sheet } from '../ui/kit';
-import { Icon, type IconName } from '../ui/icons';
+import { Icon } from '../ui/icons';
 import { go } from '../ui/router';
 
 const Gear = () => <button type="button" className="ib" aria-label="Настройки" onClick={() => go('settings')}><Icon n="gear" /></button>;
@@ -83,7 +85,7 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
       <Week plan={plan} now={now} />
       {barbell}
       {next && <section className="card between"><span>Следующая: {fmtDay(next)}, {plan.time}</span><a className="link" href="#/settings/plan">Сменить</a></section>}
-      <Daily profile={profile} now={now} topics={['Сон и восстановление', 'Питание']} sub="Помогает восстановиться" />
+      <DayPlan now={now} />
       <InstallHint />
     </Screen>
   );
@@ -100,37 +102,31 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
           ? `Прошло ${gap} ${plural(gap, 'день', 'дня', 'дней')}. Начнём с первой недели и половины прежнего веса, дальше быстро вернёшься. Все блины на месте.`
           : `Прошло ${gap} ${plural(gap, 'день', 'дня', 'дней')}. Сделай короткую тренировку, засчитаем как полную. Все блины на месте.`}</p>
       )}
-      <section className="card col">
-        <div className="between top">
-          <div className="col">
-            <div>
-              <h2>{p.days[epos.day].name}</h2>
-              <small className="mu">Неделя {epos.week} из {p.weeks}{trainingDay && <><br />Начало в {plan.time}</>}</small>
-            </div>
-            <div className="metas">
-              <div><b>{minutes}</b> минут</div>
-              <div><b>{items.length}</b> {plural(items.length, 'упражнение', 'упражнения', 'упражнений')}</div>
-              <div><b>{setsCount}</b> {plural(setsCount, 'подход', 'подхода', 'подходов')}</div>
-            </div>
-          </div>
-          <div className="maps"><BodyMap parts={parts as Part[]} side="front" h={164} label="Мышцы спереди" /><BodyMap parts={parts as Part[]} side="back" h={164} label="Мышцы сзади" /></div>
+      <section className="train on-photo rise">
+        <Photo name="Тело" size="hero" />
+        <h2>{p.days[epos.day].name}</h2>
+        <p>Неделя {epos.week} из {p.weeks}{trainingDay ? `, начало в ${plan.time}` : ''}</p>
+        <div className="metas">
+          <div><b>{minutes}</b> минут</div>
+          <div><b>{items.length}</b> {plural(items.length, 'упражнение', 'упражнения', 'упражнений')}</div>
+          <div><b>{setsCount}</b> {plural(setsCount, 'подход', 'подхода', 'подходов')}</div>
         </div>
-        <p className="week-note">{kind === 'short' ? 'Первые два упражнения, вес на 10% меньше прошлого.' : p.weekNotes[epos.week - 1]}</p>
+        <p>{kind === 'short' ? 'Первые два упражнения, вес на 10% меньше прошлого.' : p.weekNotes[epos.week - 1]}</p>
         <button type="button" className={`btn${trainingDay || !last || returning ? '' : ' second'}`} onClick={() => begin(profile, plan, kind)}>
           {trainingDay || !last || returning ? 'Начать тренировку' : 'Потренироваться сегодня'}
         </button>
-        <button type="button" className="btn-text" onClick={() => setList(true)}>Посмотреть упражнения</button>
+        <button type="button" className="btn-text" onClick={() => setList(true)}>Упражнения и мышцы</button>
         {auto === 'short' && <button type="button" className="btn-text" onClick={() => setFull(!fullAnyway)}>{fullAnyway ? 'Вернуть короткую' : 'Хочу полную тренировку'}</button>}
       </section>
       {epos.week >= 5 && epos.week <= 7 && !plan.lagging && !p.beginner && <Lagging plan={plan} />}
+      <DayPlan now={now} />
       {barbell}
-      {trainingDay || returning
-        ? <Learn icon="clock" sub="Прочитай перед тренировкой, 1 минута" {...before(p.beginner, isMinor(profile.age), returning)} />
-        : <Daily profile={profile} now={now} topics={['Сон и восстановление', 'Привычки', 'Питание']} sub="На день отдыха, 1 минута" />}
+      {(trainingDay || returning) && <Learn icon="clock" sub="Перед тренировкой, 1 минута" {...before(p.beginner, isMinor(profile.age), returning)} />}
       <InstallHint />
       {list && (
         <Sheet title="Упражнения" onClose={() => setList(false)}>
           <h2>{p.days[epos.day].name}</h2>
+          <div className="maps"><BodyMap parts={parts as Part[]} side="front" h={164} label="Мышцы спереди" /><BodyMap parts={parts as Part[]} side="back" h={164} label="Мышцы сзади" /></div>
           <div className="rows">
             {items.map((i) => (
               <button type="button" className="row-link" key={i.slot} onClick={() => { setList(false); go(`card/${i.card}`); }}>
@@ -192,15 +188,6 @@ function Week({ plan, now }: { plan: Plan | null; now: number }) {
   );
 }
 
-const TOPIC_ICON: Record<string, IconName> = { 'Сон и восстановление': 'sleep', Питание: 'food', Привычки: 'star' };
-
-/** Одна карточка на день, меняется каждый день по кругу. */
-function Daily({ profile, now, topics, sub }: { profile: Profile; now: number; topics: string[]; sub: string }) {
-  const list = visibleCards(isMinor(profile.age)).filter((c) => topics.includes(c.topic) && c.level_from === 'новичок' && c.id !== 'ramadan');
-  const c = list[daysBetween(0, now) % list.length];
-  return <Learn icon={TOPIC_ICON[c.topic]} sub={sub} title={c.title} to={`card/${c.id}`} />;
-}
-
 function NoProgram({ profile }: { profile: Profile }) {
   const [now] = useState(() => Date.now());
   const child = profile.access === 'cards';
@@ -223,8 +210,8 @@ function NoProgram({ profile }: { profile: Profile }) {
           </>
         )}
       </section>
-      <Daily profile={profile} now={now} topics={['Сон и восстановление', 'Питание']} sub="На сегодня, 1 минута" />
-      <Learn icon="know" sub="Можно читать без программы" title="Все карточки знаний" to="know" />
+      <DayPlan now={now} />
+      <Learn icon="know" sub="Можно читать без программы" title="Все сферы и карточки" to="know" />
       <InstallHint />
     </Screen>
   );

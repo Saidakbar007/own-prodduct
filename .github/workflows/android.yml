@@ -1,0 +1,51 @@
+name: Android
+on:
+  pull_request:
+    paths: ['web/**', '.github/workflows/android.yml']
+  push:
+    branches: [master]
+    paths: ['web/**', '.github/workflows/android.yml']
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      # Capacitor 9 требует Node 24.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - working-directory: web
+        run: npm ci && npm run android
+      - working-directory: web/android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: ./gradlew assembleDebug --console=plain
+      # Проверочная сборка: подпись временная, раздавать людям её нельзя.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: newlife-test-apk
+          path: web/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Включить ускорение эмулятора
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Запуск на эмуляторе
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          script: bash web/android/smoke.sh

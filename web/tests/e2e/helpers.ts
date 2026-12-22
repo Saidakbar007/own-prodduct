@@ -3,14 +3,17 @@ import { expect, type Page } from '@playwright/test';
 export const click = (p: Page, name: string | RegExp) => p.getByRole('button', { name }).first().click();
 export const heading = (p: Page, name: string | RegExp) => expect(p.getByRole('heading', { name }).first()).toBeVisible();
 
-export async function adult(p: Page, o: { place?: RegExp; answers?: string[]; goal?: string } = {}) {
+export async function adult(p: Page, o: { place?: RegExp; answers?: string[]; goal?: string; sphere?: string } = {}) {
   await p.goto('./');
   await click(p, 'Начать');
   await click(p, '18 или больше');
   await click(p, new RegExp(o.goal ?? 'Набрать мышцы'));
+  if (o.sphere) await click(p, o.sphere);
+  await click(p, o.sphere ? /Дальше/ : 'Пока только тело');
   await click(p, o.place ?? /В зале/);
   for (const a of o.answers ?? ['2–12', 'меньше месяца назад', 'уверенно, с мелкими ошибками']) await p.getByRole('button', { name: a, exact: true }).click();
   await click(p, 'Дальше');
+  await expect(p.getByRole('heading', { name: /Какие веса берёшь|Как здоровье/ })).toBeVisible();
   if (await p.getByRole('heading', { name: 'Какие веса берёшь?' }).isVisible()) await click(p, 'Пропустить');
   await click(p, 'Ничего из этого');
   await click(p, 'Дальше');

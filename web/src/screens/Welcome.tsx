@@ -15,6 +15,7 @@ export function Welcome() {
         <p>Программа под твой опыт, для зала или дома. Скажем, что делать, как и сколько.</p>
         <button type="button" className="btn" onClick={() => go('start/age')}>Начать</button>
         <button type="button" className="btn ghost" onClick={() => go('settings/data')}>Загрузить свою копию</button>
+        <nav className="welcome-links"><a href="#/settings/rules">Правила</a><a href="#/settings/privacy">Личные данные</a></nav>
       </div>
     </main>
   );

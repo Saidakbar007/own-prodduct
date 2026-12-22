@@ -1,5 +1,7 @@
+import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { useEffect, useSyncExternalStore } from 'react';
 import themes from '../content/themes.json' with { type: 'json' };
+import { native } from './native';
 import type { Look } from '../domain/types';
 
 const query = matchMedia('(prefers-color-scheme: light)');
@@ -21,5 +23,6 @@ export function useTheme(look: Look): void {
     for (const [k, v] of Object.entries(t)) root.style.setProperty(`--${k}`, v);
     root.style.colorScheme = light ? 'light' : 'dark';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.bg);
+    if (native) void SystemBars.setStyle({ style: light ? SystemBarsStyle.Light : SystemBarsStyle.Dark });
   }, [look.color, light]);
 }

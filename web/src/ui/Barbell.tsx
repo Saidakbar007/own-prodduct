@@ -13,7 +13,7 @@ export function Barbell({ done, total, perWeek, h = 56, next = false }: {
           <div className="bb-plates">
             {Array.from({ length: Math.min(perWeek, total - w * perWeek) }, (_, d) => {
               const i = w * perWeek + d;
-              const cls = i < done ? 'on' : next && i === done ? 'next' : '';
+              const cls = i < done ? `on${i === done - 1 ? ' fresh' : ''}` : next && i === done ? 'next' : '';
               return <i key={d} className={cls} style={{ height: i % 2 ? h * 0.7 : h }} />;
             })}
           </div>

@@ -78,6 +78,8 @@ export interface Active {
   index: number;
   rest: { until: number; total: number; item: number; set: number } | null;
 }
+/** Дело из карточки знаний, взятое в план. Дни хранятся как «2026-12-22». */
+export interface Practice { card: string; since: number; days: string[]; active: boolean }
 export interface State {
   v: 1;
   look: Look;
@@ -85,5 +87,12 @@ export interface State {
   plan: Plan | null;
   workouts: Workout[];
   active: Active | null;
+  practices: Practice[];
+  /** Сферы, которые человек выбрал кроме тела. */
+  focus: string[];
+  /** Напоминания о тренировке, только в Android-приложении. */
+  reminders: boolean;
+  /** Запас на чёрный день: цель, отложено, взнос в месяц. */
+  cushion: { goal: number; have: number; save: number } | null;
   installHintHidden: boolean;
 }

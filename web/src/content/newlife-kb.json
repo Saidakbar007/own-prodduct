@@ -1,5 +1,5 @@
 {
- "version": "0.2",
+ "version": "0.3",
  "language": "ru",
  "checked": "2026-12-22",
  "status": "draft",
@@ -338,6 +338,474 @@
    "title": "Центр общественного здоровья армии США: жим лёжа",
    "url": "https://ph.health.mil/PHC%20Resource%20Library/BenchPress_FS_12-023-1119.pdf",
    "kind": "памятка",
+   "opened": "2026-12-22"
+  },
+  "breath": {
+   "title": "Fincham и др., 2023: дыхание и стресс, 12 исследований",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9828383/",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "micro": {
+   "title": "Albulescu и др., 2022: перерывы до 10 минут, 2 335 человек",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9432722/",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "nature": {
+   "title": "Hunter и др., 2019: прогулка на природе и кортизол, 36 человек",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6458297",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "arousal": {
+   "title": "Bosshard и Gomez, 2024: волнение как помощь, 35 исследований",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10994935/",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "detach": {
+   "title": "Wendsche и Lohmann-Haislah, 2017: отключение от работы, 38 124 человека",
+   "url": "https://www.frontiersin.org/articles/10.3389/fpsyg.2016.02072/full",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "worry": {
+   "title": "NHS: как справляться с тревожными мыслями",
+   "url": "https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/tackling-your-worries",
+   "kind": "справка для пациентов",
+   "opened": "2026-12-22"
+  },
+  "solve": {
+   "title": "NHS: решение проблем по шагам",
+   "url": "https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/problem-solving",
+   "kind": "справка для пациентов",
+   "opened": "2026-12-22"
+  },
+  "panic": {
+   "title": "NHS: паническое расстройство",
+   "url": "https://www.nhs.uk/conditions/panic-disorder/",
+   "kind": "справка для пациентов",
+   "opened": "2026-12-22"
+  },
+  "todo": {
+   "title": "Scullin и др., 2018: список дел перед сном, 57 человек",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5758411",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "who_stress": {
+   "title": "ВОЗ: «Важные навыки в периоды стресса»",
+   "url": "https://who.int/publications/i/item/9789240003927",
+   "kind": "руководство",
+   "opened": "2026-12-22"
+  },
+  "ba": {
+   "title": "Кокрейн, 2020: поведенческая активация, 53 исследования",
+   "url": "https://www.cochrane.org/CD013305/DEPRESSN_behavioural-activation-therapy-depression-adults",
+   "kind": "систематический обзор",
+   "opened": "2026-12-22"
+  },
+  "reframe": {
+   "title": "NHS: как проверить тяжёлую мысль",
+   "url": "https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/reframing-unhelpful-thoughts",
+   "kind": "справка для пациентов",
+   "opened": "2026-12-22"
+  },
+  "emoreg": {
+   "title": "Webb и др., 2012: способы справляться с эмоциями",
+   "url": "https://www.socmot.uni-konstanz.de/sites/default/files/webb_schweiger_gallo_ea_2012.pdf",
+   "kind": "обзор",
+   "opened": "2026-12-22"
+  },
+  "compassion": {
+   "title": "Han и Kim, 2023: доброта к себе, 56 исследований",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10239723/",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "fears": {
+   "title": "NHS: как справляться со страхами",
+   "url": "https://www.nhs.uk/conditions/stress-anxiety-depression/overcoming-fears/",
+   "kind": "справка для пациентов",
+   "opened": "2026-12-22"
+  },
+  "lowmood": {
+   "title": "NHS: плохое настроение и депрессия",
+   "url": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/low-mood-sadness-depression/",
+   "kind": "справка для пациентов",
+   "opened": "2026-12-22"
+  },
+  "writing": {
+   "title": "Gerger и др., 2021: письмо о пережитом, 44 исследования",
+   "url": "https://www.cambridge.org/core/product/4F51866CCE7E56ABBA38DF064780BEA2/core-reader",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "who_suicide": {
+   "title": "ВОЗ: вопросы и ответы о суициде",
+   "url": "https://www.who.int/news-room/questions-and-answers/item/suicide",
+   "kind": "справка",
+   "opened": "2026-12-22"
+  },
+  "nhs_suicide": {
+   "title": "NHS: помощь при мыслях о суициде",
+   "url": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/behaviours/help-for-suicidal-thoughts/",
+   "kind": "справка для пациентов",
+   "opened": "2026-12-22"
+  },
+  "uz112": {
+   "title": "Кабинет министров Узбекистана, постановление 304 от 29.05.2024: диспетчерская служба 112",
+   "url": "https://lex.uz/docs/-6945899",
+   "kind": "закон",
+   "opened": "2026-12-22"
+  },
+  "act": {
+   "title": "French и др., 2017: самопомощь по методу ACT, 13 исследований",
+   "url": "https://contextualscience.org/publications/what_evidence_efficacy_selfhelp_acceptance_commitment_therapy_systematic_review",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "strategies": {
+   "title": "Данлоски и др., 2013: десять способов учиться",
+   "url": "https://www.psychologicalscience.org/news/releases/which-study-strategies-make-the-grade.html",
+   "kind": "обзор, пресс-релиз",
+   "opened": "2026-12-22"
+  },
+  "testing": {
+   "title": "Adesope и др., 2017: самопроверка, 118 статей",
+   "url": "https://education.wsu.edu/documents/2018/01/rethinking-use-tests.pdf/",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "spacing": {
+   "title": "Cepeda и др., 2008: интервалы повторения, 1 350 человек",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/19076480/",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "interleave": {
+   "title": "Rohrer и др., 2020: смешанные задачи, 787 школьников",
+   "url": "https://ies.ed.gov/ncee/wwc/Study/88770",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "explain": {
+   "title": "Bisra и др., 2018: объяснение самому себе, 64 исследования",
+   "url": "https://www.bps.org.uk/research-digest/self-explanation-powerful-learning-technique-according-meta-analysis-64-studies",
+   "kind": "метаанализ, пересказ",
+   "opened": "2026-12-22"
+  },
+  "phone_study": {
+   "title": "Университет Олбани, 2024: телефон и учёба, 27 экспериментов",
+   "url": "https://www.albany.edu/news-center/news/2024-ualbany-analysis-finds-mobile-phone-distractions-adversely-affect-learning",
+   "kind": "метаанализ, пресс-релиз",
+   "opened": "2026-12-22"
+  },
+  "practice": {
+   "title": "Macnamara и др., 2014: осознанная практика, 88 исследований",
+   "url": "https://www.princeton.edu/news/2014/07/03/becoming-expert-takes-more-practice",
+   "kind": "метаанализ, пресс-релиз",
+   "opened": "2026-12-22"
+  },
+  "feedback": {
+   "title": "Wisniewski и др., 2020: обратная связь, 435 исследований",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6987456",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "ties": {
+   "title": "Rajkumar и др., 2022: знакомства и работа, 20 млн человек",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/36107999/",
+   "kind": "эксперимент",
+   "opened": "2026-12-22"
+  },
+  "jobsearch": {
+   "title": "Liu и др., 2014: обучение поиску работы, 47 исследований",
+   "url": "https://research.monash.edu/en/publications/effectiveness-of-job-search-interventions-a-meta-analytic-review/",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "selection": {
+   "title": "Sackett и др., 2022: что предсказывает успех в работе",
+   "url": "https://www.siop.org/tip-article/is-cognitive-ability-the-best-predictor-of-job-performance",
+   "kind": "обзор метаанализов",
+   "opened": "2026-12-22"
+  },
+  "intern": {
+   "title": "Baert и др., 2019: стажировка в резюме, 1 248 резюме",
+   "url": "https://www.iza.org/publications/dp/12183",
+   "kind": "эксперимент",
+   "opened": "2026-12-22"
+  },
+  "offer": {
+   "title": "Petrowsky и Schweinsberg: первое предложение, 90 исследований",
+   "url": "https://www.eurekalert.org/news-releases/1108896",
+   "kind": "метаанализ, пресс-релиз",
+   "opened": "2026-12-22"
+  },
+  "planning": {
+   "title": "Википедия: ошибка планирования, исследование Buehler и др., 1994",
+   "url": "https://en.wikipedia.org/wiki/Planning_fallacy",
+   "kind": "справка",
+   "opened": "2026-12-22"
+  },
+  "budget": {
+   "title": "Lukas и Howard, 2023: бюджет и траты",
+   "url": "https://research-portal.st-andrews.ac.uk/en/publications/the-influence-of-budgets-on-consumer-spending/",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "emergency": {
+   "title": "CFPB: запас на непредвиденные траты",
+   "url": "https://www.consumerfinance.gov/an-essential-guide-to-building-an-emergency-fund/",
+   "kind": "памятка",
+   "opened": "2026-12-22"
+  },
+  "smart": {
+   "title": "Thaler и Benartzi, 2004: «Откладывай завтра больше»",
+   "url": "https://www-apache.anderson.ucla.edu/faculty_pages/shlomo.benartzi/savemore.htm",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "debt": {
+   "title": "CFPB: два способа закрыть долги",
+   "url": "https://www.consumerfinance.gov/about-us/blog/how-reduce-your-debt",
+   "kind": "памятка",
+   "opened": "2026-12-22"
+  },
+  "trading": {
+   "title": "Barber и Odean, 2000: частая торговля, более 60 000 семей",
+   "url": "https://faculty.haas.berkeley.edu/odean/papers/returns/returns.html",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "finedu": {
+   "title": "Kaiser, Lusardi и др., 2020: финансовое обучение, 76 экспериментов",
+   "url": "https://www.nber.org/papers/w27057",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "scam": {
+   "title": "Kun.uz, 2026: как защитить карту от мошенников",
+   "url": "https://kun.uz/ru/news/2026/04/30/kak-zashchitit-bankovskuyu-kartu-ot-moshennikov",
+   "kind": "новость",
+   "opened": "2026-12-22"
+  },
+  "scam_cb": {
+   "title": "Spot, 2025: мошенники от имени Центробанка",
+   "url": "https://www.spot.uz/ru/2025/06/17/fakes-cbu/",
+   "kind": "новость",
+   "opened": "2026-12-22"
+  },
+  "gambling": {
+   "title": "ВОЗ: азартные игры",
+   "url": "https://www.who.int/news-room/fact-sheets/detail/gambling",
+   "kind": "справка",
+   "opened": "2026-12-22"
+  },
+  "liking": {
+   "title": "Boothby и др., 2018: нас любят больше, чем кажется",
+   "url": "https://www.psychologicalscience.org/journals/psychological-science/0956797618783714/",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "reachout": {
+   "title": "Liu и др., 2023: написать первым",
+   "url": "https://www.simplypsychology.org/news/the-surprise-of-reaching-out-appreciated-more-than-we-think/",
+   "kind": "исследование, пересказ",
+   "opened": "2026-12-22"
+  },
+  "questions": {
+   "title": "Huang и др., 2017: вопросы и симпатия",
+   "url": "https://www.hks.harvard.edu/centers/cpl/publications/it-doesnt-hurt-ask-question-asking-increases-liking",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "hours": {
+   "title": "Hall, 2018: сколько часов нужно для дружбы",
+   "url": "https://news.ku.edu/news/article/2018/03/06/study-reveals-number-hours-it-takes-make-friend",
+   "kind": "исследование, пресс-релиз",
+   "opened": "2026-12-22"
+  },
+  "lonely": {
+   "title": "Lasgaard и др., 2026: помощь при одиночестве, 280 исследований",
+   "url": "https://www.apa.org/pubs/journals/features/amp-amp0001578.pdf",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "who_social": {
+   "title": "ВОЗ, 2025: социальные связи",
+   "url": "https://who.int/news/item/30-06-2025-social-connection-linked-to-improved-heath-and-reduced-risk-of-early-death",
+   "kind": "доклад",
+   "opened": "2026-12-22"
+  },
+  "abuse": {
+   "title": "NHS: насилие в семье и отношениях",
+   "url": "https://www.nhs.uk/live-well/getting-help-for-domestic-violence/",
+   "kind": "справка",
+   "opened": "2026-12-22"
+  },
+  "uz1146": {
+   "title": "Агентство социальной защиты Узбекистана: линия 1146 о давлении и насилии",
+   "url": "https://ihma.uz/contact/boglanish",
+   "kind": "официальный сайт",
+   "opened": "2026-12-22"
+  },
+  "uz102": {
+   "title": "Портал Baraka правительства Узбекистана: куда сообщить о насилии, 102, 112, 1146",
+   "url": "https://baraka.gov.uz/welfare-category/tazyiq-va-zoravonlik-holatini-qayd-etish/",
+   "kind": "официальный сайт",
+   "opened": "2026-12-22"
+  },
+  "uz103": {
+   "title": "Портал правительства Узбекистана: скорая помощь 103",
+   "url": "https://gov.uz/en/advice/63/document/1090",
+   "kind": "официальный сайт",
+   "opened": "2026-12-22"
+  },
+  "sextortion": {
+   "title": "eSafety, Австралия: шантаж интимными фото",
+   "url": "https://www.esafety.gov.au/key-issues/staying-safe/sextortion",
+   "kind": "памятка",
+   "opened": "2026-12-22"
+  },
+  "sextortion_eu": {
+   "title": "Better Internet for Kids: шантаж фото",
+   "url": "https://better-internet-for-kids.europa.eu/en/sextortion",
+   "kind": "памятка",
+   "opened": "2026-12-22"
+  },
+  "goodnews": {
+   "title": "Gable и др., 2006: реакция на хорошие новости, 79 пар",
+   "url": "https://www.apa.org/monitor/jan07/satisfaction",
+   "kind": "исследование, пересказ",
+   "opened": "2026-12-22"
+  },
+  "startup": {
+   "title": "Carrère и Gottman, 1999: первые три минуты ссоры, 124 пары",
+   "url": "https://washington.edu/news/1999/09/27/first-three-minutes-of-discussion-about-on-going-area-of-marital-conflict-are-predictive-of-divorce-for-newlyweds",
+   "kind": "исследование, пресс-релиз",
+   "opened": "2026-12-22"
+  },
+  "startup_how": {
+   "title": "Институт Готтмана: мягкое начало разговора",
+   "url": "https://www.gottman.com/blog/softening-startup/",
+   "kind": "практика автора метода",
+   "opened": "2026-12-22"
+  },
+  "thirdview": {
+   "title": "Finkel и др., 2013: взгляд со стороны, 120 пар",
+   "url": "https://news.northwestern.edu/stories/2013/02/21-minutes-to-marital-satisfaction",
+   "kind": "исследование, пресс-релиз",
+   "opened": "2026-12-22"
+  },
+  "novel": {
+   "title": "Aron и др., 2000: новые занятия вдвоём",
+   "url": "https://ggia.berkeley.edu/practice/exciting_activities_for_couples",
+   "kind": "исследование, пересказ",
+   "opened": "2026-12-22"
+  },
+  "apology": {
+   "title": "Lewicki и др., 2016: из чего состоит извинение, 755 человек",
+   "url": "https://news.osu.edu/the-6-elements-of-an-effective-apology-according-to-science/",
+   "kind": "исследование, пресс-релиз",
+   "opened": "2026-12-22"
+  },
+  "couples": {
+   "title": "Joel и др., 2020: что связано с качеством отношений, 43 набора данных",
+   "url": "https://escholarship.org/uc/item/8mc5n2c3",
+   "kind": "анализ данных",
+   "opened": "2026-12-22"
+  },
+  "nudges": {
+   "title": "Olson и др., 2022: десять приёмов против телефона",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9112639/",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "noinet": {
+   "title": "Castelo и др., 2025: две недели без мобильного интернета, 467 человек",
+   "url": "https://academic.oup.com/pnasnexus/article/4/2/pgaf017/8016017",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "braindrain": {
+   "title": "Böttger и др., 2023: телефон рядом, 22 исследования",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10525686/",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "email": {
+   "title": "Mark и др., 2016: почта и стресс, 40 сотрудников",
+   "url": "https://microsoft.com/en-us/research/?p=238239",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "timeman": {
+   "title": "Aeon и др., 2021: управление временем, 158 исследований",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7799745",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "twohours": {
+   "title": "Телефон до 2 часов в день, 111 студентов",
+   "url": "https://doaj.org/article/8b93a4f66b87403db91c76577cc4e177",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "tempt": {
+   "title": "Duckworth и др., 2016: убрать соблазн или терпеть",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4856169",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "change": {
+   "title": "Hudson и др., 2018: можно ли изменить характер, 377 студентов",
+   "url": "https://bps.org.uk/research-digest/merely-desiring-alter-your-personality-not-enough-and-may-backfire-unless-you-take",
+   "kind": "исследование, пересказ",
+   "opened": "2026-12-22"
+  },
+  "procr": {
+   "title": "Rozental и др., 2018: лечение откладывания, 12 исследований",
+   "url": "https://www.frontiersin.org/article/10.3389/fpsyg.2018.01588/full",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "forgive": {
+   "title": "Wohl и др., 2010: простить себя за откладывание, 134 студента",
+   "url": "https://bps.org.uk/research-digest/cure-procrastination-forgive-yourself",
+   "kind": "исследование, пересказ",
+   "opened": "2026-12-22"
+  },
+  "affirm": {
+   "title": "Zhang и др., 2025: размышление о ценностях, 129 исследований",
+   "url": "https://apa.org/news/press/releases/2025/10/self-affirmations-well-being",
+   "kind": "метаанализ, пресс-релиз",
+   "opened": "2026-12-22"
+  },
+  "gratitude": {
+   "title": "Choi и др., 2025: благодарность, 145 исследований, 28 стран",
+   "url": "https://www.psychologytoday.com/us/blog/from-lab-to-real-world/202511/beyond-thanksgiving-gratitude-impacts-well-being-worldwide",
+   "kind": "метаанализ, пересказ",
+   "opened": "2026-12-22"
+  },
+  "kind": {
+   "title": "Curry и др., 2018: добрые дела, 27 исследований",
+   "url": "https://research.tilburguniversity.edu/en/publications/happy-to-help-a-systematic-review-and-meta-analysis-of-the-effect/",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "meaning": {
+   "title": "Обзор Manco: как укрепить чувство смысла, 25 исследований",
+   "url": "https://dspace.sewanee.edu/items/697540e0-1ff7-46e1-ae6f-6ddcb00adf1d",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "rac": {
+   "title": "Список книг для врачей Австралии: помощь при депрессии",
+   "url": "https://www.racgp.org.au/clinical-resources/clinical-guidelines/handi/conditions/mental-health/bibliotherapy-depression",
+   "kind": "рекомендации",
    "opened": "2026-12-22"
   }
  },
@@ -3386,6 +3854,1649 @@
    "teen": "Граммы не показываем. Ешь чаще обычную еду.",
    "doctor": "Болезни почек или печени: белок только с врачом. Вес падает без причины: к врачу.",
    "expert_review_required": true
+  },
+  {
+   "id": "stress-breath",
+   "type": "knowledge",
+   "sphere": "Стресс",
+   "topic": "Стресс",
+   "title": "Успокоиться за пять минут",
+   "situation": "Сердце стучит, мысли скачут.",
+   "why": "Тело готовится к опасности, даже если это просто звонок.",
+   "action": "Сядь. Вдыхай носом на 4 счёта, выдыхай на 6. Повторяй 5 минут.",
+   "dont": "Не дыши часто и глубоко: закружится голова.",
+   "evidence": "В 12 исследованиях дыхательные практики немного снижали стресс. Качество многих работ среднее, долгий эффект неизвестен.",
+   "sources": [
+    "breath"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Счёт 4 и 6 и пять минут выбрали мы.",
+   "teen": "Подходит без изменений.",
+   "doctor": "Болит в груди или трудно дышать, и это не проходит: звони 103 или 112.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "stress-break",
+   "type": "knowledge",
+   "sphere": "Стресс",
+   "topic": "Стресс",
+   "title": "Перерыв, пока не устал",
+   "situation": "Сидишь третий час и перечитываешь одну строку.",
+   "why": "Усталость копится незаметно.",
+   "action": "Встань сейчас на 5–10 минут. Пройдись, выпей воды, посмотри в окно.",
+   "dont": "Не проводи перерыв в ленте.",
+   "evidence": "Перерывы до 10 минут прибавляли бодрости и снижали усталость. На результат сложной умственной работы заметно не влияли.",
+   "sources": [
+    "micro"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Перерыв каждый час и без телефона.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "stress-nature",
+   "type": "knowledge",
+   "sphere": "Стресс",
+   "topic": "Стресс",
+   "title": "20 минут среди деревьев",
+   "situation": "Весь день в помещении, голова гудит.",
+   "why": "Город и экран не дают отдохнуть.",
+   "action": "Выйди в парк или во двор с деревьями на 20–30 минут. Телефон в карман.",
+   "dont": "Не превращай прогулку в тренировку.",
+   "evidence": "У 36 горожан гормон стресса быстрее всего снижался за 20–30 минут на природе. Почти все участники были женщинами.",
+   "sources": [
+    "nature"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Одна такая прогулка в неделю для начала.",
+   "teen": "Подходит. Скажи близким, куда идёшь.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "stress-worry-time",
+   "type": "knowledge",
+   "sphere": "Стресс",
+   "topic": "Стресс",
+   "title": "Время для тревоги",
+   "situation": "Одна и та же мысль возвращается весь день.",
+   "why": "Мозг боится забыть о важном.",
+   "action": "Запиши мысль и отложи до вечера. Вечером дай ей 15 минут: что можно сделать, что нельзя изменить.",
+   "dont": "Не занимайся этим в кровати.",
+   "evidence": "NHS советует отводить тревогам 10–15 минут в день и отделять решаемое от того, на что нельзя повлиять.",
+   "sources": [
+    "worry"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Одно и то же время каждый вечер.",
+   "teen": "Подходит без изменений.",
+   "doctor": "Плохо больше двух недель или трудно справляться с обычными делами: к врачу или психологу. Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "stress-too-much",
+   "type": "knowledge",
+   "sphere": "Стресс",
+   "topic": "Стресс",
+   "title": "Навалилось всё сразу",
+   "situation": "Дел десять, и ни одно не начато.",
+   "why": "Когда проблем много, они сливаются в одну.",
+   "action": "Выпиши всё. Выбери одно, где можешь что-то сделать. За 5 минут придумай варианты и назначь время первого шага.",
+   "dont": "Не решай всё в один вечер.",
+   "evidence": "Такой порядок шагов предлагает NHS: выбрать главное, придумать решения, составить точный план.",
+   "sources": [
+    "solve"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Одна проблема за раз.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "stress-exam",
+   "type": "knowledge",
+   "sphere": "Стресс",
+   "topic": "Стресс",
+   "title": "Волнение перед экзаменом",
+   "situation": "Ладони мокрые, кажется, что провалишься.",
+   "why": "Мы считаем волнение признаком слабости.",
+   "action": "Скажи себе: «Тело собирает силы для дела». Прочитай первое задание и начни с лёгкого.",
+   "dont": "Не требуй от себя полного спокойствия.",
+   "evidence": "В 35 исследованиях такой взгляд на волнение немного улучшал результат. Он помогает чуть-чуть и не заменяет подготовку.",
+   "sources": [
+    "arousal"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Фразу придумали мы. Подбери свою.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "stress-switch-off",
+   "type": "knowledge",
+   "sphere": "Стресс",
+   "topic": "Стресс",
+   "title": "Закончить рабочий день",
+   "situation": "Дома всё равно думаешь о работе и учёбе.",
+   "why": "У дня нет чёткого конца.",
+   "action": "Запиши три дела на завтра, закрой ноутбук и скажи: «На сегодня всё».",
+   "dont": "Не проверяй рабочий чат перед сном.",
+   "evidence": "Люди, которые умеют отключаться от работы, меньше истощены и лучше спят. Это связь, а не доказанная причина. Список дел на ночь помог 57 молодым людям уснуть примерно на 9 минут быстрее, чем запись о сделанном.",
+   "sources": [
+    "detach",
+    "todo"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Один и тот же ритуал в конце дня.",
+   "teen": "Подходит без изменений.",
+   "doctor": "Истощение держится неделями: поговори с врачом.",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "stress-panic",
+   "type": "knowledge",
+   "sphere": "Стресс",
+   "topic": "Стресс",
+   "title": "Паническая атака",
+   "situation": "Внезапный ужас, сердце колотится, не хватает воздуха.",
+   "why": "Тело включило тревогу без опасности.",
+   "action": "Останься на месте. Дыши медленно. Скажи: «Это пройдёт». Обычно это длится от 5 до 20 минут.",
+   "dont": "Не ставь себе диагноз сам: такие признаки бывают и при других болезнях.",
+   "evidence": "NHS: сама паническая атака не опасна для жизни.",
+   "sources": [
+    "panic"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "После первого приступа всё равно сходи к врачу.",
+   "teen": "Расскажи взрослому, которому доверяешь.",
+   "doctor": "Первый раз, боль в груди, обморок или нехватка воздуха не проходит: звони 103 или 112. Приступы повторяются: к врачу.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "emo-low-mood",
+   "type": "knowledge",
+   "sphere": "Эмоции",
+   "topic": "Эмоции",
+   "title": "Ничего не хочется",
+   "situation": "Лежишь и ждёшь, когда появится желание.",
+   "why": "Чем меньше делаешь, тем меньше радости.",
+   "action": "Выбери одно маленькое дело на 10 минут: душ, прогулка, звонок другу. Сделай его без желания.",
+   "dont": "Не жди настроения.",
+   "evidence": "На этом построен метод лечения депрессии. По обзору 53 исследований он, вероятно, помогает лучше обычной помощи в первые месяцы. Там людей вёл специалист.",
+   "sources": [
+    "ba"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Десять минут и одно дело.",
+   "teen": "Расскажи взрослому, которому доверяешь.",
+   "doctor": "Плохо больше двух недель или трудно справляться с обычными делами: к врачу или психологу. Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "emo-check-thought",
+   "type": "knowledge",
+   "sphere": "Эмоции",
+   "topic": "Эмоции",
+   "title": "Проверь тяжёлую мысль",
+   "situation": "«Я всё испорчу», и веришь этому сразу.",
+   "why": "Мысль кажется фактом, когда плохо.",
+   "action": "Запиши её. Спроси: какие есть доказательства? Что ещё может быть? Что бы я сказал другу? Запиши более точную мысль.",
+   "dont": "Не заставляй себя думать только хорошее.",
+   "evidence": "Это приём когнитивной терапии из справки NHS. Взгляд на ситуацию с другой стороны помогал справиться с эмоцией, эффект от небольшого до среднего.",
+   "sources": [
+    "reframe",
+    "emoreg"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Пиши, а не держи в голове.",
+   "teen": "Подходит без изменений.",
+   "doctor": "Плохо больше двух недель или трудно справляться с обычными делами: к врачу или психологу. Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "emo-kind",
+   "type": "knowledge",
+   "sphere": "Эмоции",
+   "topic": "Эмоции",
+   "title": "Говори с собой как с другом",
+   "situation": "Ошибся и ругаешь себя весь вечер.",
+   "why": "Кажется, что строгость заставит стараться.",
+   "action": "Напиши себе три предложения так, как написал бы другу с той же ошибкой.",
+   "dont": "Не путай доброту к себе с отговоркой.",
+   "evidence": "В 56 исследованиях такие занятия снижали тревогу, стресс и подавленность. У большинства работ высокий риск ошибок.",
+   "sources": [
+    "compassion"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Три предложения.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "emo-fear-steps",
+   "type": "knowledge",
+   "sphere": "Эмоции",
+   "topic": "Эмоции",
+   "title": "Страх маленькими шагами",
+   "situation": "Избегаешь звонков, выступлений или людей.",
+   "why": "Каждое избегание приносит облегчение и укрепляет страх.",
+   "action": "Раздели страшное на 5 шагов от лёгкого к трудному. Сделай сегодня первый.",
+   "dont": "Не прыгай сразу на последний шаг.",
+   "evidence": "NHS советует не избегать пугающих ситуаций, а постепенно увеличивать время в них.",
+   "sources": [
+    "fears"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Пять шагов.",
+   "teen": "Подходит. Большие шаги планируй со взрослым.",
+   "doctor": "Страх мешает учиться, работать или выходить из дома: к психологу. Страх после насилия или аварии прорабатывай только со специалистом.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "emo-write",
+   "type": "knowledge",
+   "sphere": "Эмоции",
+   "topic": "Эмоции",
+   "title": "Выписать, что накопилось",
+   "situation": "Держишь всё в себе.",
+   "why": "Невысказанное крутится по кругу.",
+   "action": "Поставь таймер на 15 минут и пиши о том, что тревожит. Потом лист можно выбросить.",
+   "dont": "Не пиши о тяжёлой травме в одиночку. Стало хуже: остановись.",
+   "evidence": "После тяжёлых событий письмо помогало лучше, чем ожидание, но заметно это стало не сразу. Качество исследований разное.",
+   "sources": [
+    "writing"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Пятнадцать минут и один раз.",
+   "teen": "О тяжёлом лучше сначала поговорить со взрослым.",
+   "doctor": "Плохо больше двух недель или трудно справляться с обычными делами: к врачу или психологу. Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "emo-thought-is-thought",
+   "type": "knowledge",
+   "sphere": "Эмоции",
+   "topic": "Эмоции",
+   "title": "Мысль не приказ",
+   "situation": "«Я не справлюсь», и ты уже закрыл задание.",
+   "why": "Мы подчиняемся мысли, не заметив её.",
+   "action": "Добавь в начало: «У меня появилась мысль, что...». Потом сделай следующий маленький шаг.",
+   "dont": "Не спорь с мыслью час.",
+   "evidence": "Это упражнение из терапии принятия. Самопомощь по ней дала небольшой эффект при тревоге и подавленности в 13 исследованиях. Отдельно фразу там не проверяли.",
+   "sources": [
+    "act"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Фраза и сразу шаг.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "emo-when-help",
+   "type": "knowledge",
+   "sphere": "Эмоции",
+   "topic": "Эмоции",
+   "title": "Когда пора к специалисту",
+   "situation": "Не понимаешь, грусть это или что-то серьёзнее.",
+   "why": "Многие ждут, что само пройдёт.",
+   "action": "Проверь: плохо больше двух недель, ничего не радует, трудно справляться. Хоть одно «да»? Запишись к врачу или психологу на этой неделе.",
+   "dont": "Не лечись алкоголем, играми на деньги и чужими таблетками.",
+   "evidence": "NHS советует обращаться за помощью, если плохое настроение держится больше двух недель.",
+   "sources": [
+    "lowmood"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Возьми с собой близкого, если идти страшно.",
+   "teen": "Расскажи взрослому, которому доверяешь. Попроси пойти с тобой.",
+   "doctor": "Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "emo-crisis",
+   "type": "knowledge",
+   "sphere": "Эмоции",
+   "topic": "Эмоции",
+   "title": "Мысли о том, чтобы не жить",
+   "situation": "Больно так, что хочется, чтобы всё прекратилось.",
+   "why": "Такие мысли бывают у людей в сильной боли. Помощь существует.",
+   "action": "Сейчас: позвони 112 или 103. Скажи близкому: «Мне плохо, побудь со мной». Перейди туда, где есть люди.",
+   "dont": "Не оставайся один. Не пей алкоголь. Отдай другому то, чем можешь себе навредить.",
+   "evidence": "ВОЗ: открытый разговор о таких мыслях не подталкивает к поступку, а часто приносит облегчение.",
+   "sources": [
+    "who_suicide",
+    "nhs_suicide",
+    "uz103",
+    "uz112"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Цель на сегодня одна: быть в безопасности.",
+   "teen": "Скажи взрослому прямо сейчас: родителям, учителю, врачу. Первый не услышал? Скажи следующему.",
+   "doctor": "Опасность есть сейчас: 112 или 103. Беспокоишься за другого: спроси прямо, слушай и не оставляй его одного.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "study-test",
+   "type": "knowledge",
+   "sphere": "Учёба",
+   "topic": "Учёба",
+   "title": "Закрой конспект и вспомни",
+   "situation": "Прочитал три раза, а на экзамене пусто.",
+   "why": "Знакомый текст кажется выученным.",
+   "action": "Прочитай страницу, закрой её и выпиши всё, что помнишь. Открой и допиши другим цветом.",
+   "dont": "Не перечитывай по кругу.",
+   "evidence": "Самопроверка работает лучше повторного чтения: g = 0,51 по 118 статьям. В обзоре Данлоски это один из двух лучших способов.",
+   "sources": [
+    "testing",
+    "strategies"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Страница за раз.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "study-space",
+   "type": "knowledge",
+   "sphere": "Учёба",
+   "topic": "Учёба",
+   "title": "Повторяй с перерывами",
+   "situation": "Учишь всё в последнюю ночь.",
+   "why": "До экзамена кажется далеко.",
+   "action": "Экзамен через неделю? Повтори тему сегодня, через 2 дня и накануне. Экзамен через месяц? Повторяй примерно раз в неделю.",
+   "dont": "Не ставь все повторения в один день.",
+   "evidence": "На 1 350 людях проверили: при тесте через неделю лучший перерыв около 20–40% этого срока. Чем дальше тест, тем длиннее перерывы.",
+   "sources": [
+    "spacing",
+    "strategies"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Точные дни для месяца посчитали мы.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "study-mix",
+   "type": "knowledge",
+   "sphere": "Учёба",
+   "topic": "Учёба",
+   "title": "Смешивай задачи",
+   "situation": "Решил 20 одинаковых задач, а в контрольной растерялся.",
+   "why": "Когда тип известен заранее, выбирать способ не нужно.",
+   "action": "Возьми по 2–3 задачи из разных тем и перемешай. Перед решением назови способ.",
+   "dont": "Не смешивай то, что ещё ни разу не разобрал.",
+   "evidence": "787 школьников решали смешанные задачи и набрали 61% на тесте через месяц. Те, кто решал по темам, набрали 37–38%.",
+   "sources": [
+    "interleave"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Начни с трёх тем.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "study-explain",
+   "type": "knowledge",
+   "sphere": "Учёба",
+   "topic": "Учёба",
+   "title": "Объясни своими словами",
+   "situation": "Понимаешь, пока читаешь, а повторить не можешь.",
+   "why": "Чужая формулировка кажется своей.",
+   "action": "После абзаца спроси: «Почему это так?» и ответь вслух двумя предложениями. Застрял? Вернись именно туда.",
+   "dont": "Не заучивай фразу целиком.",
+   "evidence": "В 64 исследованиях объяснение самому себе заметно улучшало обучение, g = 0,55.",
+   "sources": [
+    "explain"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Два предложения вслух.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "study-phone",
+   "type": "knowledge",
+   "sphere": "Учёба",
+   "topic": "Учёба",
+   "title": "Телефон в другой комнате",
+   "situation": "Учишься час, из них 20 минут в чате.",
+   "why": "Каждое сообщение сбивает мысль.",
+   "action": "Положи телефон в другую комнату и поставь обычный таймер на 25 минут.",
+   "dont": "Не держи его на столе экраном вниз.",
+   "evidence": "В 27 экспериментах телефон мешал запоминать лекции. Сам телефон рядом тоже немного ухудшал память.",
+   "sources": [
+    "phone_study",
+    "braindrain"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "25 минут для начала.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "study-highlight",
+   "type": "knowledge",
+   "sphere": "Учёба",
+   "topic": "Учёба",
+   "title": "Маркер почти не помогает",
+   "situation": "Полстраницы жёлтым, а в голове пусто.",
+   "why": "Выделять легко и приятно.",
+   "action": "Вместо маркера напиши на полях вопрос к абзацу. Вечером ответь на него без текста.",
+   "dont": "Не считай цветной конспект выученным.",
+   "evidence": "В обзоре Данлоски выделение, пересказ и перечитывание получили низкую оценку.",
+   "sources": [
+    "strategies",
+    "testing"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Один вопрос на абзац.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "study-plan-time",
+   "type": "knowledge",
+   "sphere": "Учёба",
+   "topic": "Учёба",
+   "title": "Сколько займёт на самом деле",
+   "situation": "Обещал закончить за вечер, а прошло три дня.",
+   "why": "Мы представляем лучший случай.",
+   "action": "Вспомни, сколько заняло похожее задание. Возьми это число, а не желаемое. Запиши начало и конец.",
+   "dont": "Не планируй день без запаса.",
+   "evidence": "Студенты обещали закончить диплом в среднем за 34 дня, а заканчивали за 55. В срок уложились около 30%. Участников было всего 37.",
+   "sources": [
+    "planning"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Прошлый опыт вместо надежды.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "career-feedback",
+   "type": "knowledge",
+   "sphere": "Карьера",
+   "topic": "Карьера",
+   "title": "Спроси, что исправить",
+   "situation": "Стараешься, но не понимаешь, растёшь ли.",
+   "why": "«Молодец» не говорит, что делать дальше.",
+   "action": "Покажи работу и спроси: «Что одно исправить в первую очередь?»",
+   "dont": "Не спрашивай «Ну как?».",
+   "evidence": "В 435 исследованиях подробный разбор помогал намного лучше, чем похвала или наказание.",
+   "sources": [
+    "feedback"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Один вопрос и одно исправление.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "career-practice",
+   "type": "knowledge",
+   "sphere": "Карьера",
+   "topic": "Карьера",
+   "title": "Тренируй слабое место",
+   "situation": "Год делаешь одно и то же, а уровень прежний.",
+   "why": "Привычное делать приятнее.",
+   "action": "Назови один слабый навык. Дай ему 30 минут сегодня и сразу проверь результат.",
+   "dont": "Не верь, что 10 000 часов сделают мастером любого.",
+   "evidence": "Практика связана с успехом, но объясняет не всё: около 12% различий, а в профессиях меньше 1%.",
+   "sources": [
+    "practice",
+    "feedback"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Тридцать минут на один навык.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "career-ties",
+   "type": "knowledge",
+   "sphere": "Карьера",
+   "topic": "Карьера",
+   "title": "Напиши знакомым знакомых",
+   "situation": "Ищешь работу только по объявлениям.",
+   "why": "О близких друзьях помним, о дальних знакомых забываем.",
+   "action": "Напиши сегодня двум людям, с кем давно не общался: чем занимаешься и что ищешь.",
+   "dont": "Не проси сразу взять тебя на работу.",
+   "evidence": "Опыт LinkedIn на 20 миллионах людей: работу чаще находили через не самых близких знакомых. В нецифровых отраслях сильнее помогали близкие.",
+   "sources": [
+    "ties"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Два сообщения.",
+   "teen": "Пиши только тем, кого знаешь ты или твоя семья.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "career-interview",
+   "type": "knowledge",
+   "sphere": "Карьера",
+   "topic": "Карьера",
+   "title": "Готовься к собеседованию примерами",
+   "situation": "На вопрос «Расскажи о себе» теряешься.",
+   "why": "Готовимся к общим словам, а спрашивают о поступках.",
+   "action": "Запиши три случая: что было, что сделал ты, что вышло. Расскажи каждый вслух за минуту.",
+   "dont": "Не придумывай того, чего не было.",
+   "evidence": "Собеседование с одинаковыми вопросами для всех точнее многих способов предсказывает работу. Поэтому к таким вопросам стоит готовиться.",
+   "sources": [
+    "selection"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Три случая и минута на каждый.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "career-first-experience",
+   "type": "knowledge",
+   "sphere": "Карьера",
+   "topic": "Карьера",
+   "title": "Первая строка в резюме",
+   "situation": "Нет опыта, поэтому не берут.",
+   "why": "Без опыта не берут, без работы нет опыта.",
+   "action": "Найди одну стажировку, учебный проект или помощь организации по своей теме. Отправь заявку сегодня.",
+   "dont": "Не соглашайся платить за то, чтобы тебя взяли.",
+   "evidence": "Разослали 1 248 резюме: со стажировкой на собеседование звали на 12,6% чаще. Опыт проводили в Бельгии.",
+   "sources": [
+    "intern"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Проект вместо стажировки тоже покажет навык, но его там не проверяли.",
+   "teen": "До 18 лет условия работы проверь с родителями.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "career-search",
+   "type": "knowledge",
+   "sphere": "Карьера",
+   "topic": "Карьера",
+   "title": "Ищи работу по плану",
+   "situation": "Отправил 5 резюме, никто не ответил, руки опустились.",
+   "why": "Отказы бьют по уверенности.",
+   "action": "Поставь цель на неделю в действиях: 5 откликов, 1 разговор, 1 улучшение резюме. Найди того, кому расскажешь об итогах.",
+   "dont": "Не измеряй неделю только ответами.",
+   "evidence": "Обучение поиску работы повышало шансы её найти в 2,67 раза (отношение шансов). Работало, когда вместе учили навыкам и поддерживали мотивацию.",
+   "sources": [
+    "jobsearch"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Числа выбрали мы.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "career-offer",
+   "type": "knowledge",
+   "sphere": "Карьера",
+   "topic": "Карьера",
+   "title": "Назови цифру первым",
+   "situation": "Спросили о зарплате, и ты сказал: «Как у всех».",
+   "why": "Боимся показаться жадными.",
+   "action": "Узнай зарплаты по трём похожим вакансиям. Назови сумму ближе к верхней границе и объясни почему.",
+   "dont": "Не называй цифру с потолка.",
+   "evidence": "По 90 исследованиям подготовленный человек, который первым называет цифру, обычно получает больше. Слишком высокая сумма срывает переговоры.",
+   "sources": [
+    "offer"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Три вакансии для сравнения.",
+   "teen": "Условия первой работы обсуди с родителями.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "money-track",
+   "type": "knowledge",
+   "sphere": "Деньги",
+   "topic": "Деньги",
+   "title": "Куда уходят деньги",
+   "situation": "К концу месяца пусто, а крупных покупок не было.",
+   "why": "Мелкие траты не запоминаются.",
+   "action": "Открой историю карты за 7 дней. Раздели траты на три кучки: нужно, хочу, не помню зачем.",
+   "dont": "Не ругай себя, просто посчитай.",
+   "evidence": "Кто ставил бюджет, тратил меньше даже через полгода, хотя укладывался в него не всегда.",
+   "sources": [
+    "budget"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Три кучки вместо сложной таблицы. Это общая информация, а не личный финансовый совет.",
+   "teen": "Считай карманные деньги так же.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "finance",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "money-cushion",
+   "type": "knowledge",
+   "sphere": "Деньги",
+   "topic": "Деньги",
+   "title": "Запас на чёрный день",
+   "situation": "Сломался телефон, и пришлось занимать.",
+   "why": "Неожиданные траты приходят всегда.",
+   "action": "Вспомни последнюю внезапную трату. Это первая цель запаса. Отложи сегодня хоть немного.",
+   "dont": "Не держи запас там, где легко потратить.",
+   "evidence": "Американское агентство по защите потребителей советует ставить цель по своим прошлым непредвиденным тратам. Даже маленький запас помогает.",
+   "sources": [
+    "emergency"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Это общая информация, а не личный финансовый совет.",
+   "teen": "Начни с небольшой суммы на свою цель.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "finance",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "money-auto",
+   "type": "knowledge",
+   "sphere": "Деньги",
+   "topic": "Деньги",
+   "title": "Откладывай до того, как потратил",
+   "situation": "«Отложу, что останется», и не остаётся ничего.",
+   "why": "Потратить можно сейчас, а польза от запаса потом.",
+   "action": "Настрой перевод на накопительный счёт в день зарплаты или стипендии. Начни с 3–5%.",
+   "dont": "Не начинай с суммы, без которой не прожить.",
+   "evidence": "Люди заранее согласились откладывать больше при каждом повышении зарплаты. За 28 месяцев доля выросла с 3,5 до 11,6%.",
+   "sources": [
+    "smart"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Доля 3–5% на старт. Это общая информация, а не личный финансовый совет.",
+   "teen": "Откладывай часть карманных денег в день, когда их получил.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "finance",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "money-debt",
+   "type": "knowledge",
+   "sphere": "Деньги",
+   "topic": "Деньги",
+   "title": "Как закрыть долги",
+   "situation": "Платишь понемногу всем, а долг не тает.",
+   "why": "Проценты растут быстрее платежей.",
+   "action": "Выпиши долги, проценты и минимальные платежи. Плати минимум по всем, остальное отдавай за долг с самым высоким процентом.",
+   "dont": "Не бери новый кредит, чтобы закрыть старый, не сравнив полную стоимость.",
+   "evidence": "Такой порядок обычно экономит больше денег. Если важнее быстрый результат, можно начать с самого маленького долга, но выйдет дороже.",
+   "sources": [
+    "debt"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Это общая информация, а не личный финансовый совет. Не хватает на минимум? Сразу поговори с банком.",
+   "teen": "Кредиты не для тебя. Попросили оформить что-то на твоё имя? Откажись и скажи родителям.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "finance",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "money-scam",
+   "type": "knowledge",
+   "sphere": "Деньги",
+   "topic": "Деньги",
+   "title": "Код из СМС не говори никому",
+   "situation": "«Служба безопасности банка» просит код.",
+   "why": "Мошенники торопят и пугают.",
+   "action": "Положи трубку. Набери номер с обратной стороны карты сам.",
+   "dont": "Не вводи данные карты по ссылке из сообщения. Не верь только потому, что назвали твоё имя.",
+   "evidence": "В Узбекистане обманывают через поддельные страницы оплаты и сообщения от имени Центробанка. Центробанк отвечает, что с такими письмами не связан.",
+   "sources": [
+    "scam",
+    "scam_cb"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Правило: торопят, значит кладу трубку.",
+   "teen": "Расскажи взрослому, которому доверяешь. Лучше сразу, даже если уже отправил код.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "finance",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "money-trading",
+   "type": "knowledge",
+   "sphere": "Деньги",
+   "topic": "Деньги",
+   "title": "Лёгкий заработок на бирже",
+   "situation": "Знакомый показывает прибыль за неделю.",
+   "why": "О проигрышах рассказывают редко.",
+   "action": "Прежде чем вложить деньги, спроси: есть ли запас, понимаю ли я, за что платят, готов ли потерять эту сумму. Хоть одно «нет»? Не вкладывай.",
+   "dont": "Не вкладывай долги и деньги на еду. Обещают прибыль без риска? Это признак обмана.",
+   "evidence": "Более 60 000 семей в США: кто торговал чаще всех, получал 10% в год, а рынок рос на 17,1%.",
+   "sources": [
+    "trading"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Это общая информация, а не личный финансовый совет.",
+   "teen": "До 18 лет только читай и учись, без настоящих денег.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "finance",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "money-gambling",
+   "type": "knowledge",
+   "sphere": "Деньги",
+   "topic": "Деньги",
+   "title": "Ставки и онлайн-казино",
+   "situation": "Проиграл и хочешь отыграться.",
+   "why": "Кажется, что следующая ставка вернёт всё.",
+   "action": "Удали приложение сейчас. Попроси близкого на время взять твои карты и расскажи ему сумму.",
+   "dont": "Не занимай, чтобы отыграться.",
+   "evidence": "ВОЗ: около 60% потерь приходится на людей, которым игра уже вредит. Среди последствий долги, распад семьи и самоубийства.",
+   "sources": [
+    "gambling"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Первый шаг: сказать одному человеку.",
+   "teen": "До 18 лет ставки не для тебя. Расскажи взрослому, которому доверяешь.",
+   "doctor": "Не получается остановиться: к психологу или психиатру. Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "social-liking",
+   "type": "knowledge",
+   "sphere": "Общение",
+   "topic": "Общение",
+   "title": "Ты понравился больше, чем думаешь",
+   "situation": "После разговора прокручиваешь каждую фразу.",
+   "why": "Свои ошибки видны лучше, чем чужая симпатия.",
+   "action": "Вспомни один приятный момент разговора. Напиши человеку сегодня: «Было здорово поговорить».",
+   "dont": "Не додумывай, что он подумал.",
+   "evidence": "Люди после знакомства недооценивали, насколько понравились другому. У соседей по общежитию это длилось месяцами.",
+   "sources": [
+    "liking"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Одно сообщение.",
+   "teen": "Подходит для тех, кого знаешь вживую.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "social-reach",
+   "type": "knowledge",
+   "sphere": "Общение",
+   "topic": "Общение",
+   "title": "Напиши первым",
+   "situation": "Давно не общались, и писать неловко.",
+   "why": "Кажется, что помешаешь.",
+   "action": "Выбери одного человека и напиши: «Вспомнил тебя. Как ты?»",
+   "dont": "Не извиняйся три абзаца за молчание.",
+   "evidence": "В нескольких экспериментах люди радовались такому сообщению больше, чем ждал отправитель. Особенно если оно неожиданное.",
+   "sources": [
+    "reachout"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Одно сообщение сегодня.",
+   "teen": "Пиши тем, кого знаешь вживую.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "social-questions",
+   "type": "knowledge",
+   "sphere": "Общение",
+   "topic": "Общение",
+   "title": "Задай ещё один вопрос",
+   "situation": "Разговор гаснет через минуту.",
+   "why": "Думаем, что сказать, и не слушаем.",
+   "action": "Ответили тебе? Спроси об этом же: «А как ты к этому пришёл?»",
+   "dont": "Не превращай разговор в допрос.",
+   "evidence": "В трёх исследованиях разговоров больше нравились те, кто задавал вопросы, особенно уточняющие.",
+   "sources": [
+    "questions"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Один уточняющий вопрос на ответ.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "social-hours",
+   "type": "knowledge",
+   "sphere": "Общение",
+   "topic": "Общение",
+   "title": "Дружба требует часов",
+   "situation": "Знакомых много, а друзей нет.",
+   "why": "Ждём, что близость появится сама.",
+   "action": "Предложи одному знакомому встречаться регулярно: зал, футбол, прогулка в один и тот же день.",
+   "dont": "Не жди близости после двух встреч.",
+   "evidence": "По оценке Холла, до приятеля нужно 40–60 часов вместе, до друга 80–100, до близкого больше 200. Часы отдыха важнее рабочих.",
+   "sources": [
+    "hours"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Одна постоянная встреча в неделю.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "social-lonely",
+   "type": "knowledge",
+   "sphere": "Общение",
+   "topic": "Общение",
+   "title": "Одиноко",
+   "situation": "Вокруг люди, а поговорить не с кем.",
+   "why": "Одиночество заставляет ждать отказа.",
+   "action": "Выбери одну группу, где видятся вживую каждую неделю: секция, курс, волонтёры. Сходи три раза, потом решай.",
+   "dont": "Не решай после первого раза.",
+   "evidence": "В 280 исследованиях помощь при одиночестве работала, лучше всего психологическая. Группы помогали сильнее, чем занятия по одному. Надёжность данных низкая.",
+   "sources": [
+    "lonely",
+    "who_social"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Три посещения.",
+   "teen": "Подходит. Скажи родителям, куда ходишь.",
+   "doctor": "Плохо больше двух недель или трудно справляться с обычными делами: к врачу или психологу. Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "social-hurt",
+   "type": "knowledge",
+   "sphere": "Общение",
+   "topic": "Общение",
+   "title": "Тебя бьют или запугивают",
+   "situation": "Боишься человека рядом и подстраиваешься, чтобы не разозлить.",
+   "why": "Обидчик часто убеждает, что виноват ты.",
+   "action": "Опасно сейчас? Звони 102 или 112. Не прямо сейчас? Позвони 1146 и расскажи одному человеку, которому веришь.",
+   "dont": "Не предупреждай обидчика, что уходишь.",
+   "evidence": "Признаки насилия: удары, угрозы, слежка за телефоном, запрет видеться с близкими или учиться, контроль денег. Вины пострадавшего в этом нет.",
+   "sources": [
+    "abuse",
+    "uz1146",
+    "uz102",
+    "uz112"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Сохрани номера под другим именем.",
+   "teen": "Скажи взрослому, которому веришь: учителю, врачу, родственнику. Опасно сейчас? Сразу звони 102 или 112.",
+   "doctor": "Есть травмы: 103 или 112. Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "social-blackmail",
+   "type": "knowledge",
+   "sphere": "Общение",
+   "topic": "Общение",
+   "title": "Шантажируют фото",
+   "situation": "Угрожают разослать твои личные снимки.",
+   "why": "Они рассчитывают на стыд и спешку.",
+   "action": "Перестань отвечать. Не плати. Сделай снимки экрана с угрозами и именем профиля. Расскажи близкому, потом подай жалобу в сеть и в полицию.",
+   "dont": "Не удаляй аккаунт: пропадут доказательства.",
+   "evidence": "Службы безопасности в интернете советуют не платить: после оплаты требуют ещё.",
+   "sources": [
+    "sextortion",
+    "sextortion_eu"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Скажи первому, кому доверяешь. Стыдно должно быть не тебе.",
+   "teen": "Скажи взрослому сегодня. Ты не виноват, даже если сам отправил фото.",
+   "doctor": "Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "couple-good-news",
+   "type": "knowledge",
+   "sphere": "Отношения",
+   "topic": "Отношения",
+   "title": "Радуйся вместе",
+   "situation": "Партнёр рассказал об успехе, а ты ответил «ага».",
+   "why": "Кажется, что поддержка нужна только в беде.",
+   "action": "Отложи телефон и спроси: «Как это было? Что ты почувствовал?»",
+   "dont": "Не ищи сразу минусы.",
+   "evidence": "79 пар: кто живо радовался успехам партнёра, был довольнее отношениями и реже расставался.",
+   "sources": [
+    "goodnews"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Один вопрос на хорошую новость.",
+   "teen": "Раздел открыт с 18 лет.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": 18,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "couple-soft-start",
+   "type": "knowledge",
+   "sphere": "Отношения",
+   "topic": "Отношения",
+   "title": "Начни ссору мягко",
+   "situation": "«Ты никогда не помогаешь», и понеслось.",
+   "why": "Обвинение включает защиту.",
+   "action": "Скажи: «Я устал, когда посуда осталась. Мне нужно, чтобы сегодня её помыл ты».",
+   "dont": "Не говори «всегда» и «никогда».",
+   "evidence": "124 пары молодожёнов: у тех, кто позже развёлся, разговор о проблеме с первых минут шёл тяжелее. Развелись только 17 пар, поэтому вывод осторожный.",
+   "sources": [
+    "startup",
+    "startup_how"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Факт, чувство, просьба.",
+   "teen": "Раздел открыт с 18 лет.",
+   "doctor": "Есть страх, угрозы или удары: это не ссора. Опасно сейчас: 102 или 112. Линия помощи 1146.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": 18,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "couple-third-view",
+   "type": "knowledge",
+   "sphere": "Отношения",
+   "topic": "Отношения",
+   "title": "Посмотри со стороны",
+   "situation": "Ссора закончилась, а злость осталась.",
+   "why": "Мы помним только свою правду.",
+   "action": "Семь минут пиши о ссоре так, как её увидел бы друг, который желает добра обоим.",
+   "dont": "Не показывай текст как доказательство.",
+   "evidence": "120 пар: у тех, кто делал это трижды за год, удовлетворённость перестала падать. Ссорились они так же часто, но переживали легче.",
+   "sources": [
+    "thirdview"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Одна запись после крупной ссоры.",
+   "teen": "Раздел открыт с 18 лет.",
+   "doctor": "Есть страх, угрозы или удары: это не ссора. Опасно сейчас: 102 или 112. Линия помощи 1146.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": 18,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "couple-apology",
+   "type": "knowledge",
+   "sphere": "Отношения",
+   "topic": "Отношения",
+   "title": "Как извиниться",
+   "situation": "Сказал «ну прости», а стало хуже.",
+   "why": "Слово без ответственности звучит как отговорка.",
+   "action": "Скажи три вещи: что именно сделал, что был неправ, как исправишь.",
+   "dont": "Не добавляй «но ты тоже».",
+   "evidence": "755 человек оценивали извинения. Важнее всего признать вину, затем предложить исправить. Просьба о прощении оказалась наименее важной.",
+   "sources": [
+    "apology"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Три предложения.",
+   "teen": "Раздел открыт с 18 лет.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": 18,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "couple-new",
+   "type": "knowledge",
+   "sphere": "Отношения",
+   "topic": "Отношения",
+   "title": "Попробуйте новое вдвоём",
+   "situation": "Каждый вечер одинаковый.",
+   "why": "Привычка гасит интерес.",
+   "action": "Выберите на неделю одно занятие, которого оба не пробовали: танец, маршрут, блюдо.",
+   "dont": "Не выбирай то, что другому страшно.",
+   "evidence": "Пары, которые вместе делали что-то новое и увлекательное, меньше скучали и выше оценивали отношения.",
+   "sources": [
+    "novel"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Одно занятие в неделю.",
+   "teen": "Раздел открыт с 18 лет.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": 18,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "couple-appreciate",
+   "type": "knowledge",
+   "sphere": "Отношения",
+   "topic": "Отношения",
+   "title": "Скажи, за что благодарен",
+   "situation": "Хорошее стало само собой разумеющимся.",
+   "why": "К заботе быстро привыкают.",
+   "action": "Назови сегодня один поступок партнёра и скажи, чем он тебе помог.",
+   "dont": "Не говори это ради ответной похвалы.",
+   "evidence": "В 43 наборах данных качество отношений сильнее всего было связано с верой в преданность партнёра и с благодарностью. Это связь, а не доказанная причина.",
+   "sources": [
+    "couples"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Один поступок в день.",
+   "teen": "Раздел открыт с 18 лет.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": 18,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "couple-control",
+   "type": "knowledge",
+   "sphere": "Отношения",
+   "topic": "Отношения",
+   "title": "Забота или контроль",
+   "situation": "Проверяет телефон, запрещает друзей и говорит, что любит.",
+   "why": "Контроль часто начинается как забота.",
+   "action": "Ответь честно: боюсь ли я реакции? Бросил ли друзей, учёбу или работу из-за запретов? Есть «да»? Позвони 1146 или расскажи близкому.",
+   "dont": "Не ищи свою вину.",
+   "evidence": "NHS относит к насилию слежку, изоляцию, контроль денег и принуждение к близости. Секс без согласия остаётся изнасилованием и в паре.",
+   "sources": [
+    "abuse",
+    "uz1146"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Планируешь уйти? Сначала посоветуйся и никому лишнему не говори.",
+   "teen": "Раздел открыт с 18 лет.",
+   "doctor": "Есть страх, угрозы или удары: это не ссора. Опасно сейчас: 102 или 112. Линия помощи 1146.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": 18,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "focus-notify",
+   "type": "knowledge",
+   "sphere": "Внимание",
+   "topic": "Внимание",
+   "title": "Выключи лишние уведомления",
+   "situation": "Телефон зовёт каждые пять минут.",
+   "why": "Каждое приложение борется за твоё внимание.",
+   "action": "Открой настройки и оставь уведомления только от звонков и людей. Остальное выключи.",
+   "dont": "Не отключай звонки близких.",
+   "evidence": "Студенты выбрали несколько из десяти простых приёмов, этот первый в списке. За 2 недели экранное время упало почти на час в день, а в группе сравнения на 11 минут.",
+   "sources": [
+    "nudges"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Пять минут на настройку.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "focus-friction",
+   "type": "knowledge",
+   "sphere": "Внимание",
+   "topic": "Внимание",
+   "title": "Сделай телефон скучным",
+   "situation": "Рука сама открывает ленту.",
+   "why": "Лента всегда в одном касании.",
+   "action": "Убери соцсети с главного экрана, включи чёрно-белый режим и вход по паролю.",
+   "dont": "Не надейся на силу воли.",
+   "evidence": "Эти приёмы входили в тот же набор. Каждый по отдельности не проверяли.",
+   "sources": [
+    "nudges"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Три настройки на неделю.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "focus-no-internet",
+   "type": "knowledge",
+   "sphere": "Внимание",
+   "topic": "Внимание",
+   "title": "День без мобильного интернета",
+   "situation": "Выходишь на минуту и всё равно листаешь.",
+   "why": "Интернет в кармане заполняет каждую паузу.",
+   "action": "Выбери выходной и отключи мобильный интернет на телефоне. Звонки и СМС оставь.",
+   "dont": "Не делай этого, если телефон нужен для безопасности или работы.",
+   "evidence": "467 человек: две недели без мобильного интернета улучшили самочувствие и внимание. Правило выдержала лишь примерно четверть тех, кто согласился.",
+   "sources": [
+    "noinet"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Один день вместо двух недель: такой срок не проверяли.",
+   "teen": "Предупреди родителей, что ответишь только на звонок.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "focus-batch",
+   "type": "knowledge",
+   "sphere": "Внимание",
+   "topic": "Внимание",
+   "title": "Отвечай в назначенное время",
+   "situation": "Проверяешь чат между каждым делом.",
+   "why": "Кажется, что все ждут ответа сразу.",
+   "action": "Назначь три времени для сообщений, например 10, 14 и 19 часов. Срочное пусть звонят.",
+   "dont": "Не обещай ответ за минуту.",
+   "evidence": "40 сотрудников: кто проверял почту по расписанию, чувствовал себя продуктивнее. Стресса от этого меньше не стало.",
+   "sources": [
+    "email"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Три раза в день.",
+   "teen": "Родителям отвечай сразу.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "focus-day-plan",
+   "type": "knowledge",
+   "sphere": "Внимание",
+   "topic": "Внимание",
+   "title": "Три дела на день",
+   "situation": "В списке 20 дел, сделано 2, и всё равно плохо.",
+   "why": "Список без границ не заканчивается.",
+   "action": "Утром выбери три дела и поставь каждому время. Остальное перенеси.",
+   "dont": "Не планируй весь день по минутам.",
+   "evidence": "158 исследований: управление временем связано с хорошей учёбой и работой, а с самочувствием ещё сильнее.",
+   "sources": [
+    "timeman"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Три дела.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "focus-limit",
+   "type": "knowledge",
+   "sphere": "Внимание",
+   "topic": "Внимание",
+   "title": "Два часа телефона в день",
+   "situation": "Отчёт показал 6 часов экрана.",
+   "why": "Мы не замечаем, как набегает время.",
+   "action": "Посмотри среднее за неделю. На следующую сократи на 30 минут и реши, чем займёшь это время.",
+   "dont": "Не бросай всё за один день.",
+   "evidence": "111 студентов сократили телефон до 2 часов на 3 недели: сон и настроение улучшились. Потом экранное время вернулось.",
+   "sources": [
+    "twohours"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Сокращение по 30 минут.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "char-remove-temptation",
+   "type": "knowledge",
+   "sphere": "Характер и смысл",
+   "topic": "Характер и смысл",
+   "title": "Убери соблазн, а не терпи",
+   "situation": "Обещал не есть сладкое, а оно на столе.",
+   "why": "Терпеть трудно каждый раз заново.",
+   "action": "Назови одну помеху своей цели и убери её из комнаты до вечера.",
+   "dont": "Не проверяй свою силу воли.",
+   "evidence": "Школьники и студенты, которые убирали соблазны, лучше выполняли недельные цели. Те, кто полагался на силу воли, справились не лучше контрольной группы.",
+   "sources": [
+    "tempt"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Одна помеха.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "char-start",
+   "type": "knowledge",
+   "sphere": "Характер и смысл",
+   "topic": "Характер и смысл",
+   "title": "Начни с пяти минут",
+   "situation": "Знаешь, что надо, и моешь посуду.",
+   "why": "Мы откладываем неприятное чувство, а не само дело.",
+   "action": "Открой задание и работай ровно 5 минут. Потом реши, продолжать ли.",
+   "dont": "Не жди вдохновения.",
+   "evidence": "Терапия откладывания помогала немного, сильнее всего когнитивно-поведенческая. Исследований мало.",
+   "sources": [
+    "procr"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Правило пяти минут: наш приём, отдельно его не проверяли.",
+   "teen": "Подходит без изменений.",
+   "doctor": "Откладывание ломает учёбу или работу месяцами: поговори с психологом.",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "char-forgive",
+   "type": "knowledge",
+   "sphere": "Характер и смысл",
+   "topic": "Характер и смысл",
+   "title": "Прости себя и продолжай",
+   "situation": "Пропустил неделю и решил, что всё пропало.",
+   "why": "Стыд заставляет избегать дела ещё дольше.",
+   "action": "Скажи: «Я отложил, это случилось». Назови следующий шаг и время.",
+   "dont": "Не навёрстывай всё за один день.",
+   "evidence": "134 студента: кто простил себя за откладывание, меньше откладывал перед следующим экзаменом. Это связь, а не доказанная причина.",
+   "sources": [
+    "forgive"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Один шаг вместо наказания.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "char-change",
+   "type": "knowledge",
+   "sphere": "Характер и смысл",
+   "topic": "Характер и смысл",
+   "title": "Характер меняется делами",
+   "situation": "Хочешь стать смелее, но только думаешь об этом.",
+   "why": "Желание легко принять за действие.",
+   "action": "Выбери черту и одно дело на неделю. Для смелости: заговорить с одним новым человеком.",
+   "dont": "Не бери больше, чем точно сделаешь.",
+   "evidence": "377 студентов, 15 недель: черты сдвигались у тех, кто выполнял задания. У тех, кто взял и не сделал, выходило даже наоборот.",
+   "sources": [
+    "change"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Одно лёгкое дело в неделю.",
+   "teen": "Выбирай дела, о которых можно рассказать родителям.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "char-values",
+   "type": "knowledge",
+   "sphere": "Характер и смысл",
+   "topic": "Характер и смысл",
+   "title": "Что для тебя важно",
+   "situation": "Занят весь день, а зачем, не ясно.",
+   "why": "Срочное вытесняет важное.",
+   "action": "Выбери три слова: семья, здоровье, честность или свои. Напиши, почему одно из них важно и что сделаешь ради него на неделе.",
+   "dont": "Не выбирай то, что понравится другим.",
+   "evidence": "129 исследований: короткие размышления о своих ценностях улучшали самочувствие и отношение к себе. Наблюдали в среднем около двух недель.",
+   "sources": [
+    "affirm"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Одно слово и одно дело на неделю.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "char-gratitude",
+   "type": "knowledge",
+   "sphere": "Характер и смысл",
+   "topic": "Характер и смысл",
+   "title": "Три хорошие вещи",
+   "situation": "Весь день помнится одна неудача.",
+   "why": "Плохое заметнее хорошего.",
+   "action": "Вечером запиши три хорошие вещи за день и кто им помог.",
+   "dont": "Не заставляй себя, если сейчас горе.",
+   "evidence": "145 исследований в 28 странах: такие практики улучшали самочувствие. В некоторых странах заметной пользы не нашли, Узбекистан в источнике не упомянут.",
+   "sources": [
+    "gratitude"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Три строки перед сном.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "char-kind",
+   "type": "knowledge",
+   "sphere": "Характер и смысл",
+   "topic": "Характер и смысл",
+   "title": "Одно доброе дело",
+   "situation": "Чувствуешь себя бесполезным.",
+   "why": "Мысли крутятся вокруг себя.",
+   "action": "Помоги сегодня одному человеку чем-то небольшим и конкретным.",
+   "dont": "Не жди благодарности.",
+   "evidence": "27 исследований, 4 045 человек: добрые дела немного улучшали самочувствие того, кто их делает.",
+   "sources": [
+    "kind"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Одно дело в день.",
+   "teen": "Подходит. Незнакомым помогай рядом со взрослыми.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "char-story",
+   "type": "knowledge",
+   "sphere": "Характер и смысл",
+   "topic": "Характер и смысл",
+   "title": "Расскажи свою историю",
+   "situation": "Кажется, что жизнь идёт сама по себе.",
+   "why": "Мы редко связываем события между собой.",
+   "action": "Запиши три события, которые тебя изменили, и чему каждое научило. Закончи фразой: «Дальше я хочу...».",
+   "dont": "Не начинай с самой тяжёлой травмы.",
+   "evidence": "25 исследований: занятия, где человек осмысляет свою историю, и психотерапия укрепляли чувство смысла. Их обычно вёл специалист.",
+   "sources": [
+    "meaning"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Три события и одна фраза.",
+   "teen": "Подходит без изменений.",
+   "doctor": "Плохо больше двух недель или трудно справляться с обычными делами: к врачу или психологу. Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
   }
  ],
  "levels": {
@@ -4956,66 +7067,374 @@
   "any_yes": "Программа не открывается, пока человек не подтвердит, что обсудил нагрузку с врачом. Карточки читать можно.",
   "privacy": "Сохранять только итог, не сами ответы."
  },
+ "core_sphere": {
+  "sphere": "Тело",
+  "about": "тренировки, питание, сон, привычки",
+  "topics": [
+   "Упражнения для зала",
+   "Упражнения для дома",
+   "Как тренироваться",
+   "Первые дни и безопасность",
+   "Питание",
+   "Сон и восстановление",
+   "Возвращение",
+   "Привычки",
+   "Тяжёлые тренировки"
+  ]
+ },
  "other_spheres": [
   {
-   "sphere": "Энергия и стресс",
-   "book": "ВОЗ, «Важные навыки в периоды стресса» (Doing What Matters in Times of Stress)",
+   "sphere": "Стресс",
+   "about": "как успокоиться и не выгорать",
+   "min_age": null,
+   "book": "ВОЗ, «Важные навыки в периоды стресса»",
    "evidence_url": "https://who.int/publications/i/item/9789240003927",
-   "note": "Бесплатное руководство ВОЗ. Лицензия некоммерческая: в платной версии использовать нельзя."
+   "note": "Бесплатное руководство ВОЗ, есть на русском. Лицензия некоммерческая: копировать его текст в платную версию нельзя.",
+   "experts": [
+    {
+     "name": "Guy Fincham",
+     "field": "дыхание и стресс",
+     "work": "метаанализ 2023 года",
+     "source": "breath"
+    },
+    {
+     "name": "MaryCarol Hunter",
+     "field": "природа и гормон стресса",
+     "work": "исследование 2019 года",
+     "source": "nature"
+    },
+    {
+     "name": "Johannes Wendsche",
+     "field": "восстановление после работы",
+     "work": "метаанализ 2017 года",
+     "source": "detach"
+    },
+    {
+     "name": "Patrick Gomez",
+     "field": "волнение перед выступлением",
+     "work": "метаанализ 2024 года",
+     "source": "arousal"
+    }
+   ]
   },
   {
-   "sphere": "Разум",
-   "book": "Дэвид Бернс, «Хорошее самочувствие» (Feeling Good)",
+   "sphere": "Эмоции",
+   "about": "настроение, тревога, мысли",
+   "min_age": null,
+   "book": "Дэвид Бернс, «Хорошее самочувствие»",
    "evidence_url": "https://www.racgp.org.au/clinical-resources/clinical-guidelines/handi/conditions/mental-health/bibliotherapy-depression",
-   "note": "Входит в список книг для врачей Австралии, снижала симптомы депрессии в исследованиях. Не подходит при тяжёлой депрессии и мыслях о самоубийстве."
+   "note": "Входит в список книг для врачей Австралии и снижала симптомы депрессии в исследованиях. Не подходит при тяжёлой депрессии и мыслях о самоубийстве.",
+   "experts": [
+    {
+     "name": "Дэвид Бернс",
+     "field": "мысли и настроение",
+     "work": "книга «Хорошее самочувствие»",
+     "source": "rac"
+    },
+    {
+     "name": "Thomas Webb и Paschal Sheeran",
+     "field": "управление эмоциями",
+     "work": "обзор 2012 года",
+     "source": "emoreg"
+    },
+    {
+     "name": "Pim Cuijpers",
+     "field": "психотерапия, доказательства",
+     "work": "анализ письма о пережитом, 2021",
+     "source": "writing"
+    },
+    {
+     "name": "Расс Хэррис",
+     "field": "принятие и действия по ценностям",
+     "work": "книга «Ловушка счастья»",
+     "source": "act"
+    }
+   ]
   },
   {
-   "sphere": "Знания",
-   "book": "Браун, Рёдигер, Макдэниел, «Запомнить всё» (Make It Stick)",
-   "evidence_url": "https://scholars.duke.edu/publication/954654",
-   "note": "Опора: обзор Данлоски. Лучше всего работают самопроверка и повторение с перерывами, хуже подчёркивание и перечитывание."
+   "sphere": "Учёба",
+   "about": "как запоминать и сдавать",
+   "min_age": null,
+   "book": "Браун, Рёдигер, Макдэниел, «Запомнить всё»",
+   "evidence_url": "https://www.psychologicalscience.org/news/releases/which-study-strategies-make-the-grade.html",
+   "note": "Главные выводы книги совпадают с обзором Данлоски: лучше всего работают самопроверка и повторение с перерывами.",
+   "experts": [
+    {
+     "name": "Джон Данлоски",
+     "field": "способы учиться",
+     "work": "обзор десяти способов, 2013",
+     "source": "strategies"
+    },
+    {
+     "name": "Nicholas Cepeda",
+     "field": "интервалы повторения",
+     "work": "исследование 2008 года",
+     "source": "spacing"
+    },
+    {
+     "name": "Olusola Adesope",
+     "field": "самопроверка",
+     "work": "метаанализ 2017 года",
+     "source": "testing"
+    },
+    {
+     "name": "Doug Rohrer",
+     "field": "смешанные задачи по математике",
+     "work": "исследование 2020 года",
+     "source": "interleave"
+    }
+   ]
   },
   {
-   "sphere": "Карьера и навыки",
-   "book": "Андерс Эрикссон, Роберт Пул, «Максимум» (Peak)",
-   "evidence_url": "https://pubmed.ncbi.nlm.nih.gov/24986855/",
-   "note": "Читать критически: осознанная практика объяснила 18% различий в спорте и меньше 1% в профессиях."
+   "sphere": "Карьера",
+   "about": "навыки, работа, собеседования",
+   "min_age": null,
+   "book": "Андерс Эрикссон, Роберт Пул, «Максимум»",
+   "evidence_url": "https://www.princeton.edu/news/2014/07/03/becoming-expert-takes-more-practice",
+   "note": "Читать критически: осознанная практика объяснила 18% различий в спорте и меньше 1% в профессиях.",
+   "experts": [
+    {
+     "name": "Paul Sackett",
+     "field": "отбор на работу",
+     "work": "пересмотр метаанализов, 2022",
+     "source": "selection"
+    },
+    {
+     "name": "Erik Brynjolfsson и Sinan Aral",
+     "field": "знакомства и поиск работы",
+     "work": "эксперимент LinkedIn, 2022",
+     "source": "ties"
+    },
+    {
+     "name": "Songqi Liu",
+     "field": "поиск работы",
+     "work": "метаанализ 2014 года",
+     "source": "jobsearch"
+    },
+    {
+     "name": "Brooke Macnamara",
+     "field": "практика и мастерство",
+     "work": "метаанализ 2014 года",
+     "source": "practice"
+    },
+    {
+     "name": "Martin Schweinsberg",
+     "field": "переговоры",
+     "work": "метаанализ первых предложений",
+     "source": "offer"
+    }
+   ]
   },
   {
-   "sphere": "Характер",
-   "book": "Анджела Дакворт, «Упорство» (Grit)",
-   "evidence_url": "https://www.educationnext.org/much-ado-about-grit-interview-with-a-leading-psych-researcher/",
-   "note": "Читать критически: обзор 88 выборок показал, что упорство почти совпадает с добросовестностью, а эффекты завышены."
-  },
-  {
-   "sphere": "Социальное",
-   "book": "ВОЗ, доклад о социальных связях, 2025",
-   "evidence_url": "https://who.int/news/item/30-06-2025-social-connection-linked-to-improved-heath-and-reduced-risk-of-early-death",
-   "note": "Одиночество испытывает каждый шестой, среди 13–29 лет 17–21%. Книга в пару: Роберт Уолдингер, «Хорошая жизнь»."
-  },
-  {
-   "sphere": "Финансы",
+   "sphere": "Деньги",
+   "about": "траты, запас, долги, обман",
+   "min_age": null,
    "book": "Морган Хаузел, «Психология денег»",
    "evidence_url": "https://www.nber.org/papers/w27057",
-   "note": "Опора: 76 экспериментов показали, что финансовое обучение улучшает знания и поведение. Саму книгу так не проверяли."
+   "note": "Саму книгу в исследованиях не проверяли. Опора карточек: 76 экспериментов, где финансовое обучение улучшило знания и поведение.",
+   "experts": [
+    {
+     "name": "Ричард Талер и Шломо Бенарци",
+     "field": "привычка откладывать",
+     "work": "программа «Откладывай завтра больше»",
+     "source": "smart"
+    },
+    {
+     "name": "Аннамария Лусарди",
+     "field": "финансовая грамотность",
+     "work": "метаанализ 2020 года",
+     "source": "finedu"
+    },
+    {
+     "name": "Terrance Odean и Brad Barber",
+     "field": "ошибки частных инвесторов",
+     "work": "исследование 2000 года",
+     "source": "trading"
+    },
+    {
+     "name": "Marcel Lukas",
+     "field": "бюджет и траты",
+     "work": "исследование 2023 года",
+     "source": "budget"
+    }
+   ]
+  },
+  {
+   "sphere": "Общение",
+   "about": "друзья, разговоры, одиночество",
+   "min_age": null,
+   "book": "Роберт Уолдингер, «Хорошая жизнь»",
+   "evidence_url": "https://who.int/news/item/30-06-2025-social-connection-linked-to-improved-heath-and-reduced-risk-of-early-death",
+   "note": "Саму книгу мы не проверяли. Опора карточек: доклад ВОЗ 2025 года и отдельные исследования о дружбе и разговорах.",
+   "experts": [
+    {
+     "name": "Erica Boothby",
+     "field": "первое впечатление",
+     "work": "исследование «разрыва симпатии», 2018",
+     "source": "liking"
+    },
+    {
+     "name": "Jeffrey Hall",
+     "field": "как появляется дружба",
+     "work": "исследование 2018 года",
+     "source": "hours"
+    },
+    {
+     "name": "Mathias Lasgaard",
+     "field": "одиночество",
+     "work": "метаанализ 280 исследований, 2026",
+     "source": "lonely"
+    },
+    {
+     "name": "Karen Huang",
+     "field": "вопросы в разговоре",
+     "work": "исследование 2017 года",
+     "source": "questions"
+    },
+    {
+     "name": "Peggy Liu",
+     "field": "написать первым",
+     "work": "исследование 2023 года",
+     "source": "reachout"
+    }
+   ]
   },
   {
    "sphere": "Отношения",
+   "about": "пара, конфликты, границы",
+   "min_age": 18,
    "book": "Джон Готтман, «7 принципов счастливого брака»",
-   "evidence_url": "https://www.gottman.com/about/research/effectiveness-of-gottman-method/",
-   "note": "Опора слабее остальных: страницу ведёт институт самого автора, строгих независимых проверок для пар там мало. Только 18+."
+   "evidence_url": "https://washington.edu/news/1999/09/27/first-three-minutes-of-discussion-about-on-going-area-of-marital-conflict-are-predictive-of-divorce-for-newlyweds",
+   "note": "Читать критически: многое в книге опирается на исследования самого автора. Независимых проверок для пар мало.",
+   "experts": [
+    {
+     "name": "Джон Готтман",
+     "field": "ссоры в паре",
+     "work": "исследование 1999 года",
+     "source": "startup"
+    },
+    {
+     "name": "Shelly Gable",
+     "field": "поддержка в хорошие дни",
+     "work": "исследование 2006 года",
+     "source": "goodnews"
+    },
+    {
+     "name": "Eli Finkel",
+     "field": "как остывать после ссор",
+     "work": "исследование 2013 года",
+     "source": "thirdview"
+    },
+    {
+     "name": "Samantha Joel",
+     "field": "что предсказывает качество отношений",
+     "work": "анализ 43 наборов данных, 2020",
+     "source": "couples"
+    },
+    {
+     "name": "Arthur Aron",
+     "field": "новизна в паре",
+     "work": "исследование 2000 года",
+     "source": "novel"
+    },
+    {
+     "name": "Roy Lewicki",
+     "field": "извинения",
+     "work": "исследование 2016 года",
+     "source": "apology"
+    }
+   ]
   },
   {
-   "sphere": "Образ жизни",
+   "sphere": "Внимание",
+   "about": "телефон, фокус, время",
+   "min_age": null,
    "book": "Кэл Ньюпорт, «Цифровой минимализм»",
    "evidence_url": "https://doaj.org/article/8b93a4f66b87403db91c76577cc4e177",
-   "note": "Опора: 111 студентов сократили телефон до 2 часов на 3 недели, настроение и сон улучшились. Потом экранное время вернулось."
+   "note": "Саму книгу не проверяли. Похожий опыт: 111 студентов сократили телефон до 2 часов в день, настроение и сон улучшились, потом экранное время вернулось.",
+   "experts": [
+    {
+     "name": "Gloria Mark",
+     "field": "внимание и отвлечения на работе",
+     "work": "исследование почты, 2016",
+     "source": "email"
+    },
+    {
+     "name": "Jay Olson",
+     "field": "как меньше сидеть в телефоне",
+     "work": "исследование 2022 года",
+     "source": "nudges"
+    },
+    {
+     "name": "Kostadin Kushlev и Noah Castelo",
+     "field": "телефон и самочувствие",
+     "work": "эксперимент 2025 года",
+     "source": "noinet"
+    },
+    {
+     "name": "Brad Aeon",
+     "field": "управление временем",
+     "work": "метаанализ 2021 года",
+     "source": "timeman"
+    }
+   ]
   },
   {
-   "sphere": "Ценности и дух",
+   "sphere": "Характер и смысл",
+   "about": "ценности, дисциплина, откладывание",
+   "min_age": null,
    "book": "Расс Хэррис, «Ловушка счастья»",
    "evidence_url": "https://contextualscience.org/publications/what_evidence_efficacy_selfhelp_acceptance_commitment_therapy_systematic_review",
-   "note": "Опора: 13 исследований самопомощи по этому подходу, небольшой эффект при тревоге и депрессии. В пару: Виктор Франкл, «Человек в поисках смысла»."
+   "note": "Опора: 13 исследований самопомощи по этому подходу, небольшой эффект. В пару для размышления: Виктор Франкл, «Человек в поисках смысла».",
+   "experts": [
+    {
+     "name": "Анджела Дакворт",
+     "field": "самоконтроль",
+     "work": "исследование 2016 года",
+     "source": "tempt"
+    },
+    {
+     "name": "Nathan Hudson",
+     "field": "можно ли изменить характер",
+     "work": "исследование 2018 года",
+     "source": "change"
+    },
+    {
+     "name": "Timothy Pychyl и Michael Wohl",
+     "field": "откладывание",
+     "work": "исследование 2010 года",
+     "source": "forgive"
+    },
+    {
+     "name": "Alexander Rozental",
+     "field": "лечение откладывания",
+     "work": "метаанализ 2018 года",
+     "source": "procr"
+    },
+    {
+     "name": "Oliver Scott Curry",
+     "field": "добрые дела",
+     "work": "метаанализ 2018 года",
+     "source": "kind"
+    }
+   ]
   }
- ]
+ ],
+ "experts_note": "Авторы опубликованных работ. Они не участвуют в приложении и не рекомендуют его.",
+ "emergency": {
+  "numbers": {
+   "112": "единый номер",
+   "103": "скорая",
+   "102": "полиция",
+   "1146": "давление и насилие"
+  },
+  "sources": {
+   "112": "uz112",
+   "103": "uz103",
+   "102": "uz102",
+   "1146": "uz1146"
+  },
+  "note": "Номера сверены с официальными сайтами. Звонить на них для проверки нельзя: это рабочие линии помощи. Часы работы 1146 на сайте не указаны.",
+  "unconfirmed": "Линия 1246 о насилии над детьми и круглосуточная психологическая линия не подтверждены официальным источником, в карточках их нет."
+ }
 }

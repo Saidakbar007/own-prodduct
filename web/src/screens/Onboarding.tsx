@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { kb, type Level, type Place } from '../content/kb';
+import { kb, spheres, type Level, type Place } from '../content/kb';
 import { plural, WEEKDAYS } from '../domain/dates';
 import { availablePrograms, estimateMax, isMinor, levelFor, recommend, type LevelAnswers } from '../domain/levels';
 import { program } from '../domain/programs';
@@ -8,10 +8,12 @@ import type { AgeGroup, Goal, Lift, Look, Plan, Profile } from '../domain/types'
 import { Figure } from '../ui/Figure';
 import { Icon, type IconName } from '../ui/icons';
 import { NumberField, Option, Screen, Seg, Steps, TopBar } from '../ui/kit';
+import { SphereGrid, SphereToggle } from '../ui/SphereTiles';
 import { back, go } from '../ui/router';
 import { accent, useIsLight } from '../ui/theme';
+import { MAX_FOCUS } from './Knowledge';
 
-type Step = 'age' | 'guardian' | 'goal' | 'place' | 'level' | 'strength' | 'health' | 'program' | 'days' | 'look';
+type Step = 'age' | 'guardian' | 'goal' | 'spheres' | 'place' | 'level' | 'strength' | 'health' | 'program' | 'days' | 'look';
 
 interface LiftDraft { kg: number | null; reps: number | null }
 interface Draft {
@@ -39,12 +41,16 @@ const GOALS: [Goal, string, string, IconName][] = [
   ['lose', 'Похудеть', 'Без голода и цели по весу: сила, белок, сон', 'food'],
 ];
 
+/** Сферы кроме фитнеса, в которых уже есть карточки. */
+const withCards = (minor: boolean) => spheres(minor).filter((x) => x.info && x.cards.length);
+
 function order(d: Draft): Step[] {
   const minor = d.age !== null && isMinor(d.age);
   if (d.age === 'u14' && d.noProgram) return ['age', 'guardian', 'look'];
   const s: Step[] = ['age'];
   if (minor) s.push('guardian');
   s.push('goal');
+  if (withCards(minor).length) s.push('spheres');
   if (d.age !== 'u14') s.push('place');
   if (!minor) {
     s.push('level');
@@ -135,6 +141,7 @@ export function Onboarding({ step }: { step: Step }) {
           ))}
         </>
       )}
+      {step === 'spheres' && <SpheresStep minor={minor} next={next} />}
       {step === 'place' && <PlaceStep {...props} minor={minor} />}
       {step === 'level' && (
         <>
@@ -226,6 +233,20 @@ function GuardianStep({ d, goAfter }: StepProps) {
         <button type="button" className="btn" disabled={!ok} onClick={() => goAfter({ noProgram: false })}>Разрешаю</button>
         {young && <button type="button" className="btn ghost" onClick={() => goAfter({ noProgram: true })}>Без программы, только знания</button>}
       </div>
+    </>
+  );
+}
+
+function SpheresStep({ minor, next }: { minor: boolean; next: () => void }) {
+  const { focus } = useStore();
+  const flip = (n: string) => setState({ focus: focus.includes(n) ? focus.filter((f) => f !== n) : [...focus, n].slice(-MAX_FOCUS) });
+  return (
+    <>
+      <Head t="Что прокачаем кроме тела?" s="Выбери одну или две сферы. Остальные всегда открыты." />
+      <SphereGrid>{withCards(minor).map((x, i) => (
+        <SphereToggle key={x.name} name={x.name} i={i} on={focus.includes(x.name)} onClick={() => flip(x.name)} />
+      ))}</SphereGrid>
+      <Bottom onClick={next} label={focus.length ? `Дальше, выбрано ${focus.length}` : 'Пока только тело'} />
     </>
   );
 }

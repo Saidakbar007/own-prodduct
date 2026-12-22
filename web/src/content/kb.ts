@@ -8,6 +8,8 @@ export interface Source { title: string; url: string; kind: string; opened: stri
 interface CardBase {
   id: string;
   topic: string;
+  /** Сфера жизни. Без неё карточка относится к телу. */
+  sphere?: string;
   title: string;
   level_from: Level;
   min_age?: number | null;
@@ -17,7 +19,7 @@ interface CardBase {
   teen: string;
   doctor: string;
   expert_review_required: boolean;
-  reviewer: 'trainer' | 'doctor';
+  reviewer: 'trainer' | 'doctor' | 'psychologist' | 'finance' | null;
   status: string;
 }
 export interface ExerciseCard extends CardBase {
@@ -60,7 +62,9 @@ export interface RawProgram {
   A?: RawExercise[];
   B?: RawExercise[];
 }
-export interface Sphere { sphere: string; book: string; evidence_url: string; note: string }
+/** Автор опубликованной работы, на которую мы опираемся. В NewLife не участвует. */
+export interface Expert { name: string; field: string; work: string; source: string }
+export interface Sphere { sphere: string; about: string; book: string; evidence_url: string; note: string; min_age: number | null; experts?: Expert[] }
 
 interface KB {
   sources: Record<string, Source>;
@@ -72,6 +76,10 @@ interface KB {
   };
   programs: RawProgram[];
   health_screening: { questions: string[] };
+  /** Поля note и unconfirmed в базе служебные, людям их не показываем. */
+  emergency: { numbers: Record<string, string> };
+  experts_note: string;
+  core_sphere: { sphere: string; about: string; experts?: Expert[] };
   other_spheres: Sphere[];
 }
 
@@ -88,14 +96,27 @@ export function exercise(id: string): ExerciseCard {
   return c;
 }
 
+/** Карточки о прямой опасности: открываются сразу целиком, звонок стоит первым. В дело дня не попадают. */
+export const URGENT_CARDS = new Set(['emo-crisis', 'social-hurt', 'social-blackmail', 'couple-control']);
+
 /** Подросткам не показываем вес тела, похудение, набор массы и добавки (teen_rules). */
 const HIDDEN_FROM_MINORS = new Set(['weight-loss', 'supplements', 'gain-mass']);
-const ADULT_SPHERES = new Set(['Отношения']);
+const ADULT_SPHERES = new Set(kb.other_spheres.filter((s) => (s.min_age ?? 0) >= 18).map((s) => s.sphere));
 
 export function visibleCards(minor: boolean): Card[] {
   if (!minor) return kb.cards;
-  return kb.cards.filter((c) => (c.min_age ?? 0) < 18 && !HIDDEN_FROM_MINORS.has(c.id));
+  return kb.cards.filter((c) => (c.min_age ?? 0) < 18 && !HIDDEN_FROM_MINORS.has(c.id) && !ADULT_SPHERES.has(c.sphere ?? ''));
 }
-export function visibleSpheres(minor: boolean): Sphere[] {
-  return kb.other_spheres.filter((s) => !minor || !ADULT_SPHERES.has(s.sphere));
+export const CORE = kb.core_sphere.sphere;
+export const sphereOf = (c: Card) => c.sphere ?? CORE;
+
+export interface SphereView { name: string; about: string; info: Sphere | null; cards: Card[] }
+/** Тело первое, остальные сферы в порядке базы знаний. Новая сфера появляется из данных, без нового кода. */
+export function spheres(minor: boolean): SphereView[] {
+  const cards = visibleCards(minor);
+  const list = kb.other_spheres.filter((s) => !minor || (s.min_age ?? 0) < 18);
+  return [
+    { name: CORE, about: kb.core_sphere.about, info: null, cards: cards.filter((c) => !c.sphere) },
+    ...list.map((info) => ({ name: info.sphere, about: info.about, info, cards: cards.filter((c) => c.sphere === info.sphere) })),
+  ];
 }

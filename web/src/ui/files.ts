@@ -1,9 +1,17 @@
 import { program } from '../domain/programs';
 import { nextTraining, addDays } from '../domain/dates';
+import { native } from './native';
 import type { Plan } from '../domain/types';
 
 /** На телефоне открываем «Поделиться», на компьютере скачиваем файл. */
 export async function saveFile(name: string, text: string, type: string): Promise<void> {
+  if (native) {
+    const [{ Directory, Encoding, Filesystem }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')]);
+    const { uri } = await Filesystem.writeFile({ path: name, data: text, directory: Directory.Cache, encoding: Encoding.UTF8 });
+    // Закрытое окно «Поделиться» приходит как ошибка, для нас это обычная отмена.
+    await Share.share({ files: [uri] }).catch(() => undefined);
+    return;
+  }
   const file = new File([text], name, { type });
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
     try {

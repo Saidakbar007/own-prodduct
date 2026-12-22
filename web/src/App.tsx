@@ -2,41 +2,45 @@ import { useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useSaveFailed, useStore } from './domain/store';
 import { Done } from './screens/Done';
-import { CardScreen, Knowledge, Sphere, Topic } from './screens/Knowledge';
+import { CardScreen, Knowledge, SphereScreen, Topic } from './screens/Knowledge';
 import { Onboarding } from './screens/Onboarding';
 import { Progress } from './screens/Progress';
 import { Settings } from './screens/Settings';
 import { Today } from './screens/Today';
 import { Welcome } from './screens/Welcome';
 import { WorkoutScreen } from './screens/Workout';
+import { Breath, Cushion } from './screens/Tools';
 import { useRoute } from './ui/router';
+import { useReminders } from './ui/reminders';
 import { useTheme } from './ui/theme';
 
 export function App() {
   const s = useStore();
   const route = useRoute();
-  const [name, arg] = route;
+  const [name, arg, arg2] = route;
   useTheme(s.look);
+  useReminders(s);
   const path = route.join('/');
   useEffect(() => { scrollTo(0, 0); }, [path]);
   return (
     <>
-      {screen(name, arg, !!s.profile)}
+      {screen(name, arg, arg2, !!s.profile)}
       <Notices busy={name === 'workout'} />
     </>
   );
 }
 
-function screen(name: string | undefined, arg: string | undefined, known: boolean) {
+function screen(name: string | undefined, arg: string | undefined, arg2: string | undefined, known: boolean) {
   if (name === 'start') return <Onboarding step={(arg ?? 'age') as never} />;
-  if (name === 'settings' && (known || arg === 'data')) return <Settings page={arg} />;
+  if (name === 'settings' && (known || arg === 'data' || arg === 'privacy' || arg === 'rules')) return <Settings page={arg} />;
   if (!known) return <Welcome />;
   switch (name) {
     case 'workout': return <WorkoutScreen />;
     case 'done': return <Done id={arg ?? ''} />;
-    case 'progress': return <Progress />;
-    case 'know': return arg ? <Topic topic={arg} /> : <Knowledge />;
-    case 'sphere': return <Sphere name={arg ?? ''} />;
+    case 'progress': return <Progress spheres={arg === 'spheres'} />;
+    case 'tool': return arg === 'breath' ? <Breath /> : <Cushion />;
+    case 'know': return arg && arg2 ? <Topic sphere={arg} topic={arg2} /> : <Knowledge />;
+    case 'sphere': return <SphereScreen name={arg ?? ''} />;
     case 'card': return <CardScreen id={arg ?? ''} />;
     default: return <Today />;
   }
