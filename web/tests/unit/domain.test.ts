@@ -407,3 +407,8 @@ it('подсказка «вес посчитан по твоим данным» 
 it('тяжёлые темы не выпадают делом дня', () => {
   for (const id of ['emo-crisis', 'social-hurt', 'social-blackmail', 'social-bullying', 'couple-control', 'emo-grief', 'couple-breakup', 'couple-consent', 'money-pyramid', 'char-forgive-other']) expect(canTake(card(id)!), id).toBe(false);
 });
+
+it('карточки о креатине и алкоголе до 18 лет скрыты', () => {
+  const ids = visibleCards(true).map((c) => c.id);
+  for (const id of ['creatine-adult', 'alcohol-sleep']) { expect(card(id), id).toBeTruthy(); expect(ids).not.toContain(id); }
+});
