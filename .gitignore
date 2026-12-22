@@ -1,49 +1,11 @@
-# виртуальное окружение Python
-venv/
-.venv/
-
-# кэш Python
-__pycache__/
-*.pyc
-
-# база данных SQLite
-app.db
-app.db.bak-*
-*_local.db
-stage7_*.db
-sphere_pages_screens.db
-cyberpunk_screens.db
-telegram_test.db
-
-# загруженные фото-доказательства
-uploads/
-
-# сгенерированные PNG-карточки серий/Reveal (кэш, пересоздаются по требованию)
-cards/
-
-# архив со скиллами и временная распаковка (сами скиллы устанавливаются в .claude/skills/)
-skills.zip
-skills_extract/
-
-# секреты
+node_modules/
+dist/
 .env
-.env.telegram_test
-
-# служебные файлы IDE/ОС
-.vscode/
-.idea/
-.DS_Store
-.claude/scheduled_tasks.lock
-
-# тестовые прогоны
-.pytest_cache/
-playwright-report/
+.env.*
+!.env.example
 test-results/
-*.sqlite
-*.sqlite3
-test.db
-
-# frontend/ (Vite+React+TS, Этап 2 BUILD.md) — сборка и зависимости
-frontend/node_modules/
-frontend/dist/
-frontend/.vite/
+playwright-report/
+*.tsbuildinfo
+.DS_Store
+.idea/
+.vscode/
