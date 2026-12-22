@@ -19,7 +19,7 @@ export function Done({ id }: { id: string }) {
   if (!w || !plan) { queueMicrotask(() => go('', true)); return null; }
   const pos = position(plan, workouts);
   const better = changes(w, workouts);
-  const best = records(w, workouts);
+  const best = records(w, workouts).size;
   const variants = variantChanges(w);
   const heading = pos.finished ? 'Программа пройдена' : pos.done === 1 ? 'Первый блин на штанге' : 'Ещё один блин на штанге';
   const share = async () => {
@@ -40,8 +40,8 @@ export function Done({ id }: { id: string }) {
       </div>
       <Barbell done={pos.done} total={pos.total} perWeek={plan.days.length} h={80} />
       <section className="card col">
-        <h2>{better.length ? 'Что выросло' : 'Итог'}</h2>
-        {better.map((c) => <div className="change" key={c.card}><Thumb id={c.card} /><span>{title(c.card)}{best.has(c.card) && <small className="record">Личный рекорд</small>}</span><b>{c.text}</b></div>)}
+        <div className="between"><h2>{better.length ? 'Что выросло' : 'Итог'}</h2>{best > 0 && <small className="record">{best === 1 ? 'Личный рекорд' : `Личных рекордов: ${best}`}</small>}</div>
+        {better.map((c) => <div className="change" key={c.card}><Thumb id={c.card} /><span>{title(c.card)}</span><b>{c.text}</b></div>)}
         {variants.map((v) => (
           <div className="change" key={v.slot}><Thumb id={v.to} /><span>{v.dir === 'up' ? 'В следующий раз сложнее' : 'В следующий раз легче'}: {title(v.to)}</span></div>
         ))}

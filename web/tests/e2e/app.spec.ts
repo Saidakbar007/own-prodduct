@@ -232,6 +232,17 @@ for (const [width, color, mode, font] of [[320, 'lime', 'dark', 16], [320, 'fire
   });
 }
 
+test('кнопка «Начать тренировку» видна без прокрутки на маленьких телефонах', async ({ page }) => {
+  await seed(page, history({ programId: 'gym-adv-5', days: [0, 1, 2, 4, 5], count: 22, gap: 1, ago: 1, look: { color: 'lime', mode: 'dark' } }));
+  for (const [width, height] of [[320, 568], [320, 720], [360, 640], [375, 667], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('./#/');
+    const button = (await page.getByRole('button', { name: /Начать тренировку|Потренироваться/ }).boundingBox())!;
+    const tabs = (await page.locator('nav').boundingBox())!;
+    expect.soft(button.y + button.height, `${width}×${height}`).toBeLessThanOrEqual(tabs.y);
+  }
+});
+
 test('сферы: выбор на старте, дело дня, помощь в беде', async ({ page }) => {
   await adult(page, { sphere: 'Деньги' });
   await page.goto('./#/know');
