@@ -6,8 +6,9 @@ import { program } from '../domain/programs';
 import { setState, useStore } from '../domain/store';
 import type { AgeGroup, Goal, Lift, Look, Plan, Profile } from '../domain/types';
 import { Figure } from '../ui/Figure';
-import { Icon, type IconName } from '../ui/icons';
+import { Icon } from '../ui/icons';
 import { NumberField, Option, Screen, Seg, Steps, TopBar } from '../ui/kit';
+import { dayPhoto, Photo } from '../ui/Photo';
 import { SphereGrid, SphereToggle } from '../ui/SphereTiles';
 import { back, go } from '../ui/router';
 import { accent, useIsLight } from '../ui/theme';
@@ -34,10 +35,10 @@ interface Draft {
 const EMPTY_LIFT: LiftDraft = { kg: null, reps: null };
 
 const DEFAULT_DAYS: Record<number, number[]> = { 2: [1, 4], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 4, 5] };
-const GOALS: [Goal, string, string, IconName][] = [
-  ['strength', 'Стать сильнее', 'Поднимать больше в базовых упражнениях', 'bolt'],
-  ['muscle', 'Набрать мышцы', 'Больше подходов на каждую группу', 'gym'],
-  ['fit', 'Быть в форме', 'Тренироваться регулярно и чувствовать себя бодро', 'star'],
+const GOALS: [Goal, string, string, string][] = [
+  ['strength', 'Стать сильнее', 'Поднимать больше в базовых упражнениях', 'deadlift'],
+  ['muscle', 'Набрать мышцы', 'Больше подходов на каждую группу', 'dumbbell'],
+  ['fit', 'Быть в форме', 'Тренироваться регулярно и чувствовать себя бодро', 'lunge'],
   ['lose', 'Похудеть', 'Без голода и цели по весу: сила, белок, сон', 'food'],
 ];
 
@@ -84,10 +85,9 @@ export function Onboarding({ step }: { step: Step }) {
   const minor = d.age !== null && isMinor(d.age);
   const place: Place = d.age === 'u14' ? 'дом' : (d.place ?? 'зал');
   const strength = useMemo(() => {
-    if (!d.bodyKg) return null;
     const max: Partial<Record<Lift, number>> = {};
     for (const [k, v] of Object.entries(d.lifts) as [Lift, LiftDraft][]) if (v.kg && v.reps) max[k] = estimateMax(v.kg, v.reps);
-    return Object.keys(max).length ? { bodyKg: d.bodyKg, sex: d.sex, max } : null;
+    return Object.keys(max).length ? { bodyKg: d.bodyKg ?? 0, sex: d.sex, max } : null;
   }, [d.bodyKg, d.sex, d.lifts]);
   const answered = d.answers.months && d.answers.break && d.answers.technique;
   const level: Level = minor ? 'новичок' : answered ? levelFor(d.answers as LevelAnswers, strength) : (profile?.level ?? 'новичок');
@@ -112,7 +112,7 @@ export function Onboarding({ step }: { step: Step }) {
   const finish = () => {
     const access = d.age === 'u14' && d.noProgram ? 'cards' : d.access;
     const newProfile: Profile = {
-      age: d.age!, goal: d.goal ?? 'fit', place, level, hadBreak: (d.answers.break ?? 4) < 4, strength, access,
+      age: d.age!, goal: d.goal ?? 'fit', place, level, hadBreak: (d.answers.break ?? 4) < 4, strength: strength ?? profile?.strength ?? null, access,
     };
     const newPlan: Plan | null = access === 'program'
       ? {
@@ -137,7 +137,7 @@ export function Onboarding({ step }: { step: Step }) {
         <>
           <Head t="Чего хочешь добиться?" />
           {GOALS.filter(([g]) => !(minor && g === 'lose')).map(([g, t, s, i]) => (
-            <Option key={g} on={d.goal === g} icon={i} title={t} sub={s} onClick={() => goAfter({ goal: g, programId: null })} />
+            <Option key={g} on={d.goal === g} photo={i} title={t} sub={s} onClick={() => goAfter({ goal: g, programId: null })} />
           ))}
         </>
       )}
@@ -170,7 +170,7 @@ export function Onboarding({ step }: { step: Step }) {
           {[...availablePrograms(d.age!, level, place)]
             .sort((a, b) => Number(b.id === recommend(d.age!, level, place, d.goal ?? 'fit')) - Number(a.id === recommend(d.age!, level, place, d.goal ?? 'fit')))
             .map((p) => (
-              <Option key={p.id} on={p.id === programId} title={p.title} onClick={() => set({ programId: p.id, days: [] })}
+              <Option key={p.id} on={p.id === programId} photo={dayPhoto(p.id, 0)} title={p.title} onClick={() => set({ programId: p.id, days: [] })}
                 sub={`${p.level}, ${p.weeks} ${plural(p.weeks, 'неделя', 'недели', 'недель')}${p.equipment ? `. ${p.equipment}` : ''}`} />
             ))}
           {d.goal === 'lose' && <p className="note">Приложение не ставит цель по весу и не считает калории. Смотрим на силу и самочувствие.</p>}
@@ -185,6 +185,10 @@ export function Onboarding({ step }: { step: Step }) {
             : `В этой программе ${chosen.perWeek[0]} ${plural(chosen.perWeek[0], 'тренировка', 'тренировки', 'тренировок')} в неделю.`} />
           <DayPicker days={d.days} onChange={(v) => set({ days: v })} />
           <label className="field">Время<input type="time" value={d.time} onChange={(e) => e.target.value && set({ time: e.target.value })} /></label>
+          <h2>Что будет на тренировках</h2>
+          <div className="topic-grid">{chosen.days.map((x, i) => (
+            <div className="sphere-tile topic-tile day-tile on-photo rise" key={x.name} style={{ '--i': i } as React.CSSProperties}><Photo name={dayPhoto(chosen.id, i)} size="tile" /><b>{x.name}</b><small>{x.exercises.length} {plural(x.exercises.length, 'упражнение', 'упражнения', 'упражнений')}</small></div>
+          ))}</div>
           <p className="note">Заранее выбранные день и время помогают не бросить. Поменять их можно когда угодно.</p>
           <Bottom disabled={!days.length} onClick={next}
             label={days.length ? 'Дальше' : `Нужно ${chosen.perWeek.join(' или ')} ${plural(chosen.perWeek.at(-1)!, 'день', 'дня', 'дней')}`} />
@@ -223,7 +227,7 @@ function GuardianStep({ d, goAfter }: StepProps) {
   return (
     <>
       <Head t={young ? 'Позови взрослого' : 'Нужно согласие родителей'}
-        s={young ? 'До 14 лет программу открывает родитель или опекун.' : 'Покажи приложение родителю или опекуну. Дальше отвечает взрослый.'} />
+        s={young ? 'До 14 лет программу открывает родитель или опекун.' : 'Покажи приложение родителю или опекуну. Дальше отвечайте вместе.'} />
       <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
         <span>Я родитель или опекун и разрешаю тренироваться по начальной программе</span></label>
       <label className="field">Чтобы ребёнок не ответил за вас: сколько будет {q[0]} × {q[1]}?
@@ -251,14 +255,24 @@ function SpheresStep({ minor, next }: { minor: boolean; next: () => void }) {
   );
 }
 
+function PlaceCard({ on, photo, title, sub, onClick }: { on: boolean; photo: string; title: string; sub: string; onClick: () => void }) {
+  return (
+    <button type="button" className="place on-photo rise" aria-pressed={on} onClick={onClick}>
+      <Photo name={photo} size="hero" />
+      {on && <i className="tile-check"><Icon n="check" s={16} w={2.8} /></i>}
+      <b>{title}</b><small>{sub}</small>
+    </button>
+  );
+}
+
 function PlaceStep({ d, set, goAfter, minor }: StepProps & { minor: boolean }) {
   const blocked = minor && d.place === 'зал' && !d.gymAdult;
   return (
     <>
       <Head t="Где будешь тренироваться?" s="Место можно сменить позже в настройках." />
-      <Option on={d.place === 'зал'} icon="gym" title="В зале" sub="Тренажёры, гантели, штанга"
+      <PlaceCard on={d.place === 'зал'} photo="bar" title="В зале" sub="Тренажёры, гантели, штанга"
         onClick={() => (minor ? set({ place: 'зал', programId: null }) : goAfter({ place: 'зал', programId: null }))} />
-      <Option on={d.place === 'дом'} icon="home" title="Дома" sub="Свой вес, резинка или рюкзак. Опытным нужен турник"
+      <PlaceCard on={d.place === 'дом'} photo="pushup" title="Дома" sub={minor ? 'Свой вес, резинка или рюкзак' : 'Свой вес, резинка или рюкзак. Опытным нужен турник'}
         onClick={() => goAfter({ place: 'дом', programId: null })} />
       {minor && d.place === 'зал' && (
         <>
@@ -278,7 +292,8 @@ function StrengthStep({ d, set, next }: StepProps) {
   const any = LIFTS.some(([k]) => d.lifts[k].kg || d.lifts[k].reps);
   const badReps = LIFTS.some(([k]) => d.lifts[k].reps !== null && (d.lifts[k].reps! < 3 || d.lifts[k].reps! > 8));
   const half = LIFTS.some(([k]) => !d.lifts[k].kg !== !d.lifts[k].reps);
-  const problem = badReps ? 'Нужен подход на 3–8 повторов.' : half ? 'Заполни и вес, и повторы.' : any && !d.bodyKg ? 'Добавь свой вес, без него уровень не посчитать.' : '';
+  const problem = badReps ? 'Нужен подход на 3–8 повторов.' : half ? 'Заполни и вес, и повторы.' : '';
+  const tip = any && d.sex && !d.bodyKg ? 'Добавь свой вес, если хочешь уточнить и уровень. Стартовые веса посчитаем и без него.' : '';
   return (
     <>
       <Head t="Какие веса берёшь?" s="Необязательно. Поможет точнее определить уровень и начать с верного веса." />
@@ -292,7 +307,7 @@ function StrengthStep({ d, set, next }: StepProps) {
           <NumberField label={`${t}: повторы`} placeholder="раз" value={d.lifts[k].reps} onChange={(v) => lift(k, { reps: Math.round(v) || null })} />
         </div>
       ))}
-      <p className="note" role="status">{problem || 'Впиши последний тяжёлый подход на 3–8 повторов. Максимум на один раз проверять не нужно.'}</p>
+      <p className="note" role="status">{problem || tip || 'Впиши последний тяжёлый подход на 3–8 повторов. Максимум на один раз проверять не нужно.'}</p>
       <Bottom disabled={!!problem} onClick={next} label={any ? 'Дальше' : 'Пропустить'} />
     </>
   );
@@ -349,7 +364,7 @@ export function LookPicker() {
       <section className="look-preview" aria-label="Пример">
         <div className="glow" />
         <Figure look={look} level={() => 1} />
-        <div className="look-side"><div><b className="big-num">7</b><small>тренировок из 12</small></div><span className="btn fake" aria-hidden="true">Начать</span></div>
+        <div className="look-side"><div><b className="big-num">7</b><small>тренировок из&nbsp;12</small></div><span className="btn fake" aria-hidden="true">Начать</span></div>
       </section>
       <fieldset className="colors">
         <legend>Цвет</legend>

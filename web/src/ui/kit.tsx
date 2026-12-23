@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { Card } from '../content/kb';
+import { Photo } from './Photo';
 import { Icon, type IconName } from './icons';
 import { back, go } from './router';
 
@@ -49,9 +50,10 @@ export function Learn({ icon, title, sub, to }: { icon: IconName; title: string;
   );
 }
 
-export function Option({ on, onClick, icon, title, sub }: { on: boolean; onClick: () => void; icon?: IconName; title: string; sub?: string }) {
+export function Option({ on, onClick, icon, photo, title, sub }: { on: boolean; onClick: () => void; icon?: IconName; photo?: string; title: string; sub?: string }) {
   return (
     <button type="button" className="option" aria-pressed={on} onClick={onClick}>
+      {photo && <span className="deed-photo"><Photo name={photo} size="tile" /></span>}
       {icon && <span className="option-ic"><Icon n={icon} s={28} /></span>}
       <span className="option-tx"><b>{title}</b>{sub && <small>{sub}</small>}</span>
     </button>

@@ -1,5 +1,5 @@
 {
- "version": "0.3",
+ "version": "0.5",
  "language": "ru",
  "checked": "2026-12-22",
  "status": "draft",
@@ -36,8 +36,8 @@
   },
   "failure": {
    "title": "Robinson и др., 2024: близость к отказу, 55 исследований",
-   "url": "https://www.eurekalert.org/news-releases/1053119",
-   "kind": "метаанализ, пресс-релиз",
+   "url": "https://rke.abertay.ac.uk/en/publications/exploring-the-dose-response-relationship-between-estimated-resist/",
+   "kind": "метаанализ",
    "opened": "2026-12-22"
   },
   "rest": {
@@ -292,6 +292,96 @@
    "kind": "метаанализ",
    "opened": "2026-12-22"
   },
+  "concurrent": {
+   "title": "Schumann и др., 2021: кардио вместе с силовыми, 43 исследования",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8891239/",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "steps": {
+   "title": "Ding и др., 2025: шаги в день, 57 исследований",
+   "url": "https://www.sydney.edu.au/news-opinion/news/2025/07/24/rethink-the-10000-a-day-step-goal-study-suggests.html",
+   "kind": "метаанализ, пресс-релиз",
+   "opened": "2026-12-22"
+  },
+  "vilpa": {
+   "title": "Stamatakis и др., 2022: короткие быстрые усилия, 25 241 человек",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9800274",
+   "kind": "наблюдение",
+   "opened": "2026-12-22"
+  },
+  "c25k": {
+   "title": "NHS: «С дивана на 5 км», план по неделям",
+   "url": "https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan",
+   "kind": "памятка",
+   "opened": "2026-12-22"
+  },
+  "alcohol": {
+   "title": "Gardiner и др., 2025: алкоголь и сон, 27 исследований",
+   "url": "https://research.monash.edu/en/publications/the-effect-of-alcohol-on-subsequent-sleep-in-healthy-adults-a-sys/",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "nap": {
+   "title": "Дневной сон и спорт: 18 исследований, 269 человек",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10933197",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "shower": {
+   "title": "Haghayegh и др., 2019: тёплый душ перед сном, 17 исследований",
+   "url": "https://www.npr.org/sections/health-shots/2019/07/25/745010965/a-warm-bedtime-bath-can-help-you-cool-down-and-sleep-better",
+   "kind": "метаанализ, пересказ",
+   "opened": "2026-12-22"
+  },
+  "cycle": {
+   "title": "Colenso-Semple и др., 2023: цикл и силовые",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10076834",
+   "kind": "обзор обзоров",
+   "opened": "2026-12-22"
+  },
+  "rom": {
+   "title": "Alizadeh и др., 2023: силовые и гибкость, 55 исследований",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9935664",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "women": {
+   "title": "Refalo и др., 2025: рост мышц у женщин и мужчин, 29 исследований",
+   "url": "https://peerj.com/articles/19042",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "water": {
+   "title": "ACSM: вода и тренировки",
+   "url": "https://kennesaw.edu/employee-wellness/docs/acsm-hydration-for-fitness.pdf",
+   "kind": "памятка",
+   "opened": "2026-12-22"
+  },
+  "creatine_adult": {
+   "title": "Креатин и сила до 50 лет, 2024: 23 исследования",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11547435",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "fitspo": {
+   "title": "Обзор 2026 года: фитнес-фото и отношение к телу, 26 исследований",
+   "url": "https://www.eurekalert.org/news-releases/1126253",
+   "kind": "метаанализ, пресс-релиз",
+   "opened": "2026-12-22"
+  },
+  "notime": {
+   "title": "Iversen и др., 2021: силовые, когда мало времени",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772",
+   "kind": "обзор",
+   "opened": "2026-12-22"
+  },
+  "group": {
+   "title": "Burke и др., 2006: заниматься вместе или одному, 44 исследования",
+   "url": "https://research.birmingham.ac.uk/files/2920673/BurkeNtoumanisGroupIndividualApproach.pdf",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
   "volume_trained": {
    "title": "Baz-Valle и др., 2022: 12–20 подходов в неделю, опытные мужчины",
    "url": "https://johk.pl/?p=6256",
@@ -497,7 +587,7 @@
    "opened": "2026-12-22"
   },
   "phone_study": {
-   "title": "Университет Олбани, 2024: телефон и учёба, 27 экспериментов",
+   "title": "Chen и др., 2024: телефон и учёба, 27 экспериментов",
    "url": "https://www.albany.edu/news-center/news/2024-ualbany-analysis-finds-mobile-phone-distractions-adversely-affect-learning",
    "kind": "метаанализ, пресс-релиз",
    "opened": "2026-12-22"
@@ -545,9 +635,9 @@
    "opened": "2026-12-22"
   },
   "planning": {
-   "title": "Википедия: ошибка планирования, исследование Buehler и др., 1994",
-   "url": "https://en.wikipedia.org/wiki/Planning_fallacy",
-   "kind": "справка",
+   "title": "Buehler и др., 1994: почему мы ошибаемся в сроках",
+   "url": "https://bear.warrington.ufl.edu/brenner/mar7588/Papers/buehler-et-al-1994.pdf",
+   "kind": "исследование",
    "opened": "2026-12-22"
   },
   "budget": {
@@ -749,7 +839,7 @@
    "opened": "2026-12-22"
   },
   "twohours": {
-   "title": "Телефон до 2 часов в день, 111 студентов",
+   "title": "Pieh и др., 2025: телефон до 2 часов в день, 111 студентов",
    "url": "https://doaj.org/article/8b93a4f66b87403db91c76577cc4e177",
    "kind": "исследование",
    "opened": "2026-12-22"
@@ -762,8 +852,8 @@
   },
   "change": {
    "title": "Hudson и др., 2018: можно ли изменить характер, 377 студентов",
-   "url": "https://bps.org.uk/research-digest/merely-desiring-alter-your-personality-not-enough-and-may-backfire-unless-you-take",
-   "kind": "исследование, пересказ",
+   "url": "https://library.scottbarrykaufman.com/uploads/2018/11/Hudson-et-al.-2018.pdf",
+   "kind": "исследование",
    "opened": "2026-12-22"
   },
   "procr": {
@@ -806,6 +896,288 @@
    "title": "Список книг для врачей Австралии: помощь при депрессии",
    "url": "https://www.racgp.org.au/clinical-resources/clinical-guidelines/handi/conditions/mental-health/bibliotherapy-depression",
    "kind": "рекомендации",
+   "opened": "2026-12-22"
+  },
+  "pmr": {
+   "title": "Muhammad Khir и др., 2024: расслабление мышц, 46 работ",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10844009/",
+   "kind": "систематический обзор",
+   "opened": "2026-12-22"
+  },
+  "pa_students": {
+   "title": "Huang и др., 2024: движение и стресс у студентов, 59 исследований",
+   "url": "https://academic.oup.com/heapro/article/39/3/daae054/7698205",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "who_burnout": {
+   "title": "ВОЗ: что такое выгорание",
+   "url": "https://www.who.int/standards/classifications/frequently-asked-questions/burn-out-an-occupational-phenomenon",
+   "kind": "справка",
+   "opened": "2026-12-22"
+  },
+  "news": {
+   "title": "Опрос 2022 года: тяга к новостям, 1 100 человек",
+   "url": "https://news.asu.edu/20220830-solutions-news-addiction-can-cause-stress-anxiety-study-says",
+   "kind": "опрос, пересказ",
+   "opened": "2026-12-22"
+  },
+  "sleep_mood": {
+   "title": "Palmer и др., 2023: недосып и эмоции, 154 исследования",
+   "url": "https://research-portal.uea.ac.uk/en/publications/sleep-loss-and-emotion-a-systematic-review-and-meta-analysis-of-o/",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "anger": {
+   "title": "Kjærvik и Bushman, 2024: что гасит злость, 154 исследования",
+   "url": "https://news.osu.edu/breathe-dont-vent-turning-down-the-heat-is-key-to-managing-anger/",
+   "kind": "метаанализ, пресс-релиз",
+   "opened": "2026-12-22"
+  },
+  "grief": {
+   "title": "NHS: горе после утраты",
+   "url": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/grief-bereavement-loss/",
+   "kind": "справка для пациентов",
+   "opened": "2026-12-22"
+  },
+  "social_anx": {
+   "title": "NHS: социальная тревога",
+   "url": "https://www.nhs.uk/mental-health/conditions/social-anxiety/",
+   "kind": "справка для пациентов",
+   "opened": "2026-12-22"
+  },
+  "move_mood": {
+   "title": "Noetel и др., 2024: движение при депрессии, 218 исследований",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10870815/",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "sleep_study": {
+   "title": "Okano и др., 2019: сон и оценки, 88 студентов",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6773696",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "handnotes": {
+   "title": "Flanigan и др., 2024: записи от руки, 24 исследования",
+   "url": "https://utstat.toronto.edu/reid/sta2212s/lecturenotesmeta.pdf",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "worked": {
+   "title": "Barbieri и др., 2023: разобранные примеры, 55 исследований",
+   "url": "https://link.springer.com/content/pdf/10.1007/s10648-023-09745-1.pdf",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "styles": {
+   "title": "Clinton-Lisell и Litzinger, 2024: стили обучения, 21 исследование",
+   "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2024.1428732/full",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "ai_study": {
+   "title": "Bastani и др., 2025: нейросеть и математика, почти 1 000 школьников",
+   "url": "https://ideas.repec.org/a/nas/journl/v122y2025pe2422633122.html",
+   "kind": "эксперимент",
+   "opened": "2026-12-22"
+  },
+  "goals": {
+   "title": "Epton и др., 2017: постановка целей, 141 статья",
+   "url": "https://dspace.stir.ac.uk/handle/1893/25978",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "ai_work": {
+   "title": "Brynjolfsson и др., 2025: нейросеть на работе, 5 172 сотрудника",
+   "url": "https://econpapers.repec.org/RePEc:oup:qjecon:v:140:y:2025:i:2:p:889-942.",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "initiative": {
+   "title": "Campos, Frese и др., 2017: обучение инициативе, 1 500 предпринимателей",
+   "url": "https://openknowledge.worldbank.org/entities/publication/f57d60bc-1e92-528f-be1a-ff833e42548a",
+   "kind": "эксперимент",
+   "opened": "2026-12-22"
+  },
+  "impostor": {
+   "title": "Bravata и др., 2020: синдром самозванца, 62 исследования",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7174434",
+   "kind": "систематический обзор",
+   "opened": "2026-12-22"
+  },
+  "mentor": {
+   "title": "Allen и др., 2004: что даёт наставник",
+   "url": "https://digitalcommons.usf.edu/psy_facpub/38/",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "subs": {
+   "title": "Einav, Klopack, Mahoney, 2025: забытые подписки, 10 сервисов",
+   "url": "https://www.nber.org/papers/w31547",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "big3": {
+   "title": "Стэнфорд: три вопроса о деньгах",
+   "url": "https://ifdm.stanford.edu/the-big-three/explained",
+   "kind": "справка",
+   "opened": "2026-12-22"
+  },
+  "ponzi": {
+   "title": "Investor.gov, США: признаки финансовой пирамиды",
+   "url": "https://investor.gov/protect-your-investments/fraud/types-fraud/ponzi-scheme",
+   "kind": "памятка",
+   "opened": "2026-12-22"
+  },
+  "pyramid_uz": {
+   "title": "Kun.uz, 2026: как отличить сетевой маркетинг от пирамиды",
+   "url": "https://kun.uz/en/news/2026/01/26/easy-money-promises-and-the-risks-behind-them-how-to-tell-network-marketing-from-a-financial-pyramid",
+   "kind": "новость",
+   "opened": "2026-12-22"
+  },
+  "bnpl": {
+   "title": "Стэнфорд о работе deHaan и др.: покупки в рассрочку, 10,6 млн человек",
+   "url": "https://www.gsb.stanford.edu/insights/hidden-costs-clicking-buy-now-pay-later-button",
+   "kind": "исследование, пересказ",
+   "opened": "2026-12-22"
+  },
+  "giving": {
+   "title": "Повтор опыта Dunn и др., 2022: траты на других, 133 человека",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9451075/",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "listen": {
+   "title": "Kluger и др., 2023: когда тебя слушают, 144 выборки",
+   "url": "https://link.springer.com/article/10.1007/s10869-023-09897-5",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "deep": {
+   "title": "Kardas, Kumar, Epley, 2021: разговоры о важном, 12 экспериментов",
+   "url": "https://www.apa.org/news/press/releases/2021/09/deep-conversations-strangers",
+   "kind": "исследование, пресс-релиз",
+   "opened": "2026-12-22"
+  },
+  "askhelp": {
+   "title": "Zhao и Epley, 2022: просьба о помощи, 2 118 человек",
+   "url": "https://www.psychologicalscience.org/journals/psychological-science/09567976221097615/",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "compliment": {
+   "title": "Boothby и Bohns, 2021: комплименты, 5 исследований",
+   "url": "https://ecommons.cornell.edu/entities/publication/0698c45d-1d7b-474b-87d5-ed8c784e6172",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "sayno": {
+   "title": "Givi и Kirk, 2023: отказ от приглашения, больше 2 000 человек",
+   "url": "https://www.apa.org/news/press/releases/2023/12/say-no-invitation",
+   "kind": "исследование, пресс-релиз",
+   "opened": "2026-12-22"
+  },
+  "speech": {
+   "title": "Ebrahimi и др., 2019: страх выступлений, 30 исследований",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6428748",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "bullying": {
+   "title": "StopBullying.gov, США: что делать при травле",
+   "url": "https://www.stopbullying.gov/kids/what-you-can-do",
+   "kind": "памятка",
+   "opened": "2026-12-22"
+  },
+  "phubbing": {
+   "title": "Метаанализ 2025 года: телефон при партнёре, 52 исследования",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12106345",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "joint": {
+   "title": "Olson, Rick и др., 2023: общий счёт, 230 пар",
+   "url": "https://insight.kellogg.northwestern.edu/article/key-to-happy-marriage-joint-bank-account",
+   "kind": "эксперимент, пересказ",
+   "opened": "2026-12-22"
+  },
+  "chores": {
+   "title": "Carlson, 2022: общие домашние дела",
+   "url": "https://contemporaryfamilies.utah.edu/publications/posts/2022/april/egalitarian-relationships-press-release.php",
+   "kind": "анализ данных, пресс-релиз",
+   "opened": "2026-12-22"
+  },
+  "breakup": {
+   "title": "Larson и Sbarra, 2015: восстановление после расставания",
+   "url": "https://www.sciencedaily.com/releases/2015/01/150106112540.htm",
+   "kind": "исследование, пресс-релиз",
+   "opened": "2026-12-22"
+  },
+  "consent": {
+   "title": "Planned Parenthood: что такое согласие",
+   "url": "https://plannedparenthood.com/learn/relationships/sexual-consent",
+   "kind": "справка",
+   "opened": "2026-12-22"
+  },
+  "resume": {
+   "title": "Leroy и Glomb, 2018: план возвращения к делу, 4 исследования",
+   "url": "https://www.washington.edu/news/2018/01/16/task-interrupted-a-plan-for-returning-helps-you-move-on/",
+   "kind": "исследование, пресс-релиз",
+   "opened": "2026-12-22"
+  },
+  "music": {
+   "title": "Vasilev и др., 2018: звуки и чтение, 65 исследований",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6139986",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "walkidea": {
+   "title": "Oppezzo и Schwartz, 2014: прогулка и идеи, 4 эксперимента",
+   "url": "https://www.gwern.net/doc/psychology/novelty/2014-oppezzo.pdf",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "mindful": {
+   "title": "Zainal и Newman, 2023: осознанность и внимание, 111 исследований",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10902202",
+   "kind": "метаанализ",
+   "opened": "2026-12-22"
+  },
+  "shortvideo": {
+   "title": "Nguyen и др., 2025: короткие видео, 98 299 человек",
+   "url": "https://www.psypost.org/large-meta-analysis-links-tiktok-and-instagram-reels-to-poorer-cognitive-and-mental-health/",
+   "kind": "метаанализ, пересказ",
+   "opened": "2026-12-22"
+  },
+  "awe": {
+   "title": "Sturm и др., 2020: прогулки удивления, 52 человека",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8034841",
+   "kind": "исследование",
+   "opened": "2026-12-22"
+  },
+  "reach": {
+   "title": "Ho и др., 2024: тетрадь о прощении, 4 598 человек, 5 стран",
+   "url": "https://psy652.colostate.edu/readings/ho-et-al-2024-reach-forgiveness-trial.pdf",
+   "kind": "эксперимент",
+   "opened": "2026-12-22"
+  },
+  "compare": {
+   "title": "McComb и др., 2023: сравнение себя с другими в сети, 48 исследований",
+   "url": "https://www.psypost.org/upward-comparison-on-social-media-harms-body-image-self-esteem-and-psychological-well-being/",
+   "kind": "метаанализ, пересказ",
+   "opened": "2026-12-22"
+  },
+  "discomfort": {
+   "title": "Woolley и Fishbach, 2022: неудобство как знак роста, 5 экспериментов",
+   "url": "https://www.chicagobooth.edu/review/why-making-yourself-uncomfortable-can-be-motivating",
+   "kind": "исследование, пересказ",
+   "opened": "2026-12-22"
+  },
+  "humble": {
+   "title": "Porter и др., 2022: умение признавать, что можешь ошибаться",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9244574",
+   "kind": "обзор",
    "opened": "2026-12-22"
   }
  },
@@ -1428,368 +1800,6 @@
    "checked": "2026-12-22"
   },
   {
-   "id": "chair-squat",
-   "type": "exercise",
-   "topic": "Упражнения для дома",
-   "title": "Присед на стул",
-   "place": "дом",
-   "level_from": "новичок",
-   "muscles": "Ноги, ягодицы",
-   "setup": "Поставь устойчивый стул к стене. Стой к нему спиной, руки перед собой.",
-   "movement": "Отведи таз назад, коснись стула и встань.",
-   "mistakes": "Падаешь на стул, стул едет.",
-   "cue": "Касайся, а не садись",
-   "easier": "Выше опора, помогай руками",
-   "harder": "Приседания без стула",
-   "swaps": [
-    "home-squat"
-   ],
-   "breathing": "Выдох на усилии, вдох на лёгкой части.",
-   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
-   "evidence_level": "ограниченный",
-   "sources": [
-    "technique"
-   ],
-   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
-   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
-   "expert_review_required": true,
-   "reviewer": "trainer",
-   "status": "draft",
-   "checked": "2026-12-22"
-  },
-  {
-   "id": "home-squat",
-   "type": "exercise",
-   "topic": "Упражнения для дома",
-   "title": "Приседания",
-   "place": "дом",
-   "level_from": "новичок",
-   "muscles": "Ноги, ягодицы",
-   "setup": "Стопы чуть шире плеч, носки немного врозь.",
-   "movement": "Опустись, пока спина ровная, и встань через всю стопу.",
-   "mistakes": "Колени внутрь, пятки отрываются.",
-   "cue": "Раздвигай пол ногами",
-   "easier": "Присед на стул",
-   "harder": "Опускание 3 секунды, потом рюкзак у груди",
-   "swaps": [
-    "chair-squat"
-   ],
-   "breathing": "Выдох на усилии, вдох на лёгкой части.",
-   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
-   "evidence_level": "ограниченный",
-   "sources": [
-    "technique"
-   ],
-   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
-   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
-   "expert_review_required": true,
-   "reviewer": "trainer",
-   "status": "draft",
-   "checked": "2026-12-22"
-  },
-  {
-   "id": "home-bridge",
-   "type": "exercise",
-   "topic": "Упражнения для дома",
-   "title": "Ягодичный мост",
-   "place": "дом",
-   "level_from": "новичок",
-   "muscles": "Ягодицы",
-   "setup": "Лёжа на спине, колени согнуты, пятки близко к тазу.",
-   "movement": "Подними таз до прямой линии, задержись на секунду, опусти.",
-   "mistakes": "Прогиб в пояснице, толчок носками.",
-   "cue": "Рёбра вниз, толкай пятками",
-   "easier": "Меньше амплитуда",
-   "harder": "Мост на одной ноге",
-   "swaps": [
-    "single-bridge"
-   ],
-   "breathing": "Выдох на усилии, вдох на лёгкой части.",
-   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
-   "evidence_level": "ограниченный",
-   "sources": [
-    "technique"
-   ],
-   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
-   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
-   "expert_review_required": true,
-   "reviewer": "trainer",
-   "status": "draft",
-   "checked": "2026-12-22"
-  },
-  {
-   "id": "single-bridge",
-   "type": "exercise",
-   "topic": "Упражнения для дома",
-   "title": "Мост на одной ноге",
-   "place": "дом",
-   "level_from": "новичок",
-   "muscles": "Ягодицы",
-   "setup": "Лёжа на спине, одна стопа на полу, вторая нога поднята.",
-   "movement": "Подними таз ровно и опусти под контролем.",
-   "mistakes": "Таз заваливается набок.",
-   "cue": "Таз ровно, как стол",
-   "easier": "Мост на двух ногах",
-   "harder": "Пауза наверху 2 секунды",
-   "swaps": [
-    "home-bridge"
-   ],
-   "breathing": "Выдох на усилии, вдох на лёгкой части.",
-   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
-   "evidence_level": "ограниченный",
-   "sources": [
-    "technique"
-   ],
-   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
-   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
-   "expert_review_required": true,
-   "reviewer": "trainer",
-   "status": "draft",
-   "checked": "2026-12-22"
-  },
-  {
-   "id": "home-lunge",
-   "type": "exercise",
-   "topic": "Упражнения для дома",
-   "title": "Выпад назад у опоры",
-   "place": "дом",
-   "level_from": "новичок",
-   "muscles": "Ноги, ягодицы, равновесие",
-   "setup": "Стой рядом со стеной или устойчивым столом, рука на опоре.",
-   "movement": "Шагни назад, опустись под контролем и вернись передней ногой.",
-   "mistakes": "Стопы на одной линии, колено уходит внутрь.",
-   "cue": "Стопы на рельсах",
-   "easier": "Опуститься наполовину",
-   "harder": "Без опоры, потом с рюкзаком",
-   "swaps": [
-    "chair-squat",
-    "home-squat"
-   ],
-   "breathing": "Выдох на усилии, вдох на лёгкой части.",
-   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
-   "evidence_level": "ограниченный",
-   "sources": [
-    "technique"
-   ],
-   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
-   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
-   "expert_review_required": true,
-   "reviewer": "trainer",
-   "status": "draft",
-   "checked": "2026-12-22"
-  },
-  {
-   "id": "push-up-wall",
-   "type": "exercise",
-   "topic": "Упражнения для дома",
-   "title": "Отжимания от стены",
-   "place": "дом",
-   "level_from": "новичок",
-   "muscles": "Грудь, плечи, трицепс",
-   "setup": "Ладони на стене на уровне груди, шаг назад, тело прямое.",
-   "movement": "Согни локти, приблизь грудь к стене и оттолкнись.",
-   "mistakes": "Таз отстаёт, плечи к ушам.",
-   "cue": "Тело как доска",
-   "easier": "Ближе к стене",
-   "harder": "Отжимания от стола",
-   "swaps": [
-    "push-up-incline"
-   ],
-   "breathing": "Выдох на усилии, вдох на лёгкой части.",
-   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
-   "evidence_level": "ограниченный",
-   "sources": [
-    "technique"
-   ],
-   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
-   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
-   "expert_review_required": true,
-   "reviewer": "trainer",
-   "status": "draft",
-   "checked": "2026-12-22"
-  },
-  {
-   "id": "push-up-incline",
-   "type": "exercise",
-   "topic": "Упражнения для дома",
-   "title": "Отжимания от стола",
-   "place": "дом",
-   "level_from": "новичок",
-   "muscles": "Грудь, плечи, трицепс",
-   "setup": "Упрись в край тяжёлого стола у стены или в скамью. Проверь, что опора не едет.",
-   "movement": "Опусти грудь к краю, локти под 45°, оттолкнись.",
-   "mistakes": "Таз провисает, опора скользит.",
-   "cue": "Тело как доска",
-   "easier": "От стены",
-   "harder": "От пола",
-   "swaps": [
-    "push-up-wall",
-    "push-up"
-   ],
-   "breathing": "Выдох на усилии, вдох на лёгкой части.",
-   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
-   "evidence_level": "ограниченный",
-   "sources": [
-    "technique"
-   ],
-   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
-   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
-   "expert_review_required": true,
-   "reviewer": "trainer",
-   "status": "draft",
-   "checked": "2026-12-22"
-  },
-  {
-   "id": "push-up",
-   "type": "exercise",
-   "topic": "Упражнения для дома",
-   "title": "Отжимания от пола",
-   "place": "дом",
-   "level_from": "новичок",
-   "muscles": "Грудь, плечи, трицепс",
-   "setup": "Ладони чуть шире плеч, тело прямое, живот напряжён.",
-   "movement": "Опусти грудь почти до пола и выжми себя вверх.",
-   "mistakes": "Таз провисает, локти под 90°, половина движения.",
-   "cue": "Грудь и таз движутся вместе",
-   "easier": "От стола",
-   "harder": "Опускание 3 секунды, потом ноги на опоре",
-   "swaps": [
-    "push-up-incline"
-   ],
-   "breathing": "Выдох на усилии, вдох на лёгкой части.",
-   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
-   "evidence_level": "ограниченный",
-   "sources": [
-    "technique"
-   ],
-   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
-   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
-   "expert_review_required": true,
-   "reviewer": "trainer",
-   "status": "draft",
-   "checked": "2026-12-22"
-  },
-  {
-   "id": "band-row",
-   "type": "exercise",
-   "topic": "Упражнения для дома",
-   "title": "Тяга резинки к поясу",
-   "place": "дом",
-   "level_from": "новичок",
-   "muscles": "Спина, бицепс",
-   "setup": "Сядь, ноги вперёд, резинка за серединой стоп в обуви. Проверь её на трещины.",
-   "movement": "Тяни рукояти к поясу, сведи лопатки, верни медленно.",
-   "mistakes": "Резинка соскальзывает, корпус качается.",
-   "cue": "Зажми карандаш лопатками",
-   "easier": "Тоньше резинка",
-   "harder": "Толще резинка, пауза у пояса",
-   "swaps": [
-    "backpack-row"
-   ],
-   "breathing": "Выдох на усилии, вдох на лёгкой части.",
-   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
-   "evidence_level": "ограниченный",
-   "sources": [
-    "technique"
-   ],
-   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
-   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
-   "expert_review_required": true,
-   "reviewer": "trainer",
-   "status": "draft",
-   "checked": "2026-12-22"
-  },
-  {
-   "id": "backpack-row",
-   "type": "exercise",
-   "topic": "Упражнения для дома",
-   "title": "Тяга рюкзака с опорой",
-   "place": "дом",
-   "level_from": "новичок",
-   "muscles": "Спина, бицепс",
-   "setup": "Наклонись, одна рука на устойчивом стуле, спина ровная. Рюкзак в другой руке.",
-   "movement": "Тяни локоть к тазу и медленно опусти.",
-   "mistakes": "Спина округляется, рывок.",
-   "cue": "Локоть в карман",
-   "easier": "Легче рюкзак",
-   "harder": "Добавь в рюкзак книгу",
-   "swaps": [
-    "band-row"
-   ],
-   "breathing": "Выдох на усилии, вдох на лёгкой части.",
-   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
-   "evidence_level": "ограниченный",
-   "sources": [
-    "technique"
-   ],
-   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
-   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
-   "expert_review_required": true,
-   "reviewer": "trainer",
-   "status": "draft",
-   "checked": "2026-12-22"
-  },
-  {
-   "id": "backpack-hinge",
-   "type": "exercise",
-   "topic": "Упражнения для дома",
-   "title": "Наклон с рюкзаком",
-   "place": "дом",
-   "level_from": "новичок",
-   "muscles": "Задняя поверхность бедра, ягодицы",
-   "setup": "Стопы на ширине таза, рюкзак прижат к груди, колени чуть согнуты.",
-   "movement": "Отведи таз назад до натяжения сзади бедра и вернись.",
-   "mistakes": "Спина округляется, получается присед.",
-   "cue": "Закрой дверь тазом",
-   "easier": "Без рюкзака",
-   "harder": "Тяжелее рюкзак, опускание 3 секунды",
-   "swaps": [
-    "home-bridge"
-   ],
-   "breathing": "Выдох на усилии, вдох на лёгкой части.",
-   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
-   "evidence_level": "ограниченный",
-   "sources": [
-    "technique"
-   ],
-   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
-   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
-   "expert_review_required": true,
-   "reviewer": "trainer",
-   "status": "draft",
-   "checked": "2026-12-22"
-  },
-  {
-   "id": "dead-bug",
-   "type": "exercise",
-   "topic": "Упражнения для дома",
-   "title": "Дэд-баг",
-   "place": "дом",
-   "level_from": "новичок",
-   "muscles": "Мышцы живота, корпус",
-   "setup": "Лёжа на спине, руки вверх, колени над тазом. Поясница прижата к полу.",
-   "movement": "Медленно опусти противоположные руку и ногу, верни, смени сторону.",
-   "mistakes": "Поясница отрывается, движение быстрое.",
-   "cue": "Дави поясницей в пол",
-   "easier": "Двигаются только ноги",
-   "harder": "Медленнее, на 4 секунды",
-   "swaps": [
-    "plank"
-   ],
-   "breathing": "Выдох на усилии, вдох на лёгкой части.",
-   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
-   "evidence_level": "ограниченный",
-   "sources": [
-    "technique"
-   ],
-   "teen": "Подходит. 1–2 подхода по 6–8 повторов на сторону.",
-   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
-   "expert_review_required": true,
-   "reviewer": "trainer",
-   "status": "draft",
-   "checked": "2026-12-22"
-  },
-  {
    "id": "back-squat",
    "type": "exercise",
    "topic": "Упражнения для зала",
@@ -2217,6 +2227,368 @@
     "technique"
    ],
    "teen": "Только с тренером, который стоит рядом. 2–3 подхода по 8–12 повторов, без максимумов.",
+   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
+   "expert_review_required": true,
+   "reviewer": "trainer",
+   "status": "draft",
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "chair-squat",
+   "type": "exercise",
+   "topic": "Упражнения для дома",
+   "title": "Присед на стул",
+   "place": "дом",
+   "level_from": "новичок",
+   "muscles": "Ноги, ягодицы",
+   "setup": "Поставь устойчивый стул к стене. Стой к нему спиной, руки перед собой.",
+   "movement": "Отведи таз назад, коснись стула и встань.",
+   "mistakes": "Падаешь на стул, стул едет.",
+   "cue": "Касайся, а не садись",
+   "easier": "Выше опора, помогай руками",
+   "harder": "Приседания без стула",
+   "swaps": [
+    "home-squat"
+   ],
+   "breathing": "Выдох на усилии, вдох на лёгкой части.",
+   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
+   "evidence_level": "ограниченный",
+   "sources": [
+    "technique"
+   ],
+   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
+   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
+   "expert_review_required": true,
+   "reviewer": "trainer",
+   "status": "draft",
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "home-squat",
+   "type": "exercise",
+   "topic": "Упражнения для дома",
+   "title": "Приседания",
+   "place": "дом",
+   "level_from": "новичок",
+   "muscles": "Ноги, ягодицы",
+   "setup": "Стопы чуть шире плеч, носки немного врозь.",
+   "movement": "Опустись, пока спина ровная, и встань через всю стопу.",
+   "mistakes": "Колени внутрь, пятки отрываются.",
+   "cue": "Раздвигай пол ногами",
+   "easier": "Присед на стул",
+   "harder": "Опускание 3 секунды, потом рюкзак у груди",
+   "swaps": [
+    "chair-squat"
+   ],
+   "breathing": "Выдох на усилии, вдох на лёгкой части.",
+   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
+   "evidence_level": "ограниченный",
+   "sources": [
+    "technique"
+   ],
+   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
+   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
+   "expert_review_required": true,
+   "reviewer": "trainer",
+   "status": "draft",
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "home-bridge",
+   "type": "exercise",
+   "topic": "Упражнения для дома",
+   "title": "Ягодичный мост",
+   "place": "дом",
+   "level_from": "новичок",
+   "muscles": "Ягодицы",
+   "setup": "Лёжа на спине, колени согнуты, пятки близко к тазу.",
+   "movement": "Подними таз до прямой линии, задержись на секунду, опусти.",
+   "mistakes": "Прогиб в пояснице, толчок носками.",
+   "cue": "Рёбра вниз, толкай пятками",
+   "easier": "Меньше амплитуда",
+   "harder": "Мост на одной ноге",
+   "swaps": [
+    "single-bridge"
+   ],
+   "breathing": "Выдох на усилии, вдох на лёгкой части.",
+   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
+   "evidence_level": "ограниченный",
+   "sources": [
+    "technique"
+   ],
+   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
+   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
+   "expert_review_required": true,
+   "reviewer": "trainer",
+   "status": "draft",
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "single-bridge",
+   "type": "exercise",
+   "topic": "Упражнения для дома",
+   "title": "Мост на одной ноге",
+   "place": "дом",
+   "level_from": "новичок",
+   "muscles": "Ягодицы",
+   "setup": "Лёжа на спине, одна стопа на полу, вторая нога поднята.",
+   "movement": "Подними таз ровно и опусти под контролем.",
+   "mistakes": "Таз заваливается набок.",
+   "cue": "Таз ровно, как стол",
+   "easier": "Мост на двух ногах",
+   "harder": "Пауза наверху 2 секунды",
+   "swaps": [
+    "home-bridge"
+   ],
+   "breathing": "Выдох на усилии, вдох на лёгкой части.",
+   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
+   "evidence_level": "ограниченный",
+   "sources": [
+    "technique"
+   ],
+   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
+   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
+   "expert_review_required": true,
+   "reviewer": "trainer",
+   "status": "draft",
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "home-lunge",
+   "type": "exercise",
+   "topic": "Упражнения для дома",
+   "title": "Выпад назад у опоры",
+   "place": "дом",
+   "level_from": "новичок",
+   "muscles": "Ноги, ягодицы, равновесие",
+   "setup": "Стой рядом со стеной или устойчивым столом, рука на опоре.",
+   "movement": "Шагни назад, опустись под контролем и вернись передней ногой.",
+   "mistakes": "Стопы на одной линии, колено уходит внутрь.",
+   "cue": "Стопы на рельсах",
+   "easier": "Опуститься наполовину",
+   "harder": "Без опоры, потом с рюкзаком",
+   "swaps": [
+    "chair-squat",
+    "home-squat"
+   ],
+   "breathing": "Выдох на усилии, вдох на лёгкой части.",
+   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
+   "evidence_level": "ограниченный",
+   "sources": [
+    "technique"
+   ],
+   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
+   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
+   "expert_review_required": true,
+   "reviewer": "trainer",
+   "status": "draft",
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "push-up-wall",
+   "type": "exercise",
+   "topic": "Упражнения для дома",
+   "title": "Отжимания от стены",
+   "place": "дом",
+   "level_from": "новичок",
+   "muscles": "Грудь, плечи, трицепс",
+   "setup": "Ладони на стене на уровне груди, шаг назад, тело прямое.",
+   "movement": "Согни локти, приблизь грудь к стене и оттолкнись.",
+   "mistakes": "Таз отстаёт, плечи к ушам.",
+   "cue": "Тело как доска",
+   "easier": "Ближе к стене",
+   "harder": "Отжимания от стола",
+   "swaps": [
+    "push-up-incline"
+   ],
+   "breathing": "Выдох на усилии, вдох на лёгкой части.",
+   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
+   "evidence_level": "ограниченный",
+   "sources": [
+    "technique"
+   ],
+   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
+   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
+   "expert_review_required": true,
+   "reviewer": "trainer",
+   "status": "draft",
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "push-up-incline",
+   "type": "exercise",
+   "topic": "Упражнения для дома",
+   "title": "Отжимания от стола",
+   "place": "дом",
+   "level_from": "новичок",
+   "muscles": "Грудь, плечи, трицепс",
+   "setup": "Упрись в край тяжёлого стола у стены или в скамью. Проверь, что опора не едет.",
+   "movement": "Опусти грудь к краю, локти под 45°, оттолкнись.",
+   "mistakes": "Таз провисает, опора скользит.",
+   "cue": "Тело как доска",
+   "easier": "От стены",
+   "harder": "От пола",
+   "swaps": [
+    "push-up-wall",
+    "push-up"
+   ],
+   "breathing": "Выдох на усилии, вдох на лёгкой части.",
+   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
+   "evidence_level": "ограниченный",
+   "sources": [
+    "technique"
+   ],
+   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
+   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
+   "expert_review_required": true,
+   "reviewer": "trainer",
+   "status": "draft",
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "push-up",
+   "type": "exercise",
+   "topic": "Упражнения для дома",
+   "title": "Отжимания от пола",
+   "place": "дом",
+   "level_from": "новичок",
+   "muscles": "Грудь, плечи, трицепс",
+   "setup": "Ладони чуть шире плеч, тело прямое, живот напряжён.",
+   "movement": "Опусти грудь почти до пола и выжми себя вверх.",
+   "mistakes": "Таз провисает, локти под 90°, половина движения.",
+   "cue": "Грудь и таз движутся вместе",
+   "easier": "От стола",
+   "harder": "Опускание 3 секунды, потом ноги на опоре",
+   "swaps": [
+    "push-up-incline"
+   ],
+   "breathing": "Выдох на усилии, вдох на лёгкой части.",
+   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
+   "evidence_level": "ограниченный",
+   "sources": [
+    "technique"
+   ],
+   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
+   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
+   "expert_review_required": true,
+   "reviewer": "trainer",
+   "status": "draft",
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "band-row",
+   "type": "exercise",
+   "topic": "Упражнения для дома",
+   "title": "Тяга резинки к поясу",
+   "place": "дом",
+   "level_from": "новичок",
+   "muscles": "Спина, бицепс",
+   "setup": "Сядь, ноги вперёд, резинка за серединой стоп в обуви. Проверь её на трещины.",
+   "movement": "Тяни рукояти к поясу, сведи лопатки, верни медленно.",
+   "mistakes": "Резинка соскальзывает, корпус качается.",
+   "cue": "Зажми карандаш лопатками",
+   "easier": "Тоньше резинка",
+   "harder": "Толще резинка, пауза у пояса",
+   "swaps": [
+    "backpack-row"
+   ],
+   "breathing": "Выдох на усилии, вдох на лёгкой части.",
+   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
+   "evidence_level": "ограниченный",
+   "sources": [
+    "technique"
+   ],
+   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
+   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
+   "expert_review_required": true,
+   "reviewer": "trainer",
+   "status": "draft",
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "backpack-row",
+   "type": "exercise",
+   "topic": "Упражнения для дома",
+   "title": "Тяга рюкзака с опорой",
+   "place": "дом",
+   "level_from": "новичок",
+   "muscles": "Спина, бицепс",
+   "setup": "Наклонись, одна рука на устойчивом стуле, спина ровная. Рюкзак в другой руке.",
+   "movement": "Тяни локоть к тазу и медленно опусти.",
+   "mistakes": "Спина округляется, рывок.",
+   "cue": "Локоть в карман",
+   "easier": "Легче рюкзак",
+   "harder": "Добавь в рюкзак книгу",
+   "swaps": [
+    "band-row"
+   ],
+   "breathing": "Выдох на усилии, вдох на лёгкой части.",
+   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
+   "evidence_level": "ограниченный",
+   "sources": [
+    "technique"
+   ],
+   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
+   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
+   "expert_review_required": true,
+   "reviewer": "trainer",
+   "status": "draft",
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "backpack-hinge",
+   "type": "exercise",
+   "topic": "Упражнения для дома",
+   "title": "Наклон с рюкзаком",
+   "place": "дом",
+   "level_from": "новичок",
+   "muscles": "Задняя поверхность бедра, ягодицы",
+   "setup": "Стопы на ширине таза, рюкзак прижат к груди, колени чуть согнуты.",
+   "movement": "Отведи таз назад до натяжения сзади бедра и вернись.",
+   "mistakes": "Спина округляется, получается присед.",
+   "cue": "Закрой дверь тазом",
+   "easier": "Без рюкзака",
+   "harder": "Тяжелее рюкзак, опускание 3 секунды",
+   "swaps": [
+    "home-bridge"
+   ],
+   "breathing": "Выдох на усилии, вдох на лёгкой части.",
+   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
+   "evidence_level": "ограниченный",
+   "sources": [
+    "technique"
+   ],
+   "teen": "Подходит. 1–2 подхода по 10–15 повторов в первый месяц.",
+   "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
+   "expert_review_required": true,
+   "reviewer": "trainer",
+   "status": "draft",
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "dead-bug",
+   "type": "exercise",
+   "topic": "Упражнения для дома",
+   "title": "Дэд-баг",
+   "place": "дом",
+   "level_from": "новичок",
+   "muscles": "Мышцы живота, корпус",
+   "setup": "Лёжа на спине, руки вверх, колени над тазом. Поясница прижата к полу.",
+   "movement": "Медленно опусти противоположные руку и ногу, верни, смени сторону.",
+   "mistakes": "Поясница отрывается, движение быстрое.",
+   "cue": "Дави поясницей в пол",
+   "easier": "Двигаются только ноги",
+   "harder": "Медленнее, на 4 секунды",
+   "swaps": [
+    "plank"
+   ],
+   "breathing": "Выдох на усилии, вдох на лёгкой части.",
+   "evidence": "Точных исследований идеальной техники мало, описание опирается на анатомию и тренерскую практику.",
+   "evidence_level": "ограниченный",
+   "sources": [
+    "technique"
+   ],
+   "teen": "Подходит. 1–2 подхода по 6–8 повторов на сторону.",
    "doctor": "Острая боль: остановись. Травма этой части тела: сначала врач.",
    "expert_review_required": true,
    "reviewer": "trainer",
@@ -2740,6 +3112,151 @@
    "reviewer": "trainer",
    "level_from": "новичок",
    "min_age": null,
+   "id": "cardio-and-strength",
+   "topic": "Как тренироваться",
+   "title": "Бег не съест мышцы",
+   "situation": "Любишь бегать, но боишься потерять силу.",
+   "why": "В зале часто пугают, что кардио сжигает мышцы.",
+   "action": "Поставь кардио в отдельный день. Нет времени? Сначала силовая, потом 15–20 минут лёгкого бега или велосипеда.",
+   "dont": "Не делай тяжёлый бег прямо перед приседом.",
+   "evidence": "43 исследования: кардио не мешало росту мышц и силы. Немного страдала взрывная сила, если делать всё в одной тренировке.",
+   "sources": [
+    "concurrent"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "15–20 минут и порядок выбрали мы.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false
+  },
+  {
+   "type": "knowledge",
+   "status": "draft",
+   "checked": "2026-12-22",
+   "reviewer": "doctor",
+   "level_from": "новичок",
+   "min_age": null,
+   "id": "start-running",
+   "topic": "Как тренироваться",
+   "title": "Начни бегать без одышки",
+   "situation": "Пробежал три минуты и бросил.",
+   "why": "Мы стартуем быстрее, чем готово тело.",
+   "action": "Пройдись 5 минут. Потом 8 раз: минута бега, полторы минуты шага. В конце снова 5 минут шага. Повтори через день.",
+   "dont": "Не бегай два дня подряд в первый месяц.",
+   "evidence": "Так начинается план NHS на 9 недель, 3 пробежки в неделю. В конце человек бежит 30 минут подряд.",
+   "sources": [
+    "c25k"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Темп такой, чтобы мог говорить.",
+   "teen": "Подходит. Бегай с кем-то и в светлое время.",
+   "doctor": "Болезнь сердца, астма или боль в груди при нагрузке: сначала к врачу. Боль или обморок сейчас: 103 или 112.",
+   "expert_review_required": true
+  },
+  {
+   "type": "knowledge",
+   "status": "draft",
+   "checked": "2026-12-22",
+   "reviewer": "trainer",
+   "level_from": "новичок",
+   "min_age": null,
+   "id": "short-workout",
+   "topic": "Как тренироваться",
+   "title": "Есть только 25 минут",
+   "situation": "Нет часа, и тренировка отменяется.",
+   "why": "Кажется, что короткая не считается.",
+   "action": "Сделай три упражнения: ноги, тяга, жим. По 2–3 подхода на 6–15 повторов. Разминка: лёгкий подход каждого.",
+   "dont": "Не выкидывай ноги ради рук.",
+   "evidence": "Обзор 2021 года: при нехватке времени хватает трёх таких упражнений и не меньше 4 подходов на группу мышц в неделю.",
+   "sources": [
+    "notime"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "25 минут примерно, зависит от отдыха.",
+   "teen": "Подходит. Держи запас не меньше 3 повторов.",
+   "doctor": "",
+   "expert_review_required": false
+  },
+  {
+   "type": "knowledge",
+   "status": "draft",
+   "checked": "2026-12-22",
+   "reviewer": "trainer",
+   "level_from": "новичок",
+   "min_age": null,
+   "id": "mobility",
+   "topic": "Как тренироваться",
+   "title": "Гибкость без растяжки",
+   "situation": "Сидишь весь день и чувствуешь себя деревянным.",
+   "why": "Кажется, что гибкость даёт только растяжка.",
+   "action": "Делай упражнения с весом на полную глубину, где нет боли и держится техника.",
+   "dont": "Не дави в боль ради глубины.",
+   "evidence": "55 исследований: силовые улучшали подвижность примерно как растяжка. Упражнения только с весом тела заметного улучшения не дали, но данных мало.",
+   "sources": [
+    "rom"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Растяжка приятна, но не обязательна.",
+   "teen": "Подходит. Вес лёгкий, движение медленное.",
+   "doctor": "",
+   "expert_review_required": false
+  },
+  {
+   "type": "knowledge",
+   "status": "draft",
+   "checked": "2026-12-22",
+   "reviewer": "trainer",
+   "level_from": "новичок",
+   "min_age": null,
+   "id": "women-strength",
+   "topic": "Как тренироваться",
+   "title": "Девушкам: тяжёлое не превратит в бодибилдера",
+   "situation": "Боишься стать слишком большой.",
+   "why": "Фото профессионалов пугают.",
+   "action": "Возьми вес, с которым остаётся 2–3 повтора в запасе. Записывай его каждую неделю.",
+   "dont": "Не держись самых лёгких гантелей, если уже легко.",
+   "evidence": "29 исследований: в процентах мышцы у женщин и мужчин растут похоже. В килограммах мужчины прибавляют больше, потому что стартуют с большего.",
+   "sources": [
+    "women"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Программы одинаковые для всех, вес у каждого свой.",
+   "teen": "Подходит. Запас не меньше 3 повторов.",
+   "doctor": "",
+   "expert_review_required": false
+  },
+  {
+   "type": "knowledge",
+   "status": "draft",
+   "checked": "2026-12-22",
+   "reviewer": "doctor",
+   "level_from": "новичок",
+   "min_age": null,
+   "id": "cycle-training",
+   "topic": "Как тренироваться",
+   "title": "Тренировки и месячные",
+   "situation": "Не знаешь, можно ли тренироваться в эти дни.",
+   "why": "В сети предлагают планы по фазам цикла.",
+   "action": "Чувствуешь себя нормально? Тренируйся как обычно. Болит или нет сил? Возьми вес меньше или перенеси.",
+   "dont": "Не меняй весь план под календарь.",
+   "evidence": "Обзор 2023 года: данные слабые, и они не показывают, что фазы заметно меняют силу или рост мышц.",
+   "sources": [
+    "cycle",
+    "reds"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Ориентируйся на самочувствие, а не на дату.",
+   "teen": "Подходит. Сильная боль или вопросы: скажи маме или врачу.",
+   "doctor": "Месячных нет три месяца и дольше, очень сильная боль или кровотечение: к врачу.",
+   "expert_review_required": true
+  },
+  {
+   "type": "knowledge",
+   "status": "draft",
+   "checked": "2026-12-22",
+   "reviewer": "trainer",
+   "level_from": "новичок",
+   "min_age": null,
    "id": "first-gym-day",
    "topic": "Первые дни и безопасность",
    "title": "Первый поход в зал",
@@ -3128,6 +3645,80 @@
    "type": "knowledge",
    "status": "draft",
    "checked": "2026-12-22",
+   "reviewer": "doctor",
+   "level_from": "новичок",
+   "min_age": null,
+   "id": "water",
+   "topic": "Питание",
+   "title": "Сколько пить на тренировке",
+   "situation": "Жарко, а бутылка осталась дома.",
+   "why": "Жажду легко принять за усталость.",
+   "action": "Возьми бутылку. Пей по нескольку глотков каждые 15–20 минут, в жару чаще.",
+   "dont": "Не пей больше литра в час: избыток воды тоже опасен.",
+   "evidence": "ACSM советует 90–240 мл каждые 15–20 минут при занятии до часа. Тёмная моча бывает признаком нехватки воды.",
+   "sources": [
+    "water"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Воды хватает. Спортивный напиток нужен только при долгой нагрузке.",
+   "teen": "Подходит. Энергетики вместо воды не пей.",
+   "doctor": "Жара, путаница в голове, обморок или рвота: прекрати и звони 103 или 112. Болезнь почек или сердца: сколько пить, скажет врач.",
+   "expert_review_required": true
+  },
+  {
+   "type": "knowledge",
+   "status": "draft",
+   "checked": "2026-12-22",
+   "reviewer": "doctor",
+   "level_from": "новичок",
+   "min_age": 18,
+   "id": "creatine-adult",
+   "topic": "Питание",
+   "title": "Креатин: что он даёт",
+   "situation": "Все в зале пьют, и ты думаешь начать.",
+   "why": "Реклама обещает чудо за месяц.",
+   "action": "Сначала проверь: тренируешься 3 месяца без пропусков, спишь и ешь нормально? Нет? Креатин подождёт.",
+   "dont": "Не бери смеси, где состав скрыт.",
+   "evidence": "23 исследования с людьми до 50 лет: с креатином жим рос примерно на 4 кг больше, присед и жим ногами на 11 кг. Почти все участники были мужчинами, у женщин разница не подтвердилась.",
+   "sources": [
+    "creatine_adult",
+    "fda"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Три месяца: наше правило. Это добавка, а не основа.",
+   "teen": "Нет. До 18 лет креатин не советуем: безопасность прямо не проверяли.",
+   "doctor": "Болезнь почек, лекарства, беременность или кормление: сначала спроси врача.",
+   "expert_review_required": true
+  },
+  {
+   "type": "knowledge",
+   "status": "draft",
+   "checked": "2026-12-22",
+   "reviewer": "doctor",
+   "level_from": "средний",
+   "min_age": null,
+   "id": "gain-mass",
+   "topic": "Питание",
+   "title": "Набор массы",
+   "situation": "Тренируешься тяжело, а вес тела стоит.",
+   "why": "На рост нужны белок и достаточно еды.",
+   "action": "Добавь один приём пищи в день: белок, рис или хлеб, фрукт. Проверь вес через 2 недели.",
+   "dont": "Не наедайся сладким ради калорий.",
+   "evidence": "Польза белка растёт примерно до 1,6 г на кг в день. Тем, кто хочет максимум, авторы предлагают до 2,2.",
+   "sources": [
+    "protein",
+    "issn"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Один приём и проверка через 2 недели. Калории не считаем.",
+   "teen": "Граммы не показываем. Ешь чаще обычную еду.",
+   "doctor": "Болезни почек или печени: белок только с врачом. Вес падает без причины: к врачу.",
+   "expert_review_required": true
+  },
+  {
+   "type": "knowledge",
+   "status": "draft",
+   "checked": "2026-12-22",
    "reviewer": "trainer",
    "level_from": "новичок",
    "min_age": null,
@@ -3272,6 +3863,78 @@
    "teen": "Подходит без изменений.",
    "doctor": "Плохо спишь несколько месяцев, и это мешает жить: к врачу.",
    "expert_review_required": false
+  },
+  {
+   "type": "knowledge",
+   "status": "draft",
+   "checked": "2026-12-22",
+   "reviewer": "doctor",
+   "level_from": "новичок",
+   "min_age": null,
+   "id": "alcohol-sleep",
+   "topic": "Сон и восстановление",
+   "title": "Алкоголь портит сон",
+   "situation": "Кажется, что бокал помогает уснуть.",
+   "why": "Засыпаешь быстрее, а спишь хуже.",
+   "action": "Сегодня вечером замени алкоголь на чай без кофеина. Утром сравни, как встал.",
+   "dont": "Не лечи бессонницу алкоголем.",
+   "evidence": "27 исследований: уже две порции сокращали фазу сна со сновидениями. Чем больше алкоголя, тем хуже.",
+   "sources": [
+    "alcohol"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Лучший вариант для сна и тренировок: не пить.",
+   "teen": "Алкоголь до 18 лет: нет.",
+   "doctor": "Не можешь остановиться или дрожат руки без алкоголя: к врачу. Резко бросать после долгого употребления опасно.",
+   "expert_review_required": true
+  },
+  {
+   "type": "knowledge",
+   "status": "draft",
+   "checked": "2026-12-22",
+   "reviewer": "trainer",
+   "level_from": "новичок",
+   "min_age": null,
+   "id": "nap",
+   "topic": "Сон и восстановление",
+   "title": "Поспать днём перед тренировкой",
+   "situation": "После пар глаза закрываются, а вечером зал.",
+   "why": "Усталость копится с утра.",
+   "action": "Ляг на 20–30 минут до 16:00. Поставь будильник. До тренировки оставь хотя бы полчаса.",
+   "dont": "Не спи вечером: ночью не уснёшь.",
+   "evidence": "18 исследований, 269 человек: после дневного сна люди лучше бегали отрезки и меньше уставали. На силу он заметно не влиял.",
+   "sources": [
+    "nap"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "20–30 минут и время до 16:00 выбрали мы. В опытах спали 20–90 минут.",
+   "teen": "Подходит. Ночной сон важнее.",
+   "doctor": "",
+   "expert_review_required": false
+  },
+  {
+   "type": "knowledge",
+   "status": "draft",
+   "checked": "2026-12-22",
+   "reviewer": "doctor",
+   "level_from": "новичок",
+   "min_age": null,
+   "id": "warm-shower",
+   "topic": "Сон и восстановление",
+   "title": "Тёплый душ перед сном",
+   "situation": "Лёг, а сон не идёт.",
+   "why": "Телу нужно остыть, чтобы уснуть.",
+   "action": "За 1–2 часа до сна прими тёплый душ 10 минут.",
+   "dont": "Не делай воду обжигающей.",
+   "evidence": "Обзор 17 исследований: вода около 40 градусов за 1–2 часа до сна помогала уснуть примерно на 9 минут быстрее.",
+   "sources": [
+    "shower"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Попробуй три вечера подряд.",
+   "teen": "Подходит без изменений.",
+   "doctor": "Болезнь сердца, беременность или обмороки: горячую воду обсуди с врачом.",
+   "expert_review_required": true
   },
   {
    "type": "knowledge",
@@ -3567,6 +4230,102 @@
    "status": "draft",
    "checked": "2026-12-22",
    "reviewer": "trainer",
+   "level_from": "новичок",
+   "min_age": null,
+   "id": "daily-steps",
+   "topic": "Привычки",
+   "title": "7 000 шагов вместо 10 000",
+   "situation": "10 000 кажется недостижимым, и ты не считаешь совсем.",
+   "why": "Круглое число выглядит как норма.",
+   "action": "Посмотри среднее за неделю. Прибавь 1 000 шагов: это примерно 10 минут ходьбы.",
+   "dont": "Не бросай, если вышло 5 000.",
+   "evidence": "57 исследований: у тех, кто проходил 7 000 шагов, риск смерти был на 47% ниже, чем при 2 000. До 10 000 польза почти та же. Это наблюдения, а не опыт.",
+   "sources": [
+    "steps"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Прибавка по 1 000 в неделю.",
+   "teen": "Подходит. ВОЗ советует час движения каждый день.",
+   "doctor": "",
+   "expert_review_required": false
+  },
+  {
+   "type": "knowledge",
+   "status": "draft",
+   "checked": "2026-12-22",
+   "reviewer": "doctor",
+   "level_from": "новичок",
+   "min_age": null,
+   "id": "stairs",
+   "topic": "Привычки",
+   "title": "Одна быстрая минута",
+   "situation": "На спорт сегодня точно нет времени.",
+   "why": "Короткое усилие кажется мелочью.",
+   "action": "Трижды за день двигайся быстро одну минуту: лестница, быстрый шаг в гору, пробежка до остановки.",
+   "dont": "Не беги по лестнице вниз.",
+   "evidence": "25 241 человек, которые не занимались спортом: у тех, кто делал так около трёх раз в день, риск смерти был ниже на 38–40%. Средний возраст 62 года, и это наблюдение.",
+   "sources": [
+    "vilpa"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Три минуты в день не заменяют тренировку, но лучше, чем ноль.",
+   "teen": "Подходит без изменений.",
+   "doctor": "Болит в груди или кружится голова: остановись. Не проходит: 103 или 112.",
+   "expert_review_required": true
+  },
+  {
+   "type": "knowledge",
+   "status": "draft",
+   "checked": "2026-12-22",
+   "reviewer": "trainer",
+   "level_from": "новичок",
+   "min_age": null,
+   "id": "train-together",
+   "topic": "Привычки",
+   "title": "С кем-то легче не бросить",
+   "situation": "Один пропускаешь каждую вторую тренировку.",
+   "why": "Перед собой легко отменить.",
+   "action": "Договорись с одним человеком о двух днях и часе. Напиши ему сегодня.",
+   "dont": "Не гонись за его весами.",
+   "evidence": "44 исследования: на групповых занятиях люди реже пропускали, чем дома в одиночку. Лучше всего там, где группу специально сплачивали.",
+   "sources": [
+    "group"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Один напарник уже хорошо: пары отдельно не проверяли.",
+   "teen": "Подходит. Скажи родителям, с кем и куда ходишь.",
+   "doctor": "",
+   "expert_review_required": false
+  },
+  {
+   "type": "knowledge",
+   "status": "draft",
+   "checked": "2026-12-22",
+   "reviewer": "doctor",
+   "level_from": "новичок",
+   "min_age": null,
+   "id": "fit-photos",
+   "topic": "Привычки",
+   "title": "Чужой пресс не твоя цель",
+   "situation": "Листаешь фитнес-блоги, и своё тело не нравится.",
+   "why": "Свет, поза и монтаж не видны.",
+   "action": "Отпишись от страниц, после которых хочется спрятаться. Оставь те, где учат движению.",
+   "dont": "Не сравнивай первый месяц с чужим десятым годом.",
+   "evidence": "26 исследований, 6 111 человек: после фитнес-фото люди хуже относились к своему телу и чаще сравнивали себя с другими.",
+   "sources": [
+    "fitspo"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Следи за своими весами и повторами, а не за чужими фото.",
+   "teen": "Подходит. Стыдно за тело или страшно есть? Скажи взрослому.",
+   "doctor": "Мысли о теле и еде занимают весь день, голодаешь или вызываешь рвоту: к врачу или психологу.",
+   "expert_review_required": true
+  },
+  {
+   "type": "knowledge",
+   "status": "draft",
+   "checked": "2026-12-22",
+   "reviewer": "trainer",
    "level_from": "средний",
    "min_age": 18,
    "id": "my-level",
@@ -3831,31 +4590,6 @@
    "expert_review_required": false
   },
   {
-   "type": "knowledge",
-   "status": "draft",
-   "checked": "2026-12-22",
-   "reviewer": "doctor",
-   "level_from": "средний",
-   "min_age": null,
-   "id": "gain-mass",
-   "topic": "Питание",
-   "title": "Набор массы",
-   "situation": "Тренируешься тяжело, а вес тела стоит.",
-   "why": "На рост нужны белок и достаточно еды.",
-   "action": "Добавь один приём пищи в день: белок, рис или хлеб, фрукт. Проверь вес через 2 недели.",
-   "dont": "Не наедайся сладким ради калорий.",
-   "evidence": "Польза белка растёт примерно до 1,6 г на кг в день. Тем, кто хочет максимум, авторы предлагают до 2,2.",
-   "sources": [
-    "protein",
-    "issn"
-   ],
-   "evidence_level": "высокий",
-   "our_advice": "Один приём и проверка через 2 недели. Калории не считаем.",
-   "teen": "Граммы не показываем. Ешь чаще обычную еду.",
-   "doctor": "Болезни почек или печени: белок только с врачом. Вес падает без причины: к врачу.",
-   "expert_review_required": true
-  },
-  {
    "id": "stress-breath",
    "type": "knowledge",
    "sphere": "Стресс",
@@ -4051,6 +4785,131 @@
    "doctor": "Первый раз, боль в груди, обморок или нехватка воздуха не проходит: звони 103 или 112. Приступы повторяются: к врачу.",
    "expert_review_required": true,
    "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "stress-muscles",
+   "type": "knowledge",
+   "sphere": "Стресс",
+   "topic": "Стресс",
+   "title": "Напряги и отпусти",
+   "situation": "Плечи у ушей, челюсть сжата.",
+   "why": "Под стрессом мышцы держат напряжение, и мы этого не замечаем.",
+   "action": "Ляг или сядь. Напряги кулаки на 5 секунд, потом отпусти на 15. Так же пройди плечи, лицо, живот, ноги.",
+   "dont": "Не напрягай больное место и не задерживай дыхание.",
+   "evidence": "В 46 работах из 16 стран такое расслабление чаще всего снижало стресс и тревогу. Сила эффекта сильно различалась, часть опытов пользы не нашла.",
+   "sources": [
+    "pmr"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Пять и пятнадцать секунд выбрали мы. Начни с 10 минут.",
+   "teen": "Подходит без изменений.",
+   "doctor": "Травма, судороги или сильная боль: сначала спроси врача.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "stress-move",
+   "type": "knowledge",
+   "sphere": "Стресс",
+   "topic": "Стресс",
+   "title": "Выйди размяться",
+   "situation": "Нервничаешь и сидишь на месте весь день.",
+   "why": "Кажется, что сначала надо успокоиться, а потом двигаться.",
+   "action": "Сделай сегодня 20 минут любого движения: шаг, танец, велосипед, тренировка из приложения.",
+   "dont": "Не наказывай себя нагрузкой.",
+   "evidence": "У студентов программы движения снижали стресс и тревогу. Стресс проверили в 10 исследованиях, и результаты сильно различались.",
+   "sources": [
+    "pa_students"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Двадцать минут для начала.",
+   "teen": "Подходит без изменений.",
+   "doctor": "Плохо больше двух недель или трудно справляться с обычными делами: к врачу или психологу. Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "stress-burnout",
+   "type": "knowledge",
+   "sphere": "Стресс",
+   "topic": "Стресс",
+   "title": "Устал или выгорел",
+   "situation": "Сил нет, работа раздражает, результат падает.",
+   "why": "Если просто терпеть, причина остаётся.",
+   "action": "Проверь три признака: нет сил, работа стала чужой, получается хуже. Есть все три? Назови одну причину и обсуди её с руководителем на этой неделе.",
+   "dont": "Не лечи это только отпуском, если причина осталась.",
+   "evidence": "ВОЗ называет выгорание следствием долгого стресса на работе, с которым не справились. Это не болезнь в её списке, и слово относится только к работе.",
+   "sources": [
+    "who_burnout"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Одна причина и один разговор. Учёбу ВОЗ сюда не включает, но начать можно так же.",
+   "teen": "Устаёшь от учёбы так же? Расскажи взрослому, которому доверяешь.",
+   "doctor": "Плохо больше двух недель или трудно справляться с обычными делами: к врачу или психологу. Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "stress-news",
+   "type": "knowledge",
+   "sphere": "Стресс",
+   "topic": "Стресс",
+   "title": "Новости два раза в день",
+   "situation": "Листаешь плохие новости и не можешь остановиться.",
+   "why": "Кажется, что так держишь всё под контролем.",
+   "action": "Выбери два времени для новостей по 10 минут. Остальное время лента новостей закрыта.",
+   "dont": "Не читай новости в кровати.",
+   "evidence": "В опросе 1 100 человек у 16,5% тяга к новостям мешала сну, учёбе и работе. Такие люди чаще жаловались на здоровье. Что первично, опрос не показывает.",
+   "sources": [
+    "news"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Два раза по 10 минут: числа наши.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "stress-sleep",
+   "type": "knowledge",
+   "sphere": "Стресс",
+   "topic": "Стресс",
+   "title": "Сначала выспись",
+   "situation": "Мало спал, и всё раздражает.",
+   "why": "Недосып выглядит как плохой характер или плохая жизнь.",
+   "action": "Сегодня ляг на час раньше. Важный разговор и трудное решение перенеси на завтра, если можно.",
+   "dont": "Не отнимай сон, чтобы успеть больше.",
+   "evidence": "154 исследования: любая потеря сна уменьшала радость и усиливала тревогу.",
+   "sources": [
+    "sleep_mood"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Один вечер для пробы.",
+   "teen": "Подходит без изменений.",
+   "doctor": "Трудно уснуть или просыпаешься разбитым несколько недель: к врачу.",
+   "expert_review_required": false,
+   "reviewer": null,
    "status": "draft",
    "level_from": "новичок",
    "min_age": null,
@@ -4261,6 +5120,106 @@
    "checked": "2026-12-22"
   },
   {
+   "id": "emo-anger",
+   "type": "knowledge",
+   "sphere": "Эмоции",
+   "topic": "Эмоции",
+   "title": "Злость: остынь, а не выпускай пар",
+   "situation": "Хочется кричать или ударить стену.",
+   "why": "Говорят, что злость надо выплеснуть.",
+   "action": "Скажи: «Вернусь через 20 минут». Уйди в другую комнату и дыши медленно. Потом назови, что именно задело.",
+   "dont": "Не бей грушу ради злости и не пиши сообщения сгоряча.",
+   "evidence": "154 исследования: злость снижали дыхание, расслабление и пауза. Удары по груше и бег её не гасили, бег даже чаще усиливал.",
+   "sources": [
+    "anger"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Двадцать минут выбрали мы. Груша и бег хороши как спорт, но не как лекарство от злости.",
+   "teen": "Подходит. Злишься почти каждый день? Расскажи взрослому, которому доверяешь.",
+   "doctor": "Злость приводит к ударам или угрозам: к психологу. Рядом кому-то опасно: 102 или 112.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "emo-grief",
+   "type": "knowledge",
+   "sphere": "Эмоции",
+   "topic": "Эмоции",
+   "title": "Горе после утраты",
+   "situation": "Умер близкий, и мир стал чужим.",
+   "why": "У горя нет правильного графика.",
+   "action": "Сегодня сделай только нужное: поешь, выпей воды, поговори с одним человеком об ушедшем.",
+   "dont": "Не глуши боль алкоголем. Не торопи себя.",
+   "evidence": "NHS: шок, слёзы, усталость, злость и вина бывают у многих. Чувства приходят волнами. Помогает разговор и маленькие цели.",
+   "sources": [
+    "grief"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Одна маленькая цель в день.",
+   "teen": "Побудь рядом со взрослым, которому веришь. Говорить об этом можно.",
+   "doctor": "Боль не слабеет месяцами или трудно жить обычной жизнью: к врачу или психологу. Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "emo-social-anxiety",
+   "type": "knowledge",
+   "sphere": "Эмоции",
+   "topic": "Эмоции",
+   "title": "Боюсь людей",
+   "situation": "Перед встречей тошнит, а после неделю стыдно.",
+   "why": "Мы следим за собой и пропускаем, что говорят другие.",
+   "action": "Выбери одну лёгкую встречу. Во время разговора слушай слова человека, а не свой голос. Потом запиши, что было на самом деле.",
+   "dont": "Не избегай всего сразу.",
+   "evidence": "NHS советует вести записи, делить трудные ситуации на шаги и слушать собеседника. Это больше, чем застенчивость, если мешает жить.",
+   "sources": [
+    "social_anx"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Одна лёгкая встреча в неделю.",
+   "teen": "Подходит. Расскажи взрослому, которому доверяешь.",
+   "doctor": "Из-за страха пропускаешь учёбу, работу или встречи: к врачу или психологу.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "emo-move",
+   "type": "knowledge",
+   "sphere": "Эмоции",
+   "topic": "Эмоции",
+   "title": "Движение против тоски",
+   "situation": "Настроение на нуле, и встать трудно.",
+   "why": "Ждём сил, а силы приходят после начала.",
+   "action": "Выйди на 10 минут быстрым шагом. Завтра повтори.",
+   "dont": "Не бросай лечение и лекарства ради спорта.",
+   "evidence": "218 исследований, 14 170 человек: ходьба, бег, йога и силовые облегчали депрессию. Надёжность данных низкая.",
+   "sources": [
+    "move_mood"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Десять минут, чтобы начать. В исследованиях занимались дольше.",
+   "teen": "Расскажи взрослому, которому доверяешь.",
+   "doctor": "Плохо больше двух недель или трудно справляться с обычными делами: к врачу или психологу. Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
    "id": "study-test",
    "type": "knowledge",
    "sphere": "Учёба",
@@ -4322,9 +5281,10 @@
    "why": "Когда тип известен заранее, выбирать способ не нужно.",
    "action": "Возьми по 2–3 задачи из разных тем и перемешай. Перед решением назови способ.",
    "dont": "Не смешивай то, что ещё ни разу не разобрал.",
-   "evidence": "787 школьников решали смешанные задачи и набрали 61% на тесте через месяц. Те, кто решал по темам, набрали 37–38%.",
+   "evidence": "787 школьников решали смешанные задачи и набрали 61% на тесте через месяц. Те, кто решал по темам, набрали 37–38%. В обзоре Данлоски у этого способа средняя оценка.",
    "sources": [
-    "interleave"
+    "interleave",
+    "strategies"
    ],
    "evidence_level": "средний",
    "our_advice": "Начни с трёх тем.",
@@ -4347,9 +5307,10 @@
    "why": "Чужая формулировка кажется своей.",
    "action": "После абзаца спроси: «Почему это так?» и ответь вслух двумя предложениями. Застрял? Вернись именно туда.",
    "dont": "Не заучивай фразу целиком.",
-   "evidence": "В 64 исследованиях объяснение самому себе заметно улучшало обучение, g = 0,55.",
+   "evidence": "В 64 исследованиях объяснение самому себе заметно улучшало обучение, g = 0,55. В обзоре Данлоски оценка средняя.",
    "sources": [
-    "explain"
+    "explain",
+    "strategies"
    ],
    "evidence_level": "высокий",
    "our_advice": "Два предложения вслух.",
@@ -4422,15 +5383,141 @@
    "title": "Сколько займёт на самом деле",
    "situation": "Обещал закончить за вечер, а прошло три дня.",
    "why": "Мы представляем лучший случай.",
-   "action": "Вспомни, сколько заняло похожее задание. Возьми это число, а не желаемое. Запиши начало и конец.",
+   "action": "Вспомни, сколько заняло похожее задание. Скажи себе, что сейчас может выйти так же. Возьми это число и запиши начало и конец.",
    "dont": "Не планируй день без запаса.",
-   "evidence": "Студенты обещали закончить диплом в среднем за 34 дня, а заканчивали за 55. В срок уложились около 30%. Участников было всего 37.",
+   "evidence": "Студенты обещали закончить диплом в среднем за 34 дня, а заканчивали за 55. Просто вспомнить прошлое не помогало. Помогало связать его с новым заданием: люди переставали обещать слишком короткий срок, хотя точно угадать всё равно не могли.",
    "sources": [
     "planning"
    ],
    "evidence_level": "ограниченный",
    "our_advice": "Прошлый опыт вместо надежды.",
    "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "study-sleep",
+   "type": "knowledge",
+   "sphere": "Учёба",
+   "topic": "Учёба",
+   "title": "Спи весь месяц, а не ночь перед экзаменом",
+   "situation": "Всю неделю по пять часов сна, перед экзаменом план выспаться.",
+   "why": "Кажется, что одна ночь всё исправит.",
+   "action": "Выбери время отбоя, которое сможешь держать всю неделю. Поставь на него напоминание.",
+   "dont": "Не меняй сон на зубрёжку неделями.",
+   "evidence": "88 студентов носили браслеты: долгий и ровный сон за месяц до проверки был связан с оценками. Сон в последнюю ночь связи не показал.",
+   "sources": [
+    "sleep_study"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Одно время отбоя на семь дней.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "study-handwrite",
+   "type": "knowledge",
+   "sphere": "Учёба",
+   "topic": "Учёба",
+   "title": "Пиши от руки",
+   "situation": "Печатаешь за лектором каждое слово.",
+   "why": "Быстрая запись не заставляет думать.",
+   "action": "На следующей лекции пиши от руки и только главное, своими словами. Вечером перечитай и дополни.",
+   "dont": "Не старайся записать всё.",
+   "evidence": "24 исследования: те, кто писал от руки, учились немного лучше. По расчёту авторов, пятёрки получили бы 9,5% против 6%.",
+   "sources": [
+    "handnotes"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Одна лекция для пробы. Трудно писать рукой? Печатай, но коротко и своими словами.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "study-example",
+   "type": "knowledge",
+   "sphere": "Учёба",
+   "topic": "Учёба",
+   "title": "Сначала разбери решённую задачу",
+   "situation": "Сидишь час над задачей и не знаешь, с чего начать.",
+   "why": "Без образца силы уходят на угадывание.",
+   "action": "Найди решённую задачу. Пройди её по шагам. Закрой и реши похожую сам.",
+   "dont": "Не читай решение, пока не попробуешь следующую задачу.",
+   "evidence": "55 исследований по математике: разбор готовых решений заметно помогал, g = 0,48. Лучше всего работали верные решения, без ошибок.",
+   "sources": [
+    "worked"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Один пример, потом одна своя задача.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "study-styles",
+   "type": "knowledge",
+   "sphere": "Учёба",
+   "topic": "Учёба",
+   "title": "«Я визуал» почти не помогает",
+   "situation": "Думаешь, что тебе подходит только видео.",
+   "why": "Любимый способ кажется самым полезным.",
+   "action": "Возьми трудную тему и изучи её двумя способами: схема и свои слова. Потом закрой всё и проверь себя.",
+   "dont": "Не отказывайся от предмета, потому что он «не твой стиль».",
+   "evidence": "21 исследование: подбор под стиль дал небольшую пользу, и только в 26% измерений он помогал людям разных стилей. Авторы не советуют на это опираться.",
+   "sources": [
+    "styles",
+    "testing"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Самопроверка важнее стиля.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "study-ai",
+   "type": "knowledge",
+   "sphere": "Учёба",
+   "topic": "Учёба",
+   "title": "Нейросеть как учитель, а не решебник",
+   "situation": "Скопировал ответ, а на контрольной пусто.",
+   "why": "Готовый ответ даёт чувство, что понял.",
+   "action": "Сначала реши сам. Потом попроси: «Не давай ответ. Дай одну подсказку». В конце реши похожую задачу без неё.",
+   "dont": "Не сдавай чужой ответ и не верь ему без проверки.",
+   "evidence": "Почти 1 000 школьников: с обычным чатом задачи решали лучше, а без него сдали на 17% хуже тех, кто им не пользовался. У версии с подсказками такого вреда почти не было.",
+   "sources": [
+    "ai_study"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Фраза про одну подсказку наша.",
+   "teen": "Подходит. Не пиши туда имя, адрес и фото.",
    "doctor": "",
    "expert_review_required": false,
    "reviewer": null,
@@ -4616,6 +5703,131 @@
    "checked": "2026-12-22"
   },
   {
+   "id": "career-goal",
+   "type": "knowledge",
+   "sphere": "Карьера",
+   "topic": "Карьера",
+   "title": "Цель, которую слышали другие",
+   "situation": "«Хочу расти», и так третий год.",
+   "why": "Размытую цель нельзя проверить.",
+   "action": "Запиши одну трудную цель на 30 дней с числом. Скажи её вслух одному человеку.",
+   "dont": "Не ставь пять целей сразу.",
+   "evidence": "141 статья, 16 523 человека: цель немного помогает менять поведение. Сильнее работали трудные, общие и названные вслух.",
+   "sources": [
+    "goals"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Одна цель на 30 дней.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "career-ai",
+   "type": "knowledge",
+   "sphere": "Карьера",
+   "topic": "Карьера",
+   "title": "Научись работать с нейросетью",
+   "situation": "Боишься, что нейросеть заберёт работу.",
+   "why": "Легче спорить о будущем, чем попробовать.",
+   "action": "Выбери одно повторяющееся дело: письмо, таблица, список вопросов. Сделай его с нейросетью и проверь каждую строку.",
+   "dont": "Не загружай туда чужие данные и документы работы без разрешения.",
+   "evidence": "5 172 сотрудника поддержки: с подсказками нейросети решали на 15% больше обращений в час. Это одна профессия, в других может быть иначе.",
+   "sources": [
+    "ai_work"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Одно дело в неделю.",
+   "teen": "Подходит. Личные данные туда не пиши.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "career-initiative",
+   "type": "knowledge",
+   "sphere": "Карьера",
+   "topic": "Карьера",
+   "title": "Сделай до того, как попросят",
+   "situation": "Ждёшь, когда заметят и предложат.",
+   "why": "Инициатива кажется чужой обязанностью.",
+   "action": "Найди одну мелкую проблему на работе или в учёбе. Предложи решение и сделай первый шаг сам.",
+   "dont": "Не берись за чужое без спроса.",
+   "evidence": "В Того 1 500 предпринимателей поделили на три группы. Обучение инициативе подняло прибыль на 30%, обычный бизнес-курс только на 11%, и это могло быть случайностью.",
+   "sources": [
+    "initiative"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Одна проблема в неделю. Опыт был с владельцами малого дела, не с сотрудниками.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "career-impostor",
+   "type": "knowledge",
+   "sphere": "Карьера",
+   "topic": "Карьера",
+   "title": "Кажется, что ты самозванец",
+   "situation": "Похвалили, а ты ждёшь, что тебя раскроют.",
+   "why": "Свои сомнения видны, чужие нет.",
+   "action": "Запиши три дела, которые довёл до конца, и что в них сделал именно ты. Прочитай перед важной встречей.",
+   "dont": "Не жди полной уверенности, чтобы начать.",
+   "evidence": "62 исследования: такое чувство бывает у многих, оценки от 9 до 82% зависят от опросника. На 2020 год ни один способ помощи не проверяли.",
+   "sources": [
+    "impostor"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Список из трёх дел: наш совет, он не проверен.",
+   "teen": "Подходит без изменений.",
+   "doctor": "Рядом с этим часто идут тревога и подавленность. Плохо больше двух недель или трудно справляться с обычными делами: к врачу или психологу. Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "career-mentor",
+   "type": "knowledge",
+   "sphere": "Карьера",
+   "topic": "Карьера",
+   "title": "Найди того, кто старше на шаг",
+   "situation": "Идёшь на ощупь и повторяешь чужие ошибки.",
+   "why": "Просить совета неловко.",
+   "action": "Напиши одному человеку, который уже делает то, что ты хочешь. Задай один точный вопрос.",
+   "dont": "Не проси сразу стать наставником.",
+   "evidence": "Метаанализ 2004 года: люди с наставником были довольнее карьерой. На зарплату влияние небольшое.",
+   "sources": [
+    "mentor"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Один вопрос и благодарность за ответ.",
+   "teen": "Пиши учителю, тренеру или знакомым семьи. О переписке скажи родителям.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
    "id": "money-track",
    "type": "knowledge",
    "sphere": "Деньги",
@@ -4625,7 +5837,7 @@
    "why": "Мелкие траты не запоминаются.",
    "action": "Открой историю карты за 7 дней. Раздели траты на три кучки: нужно, хочу, не помню зачем.",
    "dont": "Не ругай себя, просто посчитай.",
-   "evidence": "Кто ставил бюджет, тратил меньше даже через полгода, хотя укладывался в него не всегда.",
+   "evidence": "По данным приложения для бюджета, после постановки цели траты на кафе и продукты снизились, хотя укладывались в неё не всегда. Бюджет люди выбирали сами, поэтому причина не доказана.",
    "sources": [
     "budget"
    ],
@@ -4792,6 +6004,158 @@
    "checked": "2026-12-22"
   },
   {
+   "id": "money-subs",
+   "type": "knowledge",
+   "sphere": "Деньги",
+   "topic": "Деньги",
+   "title": "Забытые подписки",
+   "situation": "Каждый месяц уходит сумма, а за что, не помнишь.",
+   "why": "Списание не требует решения, поэтому мы его не видим.",
+   "action": "Открой подписки в телефоне и историю карты. Отмени одну, которой не пользовался месяц.",
+   "dont": "Не бери пробный период без напоминания об отмене.",
+   "evidence": "Данные карт по 10 сервисам: из-за невнимательности клиентов компании получали от 14 до более чем 200% дополнительной выручки.",
+   "sources": [
+    "subs"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Проверка первого числа каждого месяца. Это общая информация, а не личный финансовый совет.",
+   "teen": "Подходит. Проверьте вместе с родителями.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "finance",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "money-inflation",
+   "type": "knowledge",
+   "sphere": "Деньги",
+   "topic": "Деньги",
+   "title": "Почему деньги под матрасом тают",
+   "situation": "Сумма та же, а купить можно меньше.",
+   "why": "Цены растут тихо.",
+   "action": "Сравни две цифры: ставку по вкладу и рост цен за год. Ставка ниже? Твои деньги теряют силу.",
+   "dont": "Не гонись за самой высокой ставкой, не проверив банк.",
+   "evidence": "Пример Стэнфорда: вклад растёт на 1%, цены на 2%. Через год на эти деньги купишь меньше.",
+   "sources": [
+    "big3",
+    "finedu"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Это арифметика, а не прогноз. Это общая информация, а не личный финансовый совет.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "finance",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "money-pyramid",
+   "type": "knowledge",
+   "sphere": "Деньги",
+   "topic": "Деньги",
+   "title": "Доход без риска",
+   "situation": "«Вложи и получай каждый месяц, гарантия».",
+   "why": "Первым участникам правда платят, поэтому друзья верят.",
+   "action": "Проверь признаки: доход обещают точно, платят за приглашённых, вывести деньги трудно. Хоть один есть? Откажись.",
+   "dont": "Не зови друзей, чтобы вернуть своё.",
+   "evidence": "Признаки из памятки американского регулятора. В Узбекистане финансовая пирамида считается преступлением.",
+   "sources": [
+    "ponzi",
+    "pyramid_uz"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Правило: не понимаю, откуда доход, значит не вкладываю. Это общая информация, а не личный финансовый совет.",
+   "teen": "Расскажи взрослому, которому доверяешь. Не вступай, даже если зовёт друг.",
+   "doctor": "Уже отдал деньги? Сохрани переписку и чеки и обратись в полицию: 102.",
+   "expert_review_required": true,
+   "reviewer": "finance",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "money-installments",
+   "type": "knowledge",
+   "sphere": "Деньги",
+   "topic": "Деньги",
+   "title": "Рассрочка кажется дешёвой",
+   "situation": "«Всего четыре платежа», и так пять раз.",
+   "why": "Маленькие платежи не складываются в голове.",
+   "action": "Сложи все свои рассрочки за месяц. Сумма больше, чем готов отдать? Новую не бери.",
+   "dont": "Не покупай в рассрочку то, что проживёт меньше платежей.",
+   "evidence": "10,6 млн человек в США: те, кто начал покупать в рассрочку, потом чаще платили штрафы и проценты по карте, на 1–4% больше похожих людей.",
+   "sources": [
+    "bnpl"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Одна рассрочка за раз. Это общая информация, а не личный финансовый совет.",
+   "teen": "До 18 лет рассрочка не для тебя.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "finance",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "money-spread",
+   "type": "knowledge",
+   "sphere": "Деньги",
+   "topic": "Деньги",
+   "title": "Не клади всё в одно место",
+   "situation": "Друг советует вложить всё в одну компанию.",
+   "why": "Одна история успеха звучит убедительно.",
+   "action": "Перед вложением спроси: что будет, если именно это упадёт до нуля? Ответ страшный? Уменьши сумму.",
+   "dont": "Не путай «знаю компанию» и «это безопасно».",
+   "evidence": "Одна акция обычно рискованнее фонда, где много компаний: падение одной сглаживают другие. Риск при этом не исчезает.",
+   "sources": [
+    "big3"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Это общая информация, а не личный финансовый совет.",
+   "teen": "До 18 лет только разбирайся, без настоящих денег.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "finance",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "money-give",
+   "type": "knowledge",
+   "sphere": "Деньги",
+   "topic": "Деньги",
+   "title": "Потрать немного на другого",
+   "situation": "Купил себе очередную мелочь, а радости нет.",
+   "why": "О радости от подарка мы забываем.",
+   "action": "Угости друга чаем или купи нужную мелочь близкому. Заметь, что почувствовал.",
+   "dont": "Не дари в долг и из чувства вины.",
+   "evidence": "Данные смешанные. В одном большом опыте радости прибавилось, а в повторе на 133 людях главный результат не подтвердился.",
+   "sources": [
+    "giving"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Сумма, о которой не пожалеешь. Это общая информация, а не личный финансовый совет.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
    "id": "social-liking",
    "type": "knowledge",
    "sphere": "Общение",
@@ -4801,7 +6165,7 @@
    "why": "Свои ошибки видны лучше, чем чужая симпатия.",
    "action": "Вспомни один приятный момент разговора. Напиши человеку сегодня: «Было здорово поговорить».",
    "dont": "Не додумывай, что он подумал.",
-   "evidence": "Люди после знакомства недооценивали, насколько понравились другому. У соседей по общежитию это длилось месяцами.",
+   "evidence": "Люди после знакомства недооценивали, насколько понравились другому. У 102 первокурсников-соседей это держалось около пяти месяцев и прошло к маю.",
    "sources": [
     "liking"
    ],
@@ -4972,6 +6336,181 @@
    "checked": "2026-12-22"
   },
   {
+   "id": "social-listen",
+   "type": "knowledge",
+   "sphere": "Общение",
+   "topic": "Общение",
+   "title": "Слушай, чтобы понять",
+   "situation": "Человек говорит, а ты уже готовишь ответ.",
+   "why": "Нам кажется, что помогает совет.",
+   "action": "В следующем разговоре перескажи одной фразой, что услышал: «Правильно понял, что...?» Совет дай, только если попросят.",
+   "dont": "Не перебивай своей историей.",
+   "evidence": "144 выборки: там, где люди чувствовали, что их слушают, отношения были заметно лучше. Это рабочие отношения и связь, а не доказанная причина.",
+   "sources": [
+    "listen"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Один пересказ за разговор.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "social-deep",
+   "type": "knowledge",
+   "sphere": "Общение",
+   "topic": "Общение",
+   "title": "Спроси о важном",
+   "situation": "Полчаса о погоде, и снова пусто.",
+   "why": "Боимся, что глубокий вопрос смутит.",
+   "action": "Спроси знакомого: «Что тебя радует в последнее время?» или «За что ты благодарен?» и ответь сам.",
+   "dont": "Не дави, если человек уходит от темы.",
+   "evidence": "12 экспериментов, больше 1 800 человек: разговоры о важном выходили менее неловкими и ближе, чем люди ждали.",
+   "sources": [
+    "deep"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Один вопрос. Наши примеры мягче тех, что были в опыте.",
+   "teen": "С незнакомыми в сети о личном не говори.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "social-ask-help",
+   "type": "knowledge",
+   "sphere": "Общение",
+   "topic": "Общение",
+   "title": "Попроси о помощи",
+   "situation": "Тянешь один и думаешь, что помешаешь.",
+   "why": "Мы преувеличиваем чужое неудобство.",
+   "action": "Попроси одного человека о конкретном деле и сроке: «Поможешь завтра в 6 перенести стол?»",
+   "dont": "Не намекай, скажи прямо.",
+   "evidence": "2 118 человек: те, кто просил, недооценивали, как охотно им помогут и как приятно это помощнику.",
+   "sources": [
+    "askhelp"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Одна просьба на этой неделе.",
+   "teen": "О большом и опасном проси взрослого, которому веришь.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "social-compliment",
+   "type": "knowledge",
+   "sphere": "Общение",
+   "topic": "Общение",
+   "title": "Скажи приятное вслух",
+   "situation": "Подумал хорошее о человеке и промолчал.",
+   "why": "Боимся показаться странными.",
+   "action": "Скажи сегодня одному человеку, что именно тебе понравилось в его деле.",
+   "dont": "Не хвали тело и не жди ответа.",
+   "evidence": "Пять исследований: люди недооценивали, как приятен комплимент, и преувеличивали неловкость.",
+   "sources": [
+    "compliment"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Один точный комплимент в день.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "social-no",
+   "type": "knowledge",
+   "sphere": "Общение",
+   "topic": "Общение",
+   "title": "Откажись без вины",
+   "situation": "Согласился и теперь злишься на себя.",
+   "why": "Кажется, что отказ обидит надолго.",
+   "action": "Ответь коротко: «Спасибо, что позвал. В этот раз не смогу». Хочешь увидеться? Предложи другой день.",
+   "dont": "Не придумывай длинную причину.",
+   "evidence": "Пять опытов, больше 2 000 человек: те, кто отказывался, ждали большей обиды, чем была на самом деле.",
+   "sources": [
+    "sayno"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Один честный отказ. Проверяли приглашения, а не просьбы начальника.",
+   "teen": "Тебя заставляют делать опасное? Откажись и скажи взрослому.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "social-speech",
+   "type": "knowledge",
+   "sphere": "Общение",
+   "topic": "Общение",
+   "title": "Страх сцены уменьшается",
+   "situation": "Перед выступлением дрожит голос.",
+   "why": "Чем больше избегаешь, тем страшнее.",
+   "action": "Расскажи свой текст вслух один раз себе, потом одному другу, потом троим.",
+   "dont": "Не учи наизусть каждое слово.",
+   "evidence": "30 исследований, 1 355 человек: психологические занятия заметно снижали страх выступлений, и польза держалась. Занятия по интернету помогали почти так же.",
+   "sources": [
+    "speech"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Три шага вместо одного прыжка. В исследованиях были целые программы, а не один приём.",
+   "teen": "Подходит без изменений.",
+   "doctor": "Из-за страха бросаешь учёбу или работу: к психологу.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "social-bullying",
+   "type": "knowledge",
+   "sphere": "Общение",
+   "topic": "Общение",
+   "title": "Если тебя травят",
+   "situation": "Смеются, толкают или пишут гадости в чате.",
+   "why": "Обидчикам нужна твоя реакция и тишина вокруг.",
+   "action": "Безопасно? Спокойно скажи «хватит» и уйди. Сегодня расскажи взрослому и покажи снимки экрана. Держись рядом с людьми.",
+   "dont": "Не отвечай ударом. Не терпи молча.",
+   "evidence": "Так советует государственный сайт США о травле. Он просит и свидетелей не молчать: сесть рядом и позвать взрослого.",
+   "sources": [
+    "bullying"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Один взрослый не помог? Иди к следующему.",
+   "teen": "Ты не виноват. Скажи родителям, учителю или школьному психологу.",
+   "doctor": "Бьют или угрожают: 102 или 112. Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
    "id": "couple-good-news",
    "type": "knowledge",
    "sphere": "Отношения",
@@ -5057,7 +6596,7 @@
    "why": "Слово без ответственности звучит как отговорка.",
    "action": "Скажи три вещи: что именно сделал, что был неправ, как исправишь.",
    "dont": "Не добавляй «но ты тоже».",
-   "evidence": "755 человек оценивали извинения. Важнее всего признать вину, затем предложить исправить. Просьба о прощении оказалась наименее важной.",
+   "evidence": "755 человек в двух опытах читали извинения в придуманной истории о приёме на работу. Больше всего ценили признание вины и предложение исправить. Просьба о прощении оба раза была на последнем месте. Настоящие ссоры в паре так не проверяли.",
    "sources": [
     "apology"
    ],
@@ -5141,6 +6680,132 @@
    "our_advice": "Планируешь уйти? Сначала посоветуйся и никому лишнему не говори.",
    "teen": "Раздел открыт с 18 лет.",
    "doctor": "Есть страх, угрозы или удары: это не ссора. Опасно сейчас: 102 или 112. Линия помощи 1146.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": 18,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "couple-phone",
+   "type": "knowledge",
+   "sphere": "Отношения",
+   "topic": "Отношения",
+   "title": "Телефон между вами",
+   "situation": "Партнёр рассказывает, а ты киваешь экрану.",
+   "why": "Кажется, что одно сообщение не мешает.",
+   "action": "Договоритесь об одном времени без телефонов: ужин или полчаса перед сном.",
+   "dont": "Не проверяй чужой телефон.",
+   "evidence": "52 исследования, 19 698 человек: чем чаще партнёр смотрит в телефон при тебе, тем больше ссор и меньше близости. Это связь, а не доказанная причина.",
+   "sources": [
+    "phubbing"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Полчаса в день.",
+   "teen": "Раздел открыт с 18 лет.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": 18,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "couple-money",
+   "type": "knowledge",
+   "sphere": "Отношения",
+   "topic": "Отношения",
+   "title": "Поговорите о деньгах заранее",
+   "situation": "О тратах говорите только во время ссоры.",
+   "why": "Тема денег кажется неприличной.",
+   "action": "Выберите спокойный вечер. Каждый называет доход, долги и одну цель. Решите, что будет общим.",
+   "dont": "Не соглашайся на общий счёт, если боишься партнёра.",
+   "evidence": "230 пар, помолвленных или недавно в браке: у тех, кому велели завести общий счёт, отношения за два года не ухудшились, у остальных ухудшились. Опыт был в США.",
+   "sources": [
+    "joint"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Разговор раз в месяц. Общий счёт не обязателен.",
+   "teen": "Раздел открыт с 18 лет.",
+   "doctor": "Партнёр забирает твои деньги или запрещает работать: это контроль. Линия помощи 1146. Опасно сейчас: 102 или 112.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": 18,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "couple-chores",
+   "type": "knowledge",
+   "sphere": "Отношения",
+   "topic": "Отношения",
+   "title": "Домашние дела вместе",
+   "situation": "Один моет, другой не замечает.",
+   "why": "Свой вклад виден лучше, чем чужой.",
+   "action": "Выпишите все дела за неделю. Выберите одно, которое теперь делаете вместе или по очереди.",
+   "dont": "Не веди счёт ради победы в споре.",
+   "evidence": "Анализ двух больших опросов: женщины были довольнее, когда хотя бы одно дело пара делила поровну. Мужчины, делившие все дела, были довольны так же, как те, кто не делал ничего.",
+   "sources": [
+    "chores"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Одно общее дело на неделю.",
+   "teen": "Раздел открыт с 18 лет.",
+   "doctor": "",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": 18,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "couple-breakup",
+   "type": "knowledge",
+   "sphere": "Отношения",
+   "topic": "Отношения",
+   "title": "После расставания",
+   "situation": "Перечитываешь переписку в два часа ночи.",
+   "why": "Вместе с человеком уходит часть твоей жизни.",
+   "action": "Запиши: кто я без этих отношений? Назови одно дело, которое забросил, и верни его на этой неделе.",
+   "dont": "Не следи за страницей бывшего партнёра.",
+   "evidence": "Люди, которых 9 недель подробно расспрашивали о расставании, восстановились лучше тех, кто заполнил две анкеты. Какая часть помогла, неизвестно.",
+   "sources": [
+    "breakup"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Одна запись в неделю.",
+   "teen": "Раздел открыт с 18 лет.",
+   "doctor": "Бывший партнёр преследует или угрожает: 102 или 112. Плохо больше двух недель или трудно справляться с обычными делами: к врачу или психологу. Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": 18,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "couple-consent",
+   "type": "knowledge",
+   "sphere": "Отношения",
+   "topic": "Отношения",
+   "title": "Согласие: ясное «да»",
+   "situation": "Не понимаешь, хочет ли партнёр близости.",
+   "why": "Молчание легко принять за согласие.",
+   "action": "Спроси прямо: «Ты этого хочешь?» Нет ясного «да»? Остановись.",
+   "dont": "Не уговаривай и не дави. Пьяный или спящий человек согласиться не может.",
+   "evidence": "Согласие дают свободно, осознанно и на конкретное действие. Его можно забрать в любой момент, даже если раньше было «да».",
+   "sources": [
+    "consent",
+    "abuse"
+   ],
+   "evidence_level": "высокий",
+   "our_advice": "Спрашивать нормально и в долгих отношениях.",
+   "teen": "Раздел открыт с 18 лет.",
+   "doctor": "Тебя принудили? Вины твоей нет. Сейчас опасно или есть травмы: 112, 102 или 103. Поговорить: 1146.",
    "expert_review_required": true,
    "reviewer": "psychologist",
    "status": "draft",
@@ -5289,6 +6954,131 @@
    ],
    "evidence_level": "средний",
    "our_advice": "Сокращение по 30 минут.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "focus-return",
+   "type": "knowledge",
+   "sphere": "Внимание",
+   "topic": "Внимание",
+   "title": "Записка себе перед паузой",
+   "situation": "Отвлекли, и потом 10 минут вспоминаешь, где остановился.",
+   "why": "Часть головы остаётся в прошлом деле.",
+   "action": "Прежде чем переключиться, запиши за минуту: где остановился и какой следующий шаг.",
+   "dont": "Не бросай дело на полуслове, если есть минута.",
+   "evidence": "Четыре исследования: с такой запиской люди меньше думали о прерванном деле и лучше справлялись со следующим.",
+   "sources": [
+    "resume"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Одна строка на бумаге.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "focus-music",
+   "type": "knowledge",
+   "sphere": "Внимание",
+   "topic": "Внимание",
+   "title": "Музыка со словами мешает читать",
+   "situation": "Включил любимые песни и читаешь абзац третий раз.",
+   "why": "Слова в песне спорят со словами в тексте.",
+   "action": "Для чтения включи тишину или музыку без слов. Песни оставь для уборки и дороги.",
+   "dont": "Не ставь рядом сериал «для фона».",
+   "evidence": "65 исследований: речь, шум и музыка немного ухудшали понимание текста. Песни со словами мешали сильнее музыки без слов.",
+   "sources": [
+    "music"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Сравни сам: 20 минут так и 20 минут иначе.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "focus-walk",
+   "type": "knowledge",
+   "sphere": "Внимание",
+   "topic": "Внимание",
+   "title": "Застрял: пройдись",
+   "situation": "Сидишь над чистым листом.",
+   "why": "За столом мысль ходит по кругу.",
+   "action": "Встань и пройдись 10 минут. Говори идеи вслух или на диктофон.",
+   "dont": "Не ищи так единственный верный ответ: для этого лучше сесть.",
+   "evidence": "В первом из четырёх опытов 81% студентов придумывали больше на ходу. Задачи с одним верным ответом решали чуть хуже.",
+   "sources": [
+    "walkidea"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Десять минут без телефона в руках.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "focus-mindful",
+   "type": "knowledge",
+   "sphere": "Внимание",
+   "topic": "Внимание",
+   "title": "Тренируй возвращение",
+   "situation": "Мысли убегают через минуту.",
+   "why": "Отвлечься нормально. Навык в том, чтобы вернуться.",
+   "action": "Поставь таймер на 5 минут. Следи за дыханием. Отвлёкся? Спокойно вернись. Это и есть упражнение.",
+   "dont": "Не ругай себя за каждую мысль.",
+   "evidence": "111 исследований, 9 538 человек: такие практики немного улучшали внимание и рабочую память. Обычно это были курсы на недели.",
+   "sources": [
+    "mindful"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Пять минут в день для начала.",
+   "teen": "Подходит без изменений.",
+   "doctor": "Стало тревожнее или всплыло тяжёлое: остановись и поговори со специалистом.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "focus-short-video",
+   "type": "knowledge",
+   "sphere": "Внимание",
+   "topic": "Внимание",
+   "title": "Короткие видео",
+   "situation": "Открыл на минуту, прошёл час.",
+   "why": "У ленты нет конца, поэтому нет повода остановиться.",
+   "action": "До открытия поставь таймер на 10 минут. Прозвенел? Закрой и встань.",
+   "dont": "Не открывай ленту в кровати и перед учёбой.",
+   "evidence": "70 исследований, 98 299 человек: чем больше коротких видео, тем слабее внимание и самоконтроль. Что первично, неизвестно.",
+   "sources": [
+    "shortvideo"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Десять минут выбрали мы.",
    "teen": "Подходит без изменений.",
    "doctor": "",
    "expert_review_required": false,
@@ -5493,6 +7283,131 @@
    "doctor": "Плохо больше двух недель или трудно справляться с обычными делами: к врачу или психологу. Есть мысли навредить себе: сразу звони 112 или 103 и не оставайся один.",
    "expert_review_required": true,
    "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "char-awe",
+   "type": "knowledge",
+   "sphere": "Характер и смысл",
+   "topic": "Характер и смысл",
+   "title": "Прогулка удивления",
+   "situation": "Дни похожи, и ничего не цепляет.",
+   "why": "Глаз привыкает и перестаёт замечать.",
+   "action": "Выйди на 15 минут туда, где ещё не был. Ищи большое и новое: небо, старое дерево, купол, горы.",
+   "dont": "Не снимай всё подряд.",
+   "evidence": "52 здоровых человека старше 60 гуляли раз в неделю два месяца. У тех, кто искал удивительное, было больше радости и меньше огорчений за день. На молодых не проверяли.",
+   "sources": [
+    "awe"
+   ],
+   "evidence_level": "ограниченный",
+   "our_advice": "Одна прогулка в неделю.",
+   "teen": "Подходит. Скажи близким, куда идёшь.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "char-forgive-other",
+   "type": "knowledge",
+   "sphere": "Характер и смысл",
+   "topic": "Характер и смысл",
+   "title": "Отпусти обиду",
+   "situation": "Старая обида портит новый день.",
+   "why": "Обида кажется защитой.",
+   "action": "Напиши: что случилось и что почувствовал. Потом: что могло двигать этим человеком. Реши, готов ли ты отпустить злость.",
+   "dont": "Прощать не значит мириться, забывать или отказываться от справедливости.",
+   "evidence": "4 598 человек в пяти странах прошли тетрадь о прощении за 2–3 часа. Обиды стало заметно меньше, тревоги и подавленности немного меньше. Проверяли через две недели.",
+   "sources": [
+    "reach"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Начни с небольшой обиды. Один листок не заменит всю тетрадь.",
+   "teen": "Обидел взрослый или было насилие? Прощать не нужно. Расскажи взрослому, которому доверяешь.",
+   "doctor": "Тебе продолжают причинять вред: сначала безопасность. Сейчас опасно: 102 или 112. Линия помощи 1146.",
+   "expert_review_required": true,
+   "reviewer": "psychologist",
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "char-compare",
+   "type": "knowledge",
+   "sphere": "Характер и смысл",
+   "topic": "Характер и смысл",
+   "title": "Сравнивай себя с собой",
+   "situation": "Чужие фото, и своя жизнь кажется хуже.",
+   "why": "В ленте показывают лучшее за год.",
+   "action": "Отпишись от трёх страниц, после которых тебе хуже. Запиши одно, что ты умеешь сегодня и не умел год назад.",
+   "dont": "Не листай ленту, когда и так плохо.",
+   "evidence": "48 опытов, 7 679 человек: после сравнения с теми, у кого в сети всё лучше, люди хуже оценивали внешность, себя и настроение.",
+   "sources": [
+    "compare"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Три отписки. Сравнение с собой: наш совет.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "char-discomfort",
+   "type": "knowledge",
+   "sphere": "Характер и смысл",
+   "topic": "Характер и смысл",
+   "title": "Неловко, значит учишься",
+   "situation": "Первое занятие, все смотрят, хочется уйти.",
+   "why": "Неудобство кажется знаком, что это не твоё.",
+   "action": "Перед новым делом скажи: «Сегодня моя цель почувствовать неловкость». Останься ещё на пять минут.",
+   "dont": "Боль и страх за безопасность не терпи: это повод остановиться.",
+   "evidence": "Пять опытов: люди, которым предложили искать неудобство, дольше старались и охотнее продолжали. 557 человек учились импровизации на сцене.",
+   "sources": [
+    "discomfort"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Пять лишних минут выбрали мы.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
+   "status": "draft",
+   "level_from": "новичок",
+   "min_age": null,
+   "checked": "2026-12-22"
+  },
+  {
+   "id": "char-humble",
+   "type": "knowledge",
+   "sphere": "Характер и смысл",
+   "topic": "Характер и смысл",
+   "title": "А вдруг я не прав",
+   "situation": "Споришь час и уже не помнишь, о чём.",
+   "why": "Признать ошибку кажется слабостью.",
+   "action": "В споре спроси себя: «Что должно быть правдой, чтобы он оказался прав?» Назови вслух одно место, где не уверен.",
+   "dont": "Не играй в скромность, когда речь о безопасности.",
+   "evidence": "Обзор 2022 года: люди, которые признают, что могут ошибаться, больше учатся и лучше слышат других. В основном это связь, а не доказанная причина.",
+   "sources": [
+    "humble"
+   ],
+   "evidence_level": "средний",
+   "our_advice": "Вопрос придумали мы.",
+   "teen": "Подходит без изменений.",
+   "doctor": "",
+   "expert_review_required": false,
+   "reviewer": null,
    "status": "draft",
    "level_from": "новичок",
    "min_age": null,
@@ -7080,6 +8995,66 @@
    "Возвращение",
    "Привычки",
    "Тяжёлые тренировки"
+  ],
+  "min_age": null,
+  "book": "Стюарт Макроберт, «Думай!»",
+  "evidence_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823",
+  "note": "Классика о простых упражнениях, прогрессе и отдыхе. Где книга расходится с новыми исследованиями, мы опираемся на исследования.",
+  "experts": [
+   {
+    "name": "Стюарт Филлипс и Брэд Шёнфелд",
+    "field": "рост мышц и силы",
+    "work": "рекомендации ACSM 2026 года",
+    "source": "acsm"
+   },
+   {
+    "name": "Joshua Pelland",
+    "field": "сколько подходов делать",
+    "work": "анализ 67 исследований, 2024",
+    "source": "dose"
+   },
+   {
+    "name": "Zac Robinson",
+    "field": "работа до отказа",
+    "work": "анализ 55 исследований, 2024",
+    "source": "failure"
+   },
+   {
+    "name": "Martin Refalo",
+    "field": "отказ у опытных",
+    "work": "исследование 2024 года",
+    "source": "fail_trained"
+   },
+   {
+    "name": "Avery Faigenbaum",
+    "field": "силовые для подростков",
+    "work": "рекомендации NSCA 2009 года",
+    "source": "nsca"
+   },
+   {
+    "name": "Robert Morton",
+    "field": "белок и мышцы",
+    "work": "анализ 49 исследований, 2018",
+    "source": "protein"
+   },
+   {
+    "name": "Daniel Windred",
+    "field": "регулярный сон",
+    "work": "наблюдение за 60 977 людьми, 2024",
+    "source": "regular"
+   },
+   {
+    "name": "Phillippa Lally",
+    "field": "привычки",
+    "work": "исследование 2010 года",
+    "source": "lally"
+   },
+   {
+    "name": "Katherine Milkman",
+    "field": "как не бросить зал",
+    "work": "эксперимент 2021 года",
+    "source": "mega"
+   }
   ]
  },
  "other_spheres": [
@@ -7089,7 +9064,7 @@
    "min_age": null,
    "book": "ВОЗ, «Важные навыки в периоды стресса»",
    "evidence_url": "https://who.int/publications/i/item/9789240003927",
-   "note": "Бесплатное руководство ВОЗ, есть на русском. Лицензия некоммерческая: копировать его текст в платную версию нельзя.",
+   "note": "Бесплатное руководство ВОЗ, есть на русском: короткие упражнения с картинками.",
    "experts": [
     {
      "name": "Guy Fincham",
@@ -7114,8 +9089,15 @@
      "field": "волнение перед выступлением",
      "work": "метаанализ 2024 года",
      "source": "arousal"
+    },
+    {
+     "name": "Cara Palmer",
+     "field": "сон и эмоции",
+     "work": "метаанализ 154 исследований, 2023",
+     "source": "sleep_mood"
     }
-   ]
+   ],
+   "internal_note": "Лицензия руководства ВОЗ некоммерческая: копировать его текст в платную версию нельзя."
   },
   {
    "sphere": "Эмоции",
@@ -7148,6 +9130,18 @@
      "field": "принятие и действия по ценностям",
      "work": "книга «Ловушка счастья»",
      "source": "act"
+    },
+    {
+     "name": "Sophie Kjærvik и Brad Bushman",
+     "field": "злость",
+     "work": "метаанализ 154 исследований, 2024",
+     "source": "anger"
+    },
+    {
+     "name": "Michael Noetel",
+     "field": "движение при депрессии",
+     "work": "метаанализ 218 исследований, 2024",
+     "source": "move_mood"
     }
    ]
   },
@@ -7182,6 +9176,18 @@
      "field": "смешанные задачи по математике",
      "work": "исследование 2020 года",
      "source": "interleave"
+    },
+    {
+     "name": "Hamsa Bastani",
+     "field": "нейросети в учёбе",
+     "work": "эксперимент в школах, 2025",
+     "source": "ai_study"
+    },
+    {
+     "name": "Christina Barbieri",
+     "field": "разобранные примеры",
+     "work": "метаанализ 2023 года",
+     "source": "worked"
     }
    ]
   },
@@ -7222,6 +9228,18 @@
      "field": "переговоры",
      "work": "метаанализ первых предложений",
      "source": "offer"
+    },
+    {
+     "name": "Michael Frese",
+     "field": "личная инициатива",
+     "work": "эксперимент в Того, 2017",
+     "source": "initiative"
+    },
+    {
+     "name": "Tammy Allen",
+     "field": "наставники",
+     "work": "метаанализ 2004 года",
+     "source": "mentor"
     }
    ]
   },
@@ -7256,6 +9274,12 @@
      "field": "бюджет и траты",
      "work": "исследование 2023 года",
      "source": "budget"
+    },
+    {
+     "name": "Liran Einav и Neale Mahoney",
+     "field": "забытые подписки",
+     "work": "исследование 2025 года",
+     "source": "subs"
     }
    ]
   },
@@ -7296,6 +9320,24 @@
      "field": "написать первым",
      "work": "исследование 2023 года",
      "source": "reachout"
+    },
+    {
+     "name": "Avraham Kluger",
+     "field": "умение слушать",
+     "work": "метаанализ 2023 года",
+     "source": "listen"
+    },
+    {
+     "name": "Nicholas Epley",
+     "field": "разговоры и помощь",
+     "work": "исследования 2021 и 2022 годов",
+     "source": "deep"
+    },
+    {
+     "name": "Vanessa Bohns",
+     "field": "комплименты и просьбы",
+     "work": "исследование 2021 года",
+     "source": "compliment"
     }
    ]
   },
@@ -7342,6 +9384,18 @@
      "field": "извинения",
      "work": "исследование 2016 года",
      "source": "apology"
+    },
+    {
+     "name": "Scott Rick и Jenny Olson",
+     "field": "деньги в паре",
+     "work": "эксперимент 2023 года",
+     "source": "joint"
+    },
+    {
+     "name": "Daniel Carlson",
+     "field": "домашние дела",
+     "work": "анализ 2022 года",
+     "source": "chores"
     }
    ]
   },
@@ -7376,6 +9430,18 @@
      "field": "управление временем",
      "work": "метаанализ 2021 года",
      "source": "timeman"
+    },
+    {
+     "name": "Sophie Leroy",
+     "field": "переключение между делами",
+     "work": "исследование 2018 года",
+     "source": "resume"
+    },
+    {
+     "name": "Marily Oppezzo",
+     "field": "прогулки и идеи",
+     "work": "исследование 2014 года",
+     "source": "walkidea"
     }
    ]
   },
@@ -7416,6 +9482,24 @@
      "field": "добрые дела",
      "work": "метаанализ 2018 года",
      "source": "kind"
+    },
+    {
+     "name": "Everett Worthington",
+     "field": "прощение",
+     "work": "эксперимент в пяти странах, 2024",
+     "source": "reach"
+    },
+    {
+     "name": "Ayelet Fishbach",
+     "field": "мотивация",
+     "work": "исследование 2022 года",
+     "source": "discomfort"
+    },
+    {
+     "name": "Virginia Sturm",
+     "field": "чувство удивления",
+     "work": "исследование 2020 года",
+     "source": "awe"
     }
    ]
   }

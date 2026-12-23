@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CORE, exercise, kb, spheres, visibleCards } from '../../src/content/kb';
-import { META } from '../../src/content/exerciseMeta';
+import { card, CORE, exercise, kb, spheres, visibleCards } from '../../src/content/kb';
+import { hasKg, META } from '../../src/content/exerciseMeta';
 import { DAY_MS, nextTraining, plural, weekday } from '../../src/domain/dates';
 import { availablePrograms, levelFor, recommend } from '../../src/domain/levels';
 import { program, programs } from '../../src/domain/programs';
-import { groupGain, trends } from '../../src/domain/progress';
-import { adjustAfter, planSession, position, prescribe, sessionKind, startWorkout, variantChanges } from '../../src/domain/session';
+import { platesPerSide } from '../../src/domain/plates';
+import { bestSet, groupGain, records, trends } from '../../src/domain/progress';
+import { adjustAfter, endOf, isForgotten, namedWeight, planSession, position, prescribe, sessionKind, startWorkout, swapped, variantChanges } from '../../src/domain/session';
 import { active, bySphere, canTake, cardOfDay, drop, take, toggleDay } from '../../src/domain/practices';
 import { EMPTY, getState, parseState, removeWorkout, setState } from '../../src/domain/store';
 import { reminderTimes } from '../../src/domain/reminders';
@@ -146,8 +147,8 @@ describe('рост нагрузки', () => {
   it('ответ о запасе меняет вес только оставшихся подходов', () => {
     const w = startWorkout(adult, p, [], 'full', T0);
     const i = { ...w.items[0], sets: w.items[0].sets.map((s, n) => ({ ...s, done: n === 0 })) };
-    expect(adjustAfter(i, 0).sets.map((s) => s.kg)).toEqual([40, 37.5, 37.5, 37.5]);
-    expect(adjustAfter(i, 5).sets.map((s) => s.kg)).toEqual([40, 45, 45, 45]);
+    expect(adjustAfter(i, 0).sets.map((s) => s.kg)).toEqual([50, 47.5, 47.5, 47.5]);
+    expect(adjustAfter(i, 5).sets.map((s) => s.kg)).toEqual([50, 55, 55, 55]);
     expect(adjustAfter(i, 2)).toBe(i);
   });
   it('дома 15 чистых повторов дают вариант сложнее', () => {
@@ -196,7 +197,7 @@ describe('после возвращения', () => {
     expect(first).toMatchObject({ kind: 'restart', week: 1, day: 0 });
     const second = planSession(adult, b, [...all, first], 'full')[0];
     expect(second.card).toBe('leg-press');
-    expect(second.target).toMatchObject({ kg: 20, reason: 'return' });
+    expect(second.target).toMatchObject({ kg: 25, reason: 'return' });
   });
 });
 
@@ -278,4 +279,275 @@ describe('напоминания', () => {
     expect(weekday(later[0])).toBe(2);
     expect(reminderTimes({ ...p, time: '00:10' }, [], morning)[0]).toBe(new Date(2026, 11, 29, 23, 40).getTime());
   });
+});
+
+describe('старт опытного', () => {
+  const first = (profile: Profile, id: string) => {
+    const p = plan('gym-adv-5', [0, 1, 3, 4, 5]);
+    for (let done = 0; done < 5; done++) {
+      const all = Array.from({ length: done }, (_, n) => ({ ...startWorkout(profile, p, [], 'full', T0), items: [], endedAt: T0 + n }));
+      const x = planSession(profile, p, all, 'full').find((i) => i.card === id);
+      if (x) return x.target.kg;
+    }
+    throw new Error(id);
+  };
+  const pro: Profile = { ...adult, level: 'продвинутый' };
+  it('без названных весов старт выше, чем у новичка, а после перерыва нет', () => {
+    expect(first(pro, 'back-squat')).toBeGreaterThan(META['back-squat'].start * 1.5);
+    expect(first({ ...pro, hadBreak: true }, 'back-squat')).toBe(META['back-squat'].start);
+  });
+  it('после долгого перерыва названный вес делится пополам', () => {
+    const s: Profile = { ...pro, strength: { bodyKg: 80, sex: 'men', max: { squat: 150 } } };
+    const full = first(s, 'back-squat');
+    const back = first({ ...s, hadBreak: true }, 'back-squat');
+    expect(back).toBeLessThanOrEqual(full / 2);
+    expect(back).toBeGreaterThan(full / 2 - 2.5);
+  });
+  it('жим 100 на 5 даёт похожим упражнениям разумный вес', () => {
+    const s: Profile = { ...pro, strength: { bodyKg: 80, sex: 'men', max: { bench: 116 } } };
+    expect(first(s, 'incline-db')).toBeGreaterThanOrEqual(20);
+    expect(first(s, 'incline-db')).toBeLessThanOrEqual(30);
+    expect(first(s, 'overhead-press')).toBeLessThan(60);
+    expect(first(s, 'lateral-raise')).toBeLessThanOrEqual(10);
+  });
+});
+
+describe('блины, рекорды и забытая тренировка', () => {
+  it('раскладывает блины на сторону', () => {
+    expect(platesPerSide(100)).toEqual({ plates: [25, 15], rest: 0 });
+    expect(platesPerSide(62.5)).toEqual({ plates: [20, 1.25], rest: 0 });
+    expect(platesPerSide(20).plates).toEqual([]);
+    expect(platesPerSide(21).rest).toBeCloseTo(0.5);
+  });
+  it('первая запись не рекорд, больший вес рекорд, лёгкая тренировка нет', () => {
+    const p = plan('gym-adv-5', [0, 1, 3, 4, 5]);
+    const a = run(adult, p, [], T0, 5, 1);
+    const id = a.items.find((i) => bestSet([a], i.card))!.card;
+    const at = (kg: number, day: number): Workout => ({ ...a, id: `x${day}`, endedAt: a.endedAt + day * DAY_MS, items: a.items.map((i) => ({ ...i, sets: i.sets.map((s) => ({ ...s, kg })) })) });
+    const [x, y, z] = [at(50, 1), at(60, 2), at(55, 3)];
+    expect(records(x, [x]).size).toBe(0);
+    expect(records(y, [x, y]).has(id)).toBe(true);
+    expect(records(z, [x, y, z]).size).toBe(0);
+    expect(bestSet([x, y, z], id)).toMatchObject({ kg: 60, at: y.endedAt });
+  });
+  it('забытая тренировка заканчивается последним подходом', () => {
+    const w = startWorkout(adult, plan('gym-4w', [0, 2, 4]), [], 'full', T0);
+    w.items[0].sets[0] = { ...w.items[0].sets[0], done: true, at: T0 + 600_000 };
+    expect(endOf(w, T0 + 1_200_000)).toBe(T0 + 1_200_000);
+    expect(isForgotten(w, T0 + DAY_MS)).toBe(true);
+    expect(endOf(w, T0 + DAY_MS)).toBe(T0 + 600_000);
+  });
+});
+
+describe('все программы от начала до конца', () => {
+  /** Человек с заданной силой: сколько повторов выйдет с этим весом, решает оценка максимума. */
+  const simulate = (profile: Profile, programId: string, days: number[], strong: number) => {
+    const p = plan(programId, days);
+    const all: Workout[] = [];
+    let current = p;
+    let at = T0;
+    while (!position(current, all).finished) {
+      const w = startWorkout(profile, current, all, sessionKind(current, all, at), at);
+      for (const [n, item] of w.items.entries()) {
+        const m = META[item.card];
+        let i = item;
+        for (let k = 0; k < i.sets.length; k++) {
+          const s = i.sets[k];
+          const max = m.load === 'assist' ? 0 : Math.max(1, m.start * strong * (1 + all.length * 0.004));
+          const can = m.load === 'assist' ? 12 : hasKg(m.load) && m.start ? Math.max(1, Math.round((max / Math.max(s.kg, 0.5) - 1) * 30)) : 14;
+          const reps = Math.max(1, Math.min(can, i.rx.hi));
+          const rir = Math.min(5, Math.max(0, can - reps));
+          i = { ...i, sets: i.sets.map((x, q) => (q === k ? { ...x, reps, done: true, rir } : x)) };
+          i = adjustAfter(i, rir);
+        }
+        w.items[n] = i;
+      }
+      w.endedAt = at + 3_600_000;
+      const variants = { ...current.variants };
+      for (const v of variantChanges(w)) variants[v.slot] = v.to;
+      current = { ...current, variants };
+      all.push(w);
+      at += 2 * DAY_MS;
+    }
+    return all;
+  };
+  const minorP: Profile = { ...adult, age: '14-17', level: 'новичок' };
+  for (const p of programs) for (const [who, strong] of [['слабый', 1.1], ['средний', 2], ['сильный', 3.5]] as const)
+    it(`${p.id}, ${who}`, () => {
+      const profile = p.beginner ? minorP : { ...adult, level: p.minLevel };
+      const days = [0, 2, 4, 5, 6].slice(0, p.perWeek[0]).sort();
+      const all = simulate(profile, p.id, days, strong);
+      expect(all).toHaveLength(p.weeks * p.perWeek[0]);
+      for (const w of all) for (const i of w.items) for (const s of i.sets) {
+        expect(Number.isFinite(s.kg) && s.kg >= 0, `${i.card} ${s.kg}`).toBe(true);
+        expect(s.reps).toBeGreaterThan(0);
+      }
+      // К концу программы рабочий вес близок к силе человека: не застрял внизу и не улетел выше предела.
+      for (const id of new Set(all.flatMap((w) => w.items.map((i) => i.card)))) {
+        const m = META[id];
+        if (!hasKg(m.load) || !m.start || m.load === 'assist') continue;
+        // На восьмой неделе вес возвращают к первой, это проверка роста, поэтому смотрим недели до неё.
+        const last = all.filter((w) => w.week < 8).flatMap((w) => w.items).filter((i) => i.card === id).at(-1)!;
+        const max = m.start * strong * (1 + all.length * 0.004);
+        const load = last.sets.at(-1)!.kg / max;
+        expect(load, `${id}: ${last.sets.at(-1)!.kg} из ${max.toFixed(0)}`).toBeLessThanOrEqual(1.05);
+        if (process.env.SIM) console.log(p.id, who, id, last.rx.lo, last.rx.hi, last.sets.at(-1)!.kg, max.toFixed(0), load.toFixed(2));
+      }
+    });
+});
+
+it('подсказка «вес посчитан по твоим данным» только там, где он правда посчитан', () => {
+  const s: Profile = { ...adult, strength: { bodyKg: 80, sex: 'men', max: { squat: 150 } } };
+  expect(namedWeight('back-squat', s)).toBe(true);
+  expect(namedWeight('bench-press', s)).toBe(false);
+  expect(namedWeight('back-squat', adult)).toBe(false);
+  expect(namedWeight('back-squat', { ...s, age: '14-17' })).toBe(false);
+});
+
+it('тяжёлые темы не выпадают делом дня', () => {
+  for (const id of ['emo-crisis', 'social-hurt', 'social-blackmail', 'social-bullying', 'couple-control', 'emo-grief', 'couple-breakup', 'couple-consent', 'money-pyramid', 'char-forgive-other']) expect(canTake(card(id)!), id).toBe(false);
+});
+
+it('карточки о креатине и алкоголе до 18 лет скрыты', () => {
+  const ids = visibleCards(true).map((c) => c.id);
+  for (const id of ['creatine-adult', 'alcohol-sleep']) { expect(card(id), id).toBeTruthy(); expect(ids).not.toContain(id); }
+});
+
+describe('замены упражнений', () => {
+  const swap = (profile: Profile, programId: string, slot: string, to: string) => {
+    const p = plan(programId, [0, 1, 2, 3, 4].slice(0, program(programId).perWeek[0]));
+    const all: Workout[] = [];
+    for (let n = 0; n < 5; n++) {
+      const w = startWorkout(profile, p, all, 'full', T0 + n * DAY_MS);
+      const i = w.items.find((x) => x.slot === slot);
+      if (i) return { was: i, now: swapped(profile, p, all, 'full', i, to), back: swapped(profile, p, all, 'full', { ...i, card: to }, slot) };
+      all.push({ ...w, items: [], endedAt: T0 + n * DAY_MS + 1 });
+    }
+    throw new Error(slot);
+  };
+  it('планка считается секундами, выпады на ногу, жим ногами без «на ногу»', () => {
+    const pro: Profile = { ...adult, level: 'продвинутый' };
+    const slots = programs.flatMap((p) => p.days.flatMap((d) => d.exercises.map((e) => [p.id, e.card] as const)));
+    const at = (id: string) => slots.find(([, c]) => c === id)![0];
+    expect(swap(pro, at('hanging-leg-raise'), 'hanging-leg-raise', 'plank').now.rx).toMatchObject({ unit: 'sec', per: '' });
+    expect(swap(pro, at('reverse-lunge'), 'reverse-lunge', 'leg-press').now.rx.per).toBe('');
+    expect(swap(pro, at('bulgarian-squat'), 'bulgarian-squat', 'reverse-lunge').now.rx.per).toBe('на ногу');
+    expect(swap(pro, at('plank'), 'plank', 'dead-bug').now.rx).toMatchObject({ unit: 'reps', per: 'на сторону' });
+  });
+  it('возврат к своему упражнению возвращает его счёт', () => {
+    for (const p of programs) for (const d of p.days) for (const e of d.exercises) for (const to of exercise(e.card).swaps) {
+      const { was, back } = swap({ ...adult, level: p.minLevel }, p.id, e.card, to);
+      expect(back.rx, `${p.id} ${e.card}`).toEqual(was.rx);
+      expect(back.sets).toHaveLength(was.sets.length);
+    }
+  });
+});
+
+describe('живой человек: замены, пропуски, боль и перерывы', () => {
+  /** Повторяемая случайность, чтобы падение можно было воспроизвести. */
+  const dice = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  for (const p of programs) for (const minor of p.beginner ? [true, false] : [false])
+    it(`${p.id}${minor ? ', подросток' : ''}`, () => {
+      for (let seed = 1; seed <= 25; seed++) {
+        const r = dice(seed * 7919);
+        const profile: Profile = { ...adult, age: minor ? '14-17' : '18+', level: minor ? 'новичок' : p.minLevel, hadBreak: r() < 0.3 };
+        const days = [0, 1, 3, 4, 5].slice(0, p.perWeek[0]);
+        let pl: Plan = { ...plan(p.id, days), halfFirstWeek: profile.hadBreak && !p.beginner };
+        const all: Workout[] = [];
+        let at = T0;
+        let steps = 0;
+        while (!position(pl, all).finished) {
+          expect(++steps, `${p.id} ${seed}: программа не кончается`).toBeLessThan(400);
+          const kind = sessionKind(pl, all, at);
+          if (kind === 'restart') pl = { ...pl, weekBase: all.length };
+          const w = startWorkout(profile, pl, all, kind, at);
+          expect(w.items.length, `${p.id} ${seed}`).toBeGreaterThan(0);
+          for (let n = 0; n < w.items.length; n++) {
+            let i = w.items[n];
+            const used = new Set(w.items.map((x) => x.card));
+            const list = exercise(i.card).swaps.filter((id) => !used.has(id) && !(minor && exercise(id).level_from !== 'новичок'));
+            if (list.length && r() < 0.2) {
+              i = swapped(profile, pl, all, kind, i, list[Math.floor(r() * list.length)]);
+              if (r() < 0.3) pl = { ...pl, variants: { ...pl.variants, [i.slot]: i.card } };
+            }
+            if (r() < 0.1) { w.items[n] = { ...i, skipped: true }; continue; }
+            const m = META[i.card];
+            for (let k = 0; k < i.sets.length && r() > 0.05; k++) {
+              const s = i.sets[k];
+              const where = `${p.id} ${seed} ${i.card} ${JSON.stringify(s)}`;
+              expect(Number.isFinite(s.kg) && s.kg >= 0 && s.kg < 500, where).toBe(true);
+              expect(s.reps, where).toBeGreaterThan(0);
+              expect(s.reps, where).toBeLessThanOrEqual(i.rx.unit === 'sec' ? 120 : 40);
+              if (!hasKg(m.load)) expect(s.kg, where).toBe(0);
+              if (m.load === 'bar') expect(s.kg, where).toBeGreaterThanOrEqual(Math.min(20, m.start || 20));
+              expect(i.card === 'plank', where).toBe(i.rx.unit === 'sec');
+              const rir = Math.floor(r() * 6);
+              i = adjustAfter({ ...i, sets: i.sets.map((x, q) => (q === k ? { ...x, reps: Math.max(1, Math.round(i.rx.lo + (r() - 0.3) * (i.rx.hi - i.rx.lo + 4))), rir, done: true } : x)) }, rir);
+            }
+            w.items[n] = i;
+          }
+          at += 3_600_000;
+          if (w.items.some((i) => i.sets.some((s) => s.done))) {
+            w.endedAt = at;
+            const variants = { ...pl.variants };
+            for (const v of variantChanges(w)) variants[v.slot] = v.to;
+            pl = { ...pl, variants };
+            all.push(w);
+          }
+          at += DAY_MS * (r() < 0.02 ? 35 : r() < 0.06 ? 10 : 2);
+          // Записи открываются после сохранения.
+          if (all.length % 10 === 0) expect(parseState(JSON.stringify({ ...EMPTY, profile, plan: pl, workouts: all }))).not.toBeNull();
+        }
+      }
+    });
+});
+
+it('штанга не бывает легче грифа, а свой лёгкий гриф запоминается', () => {
+  const p = plan('gym-heavy-3', [0, 2, 4]);
+  const day = p.days.length && program('gym-heavy-3').days.findIndex((d) => d.exercises.some((e) => e.card === 'bench-press'));
+  const w = (kg: number, n: number): Workout => {
+    const x = startWorkout(adult, p, [], 'full', T0);
+    return { ...x, day, endedAt: T0 + n, items: planSession(adult, p, Array.from({ length: day }, (_, k) => ({ ...x, id: `${k}`, items: [], endedAt: k })), 'full').filter((i) => i.card === 'bench-press').map((i) => ({ slot: i.slot, card: i.card, rx: i.rx, skipped: false, sets: i.target && [{ kg, reps: 1, rir: 0, done: true }] })) };
+  };
+  const next = (kg: number) => {
+    const all = [0, 1, 2].flatMap((k) => Array.from({ length: 3 }, (_, q) => (q === day ? w(kg, k * 3 + q) : { ...w(kg, k * 3 + q), day: q, items: [] })));
+    const fill = Array.from({ length: day }, (_, q) => ({ ...w(kg, 20 + q), day: q, items: [] }));
+    return planSession(adult, p, [...all, ...fill], 'full').find((i) => i.card === 'bench-press')!.target.kg;
+  };
+  expect(next(20)).toBe(20);
+  expect(next(15)).toBe(15);
+});
+
+it('второй круг программы продолжает с веса седьмой недели, а не первой', () => {
+  const p = plan('gym-int-4', [0, 1, 3, 4]);
+  const all: Workout[] = [];
+  while (!position(p, all).finished) all.push(run(adult, p, all, T0 + all.length * 2 * DAY_MS, 'hi', 2));
+  const again: Plan = { ...p, runId: 'r2' };
+  const first = planSession(adult, again, all, 'full').filter((i) => hasKg(META[i.card].load) && META[i.card].load !== 'assist' && META[i.card].start);
+  expect(first.length).toBeGreaterThan(0);
+  for (const i of first) {
+    const kg = (week: number) => all.find((w) => w.week === week && w.day === 0)!.items.find((x) => x.card === i.card)!.sets.at(-1)!.kg;
+    expect(kg(7), i.card).toBeGreaterThan(kg(1));
+    expect(i.target.kg, i.card).toBeGreaterThanOrEqual(kg(7));
+  }
+});
+
+it('следующая программа начинается не легче, чем позволяет сила седьмой недели', () => {
+  const p = plan('gym-int-4', [0, 1, 3, 4]);
+  const all: Workout[] = [];
+  while (!position(p, all).finished) all.push(run(adult, p, all, T0 + all.length * 2 * DAY_MS, 'hi', 2));
+  const next: Plan = { ...plan('gym-adv-5', [0, 1, 2, 4, 5]), runId: 'r2' };
+  let seen = 0;
+  for (let day = 0; day < 5; day++) {
+    const fill = Array.from({ length: day }, (_, q) => ({ ...all[0], id: `f${q}`, runId: 'r2', programId: 'gym-adv-5', day: q, week: 1, items: [], endedAt: all.at(-1)!.endedAt + q + 1 }));
+    for (const i of planSession(adult, next, [...all, ...fill], 'full')) {
+      if (META[i.card].load !== 'bar' && META[i.card].load !== 'machine') continue;
+      const w7 = all.filter((w) => w.week === 7).flatMap((w) => w.items).filter((x) => x.card === i.card).at(-1);
+      if (!w7) continue;
+      seen++;
+      const max = (kg: number, reps: number) => kg * (1 + reps / 30);
+      expect(max(i.target.kg, i.rx.hi + i.rx.reserve[0]), i.card).toBeGreaterThan(max(w7.sets.at(-1)!.kg, w7.rx.hi) * 0.93);
+    }
+  }
+  expect(seen).toBeGreaterThan(3);
 });

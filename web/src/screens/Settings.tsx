@@ -2,16 +2,32 @@ import { useRef, useState } from 'react';
 import { LEGAL } from '../content/legal';
 import { plural, WEEKDAYS } from '../domain/dates';
 import { program } from '../domain/programs';
-import { getState, parseState, setState, useStore, wipe } from '../domain/store';
+import { parseState, setState, useStore, wipe } from '../domain/store';
 import type { Plan } from '../domain/types';
-import { calendarFile, saveFile } from '../ui/files';
+import { calendarFile, saveCopy, saveFile } from '../ui/files';
 import { isIOS, isStandalone, useInstallPrompt } from '../ui/install';
 import { native } from '../ui/native';
 import { askReminders } from '../ui/reminders';
 import { Icon } from '../ui/icons';
 import { Screen, Sheet, TopBar } from '../ui/kit';
 import { back, go } from '../ui/router';
+import { InstallPic, type Pic } from '../ui/InstallPic';
 import { DayPicker, LookPicker } from './Onboarding';
+
+type Step = [pic: Pic, text: string, more?: string];
+/** Названия кнопок по русской справке Apple для iOS 26. */
+const IOS_STEPS: Step[] = [
+  ['dots', 'В Safari нажми три точки справа от адреса', 'Их нет? Сразу ищи квадрат со стрелкой вверх.'],
+  ['share', 'Нажми «Поделиться»'],
+  ['home', 'Выбери «На экран „Домой“»', 'Не видно? Прокрути вниз и открой «Редактировать действия».'],
+  ['toggle', 'Оставь «Открыть как веб-приложение» и нажми «Добавить»'],
+  ['icon', 'Открывай NewLife со своего экрана'],
+];
+const ANDROID_STEPS: Step[] = [
+  ['top', 'В Chrome нажми три точки в углу'],
+  ['install', 'Выбери «Установить приложение»', 'Пункт может называться «Добавить на главный экран».'],
+  ['icon', 'Открывай NewLife со своего экрана'],
+];
 
 const COLOR = { lime: 'Лайм', fire: 'Огонь', ice: 'Лёд' };
 const MODE = { dark: 'тёмная', light: 'светлая', auto: 'как в телефоне' };
@@ -107,17 +123,24 @@ function PlanPage() {
 
 function InstallPage() {
   const prompt = useInstallPrompt();
+  const [copied, setCopied] = useState(false);
   const ios = isIOS();
-  const steps = ios
-    ? ['Открой эту страницу в Safari', 'Нажми «Поделиться»: квадрат со стрелкой вверх', 'Выбери «На экран „Домой“» и нажми «Добавить»']
-    : ['Открой эту страницу в Chrome', 'Нажми три точки в углу', 'Выбери «Установить приложение» или «Добавить на главный экран»'];
+  const steps = ios ? IOS_STEPS : ANDROID_STEPS;
+  const address = location.href.split('#')[0];
   return (
     <Page>
       <h1>Поставь на телефон</h1>
       {isStandalone() ? <p className="lead">Уже установлено.</p> : (
         <>
-          {prompt && <button type="button" className="btn" onClick={prompt}>Установить</button>}
-          <ol className="install">{steps.map((t) => <li key={t}>{t}</li>)}</ol>
+          {prompt ? <><p className="lead">Одно нажатие, и NewLife появится среди приложений.</p><button type="button" className="btn" onClick={prompt}>Установить</button></> : (
+            <ol className="install">{steps.map(([pic, t, more]) => <li key={t}><InstallPic pic={pic} /><p><b>{t}</b>{more && <small>{more}</small>}</p></li>)}</ol>
+          )}
+          <section className="card col">
+            <h2>Ссылка открылась в Telegram или Instagram?</h2>
+            <p className="mu">Оттуда приложение не ставится. Скопируй адрес и открой его в {ios ? 'Safari' : 'Chrome'}.</p>
+            <button type="button" className="btn second" onClick={() => { navigator.clipboard?.writeText(address).then(() => setCopied(true), () => {}); }}>{copied ? 'Скопировано' : 'Скопировать адрес'}</button>
+            <p className="address">{address}</p>
+          </section>
           {ios && <p className="note">Поставь до первой тренировки: у значка на экране своя память, записи из Safari туда не перейдут. Перенести их можно через копию в разделе «Мои данные».</p>}
         </>
       )}
@@ -140,7 +163,7 @@ function DataPage() {
     <Page>
       <h1>Мои данные</h1>
       <p className="mu">Профиль и тренировки хранятся только на этом телефоне. Если удалить приложение или очистить браузер, они пропадут, поэтому иногда сохраняй копию.</p>
-      {profile && <button type="button" className="btn" onClick={() => void saveFile('newlife-kopiya.json', JSON.stringify(getState()), 'application/json')}>Сохранить копию</button>}
+      {profile && <button type="button" className="btn" onClick={() => void saveCopy()}>Сохранить копию</button>}
       <button type="button" className="btn second" onClick={() => file.current?.click()}>Загрузить копию</button>
       <input ref={file} type="file" accept=".json,application/json" hidden data-testid="import" onChange={async (e) => {
         const f = e.target.files?.[0];

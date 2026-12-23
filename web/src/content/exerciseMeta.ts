@@ -87,6 +87,20 @@ export const META: Record<string, Meta> = {
   'band-lateral': m('arm', 'front', ['delt'], 'band'),
 };
 
+/**
+ * Старт опытного взрослого. Наши числа, не из базы знаний, их проверяет тренер.
+ * Доля от максимума в жиме, приседе или тяге: сколько примерно вышло бы на один раз в этом упражнении.
+ */
+export const RELATED: Record<string, [lift: 'bench' | 'squat' | 'deadlift', share: number]> = {
+  'incline-db': ['bench', 0.33], 'cable-fly': ['bench', 0.15], 'triceps-cable': ['bench', 0.3], 'overhead-triceps': ['bench', 0.25],
+  'lateral-raise': ['bench', 0.1], 'rear-delt': ['bench', 0.1], 'db-curl': ['bench', 0.16], 'overhead-press': ['bench', 0.6],
+  'barbell-row': ['bench', 0.7], 'lat-pulldown': ['bench', 0.75], 'cable-row': ['bench', 0.75],
+  'barbell-rdl': ['deadlift', 0.65], 'bulgarian-squat': ['squat', 0.2], 'leg-press': ['squat', 1.4],
+  'leg-curl': ['squat', 0.35], 'leg-extension': ['squat', 0.45], 'hip-thrust': ['squat', 0.8],
+};
+/** Если веса не назвали, старт умножаем по уровню. Первый подход всё равно разведочный: ответ о запасе сразу правит вес. */
+export const LEVEL_START = { новичок: 1, средний: 1.3, продвинутый: 1.6 };
+
 export const hasKg = (l: Load) => l !== 'band' && l !== 'body';
 
 export const LOAD_LABEL: Record<Load, string> = {
@@ -98,4 +112,9 @@ export const LOAD_LABEL: Record<Load, string> = {
   assist: 'Помощь, кг',
   band: '',
   body: '',
+};
+
+/** Упражнения на одну сторону: так следует из их описания в базе, а в таблицах программ это указано не везде. */
+export const ONE_SIDE: Record<string, string> = {
+  'db-row': 'на руку', 'backpack-row': 'на руку', 'bulgarian-squat': 'на ногу', 'home-bulgarian': 'на ногу', 'single-bridge': 'на ногу',
 };

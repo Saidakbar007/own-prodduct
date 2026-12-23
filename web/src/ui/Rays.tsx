@@ -6,11 +6,12 @@ import { sphereIcon } from './sphereIcon';
 
 const C = 179;
 /** Луч полной длины: столько дел за 30 дней. Дальше он не растёт, чтобы не гнаться за числом. */
-const FULL = 12;
+export const FULL = 12;
 
 /** Дела по сферам. Общей оценки человека нет и не будет. */
-export function Rays({ data }: { data: [name: string, count: number][] }) {
-  const [sel, setSel] = useState(() => [...data].sort((a, b) => b[1] - a[1])[0][0]);
+export function Rays({ data, first }: { data: [name: string, count: number][]; first?: string }) {
+  // После урока открываем луч той сферы, где только что сделано дело.
+  const [sel, setSel] = useState(() => data.find(([n]) => n === first)?.[0] ?? [...data].sort((a, b) => b[1] - a[1])[0][0]);
   const at = (i: number, r: number) => {
     const a = ((-90 + (i * 360) / data.length) * Math.PI) / 180;
     return [C + r * Math.cos(a), C + r * Math.sin(a)];
@@ -43,7 +44,7 @@ export function Rays({ data }: { data: [name: string, count: number][] }) {
         <span><b>{sel}</b><small className="mu">{count ? `${count} ${plural(count, 'дело', 'дела', 'дел')} за 30 дней` : 'Пока без дел. Выбери одно небольшое'}</small></span>
         <Icon n="next" s={20} />
       </a>
-      <p className="note">Луч растёт от каждого дела. Короткий луч не ошибка: ты сам выбираешь, чем заняться.</p>
+      <p className="note">Луч растёт от каждого дела. Короткий луч не ошибка: чем заняться, выбираешь ты.</p>
     </>
   );
 }

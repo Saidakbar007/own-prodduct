@@ -3,20 +3,17 @@ import { card, exercise, CORE, kb, spheres, URGENT_CARDS, visibleCards, type Car
 import { isMinor } from '../domain/levels';
 import { setState, useStore } from '../domain/store';
 import { ExerciseMap, Thumb } from '../ui/BodyMap';
-import { Icon, type IconName } from '../ui/icons';
+import { Icon } from '../ui/icons';
 import { CardRow, DraftBadge, Learn, Screen, TopBar } from '../ui/kit';
 import { CallNow, Phones } from '../ui/Phones';
 import { hasPhoto, Photo, PhotoCredit, PhotoHead } from '../ui/Photo';
+import { Move } from '../ui/Move';
 import { TakeButton } from '../ui/Practices';
 import { back } from '../ui/router';
-import { SphereGrid, SphereLink } from '../ui/SphereTiles';
+import { SphereGrid, SphereLink, TopicLink } from '../ui/SphereTiles';
 import { Lesson } from './Lesson';
-import { sphereIcon } from '../ui/sphereIcon';
 
-const TOPICS: [string, IconName][] = [
-  ['Упражнения для зала', 'gym'], ['Упражнения для дома', 'home'], ['Как тренироваться', 'list'], ['Тяжёлые тренировки', 'bolt'],
-  ['Первые дни и безопасность', 'shield'], ['Питание', 'food'], ['Сон и восстановление', 'sleep'], ['Привычки', 'star'], ['Возвращение', 'ret'],
-];
+const TOPICS = ['Упражнения для зала', 'Упражнения для дома', 'Как тренироваться', 'Тяжёлые тренировки', 'Первые дни и безопасность', 'Питание', 'Сон и восстановление', 'Привычки', 'Возвращение'];
 const norm = (s: string) => s.toLowerCase().replaceAll('ё', 'е');
 
 /** О таком пишут своими словами, поэтому нужную карточку ставим первой без обычного поиска. */
@@ -24,6 +21,7 @@ const URGENT: [RegExp, string][] = [
   [/суицид|самоуби|не хочу жить|не хочется жить|не жить|умереть|покончить|убить себя|резать себя|порез|навредить себе/, 'emo-crisis'],
   [/бьет|бьют|избил|избива|насили|угрожа/, 'social-hurt'],
   [/шантаж|интимн/, 'social-blackmail'],
+  [/травят|травля|буллинг|обзывают|издева/, 'social-bullying'],
 ];
 export function urgent(cards: Card[], q: string): Card[] {
   const id = URGENT.find(([r]) => r.test(norm(q)))?.[1];
@@ -65,7 +63,7 @@ export function Knowledge() {
   return (
     <Screen tabs="know">
       <h1>Сферы</h1>
-      <label className="search"><Icon n="search" /><input type="search" aria-label="Поиск по карточкам" placeholder="Болит спина, что есть, как спать" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+      <label className="search"><Icon n="search" /><input type="search" aria-label="Поиск по карточкам" placeholder="Спина, тревога, долги, сон" value={q} onChange={(e) => setQ(e.target.value)} /></label>
       {q.trim().length > 2 ? (
         found.length ? <div className="card rows">{found.map(row)}</div> : <p className="lead">Ничего не нашли. Попробуй одно слово, например «сон» или «спина».</p>
       ) : (
@@ -92,45 +90,39 @@ export function Topic({ sphere, topic }: { sphere: string; topic: string }) {
   );
 }
 
-const TOPIC_ICONS = new Map(TOPICS);
-
 export function SphereScreen({ name }: { name: string }) {
   const { focus } = useStore();
   const s = spheres(useMinor()).find((x) => x.name === name);
   if (!s) return <Screen><TopBar onBack={() => back('know')} /><p className="lead">Такого раздела нет.</p></Screen>;
+  const about = s.info ?? kb.core_sphere;
   const mine = focus.includes(name);
   const first = s.info ? s.cards[0] : undefined;
-  const known = TOPICS.map(([t]) => t);
-  const topics = [...new Set(s.cards.map((c) => c.topic))].sort((a, b) => known.indexOf(a) - known.indexOf(b));
+  const topics = [...new Set(s.cards.map((c) => c.topic))].sort((a, b) => TOPICS.indexOf(a) - TOPICS.indexOf(b));
   return (
     <Screen>
       <TopBar onBack={() => back('know')} />
-      <PhotoHead name={name} about={s.about} />
+      <div className="sphere-top">
+        <PhotoHead name={name} about={s.about} />
+        {s.info && s.cards.length > 0 && (
+          <button type="button" className="pick" aria-pressed={mine} disabled={!mine && focus.length >= MAX_FOCUS}
+            onClick={() => setState({ focus: mine ? focus.filter((f) => f !== name) : [...focus, name] })}>
+            <Icon n={mine ? 'check' : 'plus'} s={18} w={2.4} />{mine ? 'Моя сфера' : focus.length >= MAX_FOCUS ? 'Уже выбрано две' : 'Развивать'}
+          </button>
+        )}
+      </div>
       {first && (
         <a className="start-here rise" href={`#/card/${first.id}`}><span><small>Начни с этого</small><b>{first.title}</b></span><Icon n="next" s={24} w={2.4} /></a>
       )}
-      {s.info && s.cards.length > 0 && (
-        <button type="button" className="btn second" disabled={!mine && focus.length >= MAX_FOCUS}
-          onClick={() => setState({ focus: mine ? focus.filter((f) => f !== name) : [...focus, name] })}>
-          {mine ? 'Развиваю. Убрать' : focus.length >= MAX_FOCUS ? 'Уже выбрано две сферы' : 'Развивать эту сферу'}
-        </button>
-      )}
       {topics.length > 1 ? (
-        <div className="topics">{topics.map((t) => (
-          <a key={t} href={`#/know/${enc(name)}/${enc(t)}`}><span><Icon n={TOPIC_ICONS.get(t) ?? sphereIcon(t)} s={26} /><b>{s.cards.filter((c) => c.topic === t).length}</b></span>{t}</a>
-        ))}</div>
+        <div className="topic-grid">{topics.map((t, i) => <TopicLink key={t} sphere={name} topic={t} n={s.cards.filter((c) => c.topic === t).length} i={i} />)}</div>
       ) : s.cards.length > 0 ? <div className="card rows">{s.cards.filter((c) => c !== first).map(row)}</div>
         : <p className="lead">Карточки этой сферы готовим. Пока вот лучшая книга, с которой стоит начать.</p>}
       {s.cards.some((c) => c.id === 'emo-crisis') || name === 'Стресс' ? (
         <a className="alert" href="#/card/emo-crisis"><Icon n="warn" /><p>Если совсем тяжело, не оставайся с этим один. Открой помощь и номера.</p></a>
       ) : null}
-      {s.info && (
-        <>
-          <section className="card col"><small className="mu">Главная книга</small><h2>{s.info.book}</h2></section>
-          <section className="fact"><h2>Насколько можно верить</h2><p>{s.info.note}</p><Source url={s.info.evidence_url} title="Открыть источник" /></section>
-        </>
-      )}
-      <Experts list={(s.info ?? kb.core_sphere).experts ?? []} />
+      <section className="card col"><small className="mu">Главная книга</small><h2>{about.book}</h2></section>
+      <section className="fact"><h2>Насколько можно верить</h2><p>{about.note}</p><Source url={about.evidence_url} title="Открыть источник" /></section>
+      <Experts list={about.experts ?? []} />
       <PhotoCredit name={name} />
     </Screen>
   );
@@ -210,6 +202,7 @@ function ExerciseBody({ c, minor }: { c: ExerciseCard; minor: boolean }) {
   return (
     <>
       <div className="head"><h1>{c.title}</h1><p>{c.muscles}</p></div>
+      <Move id={c.id} label={`Движение: ${c.title}`} />
       <section className="card ex-top"><ExerciseMap id={c.id} h={150} label={`Работают: ${c.muscles}`} /><b>{c.cue}</b></section>
       <section className="card">
         <dl className="tech-list">

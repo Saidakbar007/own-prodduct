@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useSaveFailed, useStore } from './domain/store';
 import { Done } from './screens/Done';
@@ -9,7 +9,8 @@ import { Settings } from './screens/Settings';
 import { Today } from './screens/Today';
 import { Welcome } from './screens/Welcome';
 import { WorkoutScreen } from './screens/Workout';
-import { Breath, Cushion } from './screens/Tools';
+import { Breath, Cushion, Timer } from './screens/Tools';
+import { Boundary } from './ui/Boundary';
 import { useRoute } from './ui/router';
 import { useReminders } from './ui/reminders';
 import { useTheme } from './ui/theme';
@@ -21,10 +22,18 @@ export function App() {
   useTheme(s.look);
   useReminders(s);
   const path = route.join('/');
-  useEffect(() => { scrollTo(0, 0); }, [path]);
+  const first = useRef(true);
+  useEffect(() => {
+    scrollTo(0, 0);
+    const h = document.querySelector('h1');
+    document.title = h?.textContent ? `${h.textContent}. NewLife` : 'NewLife';
+    // Чтение с экрана начинается с заголовка нового экрана, а не с места прошлой кнопки.
+    if (!first.current && h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    first.current = false;
+  }, [path]);
   return (
     <>
-      {screen(name, arg, arg2, !!s.profile)}
+      <Boundary key={name}>{screen(name, arg, arg2, !!s.profile)}</Boundary>
       <Notices busy={name === 'workout'} />
     </>
   );
@@ -32,13 +41,13 @@ export function App() {
 
 function screen(name: string | undefined, arg: string | undefined, arg2: string | undefined, known: boolean) {
   if (name === 'start') return <Onboarding step={(arg ?? 'age') as never} />;
-  if (name === 'settings' && (known || arg === 'data' || arg === 'privacy' || arg === 'rules')) return <Settings page={arg} />;
+  if (name === 'settings' && (known || arg === 'data' || arg === 'install' || arg === 'privacy' || arg === 'rules')) return <Settings page={arg} />;
   if (!known) return <Welcome />;
   switch (name) {
     case 'workout': return <WorkoutScreen />;
     case 'done': return <Done id={arg ?? ''} />;
-    case 'progress': return <Progress spheres={arg === 'spheres'} />;
-    case 'tool': return arg === 'breath' ? <Breath /> : <Cushion />;
+    case 'progress': return <Progress spheres={arg === 'spheres'} first={arg2} />;
+    case 'tool': return arg === 'breath' ? <Breath /> : arg === 'timer' ? <Timer key={arg2} id={arg2 ?? ''} /> : <Cushion />;
     case 'know': return arg && arg2 ? <Topic sphere={arg} topic={arg2} /> : <Knowledge />;
     case 'sphere': return <SphereScreen name={arg ?? ''} />;
     case 'card': return <CardScreen id={arg ?? ''} />;

@@ -5,7 +5,7 @@ import { isMinor } from '../domain/levels';
 import { active, canTake, cardOfDay, dayKey, drop, markToday, MAX_PRACTICES, take, unmarkToday } from '../domain/practices';
 import { setState, useStore } from '../domain/store';
 import { Icon } from './icons';
-import { hasPhoto, Photo } from './Photo';
+import { coverOf, Photo } from './Photo';
 
 /** Дела на сегодня: взятые в план и по одному из выбранных сфер. Пропуск ничего не обнуляет. */
 export function DayPlan({ now }: { now: number }) {
@@ -20,15 +20,14 @@ export function DayPlan({ now }: { now: number }) {
   if (!list.length) return null;
   return (
     <section className="deeds">
-      <h2>{s.focus.length ? 'И по одному делу из твоих сфер' : 'И одно полезное дело'}</h2>
+      <h2>{!extra.length || (!s.focus.length && list.length > 1) ? 'Дела на сегодня' : s.focus.length ? 'И по одному делу из твоих сфер' : 'И одно полезное дело'}</h2>
       {list.map((c, i) => {
         const p = s.practices.find((x) => x.card === c.id);
         const on = !!p?.days.includes(today);
-        const photo = c.sphere ?? c.topic;
         return (
           <div className="deed card rise" key={c.id} style={{ '--i': i + 2 } as React.CSSProperties}>
             <a className="deed-link" href={`#/card/${c.id}`}>
-              <span className="deed-photo"><Photo name={hasPhoto(photo) ? photo : sphereOf(c)} size="tile" /></span>
+              <span className="deed-photo"><Photo name={coverOf(c)} size="tile" /></span>
               <span><small className="mu">{sphereOf(c)}{p?.active ? ', каждый день' : ''}</small><b>{c.title}</b></span>
             </a>
             <button type="button" className="tick" role="checkbox" aria-checked={on} aria-label={`Сделано: ${c.title}`}

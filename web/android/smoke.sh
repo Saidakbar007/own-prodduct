@@ -10,7 +10,8 @@ for _ in $(seq 1 20); do
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || continue
   if adb shell cat /sdcard/ui.xml | grep -qi 'Начать'; then
     sleep 3
-    if adb logcat -d | grep -E "E Capacitor/Console|FATAL EXCEPTION"; then echo "Экран открылся, но в журнале ошибки"; exit 1; fi
+    # Смотрим падения только нашего приложения: сам uiautomator на эмуляторе тоже иногда падает.
+    if adb logcat -d | grep -E "E Capacitor/Console|AndroidRuntime: Process: $app|Fatal signal .*newlife"; then echo "Экран открылся, но в журнале ошибки"; exit 1; fi
     echo "Первый экран открылся"
     exit 0
   fi

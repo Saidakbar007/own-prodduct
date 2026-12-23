@@ -16,6 +16,9 @@ export const EMPTY: State = {
   focus: [],
   reminders: false,
   cushion: null,
+  notes: {},
+  body: [],
+  backupAt: 0,
   installHintHidden: false,
 };
 
@@ -35,6 +38,9 @@ export function parseState(text: string): State | null {
   const okPractice = (p: unknown) => isObj(p) && typeof p.card === 'string' && Array.isArray(p.days) && p.days.every((d) => typeof d === 'string');
   if (!Array.isArray(s.practices) || !s.practices.every(okPractice)) return null;
   if (!Array.isArray(s.focus) || !s.focus.every((f) => typeof f === 'string')) return null;
+  if (!isObj(s.notes) || !Object.values(s.notes).every((n) => typeof n === 'string')) return null;
+  if (!Array.isArray(s.body) || !s.body.every((b) => isObj(b) && typeof b.day === 'string' && Number.isFinite(b.kg))) return null;
+  if (!Number.isFinite(s.backupAt)) return null;
   if (s.cushion !== null && !(isObj(s.cushion) && [s.cushion.goal, s.cushion.have, s.cushion.save].every(Number.isFinite))) return null;
   if (s.active !== null && !(isObj(s.active) && knownWorkout(s.active.workout))) return null;
   if (s.profile !== null && !(isObj(s.profile) && typeof s.profile.age === 'string')) return null;

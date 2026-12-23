@@ -44,3 +44,14 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v5
+      # Пока источник Pages не переключён на GitHub Actions, GitHub может поверх выложить README.
+      - name: Проверить, что по адресу открывается приложение
+        env:
+          URL: ${{ steps.deploy.outputs.page_url }}
+        run: |
+          for _ in $(seq 1 12); do
+            curl -fsS "$URL?$RANDOM" | grep -q 'id="root"' && exit 0
+            sleep 10
+          done
+          echo "::error::По адресу $URL не приложение. Проверь Settings, Pages, Source: GitHub Actions"
+          exit 1
