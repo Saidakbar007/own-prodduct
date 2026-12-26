@@ -15,8 +15,10 @@ export function useIsLight(look: Look): boolean {
 
 export const accent = (color: Look['color'], light: boolean) => themes[`${color}-${light ? 'light' : 'dark'}`].ac;
 
-export function useTheme(look: Look): void {
-  const light = useIsLight(look);
+export const darkVars = (color: Look['color']) => Object.fromEntries(Object.entries(themes[`${color}-dark`]).map(([k, v]) => [`--${k}`, v]));
+
+export function useTheme(look: Look, forceDark = false): void {
+  const light = useIsLight(look) && !forceDark;
   useEffect(() => {
     const t = themes[`${look.color}-${light ? 'light' : 'dark'}`];
     const root = document.documentElement;

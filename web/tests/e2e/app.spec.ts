@@ -190,7 +190,7 @@ test('работает без интернета после первого от�
   await click(page, 'Подход 1 готов');
   await expect(page.getByRole('timer')).toBeVisible();
   await page.goto('./#/progress');
-  await expect.poll(() => page.locator('.figure img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => page.locator('.stage .person').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
 });
 
 test('копия: сохранить, удалить, вернуть; чужой файл отклонить', async ({ page }) => {

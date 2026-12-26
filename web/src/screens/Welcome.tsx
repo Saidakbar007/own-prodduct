@@ -1,14 +1,13 @@
 import { useStore } from '../domain/store';
-import { Figure } from '../ui/Figure';
 import { isStandalone } from '../ui/install';
+import { Person } from '../ui/Person';
 import { go } from '../ui/router';
 
 export function Welcome() {
   const { look } = useStore();
   return (
     <main className="welcome">
-      <div className="glow" />
-      <Figure look={look} level={() => 1} />
+      <Person look={look} />
       <div className="welcome-fade" />
       <strong className="brand">NewLife</strong>
       <div className="welcome-text">
