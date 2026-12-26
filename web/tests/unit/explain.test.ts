@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { card, kb } from '../../src/content/kb';
 import { programs } from '../../src/domain/programs';
@@ -5,6 +6,7 @@ import { MIX, PARTS, PHRASE, phraseOf, PILES, SEND, STAIRS } from '../../src/ui/
 import { TIMERS } from '../../src/screens/Tools';
 import { bounds, frame, MOVES } from '../../src/ui/moves';
 import { coverOf, dayPhoto, hasPhoto } from '../../src/ui/Photo';
+import people from '../../src/content/people/people.json';
 import photos from '../../src/content/photos/photos.json';
 
 const action = (id: string) => { const c = card(id); if (!c || c.type === 'exercise') throw new Error(`нет карточки ${id}`); return c.action; };
@@ -73,4 +75,13 @@ describe('обложки карточек сфер', () => {
     const sensitive = /^(stress-(panic|burnout)|emo-(low-mood|when-help|crisis|grief|social-anxiety|anger|move|fear-steps)|money-|social-(hurt|blackmail|bullying|lonely)|couple-(control|consent|breakup))/;
     for (const c of list.filter((x) => sensitive.test(x.id))) expect(faces, c.id).not.toContain(coverOf(c));
   });
+});
+
+it('для каждого цвета и каждой группы мышц есть фото мужчины и женщины с автором и лицензией', () => {
+  const need = ['lime', 'fire', 'ice', 'arm', 'chest', 'back', 'leg'].flatMap((k) => [`${k}-male`, `${k}-female`]);
+  expect(people.map((p) => p.key).sort()).toEqual(need.sort());
+  for (const p of people) {
+    expect(existsSync(`src/content/people/${p.file}`), p.key).toBe(true);
+    expect(p.photographer && p.page.includes(String(p.pexels_id)) && p.license, p.key).toBeTruthy();
+  }
 });

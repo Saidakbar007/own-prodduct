@@ -100,13 +100,10 @@ h1:focus { outline: none; }
 .draft { align-self: flex-start; padding: 5px 12px; border-radius: 10px; background: var(--up); color: var(--tx2); font-size: 0.875rem; }
 
 /* Вход */
-.glow { position: absolute; inset: 0; background: radial-gradient(closest-side, color-mix(in srgb, var(--mark) 30%, transparent), transparent); }
-.figure { position: absolute; }
-.figure img { display: block; width: 100%; height: 100%; }
-.figure > div { position: absolute; inset: 0; background: var(--mark); mask: center / 100% 100% no-repeat; -webkit-mask: center / 100% 100% no-repeat; transition: opacity .25s; }
+.person { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; animation: photo-in .4s ease-out both; }
 .welcome { position: relative; max-width: 520px; height: 100dvh; min-height: 620px; margin: 0 auto; overflow: hidden; }
-.welcome .figure { height: min(82%, 720px); aspect-ratio: 4 / 5; left: 50%; top: 5%; transform: translateX(-50%); }
-.welcome-fade { position: absolute; inset: auto 0 0; height: 56%; background: linear-gradient(to bottom, transparent, var(--bg) 46%); }
+.welcome .person { height: 74%; }
+.welcome-fade { position: absolute; inset: 0; background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 60%, transparent), transparent 14%, transparent 34%, var(--bg) 70%); }
 .brand { position: absolute; left: 20px; top: calc(22px + var(--safe-t)); font-size: 1.25rem; letter-spacing: -.02em; }
 .welcome-text { position: absolute; inset: auto 20px calc(24px + var(--safe-b)); display: flex; flex-direction: column; gap: 12px; }
 .welcome-text h1 { font: 800 62px/.9 var(--num); text-transform: uppercase; letter-spacing: 0; }
@@ -264,9 +261,8 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
 .lift .num-input { width: 86px; min-height: 50px; border-radius: 14px; background: var(--card); font-size: 1.625rem; }
 .num-input { border: 0; background: none; padding: 0; text-align: center; font: 800 46px/1 var(--num); min-width: 0; border-radius: 10px; }
 .num-input::placeholder { font: 500 1rem 'Onest Variable', sans-serif; color: var(--mu); opacity: 1; }
-.look-preview { position: relative; height: 230px; border-radius: 24px; background: var(--card); overflow: hidden; flex: none; }
-.look-preview .glow { right: 40%; }
-.look-preview .figure { left: 0; top: 8px; width: 208px; height: 260px; }
+.look-preview { position: relative; height: 230px; border-radius: 24px; background: var(--bg); color: var(--tx); overflow: hidden; flex: none; }
+.look-preview .person { width: 60%; object-position: 50% 20%; mask-image: linear-gradient(to right, #000 60%, transparent); -webkit-mask-image: linear-gradient(to right, #000 60%, transparent); }
 .look-side { position: absolute; inset: 22px 16px 20px auto; width: 128px; display: flex; flex-direction: column; justify-content: space-between; }
 .look-side .big-num { font-size: 84px; }
 .look-side small { display: block; margin-top: 8px; color: var(--mu); }
@@ -359,13 +355,12 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
 .done .between .icon { vertical-align: -4px; color: var(--know); }
 
 /* Прогресс */
-.fig-stage { position: relative; height: 404px; margin: 0 -16px; overflow: hidden; flex: none; }
-.fig-stage .figure { width: 323px; height: 404px; left: 50%; transform: translateX(-50%); }
-.call { position: absolute; width: 116px; min-height: 74px; padding: 10px 12px; border-radius: 16px; background: color-mix(in srgb, var(--card) 86%, transparent); text-align: left; display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; }
+.stage { position: relative; min-height: clamp(380px, 60dvh, 456px); border-radius: 24px; overflow: hidden; flex: none; display: flex; background: var(--bg); color: var(--tx); }
+.stage > div { position: relative; align-self: flex-end; width: 100%; padding: 90px 10px 10px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; background: linear-gradient(to top, var(--bg) 30%, transparent); }
+.call { min-height: 52px; padding: 6px 12px; border-radius: 16px; background: color-mix(in srgb, var(--card) 86%, transparent); text-align: left; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; font-size: 0.875rem; }
 .call[aria-pressed='true'] { box-shadow: inset 0 0 0 2px var(--mark); }
 .call small { color: var(--mu); }
 .call b { font: 800 2rem/.95 var(--num); color: var(--mark); }
-.tl { left: 16px; top: 8px; } .tr { right: 16px; top: 8px; } .bl { left: 16px; bottom: 8px; } .br { right: 16px; bottom: 8px; }
 .hist-rows { max-height: 46dvh; overflow-y: auto; }
 .hist-rows p { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; }
 .hist-rows b { text-align: right; }
@@ -434,13 +429,11 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
 .toast button { min-height: 44px; font-weight: 700; }
 
 @media (max-width: 22.4375rem) {
+  /* Заголовок в одну строку: не закрывает лицо */
+  .welcome-text h1 { font-size: 52px; }
   .ex-top .maps .bodymap:last-child { display: none; }
   .btn-s { padding: 0 8px; font-size: 0.875rem; }
-  /* Фигура левее, подпись под числом не ложится на плечо */
-  .look-preview .figure { left: -34px; }
   .look-side { width: 104px; }
-  /* Подписи не закрывают лицо фигуры */
-  .fig-stage .figure { width: 270px; height: 338px; top: 66px; }
   .trend .spark { display: none; }
   .stepper > div { width: 176px; }
 }

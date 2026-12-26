@@ -19,7 +19,8 @@ export function App() {
   const s = useStore();
   const route = useRoute();
   const [name, arg, arg2] = route;
-  useTheme(s.look);
+  // Вход целиком на тёмном фото, поэтому и цвета там тёмные, в том числе строка состояния.
+  useTheme(s.look, !s.profile && isWelcome(name, arg));
   useReminders(s);
   const path = route.join('/');
   const first = useRef(true);
@@ -39,10 +40,13 @@ export function App() {
   );
 }
 
+/** Без профиля открыты только вход, вопросы и часть настроек. */
+const isWelcome = (name?: string, arg?: string) => name !== 'start' && !(name === 'settings' && ['data', 'install', 'privacy', 'rules'].includes(arg ?? ''));
+
 function screen(name: string | undefined, arg: string | undefined, arg2: string | undefined, known: boolean) {
   if (name === 'start') return <Onboarding step={(arg ?? 'age') as never} />;
-  if (name === 'settings' && (known || arg === 'data' || arg === 'install' || arg === 'privacy' || arg === 'rules')) return <Settings page={arg} />;
-  if (!known) return <Welcome />;
+  if (!known && isWelcome(name, arg)) return <Welcome />;
+  if (name === 'settings') return <Settings page={arg} />;
   switch (name) {
     case 'workout': return <WorkoutScreen />;
     case 'done': return <Done id={arg ?? ''} />;

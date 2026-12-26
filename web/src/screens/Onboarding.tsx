@@ -5,7 +5,7 @@ import { availablePrograms, estimateMax, isMinor, levelFor, recommend, type Leve
 import { program } from '../domain/programs';
 import { setState, useStore } from '../domain/store';
 import type { AgeGroup, Goal, Lift, Look, Plan, Profile } from '../domain/types';
-import { Figure } from '../ui/Figure';
+import { onPerson, Person } from '../ui/Person';
 import { Icon } from '../ui/icons';
 import { NumberField, Option, Screen, Seg, Steps, TopBar } from '../ui/kit';
 import { dayPhoto, Photo } from '../ui/Photo';
@@ -361,9 +361,8 @@ export function LookPicker() {
   return (
     <>
       <h1>Выбери свой стиль</h1>
-      <section className="look-preview" aria-label="Пример">
-        <div className="glow" />
-        <Figure look={look} level={() => 1} />
+      <section className="look-preview" aria-label="Пример" style={onPerson(look)}>
+        <Person look={look} />
         <div className="look-side"><div><b className="big-num">7</b><small>тренировок из&nbsp;12</small></div><span className="btn fake" aria-hidden="true">Начать</span></div>
       </section>
       <fieldset className="colors">
@@ -375,7 +374,7 @@ export function LookPicker() {
         ))}</div>
       </fieldset>
       <Seg label="Тема" value={look.mode} onChange={(mode) => set({ mode })} options={[['dark', 'Тёмная'], ['light', 'Светлая'], ['auto', 'Как в телефоне']] as const} />
-      <Seg label="Фигура" value={look.figure} onChange={(figure) => set({ figure })} options={[['male', 'Мужская'], ['female', 'Женская']] as const} />
+      <Seg label="Кто на фото" value={look.figure} onChange={(figure) => set({ figure })} options={[['male', 'Мужчина'], ['female', 'Женщина']] as const} />
     </>
   );
 }
