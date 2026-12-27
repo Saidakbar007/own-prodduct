@@ -25,14 +25,12 @@ test('взрослый: анкета, программа, проверка, вс
     await page.getByRole('dialog').getByRole('button', { name: /К следующему|Дальше|Закончить/ }).click();
   }
   expect(sets).toBe(total);
-  await page.getByRole('textbox', { name: 'Как прошло' }).fill('Заболело колено');
   await click(page, 'Закончить и посчитать');
   await heading(page, 'Первый блин на штанге');
   await expect(page.locator('.verdict')).not.toHaveCount(0);
   const s = await saved(page);
   expect(s.workouts).toHaveLength(1);
   expect(s.active).toBeNull();
-  expect(JSON.stringify(s)).not.toContain('Заболело');
   await click(page, 'Готово');
   await heading(page, 'На сегодня всё');
   await page.getByRole('link', { name: 'Прогресс' }).click();
@@ -329,7 +327,7 @@ for (const [width, color, mode, font] of [[320, 'lime', 'dark', 16], [375, 'fire
     await click(page, 'Закончить и засчитать');
     await shot('report');
     await click(page, 'Остальное сделал по плану');
-    await page.locator('.rep button').first().click();
+    await page.getByRole('button', { name: /^Уточнить/ }).first().click();
     await shot('report-open');
     await click(page, 'Отметить боль');
     await click(page, 'Колено');
@@ -542,10 +540,12 @@ test('жалоба на грудь после тренировки ведёт к
   await page.getByRole('dialog').getByRole('button', { name: 'К следующему подходу' }).click();
   await click(page, 'Закрыть тренировку');
   await click(page, 'Закончить и засчитать');
-  await page.getByRole('textbox', { name: 'Как прошло' }).fill('болит плечо, кололо в груди');
-  await expect(page.locator('.calls a[href="tel:103"]')).toBeVisible();
-  await click(page, 'Закончить и посчитать');
-  await expect(page.getByText('не тренируйся до осмотра врача')).toBeVisible();
+  await click(page, 'Отметить боль');
+  const box = page.getByRole('dialog');
+  await expect(box.locator('a[href="tel:103"]')).toBeVisible();
+  await box.locator('.check').click();
+  await click(page, 'Понятно');
+  await page.waitForURL(/done/);
   await expect(page.locator('.calls a[href="tel:112"]')).toBeVisible();
   await noOverflow(page, 'итог с предупреждением');
 });
@@ -768,17 +768,42 @@ test('подготовка к рекорду: составить план и з�
   expect(s.plan).toBeTruthy();
 });
 
-test('рассказ своими словами: разбор, следующая нагрузка и больное место', async ({ page }) => {
+test('отчёт таблицей: по плану, прочерк, другой вес, разные подходы, больное место', async ({ page }) => {
   await seed(page, bazaHistory({ count: 3 }));
   await page.goto('./#/');
   await click(page, /Записать всё разом|Запиши всё разом/);
   await heading(page, 'Как прошло?');
-  await page.getByRole('textbox', { name: 'Как прошло' }).fill('Всё по плану, заболело колено');
-  await click(page, 'Записать так');
-  await click(page, /Похоже, болит: колено/);
+  const rows = page.locator('.log-item');
+  const cell = (n: number, what: RegExp) => rows.nth(n).locator('.log-row').getByRole('textbox', { name: what });
+  const items = async () => (await saved(page)).active.workout.items as { skipped: boolean; loaded: boolean; sets: { kg: number; reps: number; done: boolean }[] }[];
+  // Сначала везде прочерк: ничего не засчитано, пока человек не сказал.
+  await expect(cell(0, /подходы/)).toHaveAttribute('placeholder', '—');
+  await expect(page.getByRole('button', { name: 'Впиши хотя бы одно упражнение' })).toBeDisabled();
+  // Прочерк, поставленный самим человеком, «остальное по плану» не перебивает.
+  await rows.nth(1).getByRole('button', { name: /^По плану/ }).click();
+  await rows.nth(1).getByRole('button', { name: /не делал/ }).click();
+  await click(page, 'Остальное сделал по плану');
+  let list = await items();
+  expect(list[1].sets.some((x) => x.done)).toBe(false);
+  expect(list.filter((_, n) => n !== 1).every((i) => i.sets.every((x) => x.done))).toBe(true);
+  // Одна клетка меняет все подходы, число подходов добавляет такие же.
+  const n = list.findIndex((i, k) => k !== 1 && i.loaded);
+  for (const [what, v] of [[/вес/, '30'], [/повторы/, '9'], [/подходы/, '4']] as const) { await cell(n, what).fill(v); await cell(n, what).blur(); }
+  expect((await items())[n].sets.filter((x) => x.done).map((x) => [x.kg, x.reps])).toEqual(Array(4).fill([30, 9]));
+  // Разные подходы правим по одному, в таблице они видны строкой.
+  await rows.nth(n).getByRole('button', { name: /^Уточнить/ }).click();
+  const last = rows.nth(n).getByRole('textbox', { name: /подход 4: повторы/ });
+  await last.fill('6');
+  await last.blur();
+  await expect(rows.nth(n).locator('.log-mix')).toContainText('30\u00a0×\u00a06');
+  list = await items();
+  expect(list[n].sets.filter((x) => x.done).map((x) => x.reps)).toEqual([9, 9, 9, 6]);
+  await click(page, 'Отметить боль');
+  await click(page, 'Колено');
   await click(page, 'Боль резкая или сильная');
   await click(page, 'В самый раз');
   await click(page, 'Закончить и посчитать');
+  if (await page.getByRole('heading', { name: 'Проверь числа' }).isVisible()) await click(page, 'Всё верно');
   await page.waitForURL(/done/);
   await heading(page, 'Бережём колено');
   await heading(page, 'Как пойдёт цикл');
@@ -786,7 +811,6 @@ test('рассказ своими словами: разбор, следующа
   const s = await saved(page);
   expect(s.workouts).toHaveLength(4);
   expect(s.hurts).toMatchObject([{ place: 'knee', kind: 'new' }]);
-  expect(JSON.stringify(s)).not.toContain('заболело');
   // Прошло: место снято, ограничения в анкете больше нет.
   await page.goto('./#/hurts');
   await click(page, 'Прошло');
@@ -802,7 +826,7 @@ test('тревожный признак: звонки, новая трениро
   await click(page, 'Что-то болит');
   await click(page, 'Плечо');
   await page.getByRole('dialog').locator('.check').click();
-  await expect(page.getByRole('dialog').getByRole('link', { name: /103/ })).toBeVisible();
+  await expect(page.getByRole('dialog').locator('.calls a[href="tel:103"]')).toBeVisible();
   await click(page, 'Понятно');
   await page.goto('./#/check');
   await expect(page.getByRole('button', { name: 'К тренировке' })).toHaveCount(0);

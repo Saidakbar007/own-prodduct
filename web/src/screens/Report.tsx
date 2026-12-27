@@ -1,14 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PLACE } from '../content/injury';
 import { easyRir, type Feel } from '../domain/brain';
 import { num, plural } from '../domain/dates';
-import { placesIn } from '../domain/hurts';
 import { oddSet, title } from '../domain/session';
 import { useStore } from '../domain/store';
-import { applyStory, asPlanned, needsKg, noAnswer, parseStory, writeSets, type Story } from '../domain/told';
+import { asPlanned, needsKg, noAnswer, writeSets } from '../domain/written';
 import type { HurtPlace, ItemLog, State } from '../domain/types';
-import { Thumb } from '../ui/BodyMap';
-import { Help } from '../ui/Help';
 import { Icon } from '../ui/icons';
 import { NumberField, Screen, Sheet, TopBar } from '../ui/kit';
 import { PainSheet } from '../ui/Pain';
@@ -17,15 +14,12 @@ import { finish, isSmart, patchActive, patchItem, savePain, Swap, usualKg } from
 
 const list = (i: ItemLog) => i.sets.filter((x) => x.done);
 const text = (i: ItemLog, sets: { kg: number; reps: number }[]) => sets.map((x) => (i.loaded && x.kg ? `${num(x.kg)}\u00a0×\u00a0${x.reps}` : `${x.reps}`)).join(', ');
-const unit = (i: ItemLog) => (i.rx.unit === 'sec' ? 'с' : 'раз');
 const feelOf = (i: ItemLog, rir: number | null | undefined): Feel | null => (rir === null || rir === undefined ? null : rir === 0 ? 'hard' : rir >= easyRir(i.rx) ? 'easy' : 'ok');
 
-/** Рассказ о тренировке целиком: по списку или своими словами. По нему считаем следующие веса. */
+/** Что сделано на самом деле: таблица по упражнениям. По ней считаем следующие веса. Прочерк значит «не делал». */
 export function Report() {
   const s = useStore();
   const a = s.active;
-  const [said, setSaid] = useState('');
-  const [used, setUsed] = useState('');
   const [feel, setFeel] = useState<Feel | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [swap, setSwap] = useState<number | null>(null);
@@ -33,50 +27,31 @@ export function Report() {
   const [odd, setOdd] = useState<string[]>([]);
   const [bad, setBad] = useState('');
   useEffect(() => { if (!a) go('', true); }, [a]);
-  const story = useMemo(() => (a ? parseStory(said, a.workout.items) : null), [said, a]);
-  if (!a || !story) return null;
+  if (!a) return null;
   const { items } = a.workout;
   const baza = isSmart(a.workout);
-  const found = story.items.length > 0 || story.all;
-  const pending = found && used !== said;
-  const empty = items.filter(noAnswer).length;
-  const any = items.some((i) => list(i).length);
+  const empty = items.filter((i) => !list(i).length).length;
+  const any = empty < items.length;
   const hurts = a.hurts ?? [];
-  const safe = new Set([...hurts.map((h) => h.place), ...s.hurts.map((h) => h.place)]);
-  const ache = baza ? placesIn(said).filter((x) => !safe.has(x)) : [];
-  const fill = (x: Story) => { patchActive((q) => ({ ...q, rest: null, workout: { ...q.workout, items: applyStory(q.workout.items, x, Date.now()) } })); setUsed(said); setOpen(null); };
   const done = (checked = false) => {
     const ask = checked ? [] : odds(s, items);
     if (ask.length) { setOdd(ask); return; }
     setOdd([]);
-    try { finish(said, feel ?? undefined); } catch (e) { setBad((e as Error).message); }
+    try { finish('', feel ?? undefined); } catch (e) { setBad((e as Error).message); }
   };
+  const fillAll = () => patchActive((q) => ({ ...q, rest: null, workout: { ...q.workout, items: q.workout.items.map((i) => (noAnswer(i) ? asPlanned(i, Date.now()) : i)) } }));
   return (
     <Screen className="report">
       <TopBar onBack={() => back('workout')}><small className="mu">{a.workout.name}</small></TopBar>
-      <div className="head"><h1>Как прошло?</h1><p>Отметь, что сделал и по сколько раз. По этому посчитаем следующую тренировку: прибавить, оставить или облегчить.</p></div>
-
-      <section className="card col">
-        <h2>Своими словами</h2>
-        <textarea className="say" aria-label="Как прошло" rows={3} maxLength={1000} value={said} placeholder={example(items)} onChange={(e) => setSaid(e.target.value)} />
-        <Help text={said} />
-        {found && (
-          <div className="told" role="status">
-            <small className="mu">{pending ? 'Понял так:' : 'Записал ниже, проверь:'}</small>
-            {story.items.map((x) => <p key={x.n}><b>{title(items[x.n].card)}</b> {x.skip ? 'не делал' : [x.sets && text(items[x.n], x.sets), x.rir === 0 ? 'на пределе' : x.rir !== undefined && `запас ${x.rir}`].filter(Boolean).join(', ')}</p>)}
-            {story.all && <p>{story.items.length ? 'Остальное по плану' : 'Всё по плану'}</p>}
-          </div>
-        )}
-        {story.unknown.length > 0 && <p className="note" role="status">Не понял: «{story.unknown.join('», «')}». Впиши это в списке ниже.</p>}
-        {ache.map((x) => <button type="button" className="btn-s up" key={x} onClick={() => setPain({ n: null, place: x })}><Icon n="warn" s={18} />Похоже, болит: {PLACE[x].name.toLowerCase()}. Беречь?</button>)}
-        {pending && <button type="button" className="btn second" onClick={() => fill(story)}>Записать так</button>}
-        <p className="note">Можно надиктовать с клавиатуры. Сам текст не сохраняем.</p>
+      <div className="head"><h1>Как прошло?</h1><p>Впиши, что сделал. Не делал упражнение: оставь прочерк. По этой таблице посчитаем следующую тренировку.</p></div>
+      {items.some(noAnswer) && <button type="button" className="btn second" onClick={fillAll}>{any || items.some((i) => i.skipped) ? 'Остальное сделал по плану' : 'Сделал всё по плану'}</button>}
+      <section className="card log" aria-label="Что сделал">
+        <div className="log-row log-head" aria-hidden="true"><span>Упражнение</span><span>Вес, кг</span><span>Повторы</span><span>Подходы</span></div>
+        {items.map((i, n) => (
+          <Row key={`${n}-${i.card}`} i={i} n={n} open={open === n} setOpen={(x) => setOpen(x ? n : null)} baza={baza} onSwap={() => setSwap(n)} onPain={() => setPain({ n, place: null })} />
+        ))}
       </section>
-
-      {empty > 1 && <button type="button" className="btn second" onClick={() => fill({ items: [], unknown: [], all: true })}>{any ? 'Остальное сделал по плану' : 'Сделал всё по плану'}</button>}
-      {items.map((i, n) => (
-        <Row key={`${n}-${i.card}`} i={i} n={n} open={open === n} setOpen={(x) => setOpen(x ? n : null)} baza={baza} onSwap={() => setSwap(n)} onPain={() => setPain({ n, place: null })} />
-      ))}
+      <p className="note">Подходы были разные, было больно или делал другое упражнение: нажми «Уточнить».</p>
 
       {baza && (
         <fieldset className="chips three">
@@ -96,11 +71,9 @@ export function Report() {
         </section>
       )}
       {bad && <p className="note" role="alert">{bad}</p>}
-      {any && empty > 0 && !pending && <p className="note">Без ответа {empty} {plural(empty, 'упражнение', 'упражнения', 'упражнений')}: посчитаем, что {empty === 1 ? 'его' : 'их'} не было.</p>}
+      {any && empty > 0 && <p className="note" role="status">Прочерк у {empty} {plural(empty, 'упражнения', 'упражнений', 'упражнений')}: посчитаем, что {empty === 1 ? 'его' : 'их'} не было.</p>}
       <div className="bottom">
-        {pending
-          ? <button type="button" className="btn" onClick={() => fill(story)}>Записать рассказ</button>
-          : <button type="button" className="btn" disabled={!any} onClick={() => done()}>{any ? 'Закончить и посчитать' : 'Отметь хотя бы одно упражнение'}</button>}
+        <button type="button" className="btn" disabled={!any} onClick={() => done()}>{any ? 'Закончить и посчитать' : 'Впиши хотя бы одно упражнение'}</button>
       </div>
 
       {swap !== null && <Swap n={swap} onClose={() => setSwap(null)} onSkip={() => { patchItem(swap, (i) => ({ ...i, skipped: true })); setSwap(null); }} />}
@@ -120,70 +93,73 @@ export function Report() {
 
 function odds(s: State, items: ItemLog[]): string[] {
   return items.flatMap((i) => {
+    if (i.loaded && list(i).length && !list(i).some((x) => x.kg)) return [`${title(i.card)}. Вес не вписан.`];
     // Обычный вес берём без сегодняшних подходов, иначе опечатка сравнится сама с собой.
     const usual = usualKg(s, { ...i, sets: [] });
     const q = list(i).map((x) => oddSet(i, x, usual)).find(Boolean);
     return q ? [`${title(i.card)}. ${q}`] : [];
   });
 }
-/** Пример из сегодняшних упражнений: видно, как писать. */
-function example(items: ItemLog[]): string {
-  const [x, y] = [items.find((i) => i.loaded), items.find((i) => !i.loaded) ?? items[1]];
-  const name = (i: ItemLog) => title(i.card).toLowerCase();
-  return `Например: ${[x && `${name(x)} ${num(x.sets[0]?.kg || 20)} кг, ${x.rx.sets} по ${x.rx.lo}`, y && y !== x && `${name(y)} не делал`].filter(Boolean).join(', ')}`;
-}
-
+/** Одинаковые подходы видны в трёх клетках. Разные показываем строкой: правят их по одному в «Уточнить». */
 function Row({ i, n, open, setOpen, baza, onSwap, onPain }: { i: ItemLog; n: number; open: boolean; setOpen: (x: boolean) => void; baza: boolean; onSwap: () => void; onPain: () => void }) {
   const sets = list(i);
-  // Пишем словами: в записи «5×3» не видно, где подходы, а где повторы.
-  const plan = `${i.rx.sets} ${plural(i.rx.sets, 'подход', 'подхода', 'подходов')} по ${i.rx.lo === i.rx.hi ? i.rx.lo : `${i.rx.lo}–${i.rx.hi}`}${i.rx.unit === 'sec' ? ' с' : ''}${i.rx.per ? ` ${i.rx.per}` : ''}`;
-  const kg = i.sets[0]?.kg;
+  const plan = i.sets.map(({ kg, reps }) => ({ kg, reps }));
+  const name = title(i.card);
   const lost = needsKg(i);
-  const write = (x: { kg: number; reps: number }[], rir?: number | null) => patchItem(n, (q) => (x.length ? writeSets(q, x, Date.now(), rir) : { ...q, sets: q.sets.map((y) => ({ ...y, done: false, rir: null })) }));
-  const edit = () => { if (!sets.length) write([{ kg: lost ? 0 : kg ?? 0, reps: i.sets[0]?.reps ?? i.rx.lo }]); setOpen(true); };
+  const sec = i.rx.unit === 'sec';
+  const kg = plan[0]?.kg;
+  const planText = `${i.rx.sets} ${plural(i.rx.sets, 'подход', 'подхода', 'подходов')} по ${i.rx.lo === i.rx.hi ? i.rx.lo : `${i.rx.lo}\u2060–\u2060${i.rx.hi}`}${sec ? ' с' : ''}${i.rx.per ? ` ${i.rx.per}` : ''}${i.loaded && !!kg && !lost && !sets.length ? `, ${num(kg)}\u00a0кг` : ''}`;
+  const write = (x: { kg: number; reps: number }[], rir?: number | null) => patchItem(n, (q) => (x.length ? writeSets(q, x, Date.now(), rir) : { ...q, skipped: true, sets: q.sets.map((y) => ({ ...y, done: false, rir: null })) }));
+  /** Вписали одну клетку: остальное берём из плана. */
+  const base = sets.length ? sets : plan;
+  const same = sets.every((x) => x.kg === sets[0].kg && x.reps === sets[0].reps);
+  const count = (v: number) => write(Array.from({ length: Math.round(v) }, (_, k) => base[k] ?? base.at(-1)!));
   const now = feelOf(i, sets.at(-1)?.rir);
   const rate = (v: Feel) => write(sets, now === v ? null : v === 'easy' ? easyRir(i.rx) : v === 'ok' ? i.rx.reserve[1] : 0);
-  const name = title(i.card);
+  const on = sets.length > 0;
   return (
-    <section className="card col rep" aria-label={name}>
-      <div className="change"><Thumb id={i.card} /><span className="grow"><b>{name}</b><small className="mu">План: {plan}{i.loaded && !!kg && !lost ? `, ${num(kg)}\u00a0кг` : ''}</small></span></div>
-      {i.skipped && !sets.length ? (
-        <div className="between"><span className="mu">Не делал</span><button type="button" className="link" onClick={() => patchItem(n, (q) => ({ ...q, skipped: false }))}>Вернуть</button></div>
-      ) : !sets.length ? (
-        <>
-          <div className="pair">
-            {!lost && <button type="button" className="btn-s up" onClick={() => patchItem(n, (q) => asPlanned(q, Date.now()))}>По плану</button>}
-            <button type="button" className="btn-s up" onClick={edit}>{lost ? 'Вписать вес' : 'Иначе'}</button>
-            <button type="button" className="btn-s up" onClick={() => patchItem(n, (q) => ({ ...q, skipped: true }))}>Не делал</button>
-          </div>
-          {baza && <button type="button" className="btn-text" onClick={onSwap}>Делал другое упражнение</button>}
-        </>
-      ) : (
-        <>
-          {open ? (
-            <div className="rep-sets">
-              {sets.map((x, k) => (
-                <div key={k}>
-                  <small className="mu">{k + 1}</small>
-                  {i.loaded && <><NumberField label={`${name}, подход ${k + 1}: вес, кг`} value={x.kg || null} placeholder="кг" max={999} onChange={(v) => write(sets.map((y, q) => (q === k || (q > k && y.kg === x.kg) ? { ...y, kg: v } : y)))} /><small className="mu">кг ×</small></>}
-                  <NumberField label={`${name}, подход ${k + 1}: ${i.rx.unit === 'sec' ? 'секунды' : 'повторы'}`} value={x.reps} min={1} max={999} onChange={(v) => write(sets.map((y, q) => (q === k ? { ...y, reps: Math.round(v) } : y)))} />
-                  <small className="mu">{unit(i)}</small>
-                  <button type="button" className="ib" aria-label={`Убрать подход ${k + 1}`} onClick={() => { write(sets.filter((_, q) => q !== k)); if (sets.length === 1) setOpen(false); }}><Icon n="x" s={18} /></button>
-                </div>
-              ))}
-              <div className="pair"><button type="button" className="btn-s up" onClick={() => write([...sets, { kg: sets.at(-1)!.kg, reps: sets.at(-1)!.reps }])}>Ещё подход</button><button type="button" className="btn-s up" onClick={() => setOpen(false)}>Готово</button></div>
-            </div>
-          ) : (
-            <div className="between"><b>{text(i, sets)}{i.loaded ? '' : ` ${unit(i)}`}{i.loaded && !sets.some((x) => x.kg) ? ' без веса' : ''}</b><button type="button" className="link" aria-label={`Изменить: ${name}`} onClick={() => setOpen(true)}>Изменить</button></div>
+    <div className="log-item" role="group" aria-label={name}>
+      <div className="log-row">
+        <b className="log-name">{name}</b>
+        {on && !same
+          ? <button type="button" className="log-mix" aria-label={`${name}, подходы разные: ${text(i, sets)}. Изменить`} onClick={() => setOpen(true)}>{text(i, sets)}</button>
+          : (
+            <>
+              {i.loaded ? <NumberField label={`${name}: вес, кг`} value={on ? sets[0].kg || null : null} placeholder={on ? 'кг?' : '—'} max={999} onChange={(v) => write(base.map((x) => ({ ...x, kg: v })))} /> : <small className="mu">без веса</small>}
+              <NumberField label={`${name}: ${sec ? 'секунды' : 'повторы'}`} value={on ? sets[0].reps : null} placeholder="—" min={1} max={999} onChange={(v) => write(base.map((x) => ({ ...x, reps: Math.round(v) })))} />
+              <NumberField label={`${name}: подходы`} value={on ? sets.length : null} placeholder="—" max={12} onChange={count} onClear={() => count(0)} />
+            </>
           )}
-          {i.rx.unit === 'reps' && (
+      </div>
+      <div className="log-foot">
+        <small className="mu">{sec ? 'Секунды. ' : ''}План: {planText}</small>
+        {on
+          ? <button type="button" className="link" aria-label={`Прочерк: не делал ${name}`} onClick={() => { write([]); setOpen(false); }}>Не делал</button>
+          : <button type="button" className="link" aria-label={`По плану: ${name}`} onClick={() => write(plan)}>По плану</button>}
+        <button type="button" className="link" aria-expanded={open} aria-label={`Уточнить: ${name}`} onClick={() => setOpen(!open)}>{open ? 'Свернуть' : i.pain ? 'Боль' : 'Уточнить'}</button>
+      </div>
+      {on && i.loaded && !sets.some((x) => x.kg) && <p className="note" role="status">Впиши вес, иначе не посчитаем следующий.</p>}
+      {open && (
+        <div className="rep-sets">
+          {sets.map((x, k) => (
+            <div key={k}>
+              <small className="mu">{k + 1}</small>
+              {i.loaded && <><NumberField label={`${name}, подход ${k + 1}: вес, кг`} value={x.kg || null} placeholder="кг" max={999} onChange={(v) => write(sets.map((y, q) => (q === k || (q > k && y.kg === x.kg) ? { ...y, kg: v } : y)))} /><small className="mu">кг ×</small></>}
+              <NumberField label={`${name}, подход ${k + 1}: ${sec ? 'секунды' : 'повторы'}`} value={x.reps} min={1} max={999} onChange={(v) => write(sets.map((y, q) => (q === k ? { ...y, reps: Math.round(v) } : y)))} />
+              <small className="mu">{sec ? 'с' : 'раз'}</small>
+              <button type="button" className="ib" aria-label={`Убрать подход ${k + 1}`} onClick={() => write(sets.filter((_, q) => q !== k))}><Icon n="x" s={18} /></button>
+            </div>
+          ))}
+          {on && <button type="button" className="btn-s up" onClick={() => write([...sets, { kg: sets.at(-1)!.kg, reps: sets.at(-1)!.reps }])}>Ещё подход</button>}
+          {on && !sec && (
             <div className="feel" role="group" aria-label={`${name}: как далось`}>
               {([['easy', 'Легко'], ['ok', 'Нормально'], ['hard', 'На пределе']] as const).map(([v, t]) => <button type="button" key={v} aria-pressed={now === v} onClick={() => rate(v)}>{t}</button>)}
             </div>
           )}
-        </>
+          {baza && !on && <button type="button" className="btn-s up" onClick={onSwap}>Делал другое упражнение</button>}
+          {baza && <button type="button" className={i.pain ? 'btn-text hurt' : 'btn-text'} onClick={onPain}>{i.pain ? 'Боль отмечена. Изменить' : 'Было больно'}</button>}
+        </div>
       )}
-      {baza && (sets.length > 0 || i.skipped) && <button type="button" className={i.pain ? 'btn-text hurt' : 'btn-text'} onClick={onPain}>{i.pain ? 'Боль отмечена. Изменить' : 'Было больно'}</button>}
-    </section>
+    </div>
   );
 }

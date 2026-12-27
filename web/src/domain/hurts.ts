@@ -141,22 +141,6 @@ export function syncHurts(s: State): Hurt[] {
   return list ? s.hurts.filter((h) => h.place === 'other' || h.kind === 'stop' || list.includes(h.place)) : s.hurts;
 }
 
-/** Места, на которые человек жалуется словами. */
-const WORDS: [HurtPlace, string][] = [
-  ['lower_back', 'поясниц|спин'], ['knee', 'колен'], ['shoulder', 'плеч'], ['elbow', 'локо?т'], ['wrist', 'запяст|кист'], ['hip', 'тазобедр|бедр'], ['neck', 'ше[яюеий]'],
-  ['other', 'голеностоп|лодыж|стоп[аыу]|голен|икр|ахилл|пах'],
-];
-const ACHE = /(?<![а-я])(?:за|раз)?бол(?:ит|ят|ел[аои]?|ь|ью|и)(?![а-я])|но(?:ет|ют)(?![а-я])|хруст|стрельн|стреля|кольн|потянул|тянет|щелк/;
-const FINE = /(?<![а-я])не (?:бол|но|хруст|тян|стрел)|без боли|прошл[аои]|прошел/;
-export function placesIn(text: string): HurtPlace[] {
-  const out = new Set<HurtPlace>();
-  for (const part of text.toLowerCase().replaceAll('ё', 'е').split(/[.,;!?\n]| но | а /)) {
-    if (!ACHE.test(part) || FINE.test(part)) continue;
-    for (const [k, re] of WORDS) if (new RegExp(`(?<![а-я])(?:${re})`).test(part)) out.add(k);
-  }
-  return [...out];
-}
-
 const DAY = /^\d{4}-\d\d-\d\d$/;
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const okItem = (i: unknown) => isObj(i) && typeof i.ex === 'string' && !!EX[i.ex] && typeof i.key === 'string' && [i.sets, i.target, i.lo, i.hi, i.step, i.floor].every(Number.isFinite);
