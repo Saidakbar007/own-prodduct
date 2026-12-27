@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { firstKg } from '../../src/content/exerciseMeta';
 import { protect, recover } from '../../src/domain/hurts';
 import * as peak from '../../src/domain/peak';
 import { parseState } from '../../src/domain/store';
@@ -112,7 +113,7 @@ describe('подготовка к рекорду', () => {
     expect(s.peak).toBeNull();
     expect(s.brain!.client.profile!.known.squat).toEqual({ w: 145, r: 1 });
     expect(s.brain!.client.state!.not_before).toBe(key(at(23)));
-    expect(peak.recordsOf(s, s.workouts.at(-1)!).find((x) => x.card === 'back-squat')).toMatchObject({ kg: 145, was: 130 });
+    expect(peak.recordsOf(s, s.workouts.at(-1)!).find((x) => x.card === 'back-squat')).toMatchObject({ kg: 145, was: 125 });
   });
 
   it('закрыта подросткам, новичкам, при щадящем плане и на неподходящий день', () => {
@@ -146,5 +147,43 @@ describe('тренировка раньше срока', () => {
     expect(plan(b, 1).map((d) => d.date)).not.toContain(first);
     expect(plan({ ...b, workouts: b.workouts.slice(0, -1) }, 1)[0].date).toBe(b.workouts.at(-1)!.peakDay);
     expect(() => peak.startPeak(s, null, at(15))).toThrow('рано');
+  });
+});
+
+describe('цифры подготовки для разных людей', () => {
+  // Женщина с жимом 45, средний мужчина и сильный мужчина.
+  const PEOPLE: [string, number, number, number][] = [['лёгкие веса', 60, 45, 70], ['средние', 140, 90, 150], ['большие', 220, 150, 260]];
+  it.each(PEOPLE)('%s: последнее тяжёлое не позже недели, потом легко, попытки по порядку', (_n, squat, bench, pull) => {
+    const max: Record<string, number> = { squat, bench, deadlift: pull };
+    const days = plan(start(Object.entries(max).map(([ex, kg]) => ({ ex, kg, reps: 1, ago: 1, goal: null as never }))), 0);
+    for (const d of days) for (const i of d.items.filter((x) => x.main && !x.off && !x.tries)) {
+      const part = i.kg / max[i.ex];
+      // Шаг блинов 2,5 кг: на малых весах округление заметнее.
+      const slack = 1.25 / max[i.ex] + 1e-6;
+      expect(part, `${d.left} ${i.ex}`).toBeLessThanOrEqual((d.left >= 7 || (i.ex === 'bench' && d.left >= 4) ? 0.9 : 0.8) + slack);
+    }
+    for (const i of days.at(-1)!.items) {
+      const [a, b, c] = i.tries!;
+      expect(a).toBeLessThan(b);
+      expect(b).toBeLessThan(c);
+      expect(a / max[i.ex]).toBeLessThanOrEqual(0.95);
+      expect(c / max[i.ex]).toBeLessThanOrEqual(1.06);
+    }
+  });
+  it('длинный подход оценивает максимум осторожнее короткого', () => {
+    const e1 = (kg: number, reps: number) => lift(start([{ ex: 'squat', kg, reps, ago: 1, goal: null as never }]), 'squat').e1;
+    expect(e1(100, 5)).toBeCloseTo(116.7, 1);
+    expect(e1(100, 10)).toBeLessThan(133 * 0.98);
+  });
+});
+
+describe('первый вес, пока своего нет', () => {
+  const kg = (age: number, sex: string) => ['bench-press', 'back-squat', 'deadlift', 'overhead-press', 'leg-press', 'lat-pulldown', 'db-bench'].map((id) => firstKg(id, { age, sex }));
+  it('зависит от пола и возраста, штанга с пустого грифа', () => {
+    expect(kg(30, 'm')).toEqual([20, 20, 40, 20, 40, 25, 8]);
+    expect(kg(30, 'f')).toEqual([20, 20, 25, 10, 30, 15, 4]);
+    expect(kg(65, 'm')).toEqual([20, 20, 32.5, 20, 30, 20, 6]);
+    expect(kg(65, 'f')).toEqual([20, 20, 20, 10, 20, 12.5, 4]);
+    expect(Math.max(...kg(15, 'm'))).toBe(10);
   });
 });

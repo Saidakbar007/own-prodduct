@@ -89,12 +89,12 @@ function below(i: ItemLog): boolean {
   return sets.length > 0 && sets.reduce((a, s) => a + s.reps, 0) / sets.length < i.rx.lo;
 }
 
-/** Насколько прибавить: ноги и тяги растут быстрее верха, подросткам не больше 10%. */
+/** Насколько прибавить: ноги и тяги растут быстрее верха, но ни двойной шаг, ни прибавка подростку не больше 10% (ACSM 2009: 2–10%). */
 function increment(id: string, m: Meta, kg: number, i: ItemLog, minor: boolean): number {
   if (minor) return Math.max(0.5, Math.floor((kg * 0.1) / 0.5) * 0.5);
   const heavy = m.load === 'bar' && (m.group === 'leg' || m.group === 'back') && id !== 'hip-thrust';
   const easy = (doneSets(i).at(-1)?.rir ?? 0) > i.rx.reserve[1];
-  return heavy && easy ? m.step * 2 : m.step;
+  return heavy && easy && m.step * 2 <= kg * 0.1 ? m.step * 2 : m.step;
 }
 
 const LIFT: Record<string, Lift> = { 'bench-press': 'bench', 'back-squat': 'squat', deadlift: 'deadlift' };

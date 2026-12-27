@@ -3,6 +3,9 @@ import { BAZA_META } from './baza';
 /**
  * Чего нет в базе знаний: какие мышцы подсветить и как записывать нагрузку.
  * Стартовый вес намеренно маленький, дальше его подбирают по запасу повторов.
+ * Сверено 27.12.2026: начальные рабочие веса новичков (PMC4590889: жим 43 кг у мужчин и 30 у женщин, тяга 48 и 36, жим вверх 33 и 23,
+ * жим ногами 64 и 48) и максимумы активных людей (PMC8199605). Мы ставим ниже: первый подход нужен, чтобы понять запас.
+ * Штанга у новичка начинается с пустого грифа, становая с 40 кг. Тренер эти числа не проверял.
  */
 export type Part =
   | 'trap' | 'delt' | 'chest' | 'arm' | 'fore' | 'abs' | 'obl' | 'hip' | 'quad' | 'calf'
@@ -67,12 +70,12 @@ export const META: Record<string, Meta> = {
   'backpack-row': m('back', 'back', PULL, 'bag', 5, 1),
   'backpack-hinge': m('leg', 'back', HINGE, 'bag', 5, 1),
   'dead-bug': m(null, 'front', ['abs'], 'body'),
-  'back-squat': m('leg', 'front', LEGS, 'bar', 40, 2.5),
-  'bench-press': m('chest', 'front', PUSH, 'bar', 30, 2.5),
-  deadlift: m('back', 'back', ['low', 'glute', 'ham', 'trap'], 'bar', 50, 2.5),
-  'barbell-rdl': m('leg', 'back', HINGE, 'bar', 40, 2.5),
+  'back-squat': m('leg', 'front', LEGS, 'bar', 20, 2.5),
+  'bench-press': m('chest', 'front', PUSH, 'bar', 20, 2.5),
+  deadlift: m('back', 'back', ['low', 'glute', 'ham', 'trap'], 'bar', 40, 2.5),
+  'barbell-rdl': m('leg', 'back', HINGE, 'bar', 20, 2.5),
   'overhead-press': m('arm', 'front', ['delt', 'arm'], 'bar', 20, 2.5),
-  'barbell-row': m('back', 'back', PULL, 'bar', 30, 2.5),
+  'barbell-row': m('back', 'back', PULL, 'bar', 20, 2.5),
   'pull-up': m('back', 'back', PULL, 'added', 0, 2.5),
   dips: m('chest', 'front', ['chest', 'arm'], 'added', 0, 2.5),
   'bulgarian-squat': m('leg', 'front', LEGS, 'db', 8, 2),
@@ -103,6 +106,22 @@ export const RELATED: Record<string, [lift: 'bench' | 'squat' | 'deadlift', shar
 };
 /** Если веса не назвали, старт умножаем по уровню. Первый подход всё равно разведочный: ответ о запасе сразу правит вес. */
 export const LEVEL_START = { новичок: 1, средний: 1.3, продвинутый: 1.6 };
+
+/**
+ * Первый вес, пока своего нет. Женщины в среднем поднимают верхом около 52%, низом около 66% от мужского (Miller 1993, pubmed 8477683),
+ * поэтому доли 0,6 и 0,7. После 60 лет ещё меньше: это наш запас, точного числа в исследованиях нет. До 18 лет не больше 10 кг.
+ */
+export function firstKg(id: string, p: { age: number; sex: string }): number {
+  const { start, step, load, group } = META[id];
+  if (!start || !step) return start;
+  if (p.age < 18) return Math.min(start, 10);
+  if (load === 'assist') return start;
+  const woman = p.sex === 'f';
+  // Пустой гриф 20 кг для жима вверх и сгибаний у большинства новичков-женщин уже почти предел: начинаем с короткого грифа.
+  if (load === 'bar' && start <= 20) return woman && group === 'arm' ? 10 : start;
+  const part = (woman ? (group === 'leg' ? 0.7 : 0.6) : 1) * (p.age >= 60 ? 0.8 : 1);
+  return Math.max(load === 'bar' ? 20 : step, Math.round((start * part) / step) * step);
+}
 
 export const hasKg = (l: Load) => l !== 'band' && l !== 'body';
 
