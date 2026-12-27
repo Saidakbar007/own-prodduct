@@ -62,6 +62,8 @@ export interface ItemLog {
   warm?: { kg: number; reps: number }[];
   /** Почему сегодня иначе: «облегчено», «проверка цели». */
   why?: string[];
+  /** Вес по плану до правок человека: видно, взял он больше или меньше. */
+  plan?: number;
   /** Техника ломалась. */
   sloppy?: boolean;
   /** Боль от 0 до 10. */
@@ -81,6 +83,8 @@ export interface Workout {
   brain?: number;
   /** Облегчённая тренировка: вес ниже нарочно, для роста её не считаем. */
   easy?: boolean;
+  /** Тренировка из подготовки к рекорду. */
+  peak?: string;
   /** Название дня: своя программа может измениться, а запись останется понятной. */
   name?: string;
 }
@@ -100,8 +104,50 @@ export interface Active {
   workout: Workout;
   index: number;
   rest: { until: number; total: number; item: number; set: number; /** Уже выбранный запас: переживает перезагрузку. */ rir?: number | null } | null;
+  /** Больные места, о которых сказали сегодня. После тренировки начнём их беречь. */
+  hurts?: { place: HurtPlace; kind: Hurt['kind'] }[];
   /** Замены в этой тренировке. После неё вернём прежнее упражнение, если замена не навсегда (keep). При отмене вернём всё. */
   swaps?: { key: string; item: unknown; keep?: boolean }[];
+}
+export type HurtPlace = 'lower_back' | 'knee' | 'shoulder' | 'elbow' | 'wrist' | 'hip' | 'neck' | 'other';
+/** Больное место, которое сейчас бережём. Диагнозов и подробностей здесь нет. */
+export interface Hurt {
+  place: HurtPlace;
+  /** new: появилась недавно. old: бывала раньше. stop: были тревожные признаки, ждём врача. */
+  kind: 'new' | 'old' | 'stop';
+  since: string;
+  /** Последний ответ «как сейчас»: день и стало ли хуже. */
+  asked: string;
+  worse: boolean;
+  /** Место добавили мы, а не анкета: пройдёт, и ограничение снимем. */
+  ours: boolean;
+  /** Программа, в которой делали замены. */
+  run: string | null;
+  /** Что убрали: место в программе, прежнее упражнение целиком и то, что поставили вместо него. */
+  was: { key: string; day: number; item: unknown; to: string | null }[];
+  /** Тренировка, после которой начали беречь. */
+  workout?: string;
+}
+/** Движение в подготовке к рекорду. */
+export interface PeakLift {
+  ex: string;
+  goal: number | null;
+  /** Оценка максимума на сегодня. По ней считаются все оставшиеся веса. */
+  e1: number;
+  /** test: болело, сначала проба с половиной веса. back: проба прошла, возвращаемся легче. */
+  mode: 'ok' | 'test' | 'back';
+}
+/** Подготовка к рекорду к выбранной дате. Оставшиеся дни не храним: считаем заново после каждого отчёта. */
+export interface Peak {
+  id: string;
+  start: string;
+  date: string;
+  days: number[];
+  lifts: PeakLift[];
+  /** Прошлая тренировка вымотала: в следующей меньше подходов. */
+  tired: boolean;
+  /** Что изменил последний отчёт: прежнее состояние и объяснения. */
+  last: { workout: string; lifts: PeakLift[]; tired: boolean; notes: { t: string; d: string }[] } | null;
 }
 /** Своя программа: дни и упражнения выбрал сам человек. */
 export interface OwnItem { ex: string; sets: number; lo: number; hi: number; rest: number; kg: number | null }
@@ -127,6 +173,10 @@ export interface State {
   /** Есть у всех, кто прошёл новую анкету. У старых программ пусто, они работают по-прежнему. */
   brain: Brain | null;
   practices: Practice[];
+  /** Больные места, которые сейчас бережём. */
+  hurts: Hurt[];
+  /** Подготовка к рекорду. Пока она идёт, обычная программа ждёт. */
+  peak: Peak | null;
   /** Сферы, которые человек выбрал кроме тела. */
   focus: string[];
   /** Напоминания о тренировке, только в Android-приложении. */

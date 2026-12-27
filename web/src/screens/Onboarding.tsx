@@ -3,10 +3,12 @@ import { useMemo, useState } from 'react';
 import { kb, spheres, visibleCards, type Level, type Place } from '../content/kb';
 import { plural, WEEKDAYS } from '../domain/dates';
 import { answersOf, emptyBrain, knownFromHistory, saveAnswers, syncPlan, type Answers } from '../domain/brain';
+import { recover, syncHurts } from '../domain/hurts';
 import { isMinor } from '../domain/levels';
+import { peakClosed } from '../domain/peak';
 import { isBaza, program } from '../domain/programs';
 import { getState, setState, useStore } from '../domain/store';
-import type { AgeGroup, Goal, Look, Profile } from '../domain/types';
+import type { AgeGroup, Goal, Look, Profile, State } from '../domain/types';
 import { onPerson, Person } from '../ui/Person';
 import { Icon } from '../ui/icons';
 import { Option, Screen, Seg, Steps, TopBar } from '../ui/kit';
@@ -20,7 +22,7 @@ import { KnownLifts, knownProblem, Question, Targets, targetsProblem } from './Q
 /** Свои экраны знакомства. Остальные приходят из анкеты пакета под своими именами. */
 type Step = string;
 
-interface Draft {
+export interface Draft {
   age: AgeGroup | null;
   noProgram: boolean;
   /** Взрослый ответил на вопрос и разрешил. Без этого дальше не пускаем, даже по прямой ссылке. */
@@ -47,7 +49,7 @@ const TEEN_SKIP = new Set(['sex', 'experience', 'layoff', 'known', 'targets', 'p
 const TEEN_GOALS = new Set(['mass', 'strength', 'health']);
 const TEEN_NO_EQUIPMENT = new Set(['barbell', 'rack', 'trap_bar']);
 
-function quiz(d: Draft) {
+export function quiz(d: Draft) {
   const teen = d.age === '14-17';
   return questions.questions(d.a)
     .filter((q) => q.screen !== 'doctor_ok' && !(teen && TEEN_SKIP.has(q.screen)))
@@ -90,6 +92,53 @@ function firstDraft(): Draft {
   return { ...empty, a: Object.keys(known).length ? { known } : {} };
 }
 
+/** Записать ответы: из полной анкеты или из правки одного вопроса. Записи тренировок не трогаем никогда. */
+export function commit(d: Draft): { problem?: string; pick?: boolean; changes: string[] } {
+  const now = Date.now();
+  let s = getState();
+  const write = (x: Partial<State>) => {
+    setState(x);
+    // Возраст сменили на подростка: сферы и дела 18+ больше не занимают места.
+    if (isMinor(d.age!)) {
+      const open = new Set(visibleCards(true).map((c) => c.id)), names = new Set(withCards(true).map((v) => v.name));
+      setState((q) => ({ focus: q.focus.filter((f) => names.has(f)), practices: q.practices.map((p) => (open.has(p.card) ? p : { ...p, active: false })) }));
+    }
+  };
+  const base = { age: d.age!, strength: s.profile?.strength ?? null, hadBreak: false, level: 'новичок', goal: 'fit', place: 'дом' } as const;
+  if (d.age === 'u14') {
+    const access = d.noProgram ? 'cards' : d.health === 'wait' ? 'health' : 'program';
+    const plan = access === 'program'
+      ? { runId: `r${now}`, programId: CHILD_PROGRAM, days: [...d.days].sort(), time: d.time, weekBase: 0, halfFirstWeek: false, variants: {}, lagging: null } : null;
+    write({ profile: { ...base, access }, plan, active: null, hurts: [], peak: null, brain: s.brain && { ...s.brain, client: { ...s.brain.client, profile: null, state: null } } });
+    return { changes: [] };
+  }
+  if (d.health === 'wait') {
+    // Программу снимаем, а записи и веса остаются: вернёмся к ним, когда врач разрешит.
+    const brain = s.brain && { ...s.brain, client: { ...s.brain.client, state: null } };
+    write({ profile: { ...base, access: 'health' }, plan: null, active: null, peak: null, brain });
+    return { changes: [] };
+  }
+  // Грыжу не записываем, а поясницу бережём: это итог, а не болезнь.
+  const a = d.health === 'back' ? { ...d.a, limitations: [...new Set([...(d.a.limitations as string[]).filter((x) => x !== 'none'), 'lower_back'])] } : d.a;
+  // Сняли отметку с места, которое берегли: прежние упражнения возвращаем так же, как после «Прошло».
+  const marked = (a.limitations as string[] | undefined) ?? [];
+  for (const h of s.hurts) if (h.ours && h.kind !== 'stop' && !marked.includes(h.place)) { try { s = { ...s, ...recover(s, h.place, now) }; } catch { /* ниже ошибку покажет сама анкета */ } }
+  const r = saveAnswers(s.brain ?? emptyBrain(now), a, d.health !== 'ok', now);
+  const [bad] = Object.entries(r.errors);
+  if (bad) {
+    const q = quiz(d).find((x) => x.fields.some((f) => f.id === bad[0]));
+    return { problem: q ? `${q.title} ${bad[1]}` : bad[1], changes: [] };
+  }
+  const p = r.brain.client.profile!;
+  const profile: Profile = { ...base, goal: GOAL[p.goal], place: placeOf(p.place), level: LEVEL[p.experience], hadBreak: p.layoff !== 'none', access: 'program' };
+  const running = r.brain.client.state;
+  // Старая программа живёт, пока человек не выбрал новую: уйти с этого экрана можно без потерь.
+  const plan = running && s.plan ? { ...syncPlan(s.plan, r.brain.client, s.workouts)!, time: d.time } : s.plan && !isBaza(s.plan.programId) ? s.plan : null;
+  const next = { ...s, profile, brain: r.brain, plan };
+  write({ profile, brain: r.brain, plan, hurts: syncHurts(next), peak: s.peak && plan && !peakClosed(p) ? { ...s.peak, days: plan.days } : null });
+  return { pick: true, changes: r.changes };
+}
+
 export function Onboarding({ step }: { step: Step }) {
   const [d, setD] = useState<Draft>(firstDraft);
   const { active } = useStore();
@@ -121,46 +170,11 @@ export function Onboarding({ step }: { step: Step }) {
   const answer = (p: Answers) => goAfter({ a: { ...d.a, ...p } });
 
   const finish = () => {
-    const now = Date.now();
-    const s = getState();
-    const done = (x: Parameters<typeof setState>[0], to: string) => {
-      setState(x);
-      // Возраст сменили на подростка: сферы и дела 18+ больше не занимают места.
-      if (isMinor(d.age!)) {
-        const open = new Set(visibleCards(true).map((c) => c.id)), names = new Set(withCards(true).map((v) => v.name));
-        setState((q) => ({ focus: q.focus.filter((f) => names.has(f)), practices: q.practices.map((p) => (open.has(p.card) ? p : { ...p, active: false })) }));
-      }
-      dropDraft();
-      void navigator.storage?.persist?.();
-      go(to, true);
-    };
-    const base = { age: d.age!, strength: s.profile?.strength ?? null, hadBreak: false, level: 'новичок', goal: 'fit', place: 'дом' } as const;
-    if (d.age === 'u14') {
-      const access = d.noProgram ? 'cards' : d.health === 'wait' ? 'health' : 'program';
-      const plan = access === 'program'
-        ? { runId: `r${now}`, programId: CHILD_PROGRAM, days: [...d.days].sort(), time: d.time, weekBase: 0, halfFirstWeek: false, variants: {}, lagging: null } : null;
-      return done({ profile: { ...base, access }, plan, active: null, brain: s.brain && { ...s.brain, client: { ...s.brain.client, profile: null, state: null } } }, '');
-    }
-    if (d.health === 'wait') {
-      // Программу снимаем, а записи и веса остаются: вернёмся к ним, когда врач разрешит.
-      const brain = s.brain && { ...s.brain, client: { ...s.brain.client, state: null } };
-      return done({ profile: { ...base, access: 'health' }, plan: null, active: null, brain }, '');
-    }
-    // Грыжу не записываем, а поясницу бережём: это итог, а не болезнь.
-    const a = d.health === 'back' ? { ...d.a, limitations: [...new Set([...(d.a.limitations as string[]).filter((x) => x !== 'none'), 'lower_back'])] } : d.a;
-    const r = saveAnswers(s.brain ?? emptyBrain(now), a, d.health !== 'ok', now);
-    const [bad] = Object.entries(r.errors);
-    if (bad) {
-      const q = screens.find((x) => x.fields.some((f) => f.id === bad[0]));
-      setProblem(q ? `${q.title} ${bad[1]}` : bad[1]);
-      return;
-    }
-    const p = r.brain.client.profile!;
-    const profile: Profile = { ...base, goal: GOAL[p.goal], place: placeOf(p.place), level: LEVEL[p.experience], hadBreak: p.layoff !== 'none', access: 'program' };
-    const running = r.brain.client.state;
-    // Старая программа живёт, пока человек не выбрал новую: уйти с этого экрана можно без потерь.
-    const plan = running && s.plan ? { ...syncPlan(s.plan, r.brain.client, s.workouts)!, time: d.time } : s.plan && !isBaza(s.plan.programId) ? s.plan : null;
-    done({ profile, brain: r.brain, plan }, 'programs/pick');
+    const r = commit(d);
+    if (r.problem) { setProblem(r.problem); return; }
+    dropDraft();
+    void navigator.storage?.persist?.();
+    go(r.pick ? 'programs/pick' : '', true);
   };
 
   // Начатую тренировку не теряем: сперва её закончат, потом поменяют ответы.
@@ -222,7 +236,7 @@ const GOAL_SUB: Record<string, string> = {
 /** Пол выбирает и человека на фото. Поменять можно на последнем шаге. */
 const figure = (v: unknown) => setState((s) => ({ look: { ...s.look, figure: v === 'f' ? 'female' : 'male' } }));
 
-function QuizStep({ q, d, set, setA, answer, next }: { q: Screen_; d: Draft; set: StepProps['set']; setA: (p: Answers) => void; answer: (p: Answers) => void; next: () => void }) {
+export function QuizStep({ q, d, set, setA, answer, next }: { q: Screen_; d: Draft; set: StepProps['set']; setA: (p: Answers) => void; answer: (p: Answers) => void; next: () => void }) {
   const { a } = d;
   const [f] = q.fields;
   const teen = d.age === '14-17';
@@ -313,7 +327,7 @@ function GuardianStep({ d, goAfter }: StepProps) {
   );
 }
 
-function SpheresStep({ minor, next }: { minor: boolean; next: () => void }) {
+export function SpheresStep({ minor, next }: { minor: boolean; next: () => void }) {
   const { focus } = useStore();
   const flip = (n: string) => setState({ focus: focus.includes(n) ? focus.filter((f) => f !== n) : [...focus, n].slice(-MAX_FOCUS) });
   return (
@@ -343,7 +357,7 @@ const PLACES: [string, string, string, string][] = [
   ['outdoor', 'pull', 'На площадке', 'Турник и брусья'],
   ['mixed', 'dumbbell', 'В разных местах', 'То зал, то дом или улица'],
 ];
-function PlaceStep({ d, set, goAfter, minor }: StepProps & { minor: boolean }) {
+export function PlaceStep({ d, set, goAfter, minor }: StepProps & { minor: boolean }) {
   const inGym = d.a.place === 'gym' || d.a.place === 'mixed';
   const pick = (place: string) => ({ a: { ...d.a, place, ...(place !== d.a.place && { equipment: undefined }) } });
   return (
@@ -369,7 +383,7 @@ const MORE = [2, 3, 4, 7].map((i) => kb.health_screening.questions[i]);
 const PREGNANT = 'pregnancy';
 const HERNIA = 'hernia';
 
-function HealthStep({ d, goAfter }: StepProps) {
+export function HealthStep({ d, goAfter }: StepProps) {
   const [marked, setMarked] = useState<string[]>([]);
   const [ask, setAsk] = useState(false);
   const child = d.age === 'u14';

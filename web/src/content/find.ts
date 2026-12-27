@@ -7,10 +7,10 @@ import { ALIAS, kindOf, type Kind } from './machines';
 export const gear = (id: string): Kind => { const e = brainOf(id); return e ? kindOf(e) : META[id].load === 'db' ? 'free' : META[id].load === 'machine' ? 'machine' : 'body'; };
 
 const norm = (s: string) => s.toLowerCase().replaceAll('ё', 'е');
-const split = (s: string) => norm(s).split(/[^a-zа-я0-9]+/).filter(Boolean);
+export const split = (s: string) => norm(s).split(/[^a-zа-я0-9]+/).filter(Boolean);
 /** Предлоги и общие слова ничего не ищут. */
 const EMPTY = new Set(['на', 'в', 'во', 'с', 'со', 'из', 'за', 'к', 'от', 'до', 'для', 'и', 'или', 'по', 'у', 'под', 'упражнение', 'упражнения']);
-const stem = (w: string) => (w.length > 7 ? w.slice(0, -3) : w.length > 4 ? w.slice(0, -2) : w.length > 3 ? w.slice(0, -1) : w);
+export const stem = (w: string) => (w.length > 7 ? w.slice(0, -3) : w.length > 4 ? w.slice(0, -2) : w.length > 3 ? w.slice(0, -1) : w);
 
 /** На чём делают: в названии этого часто нет. */
 const LOAD: Record<string, string> = { bar: 'штанга гриф', db: 'гантель гантели гиря', band: 'резинка эспандер', body: 'свой вес', bag: 'рюкзак', added: 'турник брусья отягощение', assist: 'гравитрон' };
@@ -40,7 +40,7 @@ function far(a: string, b: string, max: number): boolean {
 }
 
 const cache = new Map<string, string[]>();
-function wordsOf(id: string): string[] {
+export function wordsOf(id: string): string[] {
   let w = cache.get(id);
   if (!w) {
     const c = exercise(id);
@@ -49,8 +49,11 @@ function wordsOf(id: string): string[] {
   }
   return w;
 }
-const near = (word: string, list: string[]) => list.some((x) => x.startsWith(word));
-const typo = (word: string, list: string[]) => word.length > 3 && list.some((x) => x.length > 3 && !far(word, x.slice(0, word.length), word.length > 6 ? 2 : 1));
+export const near = (word: string, list: string[]) => list.some((x) => x.startsWith(word));
+export const typo = (word: string, list: string[]) => word.length > 3 && list.some((x) => x.length > 3 && !far(word, x.slice(0, word.length), word.length > 6 ? 2 : 1));
+
+/** Слово зала → что искать. Пусто: ищем само слово. */
+export const slang = (w: string) => SAY.find(([re]) => re.test(w))?.[1];
 
 /** Поиск упражнения словами из зала: без окончаний, с опечатками. Опечатки пробуем, только если точного слова нигде нет. */
 export function matcher(q: string): (id: string) => boolean {
@@ -58,7 +61,7 @@ export function matcher(q: string): (id: string) => boolean {
   if (!asked.length) return () => true;
   const all = Object.keys(META);
   const tests = asked.map((w) => {
-    const say = SAY.find(([re]) => re.test(w))?.[1];
+    const say = slang(w);
     if (say) return (id: string) => say.some((x) => near(x, wordsOf(id)));
     for (const x of [w, stem(w)]) if (all.some((id) => near(x, wordsOf(id)))) return (id: string) => near(x, wordsOf(id));
     return (id: string) => typo(stem(w), wordsOf(id));

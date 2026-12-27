@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
-import { LEGAL } from '../content/legal';
+import { LEGAL, LEGAL_DATE } from '../content/legal';
 import { SOURCES } from '@baza/brain';
 import { answersOf, isCareful, saveAnswers, syncPlan } from '../domain/brain';
 import { plural, WEEKDAYS } from '../domain/dates';
+import { isMinor } from '../domain/levels';
 import { isBaza, program } from '../domain/programs';
 import { parseState, setState, useStore, wipe } from '../domain/store';
 import type { Plan } from '../domain/types';
@@ -47,7 +48,8 @@ export function Settings({ page }: { page?: string }) {
 const Page = ({ children }: { children: React.ReactNode }) => <Screen><TopBar onBack={() => back('settings')} />{children}</Screen>;
 
 function Home() {
-  const { plan, look, workouts, brain, profile } = useStore();
+  const { plan, look, workouts, brain, profile, hurts, peak } = useStore();
+  const minor = !!profile && isMinor(profile.age);
   const known = !!brain?.client.profile && profile?.access === 'program';
   const Row = ({ to, t, s }: { to: string; t: string; s: string }) => (
     <a className="row-link" href={`#/${to}`}><span>{t}<small className="mu">{s}</small></span><Icon n="next" s={18} /></a>
@@ -59,16 +61,18 @@ function Home() {
       <div className="card rows">
         {plan && <Row to="settings/plan" t="Дни и время" s={`${[...plan.days].sort().map((d) => WEEKDAYS[d]).join(', ')} в ${plan.time}`} />}
         {known && <Row to="programs/pick" t={plan ? 'Сменить программу' : 'Выбрать программу'} s={plan ? program(plan.programId).title : 'По твоим ответам'} />}
-        <Row to="start/age" t={known ? 'Мои ответы' : plan ? 'Сменить программу' : 'Подобрать программу'} s={known ? 'Цель, инвентарь, сон, дни. План перестроится сразу' : plan ? program(plan.programId).title : 'Место, опыт и цель'} />
+        {known ? <Row to="answers" t="Мои ответы" s="Поменять любой ответ, пройти анкету заново или начать начисто" /> : <Row to="start/age" t={plan ? 'Сменить программу' : 'Подобрать программу'} s={plan ? program(plan.programId).title : 'Место, опыт и цель'} />}
+        {known && <Row to="hurts" t="Больные места" s={hurts.length ? 'Что бережём сейчас и что заменили' : 'Что-то болит? Уберём нагрузку оттуда'} />}
+        {known && !minor && <Row to="peak" t="Подготовка к рекорду" s={peak ? 'План до дня рекорда' : 'План к выбранному дню'} />}
         <Row to="settings/look" t="Стиль" s={`${COLOR[look.color]}, тема ${MODE[look.mode]}`} />
       </div>
       <div className="card rows">
         {!isStandalone() && <Row to="settings/install" t="Поставить на телефон" s="Как обычное приложение" />}
-        <Row to="settings/data" t="Мои данные" s={`${workouts.length} ${plural(workouts.length, 'тренировка', 'тренировки', 'тренировок')} на этом телефоне`} />
+        <Row to="settings/data" t="Мои данные" s={`Копия, удаление, начать начисто. ${workouts.length} ${plural(workouts.length, 'тренировка', 'тренировки', 'тренировок')} на этом телефоне`} />
       </div>
       <div className="card rows">
-        <Row to="settings/privacy" t="Личные данные" s="Что хранится и где" />
-        <Row to="settings/rules" t="Правила" s="Здоровье, возраст, ответственность" />
+        <Row to="settings/privacy" t="Политика конфиденциальности" s="Что хранится, где и как удалить" />
+        <Row to="settings/rules" t="Правила использования" s="Здоровье, возраст, ответственность" />
         <Row to="settings/about" t="Источники" s="Книги и исследования за программами" />
       </div>
       <p className="note">NewLife не заменяет врача и тренера. При острой боли остановись.</p>
@@ -81,12 +85,13 @@ function LegalPage({ id }: { id: 'privacy' | 'rules' }) {
   const l = LEGAL[id];
   return (
     <Page>
-      <span className="draft">Черновик: ждёт проверки юриста</span>
       <h1>{l.title}</h1>
       <p className="lead">{l.intro}</p>
       {l.parts.map(([t, list]) => (
         <section className="legal" key={t}><h2>{t}</h2>{list.map((p) => <p key={p}>{p}</p>)}</section>
       ))}
+      <p className="note">Обновлено {LEGAL_DATE}.</p>
+      <a className="link" href={`#/settings/${id === 'privacy' ? 'rules' : 'privacy'}`}>{id === 'privacy' ? 'Правила использования' : 'Политика конфиденциальности'}</a>
     </Page>
   );
 }
@@ -118,7 +123,7 @@ function BazaPlan() {
     const [error] = Object.values(r.errors);
     if (error) { setBad(error); return; }
     const next = syncPlan({ ...plan!, time }, r.brain.client, workouts);
-    setState({ brain: r.brain, plan: next });
+    setState((s) => ({ brain: r.brain, plan: next, peak: s.peak && next && { ...s.peak, days: next.days } }));
     if (next) back('settings'); else go('', true);
   };
   return (
@@ -226,6 +231,7 @@ function DataPage() {
       <p className="mu">Профиль и тренировки хранятся только на этом телефоне. Если удалить приложение или очистить браузер, они пропадут, поэтому иногда сохраняй копию.</p>
       {profile && <button type="button" className="btn" onClick={() => void saveCopy().then((ok) => setMsg(ok ? 'Копия сохранена.' : 'Копию не сохранили.'))}>Сохранить копию</button>}
       {isIOS() && !isStandalone() && <section className="alert"><Icon n="warn" /><p>Safari может стереть записи сайта, если не открывать его неделю. Поставь NewLife на экран «Домой»: там записи так не удаляются. <a className="link" href="#/settings/install">Как поставить</a></p></section>}
+      {profile && <a className="btn second" href="#/answers/restart">Начать начисто</a>}
       <button type="button" className="btn second" onClick={() => file.current?.click()}>Загрузить копию</button>
       <input ref={file} type="file" accept=".json,application/json" hidden data-testid="import" onChange={async (e) => {
         const f = e.target.files?.[0];
