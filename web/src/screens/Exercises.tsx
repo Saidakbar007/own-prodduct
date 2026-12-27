@@ -1,6 +1,7 @@
 import { expert, TOPICS } from '@baza/brain';
 import { useMemo, useState } from 'react';
 import { brainOf, needs } from '../content/baza';
+import { ALIAS, KINDS, kindOf, type Kind } from '../content/machines';
 import { META, type Group } from '../content/exerciseMeta';
 import { exercise, visibleCards, type ExerciseCard } from '../content/kb';
 import { isMinor } from '../domain/levels';
@@ -15,22 +16,31 @@ type Filter = Group | 'core' | 'move';
 const FILTERS: [Filter, string][] = [['chest', 'Грудь'], ['back', 'Спина'], ['leg', 'Ноги'], ['arm', 'Плечи и руки'], ['core', 'Пресс'], ['move', 'Растяжка и кардио']];
 const MOVE = new Set(['mob', 'balance', 'cond']);
 const filterOf = (id: string): Filter => META[id].group ?? (MOVE.has(brainOf(id)?.slot ?? '') ? 'move' : 'core');
+/** Десять наших упражнений в пакете не числятся: они со своим весом или гантелями. */
+const gear = (id: string): Kind => { const e = brainOf(id); return e ? kindOf(e) : META[id].load === 'db' ? 'free' : META[id].load === 'machine' ? 'machine' : 'body'; };
 const norm = (s: string) => s.toLowerCase().replaceAll('ё', 'е');
 const PAGE = 40;
 
 /** Список упражнений с поиском и группами мышц. Нужен каталогу и своей программе. */
 export function ExerciseList({ ids, onPick, note }: { ids: string[]; onPick: (id: string) => void; note?: (id: string) => string }) {
   const [group, setGroup] = useState<Filter | null>(null);
+  const [kind, setKind] = useState<Kind | null>(null);
   const [q, setQ] = useState('');
   const [n, setN] = useState(PAGE);
   const words = norm(q).split(/\s+/).filter(Boolean);
-  const list = ids.filter((id) => (!group || filterOf(id) === group) && words.every((w) => norm(`${exercise(id).title} ${exercise(id).muscles}`).includes(w)));
+  const list = ids.filter((id) => (!group || filterOf(id) === group) && (!kind || gear(id) === kind) && words.every((w) => norm(`${exercise(id).title} ${exercise(id).muscles} ${ALIAS[gear(id)]}`).includes(w)));
+  const kinds = useMemo(() => { const have = new Set(ids.map(gear)); return KINDS.filter(([k]) => have.has(k)); }, [ids]);
   return (
     <>
-      <label className="search"><Icon n="search" /><input type="search" aria-label="Поиск упражнения" placeholder="Жим, спина, планка" value={q} onChange={(e) => { setQ(e.target.value); setN(PAGE); }} /></label>
-      <div className="filter" role="group" aria-label="Группа мышц">
+      <label className="search"><Icon n="search" /><input type="search" aria-label="Поиск упражнения" placeholder="Хаммер, кроссовер, жим" value={q} onChange={(e) => { setQ(e.target.value); setN(PAGE); }} /></label>
+      <div className="filter line" role="group" aria-label="Группа мышц">
         {FILTERS.map(([k, t]) => <button type="button" key={k} aria-pressed={group === k} onClick={() => { setGroup(group === k ? null : k); setN(PAGE); }}>{t}</button>)}
       </div>
+      {kinds.length > 1 && (
+        <div className="filter line" role="group" aria-label="На чём">
+          {kinds.map(([k, t]) => <button type="button" key={k} aria-pressed={kind === k} onClick={() => { setKind(kind === k ? null : k); setN(PAGE); }}>{t}</button>)}
+        </div>
+      )}
       <p className="mu" role="status">{list.length ? `Нашли: ${list.length}` : 'Ничего не нашли. Попробуй одно слово, например «тяга».'}</p>
       {list.length > 0 && (
         <div className="card rows">

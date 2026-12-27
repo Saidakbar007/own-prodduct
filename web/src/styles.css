@@ -564,6 +564,10 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
 .scale .between { margin-top: 6px; font-size: 0.875rem; }
 .filter { display: flex; flex-wrap: wrap; gap: 8px; }
 .filter button { min-height: 44px; padding: 0 14px; border-radius: 22px; background: var(--card); font-size: 0.9375rem; font-weight: 600; }
+@media (max-width: 480px) {
+  .filter.line { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 3px 16px; scrollbar-width: none; }
+  .filter.line button { flex: none; }
+}
 .filter button[aria-pressed='true'] { background: var(--ac); color: var(--on); }
 .why { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 .why li { padding-left: 18px; position: relative; }

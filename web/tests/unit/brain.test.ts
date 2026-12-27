@@ -1,5 +1,6 @@
 import { EX, PROGRAMS, questions } from '@baza/brain';
 import { describe, expect, it } from 'vitest';
+import { MACHINES } from '../../src/content/machines';
 import { BAZA_CARDS, brainOf, cardOf, teenExercise } from '../../src/content/baza';
 import { META } from '../../src/content/exerciseMeta';
 import { card as anyCard, visibleCards } from '../../src/content/kb';
@@ -43,7 +44,7 @@ const items = (s: State) => s.brain!.client.state!.sessions.flatMap((q) => q.ite
 describe('упражнения из базы', () => {
   it('у каждого есть карточка, мышцы и обратная связь, повторов нет', () => {
     const cards = Object.keys(EX).map(cardOf);
-    expect(new Set(cards).size).toBe(280);
+    expect(new Set(cards).size).toBe(280 + MACHINES.length);
     for (const ex of Object.keys(EX)) {
       const id = cardOf(ex);
       expect(brainOf(id)?.id).toBe(ex);
@@ -53,6 +54,49 @@ describe('упражнения из базы', () => {
     const names = visibleCards(false).filter((c) => c.type === 'exercise').map((c) => c.title.toLowerCase());
     expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
     expect(BAZA_CARDS.every((c) => c.status === 'draft')).toBe(true);
+  });
+});
+
+describe('тренажёры, которых нет в пакете', () => {
+  const picked = (p: object, careful = false) => brain.ownChoice(begin(p, careful).brain!.client.profile!).map((e) => e.id);
+  it('всего 365 упражнений, как написано на экране «Сегодня»', () => expect(Object.keys(EX).length).toBe(365));
+  it('в зале видны все, даже если их не отметили в анкете; дома не видны', () => {
+    const all = picked({ equipment: ['dumbbells'] });
+    for (const m of MACHINES) expect(all, m.id).toContain(m.id);
+    for (const id of ['hack', 'assist_pull', 'smith_squat', 'pec_deck', 'pulldown']) expect(all).toContain(id);
+    expect(picked({ place: 'home', equipment: ['dumbbells'] }).filter((id) => MACHINES.some((m) => m.id === id))).toEqual([]);
+  });
+  it('больное место и щадящий режим убирают лишнее', () => {
+    expect(picked({ limitations: ['knee'] })).not.toContain('pendulum');
+    const soft = picked({}, true);
+    for (const id of ['abs_machine', 'torso_machine', 'chop_low', 'tbar_stand', 'lever_deadlift']) expect(soft).not.toContain(id);
+  });
+  it('сами в готовые программы не попадают', () => {
+    const b = begin({}).brain!;
+    for (const p of PROGRAMS) for (const s of brain.catalogProgram(b, p.id).sessions) for (const i of s.items) expect(MACHINES.some((m) => m.id === i.ex)).toBe(false);
+  });
+  it('в своей программе вес растёт, программа открывается заново', () => {
+    let s = begin({ equipment: ['dumbbells'] });
+    const at = (ex: string, kg: number) => ({ ex, sets: 3, lo: 8, hi: 12, rest: 120, kg });
+    s = { ...s, ...brain.startOwn(s, s.brain!, { name: 'Х', days: [{ name: 'А', items: [at('hs_bench', 60), at('hs_low_row', 50), at('hack', 80)] }] }, '19:00', T0) };
+    expect(s.brain!.client.profile!.equipment).toContain('hack');
+    for (let n = 0; n < 5; n++) [s] = train(s, T0 + n * 3 * DAY, { rir: 3 });
+    expect(items(s).map((i) => i.ex)).toEqual(['hs_bench', 'hs_low_row', 'hack']);
+    expect(items(s)[0].w).toBeGreaterThan(60);
+    expect(parseState(JSON.stringify(s))).not.toBeNull();
+    expect(brain.day(s, T0 + 20 * DAY).home.plan!.items).toHaveLength(3);
+  });
+  it('занятый тренажёр меняется на хаммер и обратно', () => {
+    let s = begin({});
+    s = { ...s, ...brain.startOwn(s, s.brain!, { name: 'Х', days: [{ name: 'А', items: [{ ex: 'bench', sets: 3, lo: 6, hi: 8, rest: 120, kg: 80 }] }] }, '19:00', T0) };
+    s = { ...s, ...brain.startWorkout(s, GOOD, T0) };
+    expect(brain.swapList(s, s.active!.workout.items[0])).toContain('hs_bench');
+    s = { ...s, ...brain.swapNow(s, 0, 'hs_bench', false, T0) };
+    expect(s.active!.workout.items[0]).toMatchObject({ card: 'hs_bench', loaded: true });
+    s = { ...s, ...brain.swapNow(s, 0, 'db-bench', false, T0) };
+    expect(s.active!.workout.items[0].card).toBe('db-bench');
+    const back = { ...s, ...brain.cancelWorkout(s) };
+    expect(items(back)[0].ex).toBe('bench');
   });
 });
 

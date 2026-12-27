@@ -484,6 +484,28 @@ test('плохой день: перенос вместо тренировки, �
   await expect(page.getByRole('button', { name: /К тренировке|пойду/ })).toHaveCount(0);
 });
 
+test('хаммеры и кроссоверы в своей программе', async ({ page }) => {
+  await seed(page, bazaHistory({ count: 2 }));
+  await page.goto('./#/own');
+  for (const [n, q, name] of [[0, 'хамер жим лежа', 'Жим лёжа в хаммере'], [1, 'хаммер нижняя', 'Нижняя тяга в хаммере'], [1, 'кроссовер снизу', 'Сведение рук снизу вверх в кроссовере']] as const) {
+    await page.getByRole('button', { name: 'Добавить упражнение' }).nth(n).click();
+    const box = page.getByRole('dialog');
+    if (!n) await box.getByRole('button', { name: 'Хаммеры' }).click();
+    await page.getByRole('searchbox').fill(q);
+    await box.locator('.row-link').filter({ hasText: name }).click();
+    const kg = page.getByRole('textbox', { name: 'Вес, кг' });
+    await kg.fill('40');
+    await kg.blur();
+    await box.getByRole('button', { name: 'Готово' }).click();
+  }
+  await click(page, 'Начать свою программу');
+  await page.goto('./#/check');
+  await ready(page);
+  await heading(page, 'Жим лёжа в хаммере');
+  await page.reload();
+  await heading(page, 'Жим лёжа в хаммере');
+});
+
 test('своя программа и цель', async ({ page }) => {
   await seed(page, bazaHistory({ count: 2 }));
   await page.goto('./#/own');
@@ -530,7 +552,7 @@ test('кто начал старую программу: доводит трен
   await click(page, 'Готово');
   expect((await saved(page)).workouts).toHaveLength(5);
   await page.goto('./#/');
-  await expect(page.getByText('67 программ и 280 упражнений')).toBeVisible();
+  await expect(page.getByText('67 программ и 365 упражнений')).toBeVisible();
   await page.goto('./#/programs');
   await expect(page.locator('.prog')).toHaveCount(67);
 });
