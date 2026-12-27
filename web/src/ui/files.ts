@@ -16,7 +16,11 @@ const SHARED = 'share';
 export async function forgetFiles(): Promise<void> {
   if (!native) return;
   const { Directory, Filesystem } = await import('@capacitor/filesystem');
-  await Filesystem.rmdir({ path: SHARED, directory: Directory.Cache, recursive: true }).catch(() => {}); // папки ещё нет
+  try {
+    // Сначала смотрим, есть ли папка: удаление несуществующей попадает в журнал телефона как ошибка.
+    const { files } = await Filesystem.readdir({ path: '', directory: Directory.Cache });
+    if (files.some((f) => f.name === SHARED)) await Filesystem.rmdir({ path: SHARED, directory: Directory.Cache, recursive: true });
+  } catch (e) { console.warn('Папка для отправки не очистилась', e); }
 }
 
 /** На телефоне открываем «Поделиться», на компьютере скачиваем файл. Ответ: сохранили или человек передумал. */
