@@ -528,6 +528,8 @@ test('на слова о беде сразу видна помощь и звон
   await box.fill('сон');
   await expect(call).toHaveCount(0);
   await page.goto('./#/ask');
+  // Поле поиска есть и на прежнем экране: ждём новый, иначе слова уйдут в старое поле.
+  await heading(page, 'Вопросы и ответы');
   for (const q of ['не могу дышать', 'онемела рука', 'убью себя']) { await page.getByRole('searchbox').fill(q); await expect(call).toBeVisible(); }
 });
 
