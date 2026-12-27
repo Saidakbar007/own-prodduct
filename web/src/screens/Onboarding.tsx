@@ -1,131 +1,169 @@
+import { LABELS, questions, type Profile as BrainProfile } from '@baza/brain';
 import { useMemo, useState } from 'react';
 import { kb, spheres, type Level, type Place } from '../content/kb';
 import { plural, WEEKDAYS } from '../domain/dates';
-import { availablePrograms, estimateMax, isMinor, levelFor, recommend, type LevelAnswers } from '../domain/levels';
-import { program } from '../domain/programs';
-import { setState, useStore } from '../domain/store';
-import type { AgeGroup, Goal, Lift, Look, Plan, Profile } from '../domain/types';
+import { answersOf, emptyBrain, knownFromHistory, saveAnswers, type Answers } from '../domain/brain';
+import { isMinor } from '../domain/levels';
+import { isBaza, program } from '../domain/programs';
+import { getState, setState, useStore } from '../domain/store';
+import type { AgeGroup, Goal, Look, Profile } from '../domain/types';
 import { onPerson, Person } from '../ui/Person';
 import { Icon } from '../ui/icons';
-import { NumberField, Option, Screen, Seg, Steps, TopBar } from '../ui/kit';
+import { Option, Screen, Seg, Steps, TopBar } from '../ui/kit';
 import { dayPhoto, Photo } from '../ui/Photo';
 import { SphereGrid, SphereToggle } from '../ui/SphereTiles';
 import { back, go } from '../ui/router';
 import { accent, useIsLight } from '../ui/theme';
 import { MAX_FOCUS } from './Knowledge';
+import { KnownLifts, knownProblem, Question, Targets, targetsProblem } from './Quiz';
 
-type Step = 'age' | 'guardian' | 'goal' | 'spheres' | 'place' | 'level' | 'strength' | 'health' | 'program' | 'days' | 'look';
+/** Свои экраны знакомства. Остальные приходят из анкеты пакета под своими именами. */
+type Step = string;
 
-interface LiftDraft { kg: number | null; reps: number | null }
 interface Draft {
   age: AgeGroup | null;
   noProgram: boolean;
-  goal: Goal | null;
-  place: Place | null;
   gymAdult: boolean;
-  answers: Partial<LevelAnswers>;
-  bodyKg: number | null;
-  sex: 'men' | 'women' | null;
-  lifts: Record<Lift, LiftDraft>;
-  access: Profile['access'];
-  programId: string | null;
+  a: Answers;
+  /** Итог, а не ответы. careful: врач разрешил, план щадящий. back: то же и беречь поясницу. null: ещё не ответили. */
+  health: 'ok' | 'careful' | 'back' | 'wait' | null;
   days: number[];
   time: string;
 }
-const EMPTY_LIFT: LiftDraft = { kg: null, reps: null };
-
-const DEFAULT_DAYS: Record<number, number[]> = { 2: [1, 4], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 4, 5] };
-const GOALS: [Goal, string, string, string][] = [
-  ['strength', 'Стать сильнее', 'Поднимать больше в базовых упражнениях', 'deadlift'],
-  ['muscle', 'Набрать мышцы', 'Больше подходов на каждую группу', 'dumbbell'],
-  ['fit', 'Быть в форме', 'Тренироваться регулярно и чувствовать себя бодро', 'lunge'],
-  ['lose', 'Похудеть', 'Без голода и цели по весу: сила, белок, сон', 'food'],
-];
+/** Программа ребёнка до 14 лет: её открывает взрослый. Пакет рассчитан на 14+. */
+const CHILD_PROGRAM = 'home-4w';
+const KEY = 'newlife-start';
 
 /** Сферы кроме фитнеса, в которых уже есть карточки. */
 const withCards = (minor: boolean) => spheres(minor).filter((x) => x.info && x.cards.length);
 
+/** До 18 лет не спрашиваем о весе тела, внешности, максимумах и целях на рекорд. */
+const TEEN_SKIP = new Set(['sex', 'experience', 'layoff', 'known', 'targets', 'priorities', 'style']);
+const TEEN_GOALS = new Set(['mass', 'strength', 'health']);
+const TEEN_NO_EQUIPMENT = new Set(['barbell', 'rack', 'trap_bar']);
+
+function quiz(d: Draft) {
+  const teen = d.age === '14-17';
+  return questions.questions(d.a)
+    .filter((q) => q.screen !== 'doctor_ok' && !(teen && TEEN_SKIP.has(q.screen)))
+    .map((q) => ({
+      ...q,
+      fields: q.fields.filter((f) => !(teen && (f.id === 'height_cm' || f.id === 'weight_kg' || f.id === 'bar_jump'))).map((f) => {
+        if (teen && f.id === 'goal') return { ...f, options: f.options!.filter((o) => TEEN_GOALS.has(String(o.value))) };
+        if (teen && f.id === 'equipment') return { ...f, options: f.options!.filter((o) => !TEEN_NO_EQUIPMENT.has(String(o.value))) };
+        return f;
+      }),
+    }))
+    .filter((q) => q.fields.length);
+}
+
 function order(d: Draft): Step[] {
-  const minor = d.age !== null && isMinor(d.age);
-  if (d.age === 'u14' && d.noProgram) return ['age', 'guardian', 'look'];
-  const s: Step[] = ['age'];
-  if (minor) s.push('guardian');
-  s.push('goal');
-  if (withCards(minor).length) s.push('spheres');
-  if (d.age !== 'u14') s.push('place');
-  if (!minor) {
-    s.push('level');
-    if ((d.answers.months ?? 1) > 1) s.push('strength');
-  }
-  s.push('health');
-  if (d.access === 'program') s.push('program', 'days');
-  s.push('look');
-  return s;
+  if (d.age === null) return ['age', 'goal'];
+  if (d.age === 'u14') return d.noProgram ? ['age', 'guardian', 'look'] : ['age', 'guardian', 'spheres', 'health_flags', ...(d.health === 'wait' ? [] : ['days']), 'look'];
+  const minor = isMinor(d.age);
+  const list = quiz(d).map((q) => q.screen);
+  const stop = list.indexOf('health_flags') + 1;
+  return ['age', ...(minor ? ['guardian'] : []), ...(d.health === 'wait' ? list.slice(0, stop) : list), 'spheres', 'look'];
+}
+
+const GOAL: Record<BrainProfile['goal'], Goal> = { mass: 'muscle', strength: 'strength', recomp: 'fit', cut: 'lose', health: 'fit' };
+const LEVEL: Record<BrainProfile['experience'], Level> = { novice: 'новичок', inter: 'средний', adv: 'продвинутый' };
+const placeOf = (x: unknown): Place => (x === 'gym' || x === 'mixed' ? 'зал' : 'дом');
+
+function firstDraft(): Draft {
+  const s = getState();
+  const p = s.brain?.client.profile;
+  const empty: Draft = { age: s.profile?.age ?? null, noProgram: false, gymAdult: false, a: {}, health: null, days: [], time: s.plan?.time ?? '18:30' };
+  try {
+    // Ответы о здоровье в черновик не попадают, поэтому после перезагрузки этот вопрос зададим снова.
+    const saved = sessionStorage.getItem(KEY);
+    if (saved) return { ...empty, ...JSON.parse(saved), health: null };
+  } catch { /* черновик не прочитался: начинаем заново */ }
+  if (p) return { ...empty, a: answersOf(p) };
+  const known = knownFromHistory(s.workouts);
+  for (const k of ['bench', 'squat', 'deadlift'] as const) if (!known[k] && s.profile?.strength?.max[k]) known[k] = { w: Math.round(s.profile.strength.max[k]!), r: 1 };
+  return { ...empty, a: Object.keys(known).length ? { known } : {} };
 }
 
 export function Onboarding({ step }: { step: Step }) {
-  const { profile, plan } = useStore();
-  const [d, setD] = useState<Draft>(() => ({
-    age: profile?.age ?? null,
-    noProgram: false,
-    goal: profile?.goal ?? null,
-    place: profile?.place ?? null,
-    gymAdult: false,
-    answers: {},
-    bodyKg: null,
-    sex: null,
-    lifts: { bench: EMPTY_LIFT, squat: EMPTY_LIFT, deadlift: EMPTY_LIFT },
-    access: 'program',
-    programId: null,
-    days: [],
-    time: plan?.time ?? '18:30',
-  }));
-  const set = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }));
+  const [d, setD] = useState<Draft>(firstDraft);
+  const { active } = useStore();
+  const [problem, setProblem] = useState('');
+  const save = (nd: Draft) => {
+    setD(nd);
+    const { health: _health, a: { health_flags: _flags, doctor_ok: _ok, ...a }, ...rest } = nd;
+    try { sessionStorage.setItem(KEY, JSON.stringify({ ...rest, a })); } catch { /* приватный режим: обойдёмся без черновика */ }
+  };
+  const set = (p: Partial<Draft>) => save({ ...d, ...p });
+  const setA = (p: Answers) => set({ a: { ...d.a, ...p } });
 
   const minor = d.age !== null && isMinor(d.age);
-  const place: Place = d.age === 'u14' ? 'дом' : (d.place ?? 'зал');
-  const strength = useMemo(() => {
-    const max: Partial<Record<Lift, number>> = {};
-    for (const [k, v] of Object.entries(d.lifts) as [Lift, LiftDraft][]) if (v.kg && v.reps) max[k] = estimateMax(v.kg, v.reps);
-    return Object.keys(max).length ? { bodyKg: d.bodyKg ?? 0, sex: d.sex, max } : null;
-  }, [d.bodyKg, d.sex, d.lifts]);
-  const answered = d.answers.months && d.answers.break && d.answers.technique;
-  const level: Level = minor ? 'новичок' : answered ? levelFor(d.answers as LevelAnswers, strength) : (profile?.level ?? 'новичок');
-  const programId = d.programId ?? recommend(d.age ?? '18+', level, place, d.goal ?? 'fit');
-  const chosen = program(programId);
-  const days = chosen.perWeek.includes(d.days.length) ? d.days : [];
-
+  const screens = useMemo(() => (d.age && d.age !== 'u14' ? quiz(d) : []), [d]);
   const steps = order(d);
   const at = steps.indexOf(step);
-  // Обновили страницу посреди знакомства: ответы не сохраняем, начинаем сначала.
-  const lost = at < 0 || (step !== 'age' && !d.age);
-  if (lost) { queueMicrotask(() => go('start/age', true)); return null; }
+  const healthAt = steps.indexOf('health_flags');
+  // Обновили страницу посреди знакомства: возвращаем к первому вопросу, на который ещё нет ответа.
+  const lost = at < 0 || (step !== 'age' && !d.age) ? 'age' : d.health === null && !d.noProgram && healthAt >= 0 && at > healthAt ? 'health_flags' : '';
+  if (lost) { queueMicrotask(() => go(`start/${lost}`, true)); return null; }
 
-  const next = () => go(`start/${steps[at + 1]}`);
   const goAfter = (p: Partial<Draft>) => {
     const nd = { ...d, ...p };
-    setD(nd);
+    save(nd);
     const s = order(nd);
     go(`start/${s[s.indexOf(step) + 1]}`);
   };
+  const next = () => goAfter({});
+  const answer = (p: Answers) => goAfter({ a: { ...d.a, ...p } });
 
   const finish = () => {
-    const access = d.age === 'u14' && d.noProgram ? 'cards' : d.access;
-    const newProfile: Profile = {
-      age: d.age!, goal: d.goal ?? 'fit', place, level, hadBreak: (d.answers.break ?? 4) < 4, strength: strength ?? profile?.strength ?? null, access,
+    const now = Date.now();
+    const s = getState();
+    const done = (x: Parameters<typeof setState>[0], to: string) => {
+      setState(x);
+      sessionStorage.removeItem(KEY);
+      void navigator.storage?.persist?.();
+      go(to, true);
     };
-    const newPlan: Plan | null = access === 'program'
-      ? {
-          runId: `r${Date.now()}`, programId, days: [...days].sort(), time: d.time, weekBase: 0,
-          halfFirstWeek: !chosen.beginner && newProfile.hadBreak, variants: {}, lagging: null,
-        }
-      : null;
-    setState({ profile: newProfile, plan: newPlan, active: null });
-    void navigator.storage?.persist?.();
-    go('', true);
+    const base = { age: d.age!, strength: s.profile?.strength ?? null, hadBreak: false, level: 'новичок', goal: 'fit', place: 'дом' } as const;
+    if (d.age === 'u14') {
+      const access = d.noProgram ? 'cards' : d.health === 'wait' ? 'health' : 'program';
+      const plan = access === 'program'
+        ? { runId: `r${now}`, programId: CHILD_PROGRAM, days: [...d.days].sort(), time: d.time, weekBase: 0, halfFirstWeek: false, variants: {}, lagging: null } : null;
+      return done({ profile: { ...base, access }, plan, active: null }, '');
+    }
+    if (d.health === 'wait') {
+      // Программу снимаем, а записи и веса остаются: вернёмся к ним, когда врач разрешит.
+      const brain = s.brain && { ...s.brain, client: { ...s.brain.client, state: null } };
+      return done({ profile: { ...base, access: 'health' }, plan: null, active: null, brain }, '');
+    }
+    // Грыжу не записываем, а поясницу бережём: это итог, а не болезнь.
+    const a = d.health === 'back' ? { ...d.a, limitations: [...new Set([...(d.a.limitations as string[]).filter((x) => x !== 'none'), 'lower_back'])] } : d.a;
+    const r = saveAnswers(s.brain ?? emptyBrain(now), a, d.health !== 'ok', now);
+    const [bad] = Object.entries(r.errors);
+    if (bad) {
+      const q = screens.find((x) => x.fields.some((f) => f.id === bad[0]));
+      setProblem(q ? `${q.title} ${bad[1]}` : bad[1]);
+      return;
+    }
+    const p = r.brain.client.profile!;
+    const profile: Profile = { ...base, goal: GOAL[p.goal], place: placeOf(p.place), level: LEVEL[p.experience], hadBreak: p.layoff !== 'none', access: 'program' };
+    const running = r.brain.client.state;
+    // Старая программа живёт, пока человек не выбрал новую: уйти с этого экрана можно без потерь.
+    const plan = running && s.plan ? { ...s.plan, days: [...running.days].sort(), time: d.time } : s.plan && !isBaza(s.plan.programId) ? s.plan : null;
+    done({ profile, brain: r.brain, plan }, 'programs/pick');
   };
 
+  // Начатую тренировку не теряем: сперва её закончат, потом поменяют ответы.
+  if (active) return (
+    <Screen>
+      <TopBar onBack={() => back('')} />
+      <Head t="Сначала закончи тренировку" s="Она записывается по нынешней программе. Потом поменяем ответы и программу." />
+      <Bottom onClick={() => go('workout')} label="К тренировке" />
+    </Screen>
+  );
+
   const props: StepProps = { d, set, next, goAfter };
+  const q = screens.find((x) => x.screen === step);
   return (
     <Screen className="onb">
       <TopBar onBack={() => (at === 0 ? go('', true) : back(`start/${steps[at - 1]}`))} right={<small className="mu">{at + 1} из {steps.length}</small>}>
@@ -133,68 +171,24 @@ export function Onboarding({ step }: { step: Step }) {
       </TopBar>
       {step === 'age' && <AgeStep {...props} />}
       {step === 'guardian' && <GuardianStep {...props} />}
-      {step === 'goal' && (
-        <>
-          <Head t="Чего хочешь добиться?" />
-          {GOALS.filter(([g]) => !(minor && g === 'lose')).map(([g, t, s, i]) => (
-            <Option key={g} on={d.goal === g} photo={i} title={t} sub={s} onClick={() => goAfter({ goal: g, programId: null })} />
-          ))}
-        </>
-      )}
       {step === 'spheres' && <SpheresStep minor={minor} next={next} />}
+      {step === 'health_flags' && <HealthStep {...props} />}
       {step === 'place' && <PlaceStep {...props} minor={minor} />}
-      {step === 'level' && (
-        <>
-          <Head t="Какой у тебя опыт?" s="От ответов зависит нагрузка. Опытным даём тяжёлые программы." />
-          {kb.levels.questions.map((q) => (
-            <fieldset className="chips" key={q.id}>
-              <legend>{q.text}</legend>
-              <div>
-                {q.scores.map(([t, score]) => (
-                  <button type="button" key={t} aria-pressed={d.answers[q.id] === score}
-                    onClick={() => set({ answers: { ...d.answers, [q.id]: score }, programId: null })}>{t}</button>
-                ))}
-              </div>
-            </fieldset>
-          ))}
-          <Bottom disabled={!answered} onClick={next} />
-        </>
-      )}
-      {step === 'strength' && <StrengthStep {...props} />}
-      {step === 'health' && <HealthStep {...props} />}
-      {step === 'program' && (
-        <>
-          <Head t={minor ? 'Твоя программа' : `Твой уровень: ${level}`} s={minor
-            ? 'До 18 лет мы даём начальную программу: 1–2 подхода, лёгкий вес, чистая техника.'
-            : `Мы предлагаем первую программу. Можешь взять другую${level === 'продвинутый' ? '' : ', в том числе на уровень выше'}.`} />
-          {[...availablePrograms(d.age!, level, place)]
-            .sort((a, b) => Number(b.id === recommend(d.age!, level, place, d.goal ?? 'fit')) - Number(a.id === recommend(d.age!, level, place, d.goal ?? 'fit')))
-            .map((p) => (
-              <Option key={p.id} on={p.id === programId} photo={dayPhoto(p.id, 0)} title={p.title} onClick={() => set({ programId: p.id, days: [] })}
-                sub={`${p.level}, ${p.weeks} ${plural(p.weeks, 'неделя', 'недели', 'недель')}${p.equipment ? `. ${p.equipment}` : ''}`} />
-            ))}
-          {d.goal === 'lose' && <p className="note">Приложение не ставит цель по весу и не считает калории. Смотрим на силу и самочувствие.</p>}
-          <p className="note">Программы составлены по исследованиям и ждут проверки тренера.</p>
-          <Bottom onClick={() => { set({ programId, days: DEFAULT_DAYS[chosen.perWeek.at(-1)!] }); next(); }} />
-        </>
-      )}
+      {q && !['health_flags', 'place'].includes(step) && <QuizStep q={q} d={d} set={set} setA={setA} answer={answer} next={next} />}
       {step === 'days' && (
         <>
-          <Head t="Когда тренируешься?" s={chosen.perWeek.length > 1
-            ? 'Выбери 2 или 3 дня, лучше с отдыхом между ними.'
-            : `В этой программе ${chosen.perWeek[0]} ${plural(chosen.perWeek[0], 'тренировка', 'тренировки', 'тренировок')} в неделю.`} />
-          <DayPicker days={d.days} onChange={(v) => set({ days: v })} />
-          <label className="field">Время<input type="time" value={d.time} onChange={(e) => e.target.value && set({ time: e.target.value })} /></label>
+          <Head t="Когда тренируешься?" s="Выбери 2 или 3 дня, лучше с отдыхом между ними." />
+          <DayPicker days={d.days} onChange={(days) => set({ days })} />
+          <TimeField time={d.time} set={set} />
           <h2>Что будет на тренировках</h2>
-          <div className="topic-grid">{chosen.days.map((x, i) => (
-            <div className="sphere-tile topic-tile day-tile on-photo rise" key={x.name} style={{ '--i': i } as React.CSSProperties}><Photo name={dayPhoto(chosen.id, i)} size="tile" /><b>{x.name}</b><small>{x.exercises.length} {plural(x.exercises.length, 'упражнение', 'упражнения', 'упражнений')}</small></div>
+          <div className="topic-grid">{program(CHILD_PROGRAM).days.map((x, i) => (
+            <div className="sphere-tile topic-tile day-tile on-photo rise" key={x.name} style={{ '--i': i } as React.CSSProperties}><Photo name={dayPhoto(CHILD_PROGRAM, i)} size="tile" /><b>{x.name}</b><small>{x.exercises.length} {plural(x.exercises.length, 'упражнение', 'упражнения', 'упражнений')}</small></div>
           ))}</div>
-          <p className="note">Заранее выбранные день и время помогают не бросить. Поменять их можно когда угодно.</p>
-          <Bottom disabled={!days.length} onClick={next}
-            label={days.length ? 'Дальше' : `Нужно ${chosen.perWeek.join(' или ')} ${plural(chosen.perWeek.at(-1)!, 'день', 'дня', 'дней')}`} />
+          <p className="note">До 14 лет программа одна: 1–2 подхода, свой вес, чистая техника. Она ждёт проверки тренера.</p>
+          <Bottom disabled={![2, 3].includes(d.days.length)} onClick={next} label={[2, 3].includes(d.days.length) ? 'Дальше' : 'Нужно 2 или 3 дня'} />
         </>
       )}
-      {step === 'look' && <><LookPicker /><Bottom onClick={finish} label="Готово" /></>}
+      {step === 'look' && <><LookPicker />{problem && <p className="note" role="alert">{problem}</p>}<Bottom onClick={finish} label={d.age === 'u14' || d.health === 'wait' ? 'Готово' : 'Подобрать программу'} /></>}
     </Screen>
   );
 }
@@ -205,9 +199,73 @@ const Head = ({ t, s }: { t: string; s?: string }) => <div className="head"><h1>
 const Bottom = ({ onClick, disabled, label = 'Дальше' }: { onClick: () => void; disabled?: boolean; label?: string }) => (
   <div className="bottom"><button type="button" className="btn" disabled={disabled} onClick={onClick}>{label}</button></div>
 );
+const TimeField = ({ time, set }: { time: string; set: (p: Partial<Draft>) => void }) => (
+  <label className="field">Время<input type="time" value={time} onChange={(e) => e.target.value && set({ time: e.target.value })} /></label>
+);
+
+type Screen_ = ReturnType<typeof quiz>[number];
+const GOAL_PHOTO: Record<string, string> = { mass: 'dumbbell', strength: 'deadlift', recomp: 'lunge', cut: 'food', health: 'warmup' };
+const GOAL_SUB: Record<string, string> = {
+  mass: 'Больше подходов на каждую группу', strength: 'Поднимать больше в базовых упражнениях', recomp: 'Меньше лишнего, больше силы',
+  cut: 'Без голода и цели по весу: сила, белок, сон', health: 'Двигаться регулярно и чувствовать себя бодро',
+};
+/** Пол выбирает и человека на фото. Поменять можно на последнем шаге. */
+const figure = (v: unknown) => setState((s) => ({ look: { ...s.look, figure: v === 'f' ? 'female' : 'male' } }));
+
+function QuizStep({ q, d, set, setA, answer, next }: { q: Screen_; d: Draft; set: StepProps['set']; setA: (p: Answers) => void; answer: (p: Answers) => void; next: () => void }) {
+  const { a } = d;
+  const [f] = q.fields;
+  const teen = d.age === '14-17';
+  const head = <Head t={q.title} s={q.why} />;
+  // Один вопрос с одним ответом: сразу идём дальше, лишняя кнопка не нужна.
+  if (q.fields.length === 1 && f.type === 'single') return (
+    <>
+      {head}
+      {f.options!.map((o) => (
+        <Option key={String(o.value)} on={a[f.id] === o.value} photo={q.screen === 'goal' ? GOAL_PHOTO[String(o.value)] : undefined} title={o.label}
+          sub={q.screen === 'goal' ? GOAL_SUB[String(o.value)] : o.hint} onClick={() => { if (f.id === 'sex') figure(o.value); answer({ [f.id]: o.value }); }} />
+      ))}
+    </>
+  );
+  if (q.screen === 'known') {
+    const bad = knownProblem(a);
+    const any = Object.values((a.known ?? {}) as Record<string, { w?: number | null }>).some((x) => x.w);
+    return <>{head}<KnownLifts f={f} a={a} set={setA} /><p className="note" role="status">{bad}</p><Bottom disabled={!!bad} onClick={next} label={any ? 'Дальше' : 'Пропустить'} /></>;
+  }
+  if (q.screen === 'targets') {
+    const bad = targetsProblem(a);
+    const any = Object.values((a.targets ?? {}) as Record<string, { r?: number | null }>).some((x) => x.r);
+    return <>{head}<Targets lifts={f.lifts!} a={a} set={setA} /><p className="note" role="status">{bad}</p><Bottom disabled={!!bad} onClick={next} label={any ? 'Дальше' : 'Пропустить'} /></>;
+  }
+  const bad = ageProblem(d) || q.fields.map((x) => outOf(x, a[x.id])).find(Boolean) || '';
+  const preset = q.screen === 'equipment' && (a.place === 'outdoor' ? questions.PRESETS.outdoor : a.place === 'home' ? null : questions.PRESETS.gym);
+  return (
+    <>
+      {head}
+      {preset && <button type="button" className="btn second" onClick={() => setA({ equipment: preset.filter((x) => !teen || !TEEN_NO_EQUIPMENT.has(x)) })}>{a.place === 'outdoor' ? 'Обычная площадка' : 'Обычный зал: отметить всё'}</button>}
+      {q.fields.map((x) => (x.id === 'days'
+        ? <fieldset key={x.id}><legend>{x.label}</legend><DayPicker days={(a.days as number[]) ?? []} onChange={(days) => setA({ days })} /></fieldset>
+        : <Question key={x.id} f={x} a={a} set={setA} solo={q.fields.length === 1 && (x.options?.length ?? 0) < 12} />))}
+      {q.screen === 'schedule' && <TimeField time={d.time} set={set} />}
+      {q.screen === 'limitations' && <p className="note">Это запомним на телефоне: по этим местам план выбирает упражнения. Никуда не отправляем.</p>}
+      {bad && <p className="note" role="status">{bad}</p>}
+      <Bottom disabled={!!bad || !questions.answered(q.fields, a)} onClick={next}
+        label={q.fields.every((x) => x.optional) && q.fields.every((x) => a[x.id] == null) ? 'Пропустить' : 'Дальше'} />
+    </>
+  );
+}
+const outOf = (f: Screen_['fields'][number], v: unknown) =>
+  f.type === 'number' && typeof v === 'number' && (v < f.min! || v > f.max!) ? `${f.label}: от ${String(f.min).replace('.', ',')} до ${f.max}.` : '';
+function ageProblem(d: Draft): string {
+  const age = d.a.age;
+  if (typeof age !== 'number') return '';
+  if (!Number.isInteger(age)) return 'Возраст впиши целым числом.';
+  if (d.age === '18+' ? age < 18 : age < 14 || age > 17) return `Ты выбрал другой возраст: ${d.age === '18+' ? '18 или больше' : 'от 14 до 17'}. Вернись и поменяй ответ.`;
+  return '';
+}
 
 function AgeStep({ d, goAfter }: StepProps) {
-  const pick = (age: AgeGroup) => goAfter({ age, noProgram: false, programId: null, access: 'program', ...(age !== d.age && { place: null, goal: null }) });
+  const pick = (age: AgeGroup) => goAfter({ age, noProgram: false, health: null, ...(age !== d.age && { a: {}, gymAdult: false }) });
   return (
     <>
       <Head t="Сколько тебе лет?" s="Нагрузка для подростков и взрослых разная." />
@@ -265,82 +323,78 @@ function PlaceCard({ on, photo, title, sub, onClick }: { on: boolean; photo: str
   );
 }
 
+const PLACES: [string, string, string, string][] = [
+  ['gym', 'bar', 'В зале', 'Тренажёры, гантели, штанга'],
+  ['home', 'pushup', 'Дома', 'Свой вес, резинка, гантели'],
+  ['outdoor', 'pull', 'На площадке', 'Турник и брусья'],
+  ['mixed', 'dumbbell', 'В разных местах', 'То зал, то дом или улица'],
+];
 function PlaceStep({ d, set, goAfter, minor }: StepProps & { minor: boolean }) {
-  const blocked = minor && d.place === 'зал' && !d.gymAdult;
+  const inGym = d.a.place === 'gym' || d.a.place === 'mixed';
+  const pick = (place: string) => ({ a: { ...d.a, place, ...(place !== d.a.place && { equipment: undefined }) } });
   return (
     <>
-      <Head t="Где будешь тренироваться?" s="Место можно сменить позже в настройках." />
-      <PlaceCard on={d.place === 'зал'} photo="bar" title="В зале" sub="Тренажёры, гантели, штанга"
-        onClick={() => (minor ? set({ place: 'зал', programId: null }) : goAfter({ place: 'зал', programId: null }))} />
-      <PlaceCard on={d.place === 'дом'} photo="pushup" title="Дома" sub={minor ? 'Свой вес, резинка или рюкзак' : 'Свой вес, резинка или рюкзак. Опытным нужен турник'}
-        onClick={() => goAfter({ place: 'дом', programId: null })} />
-      {minor && d.place === 'зал' && (
+      <Head t="Где будешь тренироваться?" s="Дальше отметишь, что там есть. В плане будет только это." />
+      {PLACES.map(([id, photo, title, sub]) => (
+        <PlaceCard key={id} on={d.a.place === id} photo={photo} title={title} sub={minor && id === 'gym' ? 'Тренажёры и гантели' : sub}
+          onClick={() => (minor && (id === 'gym' || id === 'mixed') ? set(pick(id)) : goAfter(pick(id)))} />
+      ))}
+      {minor && inGym && (
         <>
           <label className="check"><input type="checkbox" checked={d.gymAdult} onChange={(e) => set({ gymAdult: e.target.checked })} />
             <span>В зале со мной всегда будет тренер или взрослый, который знает технику</span></label>
-          <Bottom disabled={blocked} onClick={() => goAfter({})} />
+          <Bottom disabled={!d.gymAdult} onClick={() => goAfter({})} />
         </>
       )}
     </>
   );
 }
 
-const LIFTS: [Lift, string][] = [['bench', 'Жим лёжа'], ['squat', 'Присед'], ['deadlift', 'Становая тяга']];
-
-function StrengthStep({ d, set, next }: StepProps) {
-  const lift = (k: Lift, p: Partial<LiftDraft>) => set({ lifts: { ...d.lifts, [k]: { ...d.lifts[k], ...p } }, programId: null });
-  const any = LIFTS.some(([k]) => d.lifts[k].kg || d.lifts[k].reps);
-  const badReps = LIFTS.some(([k]) => d.lifts[k].reps !== null && (d.lifts[k].reps! < 3 || d.lifts[k].reps! > 8));
-  const half = LIFTS.some(([k]) => !d.lifts[k].kg !== !d.lifts[k].reps);
-  const problem = badReps ? 'Нужен подход на 3–8 повторов.' : half ? 'Заполни и вес, и повторы.' : '';
-  const tip = any && d.sex && !d.bodyKg ? 'Добавь свой вес, если хочешь уточнить и уровень. Стартовые веса посчитаем и без него.' : '';
-  return (
-    <>
-      <Head t="Какие веса берёшь?" s="Необязательно. Поможет точнее определить уровень и начать с верного веса." />
-      <Seg label="Пороги силы" value={d.sex ?? ''} onChange={(v) => set({ sex: v === '' ? null : v, programId: null })}
-        options={[['men', 'Мужские'], ['women', 'Женские'], ['', 'Не учитывать']] as const} />
-      <div className="lift"><span>Твой вес</span><NumberField label="Твой вес, кг" placeholder="кг" value={d.bodyKg} onChange={(v) => set({ bodyKg: v || null, programId: null })} /></div>
-      {LIFTS.map(([k, t]) => (
-        <div className="lift" key={k}>
-          <span>{t}</span>
-          <NumberField label={`${t}: вес, кг`} placeholder="кг" value={d.lifts[k].kg} onChange={(v) => lift(k, { kg: v || null })} />
-          <NumberField label={`${t}: повторы`} placeholder="раз" value={d.lifts[k].reps} onChange={(v) => lift(k, { reps: Math.round(v) || null })} />
-        </div>
-      ))}
-      <p className="note" role="status">{problem || tip || 'Впиши последний тяжёлый подход на 3–8 повторов. Максимум на один раз проверять не нужно.'}</p>
-      <Bottom disabled={!!problem} onClick={next} label={any ? 'Дальше' : 'Пропустить'} />
-    </>
-  );
-}
+/** Наши вопросы, которых нет в анкете пакета: обмороки, другие болезни, лекарства, запрет врача. Тексты из базы знаний. */
+const MORE = [2, 3, 4, 7].map((i) => kb.health_screening.questions[i]);
+const PREGNANT = 'pregnancy';
+const HERNIA = 'hernia';
 
 function HealthStep({ d, goAfter }: StepProps) {
-  const [marked, setMarked] = useState<number[]>([]);
+  const [marked, setMarked] = useState<string[]>([]);
   const [ask, setAsk] = useState(false);
-  if (ask) return (
-    <>
-      <Head t="Сначала поговори с врачом" s="Спроси, какая нагрузка тебе подходит. До этого программу не открываем, а карточки знаний доступны все." />
-      <div className="bottom">
-        <button type="button" className="btn" onClick={() => goAfter({ access: 'program' })}>Врач уже разрешил нагрузку</button>
-        <button type="button" className="btn ghost" onClick={() => goAfter({ access: 'health' })}>Пока только знания</button>
-      </div>
-    </>
-  );
+  const child = d.age === 'u14';
+  const list: [string, string][] = child
+    ? kb.health_screening.questions.filter((q) => !q.startsWith('Беременна')).map((q) => [q, q])
+    : [...Object.entries(LABELS.health).map(([k, t]): [string, string] => [k, HEALTH[k] ?? t]), ...MORE.map((q): [string, string] => [q, q])];
+  if (ask) {
+    const never = marked.includes(PREGNANT);
+    return (
+      <>
+        <Head t="Сначала поговори с врачом" s={never
+          ? 'Во время беременности и в первые месяцы после родов программу составляет врач или специалист, который тебя видит. Карточки знаний открыты все.'
+          : 'Спроси, какая нагрузка тебе подходит. С его разрешением дадим щадящий план: больше запас, меньше подходов, без тяжёлых повторов.'} />
+        <div className="bottom">
+          {!never && <button type="button" className="btn" onClick={() => goAfter({ health: marked.includes(HERNIA) ? 'back' : 'careful' })}>Врач уже разрешил нагрузку</button>}
+          <button type="button" className={never ? 'btn' : 'btn ghost'} onClick={() => goAfter({ health: 'wait' })}>Пока только знания</button>
+        </div>
+      </>
+    );
+  }
   return (
     <>
-      <Head t="Как здоровье?" s="Отметь всё, что про тебя. Сами ответы не сохраняем, только итог: можно начинать или сначала к врачу." />
+      <Head t="Как здоровье?" s="Отметь всё, что про тебя. Сами ответы не сохраняем, только итог: обычный план, щадящий или сначала к врачу." />
       <div className="checks">
-        {kb.health_screening.questions.map((q, i) => (d.age === 'u14' && q.startsWith('Беременна') ? null : (
-          <label className="check" key={q}>
-            <input type="checkbox" checked={marked.includes(i)}
-              onChange={(e) => setMarked(e.target.checked ? [...marked, i] : marked.filter((x) => x !== i))} />
-            <span>{q}</span>
+        {list.map(([k, t]) => (
+          <label className="check" key={k}>
+            <input type="checkbox" checked={marked.includes(k)} onChange={(e) => setMarked(e.target.checked ? [...marked, k] : marked.filter((x) => x !== k))} />
+            <span>{t}</span>
           </label>
-        )))}
+        ))}
       </div>
-      <Bottom label={marked.length ? 'Дальше' : 'Ничего из этого'} onClick={() => (marked.length ? setAsk(true) : goAfter({ access: 'program' }))} />
+      <Bottom label={marked.length ? 'Дальше' : 'Ничего из этого'} onClick={() => (marked.length ? setAsk(true) : goAfter({ health: 'ok' }))} />
     </>
   );
 }
+/** Полные формулировки из анкеты пакета вместо коротких подписей. */
+const HEALTH = Object.fromEntries(
+  questions.questions({}).find((q) => q.screen === 'health_flags')!.fields[0].options!.map((o) => [String(o.value), o.label]),
+);
 
 export function DayPicker({ days, onChange }: { days: number[]; onChange: (d: number[]) => void }) {
   return (

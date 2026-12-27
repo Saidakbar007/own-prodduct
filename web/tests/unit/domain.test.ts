@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { BAZA_CARDS, cardOf } from '../../src/content/baza';
 import { card, CORE, exercise, kb, spheres, visibleCards } from '../../src/content/kb';
 import { hasKg, META } from '../../src/content/exerciseMeta';
 import { DAY_MS, nextTraining, plural, weekday } from '../../src/domain/dates';
-import { availablePrograms, levelFor, recommend } from '../../src/domain/levels';
 import { program, programs } from '../../src/domain/programs';
 import { platesPerSide } from '../../src/domain/plates';
 import { bestSet, groupGain, records, trends } from '../../src/domain/progress';
@@ -48,30 +48,11 @@ describe('контент', () => {
   });
 });
 
-describe('уровень и возраст', () => {
-  it('считает уровень, продвинутый только от 12 месяцев', () => {
-    expect(levelFor({ months: 1, break: 1, technique: 1 }, null)).toBe('новичок');
-    expect(levelFor({ months: 2, break: 4, technique: 4 }, null)).toBe('средний');
-    expect(levelFor({ months: 4, break: 4, technique: 3 }, null)).toBe('продвинутый');
-  });
-  it('сила меняет уровень только если выбран пол для порогов', () => {
-    const a = { months: 3, break: 4, technique: 2 };
-    const s = { bodyKg: 80, max: { bench: 40 } };
-    expect(levelFor(a, { ...s, sex: null })).toBe('продвинутый');
-    expect(levelFor(a, { ...s, sex: 'men' })).toBe('средний');
-  });
-  it('подросткам никогда не предлагаются тяжёлые программы и карточки', () => {
-    for (const age of ['u14', '14-17'] as const) for (const place of ['зал', 'дом'] as const) {
-      expect(availablePrograms(age, 'продвинутый', place).every((p) => p.beginner)).toBe(true);
-      expect(program(recommend(age, 'продвинутый', place, 'strength')).beginner).toBe(true);
-    }
+describe('возраст', () => {
+  it('подросткам не показываем тяжёлые карточки и упражнения', () => {
     const ids = visibleCards(true).map((c) => c.id);
     for (const id of ['weight-loss', 'supplements', 'gain-mass', 'heavy-sets', 'barbell-alone']) expect(ids).not.toContain(id);
-  });
-  it('взрослый может взять программу на уровень выше', () => {
-    expect(availablePrograms('18+', 'новичок', 'зал').map((p) => p.id)).toEqual(['gym-4w', 'gym-int-4', 'gym-heavy-3']);
-    expect(recommend('18+', 'средний', 'зал', 'strength')).toBe('gym-heavy-3');
-    expect(recommend('18+', 'средний', 'зал', 'muscle')).toBe('gym-int-4');
+    expect(ids).not.toContain(cardOf('snatch_grip_dl'));
   });
 });
 
@@ -232,7 +213,7 @@ describe('сферы и дела', () => {
     expect(new Set(kb.cards.map((c) => c.id)).size).toBe(kb.cards.length);
     expect(spheres(false)[0].name).toBe(CORE);
     expect(spheres(true).some((x) => x.name === 'Отношения')).toBe(false);
-    expect(spheres(false).reduce((n, x) => n + x.cards.length, 0)).toBe(kb.cards.length);
+    expect(spheres(false).reduce((n, x) => n + x.cards.length, 0)).toBe(kb.cards.length + BAZA_CARDS.length);
   });
   it('не больше трёх дел, возврат дела сохраняет историю', () => {
     const ids = kb.cards.filter(canTake).slice(0, 4).map((c) => c.id);

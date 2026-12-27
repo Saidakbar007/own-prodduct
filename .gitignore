@@ -11,3 +11,4 @@ playwright-report/
 .vscode/
 *.jks
 *.keystore
+!web/vendor/**/dist/

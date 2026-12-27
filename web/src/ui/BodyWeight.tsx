@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { fmtDay, num } from '../domain/dates';
+import { bodyWeight } from '../domain/brain';
 import { dayKey } from '../domain/practices';
 import { setState, useStore } from '../domain/store';
 import { NumberField } from './kit';
@@ -13,7 +14,7 @@ export function BodyWeight() {
   const save = (kg: number) => {
     if (kg < 30 || kg > 300) return;
     const day = dayKey(Date.now());
-    setState((s) => ({ body: [...s.body.filter((x) => x.day !== day), { day, kg }] }));
+    setState((s) => ({ body: [...s.body.filter((x) => x.day !== day), { day, kg }], brain: s.brain && bodyWeight(s.brain, kg, !!s.active, Date.now()) }));
     setOpen(false);
   };
   return (

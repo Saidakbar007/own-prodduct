@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { exercise } from '../content/kb';
 import { hasKg, LOAD_LABEL, META } from '../content/exerciseMeta';
+import { cancelWorkout, finishWorkout, swapList, swapNow } from '../domain/brain';
 import { num, plural } from '../domain/dates';
 import { isMinor } from '../domain/levels';
 import { adjustAfter, endOf, namedWeight, position, swapped, title, tooEasy, tooHard, variantChanges } from '../domain/session';
 import { getState, setState, useStore } from '../domain/store';
 import type { Active, ItemLog, Rx } from '../domain/types';
 import { Thumb } from '../ui/BodyMap';
-import { Move } from '../ui/Move';
+import { Show } from '../ui/Show';
 import { Icon } from '../ui/icons';
 import { PlateLine } from '../ui/PlateLine';
 import { Sheet, Stepper, Steps } from '../ui/kit';
@@ -25,7 +26,9 @@ const patchItem = (n: number, f: (i: ItemLog) => ItemLog) =>
 
 export function WorkoutScreen() {
   const s = useStore();
-  const [sheet, setSheet] = useState<'swap' | 'pain' | 'exit' | 'tech' | null>(null);
+  const [sheet, setSheet] = useState<'swap' | 'pain' | 'exit' | 'tech' | 'end' | null>(null);
+  const [said, setSaid] = useState('');
+  const [bad, setBad] = useState('');
   useWakeLock();
   const a = s.active;
   useEffect(() => { if (!a) go('', true); }, [a]);
@@ -38,9 +41,10 @@ export function WorkoutScreen() {
   const m = META[item.card];
   const cur = item.sets.findIndex((x) => !x.done);
   const shown = item.sets[cur < 0 ? item.sets.length - 1 : cur];
-  const kg = hasKg(m.load);
+  const kg = item.loaded ?? hasKg(m.load);
+  const baza = a.workout.brain !== undefined;
   const started = item.sets.some((x) => x.done);
-  const step = isMinor(s.profile!.age) ? 1 : m.step;
+  const step = item.step ?? (isMinor(s.profile!.age) ? 1 : m.step);
   const unit = item.rx.unit === 'sec' ? 'с' : 'раз';
   const nextIdx = items.findIndex((x, k) => k > n && left(x));
   const after = nextIdx >= 0 ? nextIdx : items.findIndex((x, k) => k !== n && left(x));
@@ -48,22 +52,26 @@ export function WorkoutScreen() {
   const change = (p: Partial<{ kg: number; reps: number }>) =>
     patchItem(n, (i) => ({ ...i, sets: i.sets.map((x, k) => (k >= cur && !x.done ? { ...x, ...p } : x)) }));
 
+  // Вес ещё не известен: без него следующий не посчитать.
+  const needKg = !!item.calibrate && kg && cur >= 0 && shown.kg <= 0;
+  const end = () => { if (baza && items.some((i) => i.sets.some((x) => x.done))) setSheet('end'); else finish(); };
+
   const finishSet = () => {
     primeSound();
     patchItem(n, (i) => ({ ...i, sets: i.sets.map((x, k) => (k === cur ? { ...x, done: true, at: Date.now() } : x)) }));
     patchActive((x) => ({ ...x, rest: { until: Date.now() + item.rx.rest * 1000, total: item.rx.rest, item: n, set: cur } }));
   };
   const show = (index: number) => { patchActive((x) => ({ ...x, index, rest: null })); scrollTo(0, 0); };
-  const skip = () => {
-    patchItem(n, (i) => ({ ...i, skipped: true }));
+  const skip = (pain?: number) => {
+    patchItem(n, (i) => ({ ...i, skipped: true, ...(pain !== undefined && { pain }) }));
     setSheet(null);
     if (after >= 0) show(after);
   };
 
   const last = [...s.workouts].reverse().flatMap((w) => w.items).find((i) => i.card === item.card && i.sets.some((x) => x.done));
   const prev = last && last.sets.filter((x) => x.done).map((x) => (kg && x.kg ? `${num(x.kg)}\u00a0×\u00a0${x.reps}` : x.reps)).join(', ');
-  const named = !prev && !!s.profile!.strength && namedWeight(item.card, s.profile!);
-  const heavy = m.load === 'bar' && !started && n < 2 && item.sets[0].kg >= 40;
+  const named = !baza && !prev && !!s.profile!.strength && namedWeight(item.card, s.profile!);
+  const heavy = !baza && m.load === 'bar' && !started && n < 2 && item.sets[0].kg >= 40;
 
   return (
     <main className="screen workout">
@@ -74,15 +82,17 @@ export function WorkoutScreen() {
       </div>
       <div><h1>{c.title}</h1><p className="mu">{c.muscles}</p></div>
       <button type="button" className="card tech" onClick={() => setSheet('tech')} aria-label={`Техника: ${c.title}`}>
-        <Move key={item.card} id={item.card} label="" mini />
+        <Show key={item.card} id={item.card} mini />
         <span className="tech-tx"><b>{c.cue}</b><small>{c.setup}</small><em>Вся техника</em></span>
       </button>
 
-      {n === 0 && !started && !heavy && <p className="note">Сначала разминка: 4 минуты быстрой ходьбы или велосипеда, потом один лёгкий подход этого упражнения.</p>}
+      {baza && !started && item.warm?.length ? <Ramp list={item.warm} /> : null}
+      {n === 0 && !started && !heavy && !item.warm?.length && <p className="note">Сначала разминка: 4 минуты быстрой ходьбы или велосипеда, потом один лёгкий подход этого упражнения.</p>}
       {heavy && <WarmUp kg={item.sets[0].kg} />}
 
       <section className="card col">
         <p className="goal">{goal(item.rx)}</p>
+        {item.why && item.why.length > 0 && <small className="mark">{item.why.join(', ')}</small>}
         <div className="steppers">
           {kg && <Stepper label={LOAD_LABEL[m.load]} value={shown.kg} step={step} onChange={(v) => change({ kg: v })} />}
           <Stepper label={`${item.rx.unit === 'sec' ? 'Секунды' : 'Повторы'}${item.rx.per ? ` ${item.rx.per}` : ''}`} value={shown.reps} min={1}
@@ -101,47 +111,54 @@ export function WorkoutScreen() {
             </button>
           ))}
         </div>
-        <small className="mu">{prev ? `В прошлый раз: ${prev}` : kg ? named ? 'Вес посчитан по твоим данным. Если тяжело, убавь и держи запас.' : 'Первый раз. Возьми лёгкий вес и подбери рабочий по запасу.' : 'Первый раз. Запомним результат.'}</small>
+        <small className="mu">{item.calibrate && kg ? `Рабочий вес пока не знаем. Возьми такой, с которым выйдет ${item.rx.lo}–${item.rx.hi} раз с запасом, дальше посчитаем сами.` : prev ? `В прошлый раз: ${prev}` : kg ? named ? 'Вес посчитан по твоим данным. Если тяжело, убавь и держи запас.' : 'Первый раз. Возьми лёгкий вес и подбери рабочий по запасу.' : 'Первый раз. Запомним результат.'}</small>
       </section>
 
       <Note key={item.card} id={item.card} />
       <div className="pair">
-        <button type="button" className="btn-s" onClick={() => setSheet('swap')}><Icon n="swap" s={18} />{c.place === 'дом' ? 'Не подходит' : 'Занято'}</button>
+        <button type="button" className="btn-s" onClick={() => setSheet('swap')}><Icon n="swap" s={18} />{c.place === 'дом' || (baza && s.profile!.place === 'дом') ? 'Не подходит' : 'Занято'}</button>
         <button type="button" className="btn-s" onClick={() => setSheet('pain')}><Icon n="warn" s={18} />Больно</button>
       </div>
       <div className="bottom">
         {item.skipped && <button type="button" className="btn-text" onClick={() => patchItem(n, (i) => ({ ...i, skipped: false }))}>Вернуть пропущенное упражнение</button>}
         {cur >= 0 && !item.skipped
-          ? <button type="button" className="btn" onClick={finishSet}>Подход {cur + 1} готов</button>
+          ? <button type="button" className="btn" disabled={needKg} onClick={finishSet}>{needKg ? 'Впиши вес' : `Подход ${cur + 1} готов`}</button>
           : after >= 0
             ? <button type="button" className="btn" onClick={() => show(after)}>Дальше: {title(items[after].card)}</button>
-            : <button type="button" className="btn" onClick={finish}>Закончить тренировку</button>}
+            : <button type="button" className="btn" onClick={end}>Закончить тренировку</button>}
         <div className="pair">
           {n > 0 && <button type="button" className="btn-text" onClick={() => show(n - 1)}>Предыдущее</button>}
           {n < items.length - 1 && <button type="button" className="btn-text" onClick={() => show(n + 1)}>Следующее</button>}
         </div>
       </div>
 
-      {a.rest && <Rest key={`${a.rest.item}-${a.rest.set}`} a={a} onNext={(rir) => {
+      {a.rest && <Rest key={`${a.rest.item}-${a.rest.set}`} a={a} onNext={(rir, sloppy) => {
         const r = a.rest!;
         patchItem(r.item, (i) => {
-          const saved = { ...i, sets: i.sets.map((x, k) => (k === r.set ? { ...x, rir } : x)) };
+          const saved = { ...i, ...(sloppy !== undefined && { sloppy }), sets: i.sets.map((x, k) => (k === r.set ? { ...x, rir } : x)) };
           return rir === null ? saved : adjustAfter(saved, rir);
         });
         const moreHere = item.sets.some((x) => !x.done);
         if (moreHere) patchActive((x) => ({ ...x, rest: null }));
         else if (after >= 0) show(after);
-        else finish();
-      }} nextLabel={item.sets.some((x) => !x.done) ? 'К следующему подходу' : after >= 0 ? `Дальше: ${title(items[after].card)}` : 'Закончить тренировку'} />}
+        else end();
+      }} form={baza && !item.sets.some((x) => !x.done)} nextLabel={item.sets.some((x) => !x.done) ? 'К следующему подходу' : after >= 0 ? `Дальше: ${title(items[after].card)}` : 'Закончить тренировку'} />}
 
-      {sheet === 'swap' && <Swap n={n} onClose={() => setSheet(null)} onSkip={skip} />}
+      {sheet === 'swap' && <Swap n={n} onClose={() => setSheet(null)} onSkip={() => skip()} />}
       {sheet === 'pain' && (
         <Sheet title="Больно" onClose={() => setSheet(null)}>
           <h2>Положи вес и сядь</h2>
           <p>Острая боль в суставе или мышце: сегодня это упражнение больше не делай и не проверяй боль ещё одним подходом.</p>
           <p className="alert"><Icon n="warn" />Боль в груди, обморок, сильная одышка в покое: вызывай скорую, 103 или 112.</p>
-          <button type="button" className="btn" onClick={skip}>Пропустить упражнение</button>
-          <button type="button" className="btn second" onClick={() => { setSheet(null); finish(); }}>Закончить тренировку</button>
+          {baza ? (
+            <>
+              <button type="button" className="btn" onClick={() => skip(8)}>Боль резкая или сильная: дальше</button>
+              <button type="button" className="btn second" onClick={() => skip(5)}>Мешает делать: дальше</button>
+              <button type="button" className="btn second" onClick={() => { patchItem(n, (i) => ({ ...i, pain: 2 })); setSheet(null); }}>Слегка, не мешает</button>
+              <p className="note">Вес в этом упражнении не прибавим. Если боль повторится, заменим его.</p>
+            </>
+          ) : <button type="button" className="btn" onClick={() => skip()}>Пропустить упражнение</button>}
+          <button type="button" className="btn second" onClick={() => { setSheet(null); end(); }}>Закончить тренировку</button>
           <button type="button" className="btn-text" onClick={() => setSheet(null)}>Вернуться</button>
         </Sheet>
       )}
@@ -152,14 +169,25 @@ export function WorkoutScreen() {
           <button type="button" className="btn" onClick={() => setSheet(null)}>Продолжить</button>
           <button type="button" className="btn second" onClick={() => go('')}>Сделать паузу</button>
           {items.some((i) => i.sets.some((x) => x.done))
-            ? <button type="button" className="btn second" onClick={finish}>Закончить и засчитать</button>
-            : <button type="button" className="btn second" onClick={() => { setState({ active: null }); go('', true); }}>Отменить тренировку</button>}
+            ? <button type="button" className="btn second" onClick={() => (baza ? setSheet('end') : finish())}>Закончить и засчитать</button>
+            : <button type="button" className="btn second" onClick={() => { drop(); go('', true); }}>Отменить тренировку</button>}
+          {baza && items.some((i) => i.sets.some((x) => x.done)) && <button type="button" className="btn-text" onClick={() => { drop(); go('', true); }}>Удалить без записи</button>}
+        </Sheet>
+      )}
+      {sheet === 'end' && (
+        <Sheet title="Закончить тренировку" onClose={() => setSheet(null)}>
+          <h2>Как прошло?</h2>
+          <textarea className="say" aria-label="Как прошло" rows={3} maxLength={1000} value={said} placeholder="Необязательно: что понравилось, что мешало" onChange={(e) => setSaid(e.target.value)} />
+          <p className="note">Если напишешь о боли, подскажем, что делать. Сам текст не сохраняем.</p>
+          {bad && <p className="note" role="alert">{bad}</p>}
+          <button type="button" className="btn" onClick={() => { try { finish(said); } catch (e) { setBad((e as Error).message); } }}>Закончить и посчитать</button>
+          <button type="button" className="btn-text" onClick={() => setSheet(null)}>Вернуться</button>
         </Sheet>
       )}
       {sheet === 'tech' && (
         <Sheet title="Техника" onClose={() => setSheet(null)}>
           <h2>{c.title}</h2>
-          <Move id={item.card} label={`Движение: ${c.title}`} />
+          <Show id={item.card} />
           <dl className="tech-list">
             <dt>Встань</dt><dd>{c.setup}</dd>
             <dt>Двигайся</dt><dd>{c.movement}</dd>
@@ -211,6 +239,14 @@ function WarmUp({ kg }: { kg: number }) {
   );
 }
 
+/** Разминка из программы: сколько и с каким весом. */
+const Ramp = ({ list }: { list: { kg: number; reps: number }[] }) => (
+  <section className="ramp" aria-label="Разминочные подходы">
+    <b>Разминка перед рабочим весом</b>
+    <div>{list.map((x, i) => <span key={i}>{x.kg ? `${num(x.kg)} кг × ${x.reps}` : `${x.reps} раз`}</span>)}</div>
+  </section>
+);
+
 function Stopwatch({ onStop }: { onStop: (sec: number) => void }) {
   const [from, setFrom] = useState<number | null>(null);
   const now = useNow(from !== null);
@@ -235,7 +271,8 @@ function useNow(on: boolean) {
 
 const RING = 377;
 
-function Rest({ a, onNext, nextLabel }: { a: Active; onNext: (rir: number | null) => void; nextLabel: string }) {
+function Rest({ a, onNext, nextLabel, form }: { a: Active; onNext: (rir: number | null, sloppy?: boolean) => void; nextLabel: string; form: boolean }) {
+  const [sloppy, setSloppy] = useState(false);
   const r = a.rest!;
   const item = a.workout.items[r.item];
   const [rir, setRir] = useState<number | null>(null);
@@ -276,14 +313,15 @@ function Rest({ a, onNext, nextLabel }: { a: Active; onNext: (rir: number | null
           <p className="mu" role="status">{rir === null ? 'Честный ответ поможет подобрать вес.' : hint(item, rir)}</p>
         </fieldset>
       )}
-      <button type="button" className="btn" onClick={() => onNext(rir)}>{nextLabel}</button>
+      {form && <label className="check"><input type="checkbox" checked={sloppy} onChange={(e) => setSloppy(e.target.checked)} /><span>Техника ломалась<small className="mu">Тогда вес не прибавим</small></span></label>}
+      <button type="button" className="btn" onClick={() => (form ? onNext(rir, sloppy) : onNext(rir))}>{nextLabel}</button>
     </Sheet>
   );
 }
 
 function hint(i: ItemLog, rir: number): string {
   const more = i.sets.some((s) => !s.done);
-  const kg = hasKg(META[i.card].load);
+  const kg = i.loaded ?? hasKg(META[i.card].load);
   if (tooHard(i.rx, rir)) return more ? (kg ? 'Это предел. В следующем подходе возьмём легче.' : 'Это предел. В следующем подходе сделай меньше повторов.') : 'Это предел. Вес пока не прибавляем.';
   if (tooEasy(i.rx, rir)) return more && kg ? 'Слишком легко. В следующем подходе прибавим.' : 'Слишком легко. В следующий раз сделай больше.';
   if (rir > i.rx.reserve[1]) return 'Легко. Можно сделать больше повторов.';
@@ -299,9 +337,11 @@ function Swap({ n, onClose, onSkip }: { n: number; onClose: () => void; onSkip: 
   const used = new Set(a.workout.items.map((i) => i.card));
   const started = item.sets.some((x) => x.done);
   const [keep, setKeep] = useState(false);
-  const list = [...new Set([item.slot, ...exercise(item.card).swaps, ...exercise(item.slot).swaps])]
+  const baza = a.workout.brain !== undefined;
+  const list = baza ? swapList(s, item) : [...new Set([item.slot, ...exercise(item.card).swaps, ...exercise(item.slot).swaps])]
     .filter((id) => id !== item.card && !used.has(id) && !(minor && exercise(id).level_from !== 'новичок'));
   const pick = (id: string) => {
+    if (baza) { setState(swapNow(s, n, id, keep, Date.now())); onClose(); return; }
     patchItem(n, (i) => swapped(s.profile!, s.plan!, s.workouts, a.workout.kind, i, id));
     if (keep) {
       const { [item.slot]: _old, ...rest } = s.plan!.variants;
@@ -326,17 +366,27 @@ function Swap({ n, onClose, onSkip }: { n: number; onClose: () => void; onSkip: 
   );
 }
 
+/** Убрать начатую тренировку, будто её не было. */
+function drop() {
+  setState((s) => (s.active?.workout.brain === undefined ? { active: null } : cancelWorkout(s)));
+}
+
 /** Засчитать тренировку. Если её забыли закрыть, временем конца станет последний подход. */
-export function finish() {
+export function finish(comment = '') {
   const s = getState();
   const a = s.active;
   if (!a || !s.plan) return;
   if (!a.workout.items.some((i) => i.sets.some((x) => x.done))) {
-    setState({ active: null });
+    drop();
     go('', true);
     return;
   }
   const w = { ...a.workout, endedAt: endOf(a.workout, Date.now()) };
+  if (w.brain !== undefined) {
+    setState(finishWorkout(s, w, comment));
+    go(`done/${w.id}`, true);
+    return;
+  }
   const pos = position(s.plan, s.workouts);
   const variants = { ...s.plan.variants };
   for (const v of variantChanges(w)) variants[v.slot] = v.to;

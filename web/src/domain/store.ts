@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { META } from '../content/exerciseMeta';
-import { programs } from './programs';
+import { parseBrain } from './brain';
+import { isBaza, programs, registerOwn } from './programs';
 import type { State } from './types';
 
 const KEY = 'newlife';
@@ -12,6 +13,7 @@ export const EMPTY: State = {
   plan: null,
   workouts: [],
   active: null,
+  brain: null,
   practices: [],
   focus: [],
   reminders: false,
@@ -35,6 +37,7 @@ export function parseState(text: string): State | null {
     w.items.every((i) => isObj(i) && META[i.card as string] && isObj(i.rx) && Array.isArray(i.sets) &&
       i.sets.every((q) => isObj(q) && Number.isFinite(q.kg) && Number.isFinite(q.reps)));
   if (!s.workouts.every(knownWorkout)) return null;
+  if (s.brain !== null && !parseBrain(s.brain)) return null;
   const okPractice = (p: unknown) => isObj(p) && typeof p.card === 'string' && Array.isArray(p.days) && p.days.every((d) => typeof d === 'string');
   if (!Array.isArray(s.practices) || !s.practices.every(okPractice)) return null;
   if (!Array.isArray(s.focus) || !s.focus.every((f) => typeof f === 'string')) return null;
@@ -47,7 +50,7 @@ export function parseState(text: string): State | null {
   if (s.plan !== null) {
     const p = s.plan;
     if (!isObj(p) || !Array.isArray(p.days) || !p.days.length || !isObj(p.variants)) return null;
-    if (!programs.some((q) => q.id === p.programId)) return null;
+    if (isBaza(p.programId) ? !s.brain?.client.state : !programs.some((q) => q.id === p.programId)) return null;
   }
   return s;
 }
@@ -92,6 +95,7 @@ export function removeWorkout(id: string): void {
     const shift = s.plan && w.runId === s.plan.runId && place < s.plan.weekBase;
     return {
       workouts: s.workouts.filter((x) => x.id !== id),
+      brain: s.brain && w.brain !== undefined ? { ...s.brain, client: { ...s.brain.client, workouts: s.brain.client.workouts.filter((x) => x.id !== w.brain) } } : s.brain,
       plan: s.plan && shift ? { ...s.plan, weekBase: s.plan.weekBase - 1 } : s.plan,
     };
   });
@@ -101,6 +105,7 @@ export function wipe(): void {
   localStorage.removeItem(KEY);
   localStorage.removeItem(`${KEY}-broken`);
   state = EMPTY;
+  registerOwn(null);
   emit();
 }
 

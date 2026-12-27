@@ -1,15 +1,17 @@
-import { useState } from 'react';
+import { client, goals as engineGoals, LABELS } from '@baza/brain';
+import { useMemo, useState } from 'react';
 import { spheres } from '../content/kb';
 import type { Group } from '../content/exerciseMeta';
 import { fmtDay, num, plural } from '../domain/dates';
 import { program } from '../domain/programs';
 import { isMinor } from '../domain/levels';
-import { bySphere } from '../domain/practices';
+import { bySphere, dayKey } from '../domain/practices';
 import { bestSet, groupGain, trends } from '../domain/progress';
 import { position, title } from '../domain/session';
 import { removeWorkout, useStore } from '../domain/store';
 import { Barbell } from '../ui/Barbell';
 import { Thumb } from '../ui/BodyMap';
+import { Icon } from '../ui/icons';
 import { Screen, Sheet } from '../ui/kit';
 import { BodyWeight } from '../ui/BodyWeight';
 import { onPerson, Person, PersonCredit } from '../ui/Person';
@@ -50,6 +52,9 @@ function BodyProgress() {
   const gains = Object.fromEntries(CALLS.map(([g]) => [g, groupGain(list, g)])) as Record<Group, ReturnType<typeof groupGain>>;
   const shown = list.filter((t) => t.points.length > 1 && (!sel || t.group === sel)).sort((a, b) => b.gain / (b.first || 1) - a.gain / (a.first || 1));
   const pos = s.plan && position(s.plan, s.workouts);
+  const [today] = useState(() => dayKey(Date.now()));
+  const volume = useMemo(() => (s.brain ? Object.entries(client.progress(s.brain.client, today).week_volume).sort((a, b) => b[1] - a[1]) : []), [s.brain, today]);
+  const goals = Object.entries(s.brain?.client.profile?.targets ?? {}).filter(([, t]) => !t.done).map(([k, t]) => engineGoals.text(k, t)).join(', ');
   const history = [...s.workouts].reverse();
   const any = CALLS.some(([g]) => gains[g]);
   return (
@@ -90,6 +95,16 @@ function BodyProgress() {
         </section>
       )}
       {sel && !shown.length && <p className="lead">Для этой группы пока нет двух записей одного упражнения.</p>}
+      {s.profile?.age === '18+' && s.brain?.client.state && (
+        <a className="learn plain" href="#/goals"><Icon n="star" s={26} /><span><small>{goals ? 'Твои цели' : 'Например, жим лёжа 100 кг'}</small><b>{goals || 'Поставить цель в упражнении'}</b></span><Icon n="next" s={20} /></a>
+      )}
+      {volume.length > 0 && (
+        <section className="card col">
+          <h2>Подходы за 7 дней</h2>
+          {volume.map(([m, n]) => <div className="vol" key={m}><span>{LABELS.muscles[m]}</span><div className="meter"><i style={{ width: `${(n / volume[0][1]) * 100}%` }} /></div><b>{num(n)}</b></div>)}
+          <p className="note">Главная работа считается целиком, помощь за половину.</p>
+        </section>
+      )}
       {s.profile?.age === '18+' && <BodyWeight />}
       {history.length > 0 && (
         <section className="card col">
@@ -98,7 +113,7 @@ function BodyProgress() {
             const n = w.items.flatMap((i) => i.sets).filter((x) => x.done).length;
             return (
               <details className="hist" key={w.id}>
-                <summary><span><b>{program(w.programId).days[w.day].name}</b><small className="mu">{fmtDay(w.endedAt)}</small></span><small className="mu">{n} {plural(n, 'подход', 'подхода', 'подходов')}</small></summary>
+                <summary><span><b>{w.name ?? program(w.programId).days[w.day].name}</b><small className="mu">{fmtDay(w.endedAt)}</small></span><small className="mu">{n} {plural(n, 'подход', 'подхода', 'подходов')}</small></summary>
                 {w.id === confirm ? (
                   <div className="col"><p>Удалить эту тренировку? Блин за неё тоже снимется.</p>
                     <div className="pair"><button type="button" className="btn-s up" onClick={() => { removeWorkout(w.id); setConfirm(null); }}>Удалить</button><button type="button" className="btn-s up" onClick={() => setConfirm(null)}>Оставить</button></div></div>

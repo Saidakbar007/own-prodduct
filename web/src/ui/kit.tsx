@@ -76,9 +76,13 @@ export function Sheet({ title, onClose, children, dismissible = true }: {
   title: string; onClose: () => void; children: ReactNode; dismissible?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => { ref.current?.showModal(); }, []);
+  useEffect(() => {
+    ref.current?.showModal();
+    // Браузер сам встаёт в первое поле, и на телефоне выскакивает клавиатура. Её откроет человек, когда нажмёт.
+    if (document.activeElement?.matches('input:not([type=checkbox]), textarea')) ref.current?.focus();
+  }, []);
   return (
-    <dialog ref={ref} className="sheet" aria-label={title}
+    <dialog ref={ref} tabIndex={-1} className="sheet" aria-label={title}
       onCancel={(e) => { e.preventDefault(); if (dismissible) onClose(); }}
       onClick={(e) => { if (dismissible && e.target === ref.current) onClose(); }}>
       <div className="sheet-in">{children}</div>

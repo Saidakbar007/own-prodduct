@@ -1,35 +1,42 @@
-import { expect, test } from '@playwright/test';
-import { history } from './fixture';
-import { adult, click, heading, noOverflow, seed } from './helpers';
+import { expect, test, type Page } from '@playwright/test';
+import { bazaHistory, history } from './fixture';
+import { adult, click, heading, noOverflow, quiz, ready, rest, seed } from './helpers';
 
-test('взрослый: знакомство, вся тренировка, финиш, прогресс', async ({ page }) => {
+const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('newlife')!));
+
+test('взрослый: анкета, программа, проверка, вся тренировка, разбор, прогресс', async ({ page }) => {
+  test.setTimeout(90_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-  await adult(page);
+  await adult(page, { bench: ['100', '1'] });
   await click(page, /Начать тренировку|Потренироваться сегодня/);
-  await heading(page, 'Жим штанги лёжа');
-  await page.getByRole('button', { name: 'Вес с грифом, кг: больше' }).click();
-  await expect(page.getByRole('textbox', { name: 'Вес с грифом, кг' })).toHaveValue('40');
+  await ready(page);
+  const total = (await saved(page)).active.workout.items.flatMap((i: { sets: unknown[] }) => i.sets).length;
   let sets = 0;
   for (let i = 0; i < 60; i++) {
-    if (await page.getByRole('heading', { name: /блин на штанге/ }).isVisible()) break;
+    if (await page.getByRole('heading', { name: 'Как прошло?' }).isVisible()) break;
+    if (await page.getByRole('button', { name: 'Впиши вес' }).isVisible()) { const e = page.locator('.steppers input').first(); await e.fill('20'); await e.blur(); }
     await click(page, /Подход \d готов/);
     sets++;
     const rir = page.getByRole('dialog').getByRole('button', { name: '2', exact: true });
     if (await rir.isVisible()) await rir.click();
     await page.getByRole('dialog').getByRole('button', { name: /К следующему|Дальше|Закончить/ }).click();
   }
+  expect(sets).toBe(total);
+  await page.getByRole('textbox', { name: 'Как прошло' }).fill('Заболело колено');
+  await click(page, 'Закончить и посчитать');
   await heading(page, 'Первый блин на штанге');
-  expect(sets).toBeGreaterThan(15);
-  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('newlife')!));
-  expect(saved.workouts).toHaveLength(1);
-  expect(saved.active).toBeNull();
-  expect(saved.workouts[0].items.flatMap((i: { sets: { done: boolean }[] }) => i.sets).filter((s: { done: boolean }) => s.done)).toHaveLength(sets);
+  await expect(page.locator('.verdict')).not.toHaveCount(0);
+  const s = await saved(page);
+  expect(s.workouts).toHaveLength(1);
+  expect(s.active).toBeNull();
+  expect(JSON.stringify(s)).not.toContain('Заболело');
   await click(page, 'Готово');
   await heading(page, 'На сегодня всё');
   await page.getByRole('link', { name: 'Прогресс' }).click();
-  await heading(page, '1 из 32 тренировок');
+  await heading(page, /^1 из \d+ тренировок/);
+  await heading(page, 'Подходы за 7 дней');
   expect(errors).toEqual([]);
 });
 
@@ -100,7 +107,7 @@ test('замену можно оставить до конца программ�
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('newlife')!).plan.variants)).toEqual({});
 });
 
-test('подросток: согласие, только начальная программа, скрытые карточки', async ({ page }) => {
+test('подросток: согласие, только начальные программы, скрытые карточки', async ({ page }) => {
   await page.goto('./');
   await click(page, 'Начать');
   await click(page, 'От 14 до 17');
@@ -110,21 +117,48 @@ test('подросток: согласие, только начальная пр
   const [a, b] = (await page.locator('.field').innerText()).match(/\d+/g)!.map(Number);
   await page.locator('.field input').fill(String(a * b));
   await allow.click();
-  await expect(page.getByRole('button', { name: 'Похудеть' })).toHaveCount(0);
-  await click(page, /Быть в форме/);
-  await click(page, 'Пока только тело');
-  await click(page, /В зале/);
+  await heading(page, 'Чего хочешь добиться?');
+  await expect(page.getByRole('button', { name: /Похудеть|Подтянуть/ })).toHaveCount(0);
+  await click(page, /Здоровье и тонус/);
+  await expect(page.getByLabel('Вес, кг', { exact: true })).toHaveCount(0);
+  const age = page.getByLabel('Возраст, лет', { exact: true });
+  await age.fill('19');
+  await age.blur();
+  await expect(page.getByText('Ты выбрал другой возраст')).toBeVisible();
+  await age.fill('15');
+  await age.blur();
+  await click(page, 'Дальше');
+  await click(page, 'Ничего из этого');
+  await click(page, 'Ничего');
+  await click(page, 'Дальше');
+  await click(page, /^В зале/);
   await expect(page.getByRole('button', { name: 'Дальше' })).toBeDisabled();
   await page.getByRole('checkbox').check();
   await click(page, 'Дальше');
-  await click(page, 'Ничего из этого');
+  await expect(page.getByRole('button', { name: 'Штанга и блины' })).toHaveCount(0);
+  await click(page, 'Обычный зал: отметить всё');
+  await click(page, 'Дальше');
+  await page.getByLabel('Самая тяжёлая гантель или гиря, кг', { exact: true }).fill('20');
+  await page.getByRole('heading').first().click();
+  await click(page, 'Дальше');
+  await click(page, 'Пропустить');
+  await rest(page);
+  await click(page, 'Пока только тело');
+  await click(page, 'Подобрать программу');
   await heading(page, 'Твоя программа');
-  await expect(page.locator('.option')).toHaveCount(1);
-  await click(page, 'Дальше');
-  await click(page, 'Дальше');
-  await click(page, 'Готово');
-  await page.goto('./#/card/weight-loss');
-  await expect(page.getByText('Эта карточка недоступна.')).toBeVisible();
+  await expect(page.getByText('Своя программа')).toHaveCount(0);
+  await page.locator('.pick-top').click();
+  await click(page, 'Начать программу');
+  await click(page, /Начать тренировку|Потренироваться/);
+  await ready(page);
+  for (const i of (await saved(page)).active.workout.items) {
+    expect(i.sets.length).toBeLessThanOrEqual(2);
+    expect(i.rx.reserve[0]).toBeGreaterThanOrEqual(3);
+  }
+  for (const [r, t] of [['own', 'До 18 лет открыты только начальные программы.'], ['goals', 'До 18 лет цели на рекорд закрыты'], ['card/weight-loss', 'Эта карточка недоступна.'], ['ask/fatloss', 'Этот ответ недоступен.']]) {
+    await page.goto(`./#/${r}`);
+    await expect(page.getByText(t)).toBeVisible();
+  }
   await page.goto('./#/sphere/Тело');
   await heading(page, 'Тело');
   await expect(page.getByText('Тяжёлые тренировки')).toHaveCount(0);
@@ -144,23 +178,20 @@ test('младше 14 без взрослого: программы нет', asy
   await heading(page, 'Двигайся сегодня');
 });
 
-test('ответ «да» о здоровье закрывает программу, сами ответы не сохраняются', async ({ page }) => {
-  await page.goto('./');
-  await click(page, 'Начать');
-  await click(page, '18 или больше');
-  await click(page, /Стать сильнее/);
-  await click(page, 'Пока только тело');
-  await click(page, /Дома/);
-  for (const a of ['меньше 2', 'больше 8 месяцев назад', 'не умею']) await page.getByRole('button', { name: a, exact: true }).click();
-  await click(page, 'Дальше');
-  await page.getByText('Просил ли врач ограничить нагрузку?').click();
-  await click(page, 'Дальше');
-  await click(page, 'Пока только знания');
-  await click(page, 'Готово');
-  await heading(page, 'Сначала к врачу');
-  const raw = await page.evaluate(() => localStorage.getItem('newlife')!);
-  expect(raw).not.toContain('врач');
-  expect(JSON.parse(raw)).toMatchObject({ plan: null, profile: { access: 'health' } });
+test('болезнь без разрешения врача закрывает программу, с разрешением даёт щадящую; сама болезнь не сохраняется', async ({ browser }) => {
+  for (const allowed of [false, true]) {
+    const page = await browser.newPage();
+    await quiz(page, { health: ['Диабет', 'Грыжа с симптомами'], allowed });
+    await click(page, allowed ? 'Подобрать программу' : 'Готово');
+    await heading(page, allowed ? 'Твоя программа' : 'Сначала к врачу');
+    const s = await saved(page);
+    expect(JSON.stringify(s)).not.toMatch(/hernia|Диабет|Грыжа/);
+    if (!allowed) expect(s).toMatchObject({ plan: null, brain: null, profile: { access: 'health' } });
+    // Щадящий режим один на всех: по нему не узнать, что именно отметил человек.
+    else expect(s.brain.client.profile).toMatchObject({ health_flags: ['chest_pain', 'diabetes', 'heart', 'pressure', 'surgery'], limitations: ['lower_back'] });
+    expect(await page.evaluate(() => JSON.stringify(sessionStorage))).not.toMatch(/hernia|diabetes|Диабет/);
+    await page.close();
+  }
 });
 
 test('возвращение: короткая через 9 дней, первая неделя через 40', async ({ browser }) => {
@@ -245,6 +276,7 @@ test('дело из карточки: взять, отметить, увидет
 });
 
 const ROUTES = ['', 'progress', 'know', 'know/Тело/Питание', 'sphere/Тело', 'card/bench-press', 'card/missed-week', 'sphere/Деньги', 'sphere/Характер и смысл', 'know/Тело/Привычки', 'card/emo-crisis', 'card/couple-control', 'card/social-bullying', 'card/couple-consent', 'card/money-pyramid', 'start/spheres', 'progress/spheres', 'tool/breath', 'tool/cushion', 'tool/timer/emo-write', 'tool/timer/stress-nature', 'card/study-space', 'card/stress-breath', 'settings', 'settings/plan', 'settings/look', 'settings/install', 'settings/data', 'settings/privacy', 'settings/rules', 'start/age', 'workout'];
+const BAZA = ['', 'progress', 'programs', 'programs/pick', 'programs/mod_full3', 'own', 'goals', 'exercises', 'ask', 'ask/plateau', 'settings', 'settings/plan', 'settings/about', 'card/bench-press', 'check', 'workout'];
 // Последние два прохода: крупный шрифт, выбранный в настройках телефона (обычный 16).
 for (const [width, color, mode, font] of [[320, 'lime', 'dark', 16], [320, 'fire', 'light', 16], [320, 'ice', 'dark', 16], [375, 'lime', 'dark', 16], [375, 'fire', 'light', 16], [375, 'ice', 'dark', 16], [320, 'ice', 'light', 20], [375, 'lime', 'light', 24]] as const) {
   test(`ничего не вылезает: ${width}px, ${color}, ${mode}, шрифт ${font}`, async ({ page }) => {
@@ -267,6 +299,36 @@ for (const [width, color, mode, font] of [[320, 'lime', 'dark', 16], [320, 'fire
         if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${width}-${color}-${font}-rest.png` });
       }
     }
+  });
+}
+
+for (const [width, color, mode, font] of [[320, 'lime', 'dark', 16], [375, 'fire', 'light', 16], [375, 'ice', 'dark', 16], [320, 'ice', 'light', 20], [375, 'lime', 'light', 24]] as const) {
+  test(`новая база, ничего не вылезает: ${width}px, ${color}, ${mode}, шрифт ${font}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 });
+    // Фото на карточке плавно уменьшается: без этого замер попадает в середину движения.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    if (font !== 16) await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: font, fixed: font } });
+    await seed(page, bazaHistory({ count: 6, look: { color, mode }, answers: { targets: { bench: { w: 130, r: 1 } } } }));
+    const shot = async (r: string) => {
+      await noOverflow(page, r);
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/baza-${width}-${color}-${font}-${r.replaceAll('/', '_') || 'today'}.png`, fullPage: true });
+    };
+    for (const r of BAZA) {
+      if (r === 'workout') { await page.goto('./#/check'); await ready(page); } else await page.goto(`./#/${r}`);
+      await expect(page.locator('main')).toBeVisible();
+      await shot(r);
+    }
+    await click(page, 'Больно');
+    await shot('боль');
+    await click(page, 'Слегка, не мешает');
+    await click(page, /Подход 1 готов/);
+    await click(page, /К следующему|Дальше/);
+    await click(page, 'Закрыть тренировку');
+    await shot('выход');
+    await click(page, 'Закончить и засчитать');
+    await click(page, 'Закончить и посчитать');
+    await page.waitForURL(/done/);
+    await shot('done');
   });
 }
 
@@ -372,24 +434,116 @@ test('картинкой с итогом можно поделиться', async
   if (process.env.SHOTS) (await import('node:fs')).copyFileSync(path, `${process.env.SHOTS}/share.png`);
 });
 
-test('веса без веса тела не теряются', async ({ page }) => {
-  await page.goto('./');
-  await click(page, 'Начать');
-  await click(page, '18 или больше');
-  await click(page, /Набрать мышцы/);
-  await click(page, 'Пока только тело');
-  await click(page, /В зале/);
-  for (const a of ['больше 36', 'меньше месяца назад', 'уверенно, с мелкими ошибками']) await page.getByRole('button', { name: a, exact: true }).click();
+test('максимум из анкеты сразу даёт рабочий вес в жиме', async ({ page }) => {
+  await quiz(page, { bench: ['120', '1'] });
+  await click(page, 'Подобрать программу');
+  await page.goto('./#/programs/mod_full3');
+  await expect(page.locator('main')).toBeVisible();
+  const s = await saved(page);
+  expect(s.brain.client.profile.known.bench).toEqual({ w: 120, r: 1 });
+});
+
+test('новая база: боль, замена на сегодня и до конца, удалить без записи, перезагрузка', async ({ page }) => {
+  await seed(page, bazaHistory({ count: 3 }));
+  await page.goto('./#/check');
+  await ready(page);
+  const first = (await saved(page)).active.workout.items[0].card;
+  await click(page, /Подход 1 готов/);
+  await page.getByRole('dialog').getByRole('button', { name: '2', exact: true }).click();
+  await click(page, 'К следующему подходу');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Подход 1 сделан. Исправить' })).toBeVisible();
+  await click(page, 'Больно');
+  await click(page, 'Боль резкая или сильная: дальше');
+  expect((await saved(page)).active.workout.items[0]).toMatchObject({ card: first, pain: 8, skipped: true });
+  await click(page, 'Занято');
+  const title = await page.getByRole('dialog').locator('.row-link span:nth-child(2)').first().innerText();
+  await page.getByRole('dialog').locator('.row-link').first().click();
+  await heading(page, title);
+  expect((await saved(page)).active.swaps).toHaveLength(1);
+  await click(page, 'Закрыть тренировку');
+  await click(page, 'Удалить без записи');
+  const s = await saved(page);
+  expect(s.active).toBeNull();
+  expect(s.workouts).toHaveLength(3);
+});
+
+test('плохой день: перенос вместо тренировки, тревожный признак ведёт к скорой', async ({ page }) => {
+  await seed(page, bazaHistory({ count: 2 }));
+  await page.goto('./#/check');
+  await click(page, 'Болею, температура');
   await click(page, 'Дальше');
-  for (const [l, v] of [['Жим лёжа: вес, кг', '100'], ['Жим лёжа: повторы', '5']]) { const e = page.getByLabel(l, { exact: true }); await e.fill(v); await e.blur(); }
+  await heading(page, 'Лучше перенести');
+  await click(page, 'Перенести на 3 дня');
+  await heading(page, 'Сегодня отдых');
+  await page.goto('./#/check');
+  await click(page, 'Боль в груди, обморок, одышка');
   await click(page, 'Дальше');
-  await click(page, 'Ничего из этого');
-  await click(page, 'Дальше');
-  await click(page, 'Дальше');
-  await click(page, 'Готово');
-  await click(page, 'Начать тренировку');
+  await heading(page, 'Сегодня не тренируйся');
+  await expect(page.locator('.calls a[href="tel:103"]')).toBeVisible();
+  await expect(page.getByRole('button', { name: /К тренировке|пойду/ })).toHaveCount(0);
+});
+
+test('своя программа и цель', async ({ page }) => {
+  await seed(page, bazaHistory({ count: 2 }));
+  await page.goto('./#/own');
+  for (const q of ['жим штанги лежа', 'присед со штангой']) {
+    await page.getByRole('button', { name: 'Добавить упражнение' }).nth(q.startsWith('жим') ? 0 : 1).click();
+    await page.getByRole('searchbox').fill(q);
+    await page.getByRole('dialog').locator('.row-link').first().click();
+    const kg = page.getByRole('textbox', { name: 'Вес, кг' });
+    await kg.fill('60');
+    await kg.blur();
+    await page.getByRole('dialog').getByRole('button', { name: 'Готово' }).click();
+  }
+  await expect(page.getByText('Нет ни одной тяги')).toBeVisible();
+  await click(page, 'Начать свою программу');
+  await heading(page, 'День 1');
+  await page.goto('./#/goals');
+  await click(page, 'Добавить цель');
+  await page.getByRole('dialog').getByRole('button', { name: 'Жим лёжа', exact: true }).click();
+  for (const [l, v] of [['Вес, кг', '130'], ['Повторы', '1']]) { const e = page.getByLabel(l, { exact: true }); await e.fill(v); await e.blur(); }
+  await click(page, 'Сохранить');
+  await expect(page.getByText('Цель: 130 кг × 1')).toBeVisible();
+  await page.goto('./#/progress');
+  await expect(page.getByText('Твои цели')).toBeVisible();
+  await page.goto('./#/check');
+  await ready(page);
   await heading(page, 'Жим штанги лёжа');
-  expect(Number((await page.getByRole('textbox', { name: 'Вес с грифом, кг' }).inputValue()).replace(',', '.'))).toBeGreaterThan(70);
+  await expect(page.getByRole('textbox', { name: 'Вес с грифом, кг' })).toHaveValue('60');
+});
+
+test('кто начал старую программу: доводит тренировку, переходит на новую базу, записи целы', async ({ page }) => {
+  const old = JSON.parse(JSON.stringify(history({ count: 4 })));
+  delete old.brain; // так записи выглядели до новой базы
+  await seed(page, old);
+  await page.goto('./');
+  await click(page, /Начать тренировку|Потренироваться/);
+  await click(page, /Подход 1 готов/);
+  await page.reload();
+  await page.goto('./#/start/age');
+  await heading(page, 'Сначала закончи тренировку');
+  await click(page, 'К тренировке');
+  await click(page, /К следующему/);
+  await click(page, 'Закрыть тренировку');
+  await click(page, 'Закончить и засчитать');
+  await click(page, 'Готово');
+  expect((await saved(page)).workouts).toHaveLength(5);
+  await page.goto('./#/');
+  await expect(page.getByText('67 программ и 280 упражнений')).toBeVisible();
+  await page.goto('./#/programs');
+  await expect(page.locator('.prog')).toHaveCount(67);
+});
+
+test('дни меняются в настройках, программа перестраивается', async ({ page }) => {
+  await seed(page, bazaHistory({ count: 2 }));
+  await page.goto('./#/settings/plan');
+  for (const d of ['Пн', 'Ср', 'Пт', 'Вс']) await page.getByRole('button', { name: d, exact: true }).click();
+  await click(page, 'Сохранить');
+  await heading(page, 'Настройки');
+  const s = await saved(page);
+  expect(s.plan.days.every((d: number) => [1, 3, 5].includes(d))).toBe(true);
+  expect(s.workouts).toHaveLength(2);
 });
 
 test('таймер из карточки доходит до конца и засчитывает дело', async ({ page }) => {

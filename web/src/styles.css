@@ -24,7 +24,7 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
 :focus-visible { outline: 2px solid var(--know); outline-offset: 2px; }
 .icon { flex: none; }
 .sr { position: absolute; width: 1px !important; height: 1px; overflow: hidden; clip-path: inset(50%); }
-h1:focus { outline: none; }
+h1:focus, dialog:focus { outline: none; }
 .mu { color: var(--mu); }
 .col { display: flex; flex-direction: column; gap: 14px; }
 .between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -79,7 +79,7 @@ h1:focus { outline: none; }
 .card.rows { padding: 6px 16px; }
 .rows { display: flex; flex-direction: column; }
 .row-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; text-align: left; font-weight: 600; }
-.row-link > span:not(.thumb) { flex: 1; min-width: 0; }
+.row-link > span:not(.thumb, .deed-photo) { flex: 1; min-width: 0; }
 .row-link small { font-weight: 400; }
 .row-link > span > small { display: block; }
 .row-link > .icon { color: var(--mu); }
@@ -553,3 +553,41 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
 }
 /* Обложки со светлым небом: шаги урока должны читаться */
 .cover::after { background: linear-gradient(to bottom, color-mix(in srgb, var(--photo-bg) 55%, transparent), transparent 110px), linear-gradient(to top, var(--photo-bg) 30%, transparent 75%); }
+
+/* Анкета, программы и проверка перед тренировкой */
+.grow { flex: 1; min-width: 0; }
+.grow small, .lift span small, .check small { display: block; font-weight: 400; }
+.chips.one > div { grid-template-columns: 1fr; }
+.chips.one button { padding: 12px 16px; text-align: left; font-size: 1rem; }
+.chips button small { display: block; margin-top: 2px; font-weight: 400; color: var(--mu); }
+.scale > div { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.scale .between { margin-top: 6px; font-size: 0.875rem; }
+.filter { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter button { min-height: 44px; padding: 0 14px; border-radius: 22px; background: var(--card); font-size: 0.9375rem; font-weight: 600; }
+.filter button[aria-pressed='true'] { background: var(--ac); color: var(--on); }
+.why { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.why li { padding-left: 18px; position: relative; }
+.why li::before { content: ''; position: absolute; left: 0; top: .5em; width: 8px; height: 8px; border-radius: 4px; background: var(--mark); }
+.fact .why li::before { background: var(--know); }
+.pick-top .why { color: var(--photo-tx2); }
+.prog { align-items: flex-start; padding: 12px 0; }
+.prog > .icon { align-self: center; }
+.more summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-weight: 600; cursor: pointer; list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.more[open] summary .icon { transform: rotate(90deg); }
+.more dl { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
+.more dt { font-weight: 600; }
+.more dd { color: var(--tx2); }
+.meter { flex: none; height: 10px; border-radius: 5px; background: var(--up); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 5px; background: var(--mark); }
+.vol { display: grid; grid-template-columns: 7.5rem 1fr 2.25rem; align-items: center; gap: 10px; font-size: 0.9375rem; }
+.vol b { text-align: right; }
+.ready-n { font: 800 44px/1 var(--num); color: var(--mark); }
+.ready-n small { font: 400 0.875rem/1 'Onest Variable', system-ui, sans-serif; }
+.day-name { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--up); font-weight: 600; font-size: 1.0625rem; }
+.say { width: 100%; padding: 12px 14px; border: 0; border-radius: 16px; background: var(--up); color: inherit; font: inherit; resize: none; }
+.show-map { display: flex; justify-content: center; }
+.show-maps { justify-content: center; padding: 8px 0; }
+.verdict { display: flex; align-items: flex-start; gap: 12px; }
+.verdict p { flex: 1; min-width: 0; }
+.verdict .mu { display: block; }

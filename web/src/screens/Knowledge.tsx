@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { PROGRAMS } from '@baza/brain';
+import { brainOf, needs } from '../content/baza';
 import { card, exercise, CORE, kb, spheres, URGENT_CARDS, visibleCards, type Card, type ExerciseCard, type Expert, type KnowledgeCard } from '../content/kb';
 import { isMinor } from '../domain/levels';
 import { setState, useStore } from '../domain/store';
@@ -7,10 +9,11 @@ import { Icon } from '../ui/icons';
 import { CardRow, DraftBadge, Learn, Screen, TopBar } from '../ui/kit';
 import { CallNow, Phones } from '../ui/Phones';
 import { hasPhoto, Photo, PhotoCredit, PhotoHead } from '../ui/Photo';
-import { Move } from '../ui/Move';
+import { Show } from '../ui/Show';
 import { TakeButton } from '../ui/Practices';
 import { back } from '../ui/router';
 import { SphereGrid, SphereLink, TopicLink } from '../ui/SphereTiles';
+import { ASK_COUNT } from './Exercises';
 import { Lesson } from './Lesson';
 
 const TOPICS = ['Упражнения для зала', 'Упражнения для дома', 'Как тренироваться', 'Тяжёлые тренировки', 'Первые дни и безопасность', 'Питание', 'Сон и восстановление', 'Привычки', 'Возвращение'];
@@ -92,12 +95,14 @@ export function Topic({ sphere, topic }: { sphere: string; topic: string }) {
 
 export function SphereScreen({ name }: { name: string }) {
   const { focus } = useStore();
-  const s = spheres(useMinor()).find((x) => x.name === name);
+  const minor = useMinor();
+  const s = spheres(minor).find((x) => x.name === name);
   if (!s) return <Screen><TopBar onBack={() => back('know')} /><p className="lead">Такого раздела нет.</p></Screen>;
   const about = s.info ?? kb.core_sphere;
   const mine = focus.includes(name);
   const first = s.info ? s.cards[0] : undefined;
-  const topics = [...new Set(s.cards.map((c) => c.topic))].sort((a, b) => TOPICS.indexOf(a) - TOPICS.indexOf(b));
+  // Все упражнения собраны в одном каталоге, отдельные темы для зала и дома там только повторялись бы.
+  const topics = [...new Set(s.cards.filter((c) => c.type !== 'exercise').map((c) => c.topic))].sort((a, b) => TOPICS.indexOf(a) - TOPICS.indexOf(b));
   return (
     <Screen>
       <TopBar onBack={() => back('know')} />
@@ -112,6 +117,13 @@ export function SphereScreen({ name }: { name: string }) {
       </div>
       {first && (
         <a className="start-here rise" href={`#/card/${first.id}`}><span><small>Начни с этого</small><b>{first.title}</b></span><Icon n="next" s={24} w={2.4} /></a>
+      )}
+      {name === CORE && (
+        <div className="card rows">
+          <a className="row-link" href="#/programs"><Icon n="list" s={26} /><span>Программы<small className="mu">{PROGRAMS.length} для зала, дома и площадки</small></span><Icon n="next" s={18} /></a>
+          <a className="row-link" href="#/exercises"><Icon n="gym" s={26} /><span>Упражнения<small className="mu">{s.cards.filter((c) => c.type === 'exercise').length} с техникой и мышцами</small></span><Icon n="next" s={18} /></a>
+          <a className="row-link" href="#/ask"><Icon n="search" s={26} /><span>Вопросы и ответы<small className="mu">{minor ? 'О технике, прогрессе и боли' : `${ASK_COUNT} тем: прогресс, боль, восстановление`}</small></span><Icon n="next" s={18} /></a>
+        </div>
       )}
       {topics.length > 1 ? (
         <div className="topic-grid">{topics.map((t, i) => <TopicLink key={t} sphere={name} topic={t} n={s.cards.filter((c) => c.topic === t).length} i={i} />)}</div>
@@ -199,10 +211,12 @@ function KnowledgeBody({ c, minor }: { c: KnowledgeCard; minor: boolean }) {
 }
 
 function ExerciseBody({ c, minor }: { c: ExerciseCard; minor: boolean }) {
+  const e = brainOf(c.id);
+  const gear = e && needs(e);
   return (
     <>
-      <div className="head"><h1>{c.title}</h1><p>{c.muscles}</p></div>
-      <Move id={c.id} label={`Движение: ${c.title}`} />
+      <div className="head"><h1>{c.title}</h1><p>{c.muscles}{gear ? `. Нужно: ${gear.toLowerCase()}` : ''}</p></div>
+      <Show id={c.id} />
       <section className="card ex-top"><ExerciseMap id={c.id} h={150} label={`Работают: ${c.muscles}`} /><b>{c.cue}</b></section>
       <section className="card">
         <dl className="tech-list">
