@@ -7,7 +7,7 @@ import { isMinor } from '../domain/levels';
 import { isBaza, program } from '../domain/programs';
 import { parseState, setState, useStore, wipe } from '../domain/store';
 import type { Plan } from '../domain/types';
-import { calendarFile, saveCopy, saveFile } from '../ui/files';
+import { calendarFile, forgetFiles, saveCopy, saveFile } from '../ui/files';
 import { isIOS, isStandalone, useInstallPrompt } from '../ui/install';
 import { native } from '../ui/native';
 import { askReminders } from '../ui/reminders';
@@ -214,6 +214,7 @@ function InstallPage() {
   );
 }
 
+const NOT_COPY = 'Этот файл не похож на копию NewLife. Ничего не изменили.';
 function DataPage() {
   const { profile } = useStore();
   const file = useRef<HTMLInputElement>(null);
@@ -221,7 +222,7 @@ function DataPage() {
   const [ask, setAsk] = useState<'wipe' | { text: string } | null>(null);
   const load = (text: string) => {
     const s = parseState(text);
-    if (!s) { setMsg('Этот файл не похож на копию NewLife. Ничего не изменили.'); return; }
+    if (!s) { setMsg(NOT_COPY); return; }
     setState(s);
     go('', true);
   };
@@ -237,7 +238,9 @@ function DataPage() {
         const f = e.target.files?.[0];
         e.target.value = '';
         if (!f) return;
-        const text = await f.text();
+        // Память браузера для сайта около 5 МБ: файл больше точно не наша копия, а телефон на нём зависнет.
+        const text = f.size > 10_000_000 ? '' : await f.text().catch(() => '');
+        if (!text) { setMsg(NOT_COPY); return; }
         if (profile) setAsk({ text }); else load(text);
       }} />
       <p role="status" className="note">{msg}</p>
@@ -246,7 +249,7 @@ function DataPage() {
         <Sheet title="Подтверждение" onClose={() => setAsk(null)}>
           <h2>{ask === 'wipe' ? 'Удалить все данные?' : 'Заменить данные копией?'}</h2>
           <p className="mu">{ask === 'wipe' ? 'Профиль, программа и все тренировки исчезнут. Вернуть их можно только из копии.' : 'Всё, что сейчас на телефоне, заменит содержимое файла.'}</p>
-          <button type="button" className="btn" onClick={() => { const x = ask; setAsk(null); if (x === 'wipe') { wipe(); go('', true); } else load(x.text); }}>{ask === 'wipe' ? 'Удалить' : 'Заменить'}</button>
+          <button type="button" className="btn" onClick={() => { const x = ask; setAsk(null); if (x === 'wipe') { wipe(); void forgetFiles(); go('', true); } else load(x.text); }}>{ask === 'wipe' ? 'Удалить' : 'Заменить'}</button>
           <button type="button" className="btn second" onClick={() => setAsk(null)}>Отмена</button>
         </Sheet>
       )}

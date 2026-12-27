@@ -34,6 +34,8 @@ const LEGS: Part[] = ['quad', 'hip'];
 const HINGE: Part[] = ['ham', 'glute', 'low'];
 
 export const META: Record<string, Meta> = {
+  // Без встроенных свойств вроде constructor: имя упражнения может прийти из чужого файла.
+  __proto__: null as never,
   ...BAZA_META,
   'goblet-squat': m('leg', 'front', LEGS, 'db', 10, 2),
   'leg-press': m('leg', 'front', LEGS, 'machine', 40, 5),

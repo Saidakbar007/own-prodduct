@@ -1,7 +1,22 @@
 import react from '@vitejs/plugin-react';
+import type { Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 import pkg from './package.json' with { type: 'json' };
+
+/**
+ * Политика содержимого: страница берёт код, стили и картинки только у себя и никуда не отправляет данные.
+ * Только в готовой сборке: при разработке Vite сам вставляет код в страницу.
+ */
+const CSP = [
+  "default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self' data: blob:", "font-src 'self'", "connect-src 'self'",
+  "manifest-src 'self'", "worker-src 'self'", "base-uri 'none'", "form-action 'none'", "object-src 'none'",
+].join('; ');
+const csp = (): Plugin => ({
+  name: 'newlife-csp',
+  apply: 'build',
+  transformIndexHtml: (html) => html.replace('<meta charset="utf-8" />', `$&\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />\n    <meta name="referrer" content="no-referrer" />`),
+});
 
 export default defineConfig(({ mode }) => ({
   // Относительные пути: сайт живёт в подпапке GitHub Pages, а Android-сборка в корне.
@@ -9,6 +24,7 @@ export default defineConfig(({ mode }) => ({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     react(),
+    csp(),
     VitePWA({
       // В Android-приложении файлы уже лежат внутри, кэш мешал бы обновлениям.
       disable: mode === 'android',
