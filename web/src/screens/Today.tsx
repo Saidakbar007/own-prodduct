@@ -3,7 +3,7 @@ import { cardOf } from '../content/baza';
 import { card, exercise } from '../content/kb';
 import { addDays, daysBetween, fmtDay, nextTraining, num, plural, sameDay, WEEKDAYS, weekday, weekOf } from '../domain/dates';
 import { answerProposal, day as openDay } from '../domain/brain';
-import { isMinor } from '../domain/levels';
+import { canTrain, isMinor } from '../domain/levels';
 import { trends } from '../domain/progress';
 import { dayKey } from '../domain/practices';
 import { isBaza, OWN, program } from '../domain/programs';
@@ -63,7 +63,8 @@ function Running({ plan, now }: { plan: Plan; now: number }) {
 
 /** Анкета есть, а программы нет: ещё не выбрали или прежняя перестала подходить. */
 function Choose({ now }: { now: number }) {
-  const known = !!useStore().brain?.client.profile;
+  const s = useStore();
+  const known = !!s.brain?.client.profile && canTrain(s.profile);
   return (
     <Screen tabs="today">
       <header className="page-head"><h1>Выбери программу</h1><Gear /></header>

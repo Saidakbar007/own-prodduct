@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { PROGRAMS } from '@baza/brain';
 import { brainOf, needs } from '../content/baza';
 import { card, exercise, CORE, kb, spheres, URGENT_CARDS, visibleCards, type Card, type ExerciseCard, type Expert, type KnowledgeCard } from '../content/kb';
+import { helpCards } from '../content/danger';
 import { isMinor } from '../domain/levels';
 import { setState, useStore } from '../domain/store';
 import { ExerciseMap, Thumb } from '../ui/BodyMap';
 import { Icon } from '../ui/icons';
 import { CardRow, DraftBadge, Learn, Screen, TopBar } from '../ui/kit';
+import { Help } from '../ui/Help';
 import { CallNow, Phones } from '../ui/Phones';
 import { hasPhoto, Photo, PhotoCredit, PhotoHead } from '../ui/Photo';
 import { Show } from '../ui/Show';
@@ -19,16 +21,9 @@ import { Lesson } from './Lesson';
 const TOPICS = ['Упражнения для зала', 'Упражнения для дома', 'Как тренироваться', 'Тяжёлые тренировки', 'Первые дни и безопасность', 'Питание', 'Сон и восстановление', 'Привычки', 'Возвращение'];
 const norm = (s: string) => s.toLowerCase().replaceAll('ё', 'е');
 
-/** О таком пишут своими словами, поэтому нужную карточку ставим первой без обычного поиска. */
-const URGENT: [RegExp, string][] = [
-  [/суицид|самоуби|не хочу жить|не хочется жить|не жить|умереть|покончить|убить себя|резать себя|порез|навредить себе/, 'emo-crisis'],
-  [/бьет|бьют|избил|избива|насили|угрожа/, 'social-hurt'],
-  [/шантаж|интимн/, 'social-blackmail'],
-  [/травят|травля|буллинг|обзывают|издева/, 'social-bullying'],
-];
+/** О беде пишут своими словами, поэтому нужные карточки ставим первыми без обычного поиска. */
 export function urgent(cards: Card[], q: string): Card[] {
-  const id = URGENT.find(([r]) => r.test(norm(q)))?.[1];
-  return cards.filter((c) => c.id === id);
+  return helpCards(q).flatMap((id) => cards.filter((c) => c.id === id));
 }
 
 /** Ищем по началу слов без окончаний: «болят колени» находит «боль в колене». */
@@ -67,6 +62,7 @@ export function Knowledge() {
     <Screen tabs="know">
       <h1>Сферы</h1>
       <label className="search"><Icon n="search" /><input type="search" aria-label="Поиск по карточкам" placeholder="Спина, тревога, долги, сон" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+      <Help text={q} />
       {q.trim().length > 2 ? (
         found.length ? <div className="card rows">{found.map(row)}</div> : <p className="lead">Ничего не нашли. Попробуй одно слово, например «сон» или «спина».</p>
       ) : (

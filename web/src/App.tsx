@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { canTrain } from './domain/levels';
 import { useSaveFailed, useStore } from './domain/store';
 import { Check } from './screens/Check';
 import { Done } from './screens/Done';
@@ -8,7 +9,7 @@ import { Goals } from './screens/Goals';
 import { CardScreen, Knowledge, SphereScreen, Topic } from './screens/Knowledge';
 import { Onboarding } from './screens/Onboarding';
 import { Own } from './screens/Own';
-import { Programs } from './screens/Programs';
+import { Closed, Programs } from './screens/Programs';
 import { Progress } from './screens/Progress';
 import { Settings } from './screens/Settings';
 import { Today } from './screens/Today';
@@ -39,7 +40,7 @@ export function App() {
   }, [path]);
   return (
     <>
-      <Boundary key={name}>{screen(name, arg, arg2, !!s.profile)}</Boundary>
+      <Boundary key={name}>{screen(name, arg, arg2, !!s.profile, canTrain(s.profile))}</Boundary>
       <Notices busy={name === 'workout'} />
     </>
   );
@@ -48,10 +49,11 @@ export function App() {
 /** Без профиля открыты только вход, вопросы и часть настроек. */
 const isWelcome = (name?: string, arg?: string) => name !== 'start' && !(name === 'settings' && ['data', 'install', 'privacy', 'rules'].includes(arg ?? ''));
 
-function screen(name: string | undefined, arg: string | undefined, arg2: string | undefined, known: boolean) {
+function screen(name: string | undefined, arg: string | undefined, arg2: string | undefined, known: boolean, train: boolean) {
   if (name === 'start') return <Onboarding step={arg ?? 'age'} />;
   if (!known && isWelcome(name, arg)) return <Welcome />;
   if (name === 'settings') return <Settings page={arg} />;
+  if (!train && (name === 'check' || name === 'own' || name === 'goals' || (name === 'programs' && arg))) return <Closed />;
   switch (name) {
     case 'workout': return <WorkoutScreen />;
     case 'check': return <Check />;

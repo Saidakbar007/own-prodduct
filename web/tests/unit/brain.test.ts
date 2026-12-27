@@ -261,6 +261,27 @@ describe('своя программа', () => {
   });
 });
 
+describe('кому программы закрыты', () => {
+  const adult = () => begin({});
+  it('до 14 лет и без разрешения врача программа не начинается, прежняя анкета не помогает', () => {
+    for (const p of [{ age: 'u14' }, { access: 'health' }, { access: 'cards' }] as Partial<Profile>[]) {
+      const s = { ...adult(), profile: { ...profile('18+'), ...p } };
+      const b = s.brain!;
+      expect(() => brain.startProgram(s, b, 'full3', '19:00', T0)).toThrow();
+      expect(() => brain.startOwn(s, b, { name: 'Х', days: [{ name: 'А', items: [{ ex: 'bench', sets: 3, lo: 6, hi: 8, rest: 120, kg: 80 }] }] }, '19:00', T0)).toThrow();
+      expect(() => brain.startWorkout(s, GOOD, T0)).toThrow();
+      const open = parseState(JSON.stringify(s))!;
+      expect([open.plan, open.active, open.brain!.client.state]).toEqual([null, null, null]);
+    }
+  });
+  it('взрослому, который исправил возраст на 16, прежняя программа не остаётся', () => {
+    const b = begin({ days: [0, 1, 3, 4] }, false, 'mod_wave').brain!;
+    const r = brain.saveAnswers(b, { ...brain.answersOf(b.client.profile!), age: 16 }, false, T0);
+    expect(r.errors).toEqual({});
+    expect(r.brain.client.state).toBeNull();
+  });
+});
+
 describe('цели', () => {
   it('ставится, проверяется и убирается', () => {
     let s = begin({});

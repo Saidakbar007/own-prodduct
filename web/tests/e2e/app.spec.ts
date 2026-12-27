@@ -484,6 +484,59 @@ test('плохой день: перенос вместо тренировки, �
   await expect(page.getByRole('button', { name: /К тренировке|пойду/ })).toHaveCount(0);
 });
 
+test('без разрешения врача и до 14 лет программы закрыты, согласие не обойти ссылкой', async ({ page }) => {
+  const s = bazaHistory({ count: 2 });
+  await seed(page, { ...s, profile: { ...s.profile!, access: 'health' } });
+  for (const r of ['check', 'programs/pick', 'programs/full3', 'own', 'goals']) { await page.goto(`./#/${r}`); await heading(page, 'Сначала к врачу'); }
+  await page.goto('./#/');
+  await heading(page, 'Сначала к врачу');
+  await page.evaluate(() => { const x = JSON.parse(localStorage.getItem('newlife')!); x.profile = { ...x.profile, age: 'u14', access: 'program' }; localStorage.setItem('newlife', JSON.stringify(x)); });
+  await page.reload();
+  for (const r of ['check', 'programs/full3', 'own']) { await page.goto(`./#/${r}`); await heading(page, 'Эти программы с 14 лет'); }
+  await page.goto('./#/programs');
+  await expect(page.getByText('Подходит', { exact: true })).toHaveCount(0);
+  for (const [age, to] of [['От 14 до 17', 'goal'], ['Меньше 14', 'spheres']]) {
+    await page.goto('./#/start/age');
+    await click(page, age);
+    await page.goto(`./#/start/${to}`);
+    await heading(page, /согласие родителей|Позови взрослого/);
+  }
+});
+
+test('на слова о беде сразу видна помощь и звонок', async ({ page }) => {
+  await seed(page, bazaHistory({ count: 1 }));
+  await page.goto('./#/know');
+  const box = page.getByRole('searchbox');
+  const call = page.locator('.calls a[href="tel:103"]');
+  await box.fill('хочу покончить с собой');
+  await expect(call).toBeVisible();
+  await expect(page.locator('.card.rows .row-link').first()).toContainText('Мысли о том, чтобы не жить');
+  await noOverflow(page, 'помощь в поиске');
+  await box.fill('боль в груди');
+  await expect(call).toBeVisible();
+  await box.fill('сон');
+  await expect(call).toHaveCount(0);
+  await page.goto('./#/ask');
+  for (const q of ['не могу дышать', 'онемела рука', 'убью себя']) { await page.getByRole('searchbox').fill(q); await expect(call).toBeVisible(); }
+});
+
+test('жалоба на грудь после тренировки ведёт к скорой', async ({ page }) => {
+  await seed(page, bazaHistory({ count: 2 }));
+  await page.goto('./#/check');
+  await ready(page);
+  await page.getByRole('button', { name: /Подход 1 готов/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: '3', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'К следующему подходу' }).click();
+  await click(page, 'Закрыть тренировку');
+  await click(page, 'Закончить и засчитать');
+  await page.getByRole('textbox', { name: 'Как прошло' }).fill('болит плечо, кололо в груди');
+  await expect(page.locator('.calls a[href="tel:103"]')).toBeVisible();
+  await click(page, 'Закончить и посчитать');
+  await expect(page.getByText('не тренируйся до осмотра врача')).toBeVisible();
+  await expect(page.locator('.calls a[href="tel:112"]')).toBeVisible();
+  await noOverflow(page, 'итог с предупреждением');
+});
+
 test('хаммеры и кроссоверы в своей программе', async ({ page }) => {
   await seed(page, bazaHistory({ count: 2 }));
   await page.goto('./#/own');

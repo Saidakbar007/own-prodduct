@@ -8,6 +8,7 @@ import { adjustAfter, endOf, namedWeight, position, swapped, title, tooEasy, too
 import { getState, setState, useStore } from '../domain/store';
 import type { Active, ItemLog, Rx } from '../domain/types';
 import { Thumb } from '../ui/BodyMap';
+import { Help } from '../ui/Help';
 import { Show } from '../ui/Show';
 import { Icon } from '../ui/icons';
 import { PlateLine } from '../ui/PlateLine';
@@ -179,6 +180,7 @@ export function WorkoutScreen() {
           <h2>Как прошло?</h2>
           <textarea className="say" aria-label="Как прошло" rows={3} maxLength={1000} value={said} placeholder="Необязательно: что понравилось, что мешало" onChange={(e) => setSaid(e.target.value)} />
           <p className="note">Если напишешь о боли, подскажем, что делать. Сам текст не сохраняем.</p>
+          <Help text={said} />
           {bad && <p className="note" role="alert">{bad}</p>}
           <button type="button" className="btn" onClick={() => { try { finish(said); } catch (e) { setBad((e as Error).message); } }}>Закончить и посчитать</button>
           <button type="button" className="btn-text" onClick={() => setSheet(null)}>Вернуться</button>
