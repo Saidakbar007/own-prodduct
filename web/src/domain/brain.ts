@@ -7,6 +7,7 @@ import {
   type Client, type Home, type Item, type Logs, type Plan as DayPlan, type Profile as BrainProfile, type Ready, type Workout as BrainWorkout,
 } from '@baza/brain';
 import { brainOf, cardOf, teenExercise } from '../content/baza';
+import { GYM_KIT, isMachine, MACHINES, TWISTS } from '../content/machines';
 import { hasKg, META } from '../content/exerciseMeta';
 import { card } from '../content/kb';
 import { pinOwn } from './goals';
@@ -20,13 +21,16 @@ type Patch = Partial<State>;
 const TEEN = { sets: 2, lo: 10, hi: 15, rir: 3 };
 export const isTeen = (p: Pick<BrainProfile, 'age'>) => p.age < 18;
 
+/** Тренажёры, которых нет в пакете: только для зала, а при щадящем режиме без скручиваний под нагрузкой. */
+const machineFits = (id: string, p: BrainProfile) => !isMachine(id) || ((p.place === 'gym' || p.place === 'mixed') && !(TWISTS.has(id) && isCareful(p)));
+
 setRules({
   program: (prog, p) => {
     if (!isTeen(p)) return '';
     const easy = prog.kind === 'modern' && prog.mode === 'double' && prog.sex === 'any' && !prog.lifts.length && (prog.exp.novice ?? 0) >= 2;
     return easy ? '' : 'до 18 лет открыты только начальные программы';
   },
-  exercise: (e, p) => !isTeen(p) || (teenExercise(e) && (card(cardOf(e.id))?.min_age ?? 0) < 18),
+  exercise: (e, p) => machineFits(e.id, p) && (!isTeen(p) || (teenExercise(e) && (card(cardOf(e.id))?.min_age ?? 0) < 18)),
 });
 
 // ---------------- анкета
@@ -160,7 +164,9 @@ export function knownFromHistory(workouts: Workout[]): Record<string, { w: numbe
 // ---------------- своя программа
 
 /** Упражнения, которые можно поставить в свою программу. Остальные мешают больному месту, требуют инвентаря или опыта. */
-export const ownChoice = (p: BrainProfile) => Object.values(EX).filter((e) => engine.fits(e, p));
+export const ownChoice = (p: BrainProfile) => Object.values(EX).filter((e) => engine.fits(e, inGym(p)));
+/** В зале тренажёр могли не отметить в анкете. В свою программу его ставят осознанно, поэтому показываем все. */
+const inGym = (p: BrainProfile): BrainProfile => (p.place === 'gym' || p.place === 'mixed' ? { ...p, equipment: [...new Set([...p.equipment, ...GYM_KIT])] } : p);
 
 /** О чём предупредить. Запрещать не запрещаем: опасное уже убрано из выбора. */
 export function ownWarnings(spec: OwnProgram, p: BrainProfile): string[] {
@@ -199,8 +205,12 @@ function ownSessions(spec: OwnProgram, p: BrainProfile) {
 }
 
 export function startOwn(s: State, b: Brain, spec: OwnProgram, time: string, now: number): Patch {
-  const p = b.client.profile!;
   const c = structuredClone(b.client);
+  // Поставил в программу тренажёр, которого не было в анкете: значит, он в зале есть.
+  const p = c.profile!;
+  for (const { ex } of spec.days.flatMap((d) => d.items)) {
+    if (!engine.fits(EX[ex], p)) p.equipment = [...new Set([...p.equipment, ...EX[ex].equip[0].filter((x) => GYM_KIT.includes(x))])];
+  }
   const n = Math.min(spec.days.length, p.days.length);
   const built = { program: OWN, n, sessions: ownSessions(spec, p), cut: 0, missing: [], fit: 1, volume: {}, minutes: [] };
   const fresh = training.newState(built, p, dayKey(now));
@@ -299,7 +309,10 @@ function undoSwaps(swaps: Active['swaps'], c: Client): Client {
 export function swapList(s: State, item: ItemLog): string[] {
   const w = s.active!.workout;
   const here = new Set(w.items.map((i) => i.card));
-  return api.swapList(s.brain!.client, w.day, item.key!).map((e) => cardOf(e.ex)).filter((id) => !here.has(id));
+  const { profile: p, state } = s.brain!.client;
+  const it = state!.sessions[w.day].items.find((i) => i.key === item.key)!;
+  const more = MACHINES.filter((e) => e.slot === it.slot && !state!.banned.includes(e.id) && engine.fits(e, p!)).map((e) => e.id);
+  return [...api.swapList(s.brain!.client, w.day, item.key!).map((e) => cardOf(e.ex)), ...more].filter((id) => !here.has(id));
 }
 
 /** Замена посреди тренировки. keep: до конца программы, иначе только сегодня. Подходы других упражнений остаются. */
@@ -310,7 +323,14 @@ export function swapNow(s: State, n: number, to: string, keep: boolean, now: num
   const open = s.brain!.client.workouts.find((x) => x.id === w.brain)!;
   const was = s.brain!.client.state!.sessions[w.day].items.find((i) => i.key === key);
   let c = api.cancelWorkout(s.brain!.client, open.id);
-  c = api.swapExercise(c, w.day, key, brainOf(to)!.id);
+  const e = brainOf(to)!;
+  if (isMachine(e.id)) {
+    // Пакет этих тренажёров не знает, поэтому ставим сами по тем же правилам.
+    c = structuredClone(c);
+    const items = c.state!.sessions[w.day].items;
+    const k = items.findIndex((i) => i.key === key);
+    items[k] = engine.makeItem(key, { ...items[k] }, e, PROGRAM[c.state!.program], c.profile!);
+  } else c = api.swapExercise(c, w.day, key, e.id);
   seedFromHistory(c, s.workouts, now);
   enforce(c);
   const next = api.startWorkout(c, { ...open.pre, sore: list(open.pre.sore) }, open.day);

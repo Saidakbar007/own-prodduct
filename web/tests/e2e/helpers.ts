@@ -93,7 +93,8 @@ export async function noOverflow(p: Page, where: string) {
     for (const e of document.querySelectorAll('button, h1, h2, a, .card')) {
       if (e.classList.contains('sr')) continue; // заголовок только для чтения с экрана
       const r = e.getBoundingClientRect();
-      if (r.width && (r.right > w + 1 || r.left < -1)) out.push(`${e.tagName} ${e.textContent?.slice(0, 30)}`);
+      // ряд фильтров на телефоне нарочно листается вбок
+      if (!e.closest('.filter.line') && r.width && (r.right > w + 1 || r.left < -1)) out.push(`${e.tagName} ${e.textContent?.slice(0, 30)}`);
       if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') out.push(`обрезан ${e.tagName} ${e.textContent?.slice(0, 40)}`);
     }
     return out;

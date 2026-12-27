@@ -184,7 +184,7 @@ function BazaDay({ plan, now }: { plan: Plan; now: number }) {
 function NewBase({ child }: { child: boolean }) {
   if (child) return null;
   return (
-    <a className="learn" href="#/start/age"><Icon n="gym" s={26} /><span><small>Новое: 67 программ и 280 упражнений</small><b>Подобрать точнее под тебя. Записи и веса останутся</b></span><Icon n="next" s={20} /></a>
+    <a className="learn" href="#/start/age"><Icon n="gym" s={26} /><span><small>Новое: 67 программ и 365 упражнений</small><b>Подобрать точнее под тебя. Записи и веса останутся</b></span><Icon n="next" s={20} /></a>
   );
 }
 

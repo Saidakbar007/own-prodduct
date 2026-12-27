@@ -95,7 +95,7 @@ export function Own() {
           <h2>{o.days[add].name}: что добавить</h2>
           <ExerciseList ids={[...choice].filter((x) => !o.days[add].items.some((i) => i.ex === x)).map(cardOf).sort((a, b) => title(a).localeCompare(title(b), 'ru'))}
             onPick={(id) => { const at = add; day(at, (x) => ({ ...x, items: [...x.items, newItem(brainOf(id)!.id)] })); setAdd(null); setEdit([at, o.days[at].items.length]); }} />
-          <p className="note">Здесь нет упражнений, которые нагружают отмеченные тобой места или требуют другого инвентаря.</p>
+          <p className="note">Здесь нет упражнений, которые нагружают отмеченные тобой места.</p>
           <button type="button" className="btn-text" onClick={() => setAdd(null)}>Закрыть</button>
         </Sheet>
       )}

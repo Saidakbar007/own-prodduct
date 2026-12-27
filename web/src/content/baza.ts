@@ -1,9 +1,10 @@
 /**
- * Мост к пакету «База» (vendor/baza-brain): 280 упражнений и 67 программ.
+ * Мост к пакету «База» (vendor/baza-brain): 280 упражнений и 67 программ. Плюс наши тренажёры из machines.ts.
  * Сам пакет не правим. Совпавшие упражнения показываем нашими карточками, с нашей анимацией и историей.
  */
 import { EX, EXERCISES, LABELS, type Exercise } from '@baza/brain';
 import type { ExerciseCard, Level } from './kb';
+import { GEAR, isMachine, kindOf, MACHINES } from './machines';
 import type { Group, Load, Meta, Part } from './exerciseMeta';
 
 /** Наша карточка → то же упражнение в пакете. */
@@ -37,7 +38,7 @@ const LOAD: Record<Exercise['load'], Load> = { barbell: 'bar', pair: 'db', singl
 /** Шаг для выбора веса до первой записи. Дальше шаг приходит из программы. */
 const STEP: Partial<Record<Load, number>> = { bar: 2.5, db: 1, machine: 2.5 };
 
-const added = EXERCISES.filter((e) => !OURS.has(e.id));
+const added = [...EXERCISES.filter((e) => !OURS.has(e.id)), ...MACHINES];
 
 const meta = (e: Exercise): Meta => {
   const load = LOAD[e.load];
@@ -91,4 +92,4 @@ export const teenExercise = (e: Exercise) => e.load !== 'barbell' && e.skill < 3
 
 const EQUIPMENT = Object.fromEntries(LABELS.equipment);
 /** «Штанга и блины, Скамья или Гантели». Пусто, если ничего не нужно. */
-export const needs = (e: Exercise) => (e.equip.some((x) => !x.length) ? '' : e.equip.map((x) => x.map((k) => EQUIPMENT[k]).join(', ')).join(' или '));
+export const needs = (e: Exercise) => (isMachine(e.id) && !e.equip[0].length ? GEAR[kindOf(e)]! : e.equip.some((x) => !x.length) ? '' : e.equip.map((x) => x.map((k) => EQUIPMENT[k]).join(', ')).join(' или '));
