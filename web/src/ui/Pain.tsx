@@ -4,11 +4,11 @@ import { PLACES } from '../domain/hurts';
 import type { Hurt, HurtPlace } from '../domain/types';
 import { Icon } from './icons';
 import { Sheet } from './kit';
-import { Calls } from './Phones';
+import { Calls, Phones } from './Phones';
 
 export interface Pain { pain: 8 | 5 | 2; place: HurtPlace | null; kind: Hurt['kind'] }
 
-/** Где болит и какая это боль. Одна панель для тренировки, рассказа после неё и страницы мест. */
+/** Где болит и какая это боль. Одна панель для тренировки, отчёта после неё и страницы мест. */
 export function PainSheet({ place: first = null, needPlace = false, next = '', onSave, onEnd, onClose }: {
   place?: HurtPlace | null; needPlace?: boolean; /** Что добавить к кнопкам: «: дальше». */ next?: string; onSave: (p: Pain) => void; onEnd?: () => void; onClose: () => void;
 }) {
@@ -21,7 +21,7 @@ export function PainSheet({ place: first = null, needPlace = false, next = '', o
     <Sheet title="Больно" onClose={onClose}>
       <h2>{first ? 'Расскажи о боли' : 'Положи вес и сядь'}</h2>
       {!first && <p>Не проверяй боль ещё одним подходом.</p>}
-      <p className="alert"><Icon n="warn" />Боль в груди, обморок, сильная одышка в покое: вызывай скорую, 103 или 112.</p>
+      <p className="alert"><Icon n="warn" /><span><Phones text="Боль в груди, обморок, сильная одышка в покое: вызывай скорую, 103 или 112." /></span></p>
       <fieldset className="chips">
         <legend>Где болит?</legend>
         <div>{PLACES.map((x) => <button type="button" key={x} aria-pressed={place === x} onClick={() => setPlace(place === x ? null : x)}>{x === 'hip' ? 'Таз и бедро' : PLACE[x].name}</button>)}</div>

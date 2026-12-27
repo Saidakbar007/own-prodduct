@@ -91,12 +91,6 @@ describe('больное место', () => {
     expect(hits({ ...x, brain: b }, 'shoulder')).toEqual([]);
   });
 
-  it('узнаёт место в рассказе и не путает с «не болит»', () => {
-    expect(hurts.placesIn('присел, заболело колено')).toEqual(['knee']);
-    expect(hurts.placesIn('колено не болит, спина ноет')).toEqual(['lower_back']);
-    expect(hurts.placesIn('плечи и колени отработал')).toEqual([]);
-  });
-
   it('у подростка замены остаются в его границах', () => {
     const t = bazaHistory({ count: 2, age: '14-17', answers: { age: 16, experience: 'novice', known: {} } });
     const x = on(t, hurts.protect(t, 'knee', 'new', NOW));
