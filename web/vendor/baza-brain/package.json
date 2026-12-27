@@ -1,0 +1,28 @@
+{
+  "name": "@baza/brain",
+  "version": "1.0.0",
+  "description": "Подбор программы, рост нагрузки и адаптация из «Базы». Без интерфейса, сервера и зависимостей.",
+  "private": true,
+  "type": "module",
+  "main": "./dist/brain.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/brain.js"
+    },
+    "./data/*": "./data/*"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "esbuild src/index.ts --bundle --format=esm --target=es2022 --charset=utf8 --outfile=dist/brain.js && tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "sync": "sh tools/sync.sh"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

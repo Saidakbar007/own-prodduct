@@ -1,9 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useSaveFailed, useStore } from './domain/store';
+import { Check } from './screens/Check';
 import { Done } from './screens/Done';
+import { Ask, Exercises } from './screens/Exercises';
+import { Goals } from './screens/Goals';
 import { CardScreen, Knowledge, SphereScreen, Topic } from './screens/Knowledge';
 import { Onboarding } from './screens/Onboarding';
+import { Own } from './screens/Own';
+import { Programs } from './screens/Programs';
 import { Progress } from './screens/Progress';
 import { Settings } from './screens/Settings';
 import { Today } from './screens/Today';
@@ -44,11 +49,17 @@ export function App() {
 const isWelcome = (name?: string, arg?: string) => name !== 'start' && !(name === 'settings' && ['data', 'install', 'privacy', 'rules'].includes(arg ?? ''));
 
 function screen(name: string | undefined, arg: string | undefined, arg2: string | undefined, known: boolean) {
-  if (name === 'start') return <Onboarding step={(arg ?? 'age') as never} />;
+  if (name === 'start') return <Onboarding step={arg ?? 'age'} />;
   if (!known && isWelcome(name, arg)) return <Welcome />;
   if (name === 'settings') return <Settings page={arg} />;
   switch (name) {
     case 'workout': return <WorkoutScreen />;
+    case 'check': return <Check />;
+    case 'programs': return <Programs page={arg} />;
+    case 'own': return <Own />;
+    case 'exercises': return <Exercises />;
+    case 'ask': return <Ask id={arg} />;
+    case 'goals': return <Goals />;
     case 'done': return <Done id={arg ?? ''} />;
     case 'progress': return <Progress spheres={arg === 'spheres'} first={arg2} />;
     case 'tool': return arg === 'breath' ? <Breath /> : arg === 'timer' ? <Timer key={arg2} id={arg2 ?? ''} /> : <Cushion />;

@@ -1,3 +1,4 @@
+import { PROGRAM } from '@baza/brain';
 import { sphereOf, type Card } from '../content/kb';
 import photos from '../content/photos/photos.json';
 
@@ -14,7 +15,25 @@ const DAYS: Record<string, string[]> = {
   'gym-heavy-3': ['body', 'press', 'deadlift'], 'gym-adv-5': ['pull', 'deadlift', 'press', 'dumbbell', 'body'],
   'home-int-4': ['pull', 'lunge', 'pushup', 'rest'], 'home-adv-4': ['warmup', 'lunge', 'pull', 'rest'],
 };
-export const dayPhoto = (programId: string, day: number) => DAYS[programId]?.[day] ?? 'body';
+/** У программ базы фото подбираем по главному движению дня. Повтор внутри программы заменяем соседним по смыслу. */
+const BY_SLOT: Record<string, string[]> = {
+  squat: ['body', 'lunge', 'bar'], lunge: ['lunge', 'body'], leg_ext: ['lunge', 'body'], hinge: ['deadlift', 'bar', 'body'], ham: ['deadlift', 'lunge'], glute: ['lunge', 'deadlift', 'body'],
+  hpress: ['press', 'dumbbell', 'body'], ipress: ['press', 'dumbbell'], vpress: ['dumbbell', 'press', 'bar'], hpull: ['pull', 'dumbbell', 'deadlift'], vpull: ['pull', 'body', 'dumbbell'],
+  lat_raise: ['dumbbell', 'press'], biceps: ['dumbbell', 'pull'], triceps: ['dumbbell', 'press'], cond: ['shoes', 'warmup'], mob: ['warmup', 'rest'], balance: ['warmup', 'shoes'],
+};
+const HOME: Record<string, string> = { press: 'pushup', bar: 'warmup', deadlift: 'rest' };
+export function dayPhoto(programId: string, day: number): string {
+  if (DAYS[programId]) return DAYS[programId][day] ?? 'body';
+  const p = PROGRAM[programId];
+  if (!p) return 'body';
+  const home = p.places.length > 0 && !p.places.includes('gym');
+  const used: string[] = [];
+  for (const s of p.sessions.slice(0, day + 1)) {
+    const list = (BY_SLOT[s.slots[0]?.slot] ?? ['dumbbell', 'body', 'pull', 'press', 'lunge', 'deadlift']).map((x) => (home ? HOME[x] ?? x : x));
+    used.push(list.find((x) => !used.includes(x)) ?? list[0]);
+  }
+  return used[day] ?? 'body';
+}
 
 /**
  * Обложки карточек: фото своей сферы, а где подходит по смыслу, соседней. У соседних карточек фото разные.

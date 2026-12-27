@@ -13,6 +13,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@baza/brain": "file:vendor/baza-brain",
     "@capacitor/android": "^9.2.0",
     "@capacitor/core": "^9.2.0",
     "@capacitor/filesystem": "^9.0.0",

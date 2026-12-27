@@ -1,3 +1,4 @@
+import { BAZA_CARDS, brainOf, teenExercise } from './baza';
 import raw from './newlife-kb.json' with { type: 'json' };
 
 export type Level = 'новичок' | 'средний' | 'продвинутый';
@@ -85,7 +86,7 @@ interface KB {
 
 export const kb = raw as unknown as KB;
 
-const byId = new Map(kb.cards.map((c) => [c.id, c]));
+const byId = new Map<string, Card>([...BAZA_CARDS, ...kb.cards].map((c) => [c.id, c]));
 
 export function card(id: string): Card | undefined {
   return byId.get(id);
@@ -103,9 +104,13 @@ export const URGENT_CARDS = new Set(['emo-crisis', 'social-hurt', 'social-blackm
 const HIDDEN_FROM_MINORS = new Set(['weight-loss', 'supplements', 'gain-mass', 'alcohol-sleep']);
 const ADULT_SPHERES = new Set(kb.other_spheres.filter((s) => (s.min_age ?? 0) >= 18).map((s) => s.sphere));
 
+const ALL: Card[] = [...kb.cards, ...BAZA_CARDS];
+/** Упражнения пакета, которые до 18 лет не даём. */
+const hard = (c: Card) => c.type === 'exercise' && c.topic === 'Упражнения' && !teenExercise(brainOf(c.id)!);
+
 export function visibleCards(minor: boolean): Card[] {
-  if (!minor) return kb.cards;
-  return kb.cards.filter((c) => (c.min_age ?? 0) < 18 && !HIDDEN_FROM_MINORS.has(c.id) && !ADULT_SPHERES.has(c.sphere ?? ''));
+  if (!minor) return ALL;
+  return ALL.filter((c) => (c.min_age ?? 0) < 18 && !HIDDEN_FROM_MINORS.has(c.id) && !ADULT_SPHERES.has(c.sphere ?? '') && !hard(c));
 }
 export const CORE = kb.core_sphere.sphere;
 export const sphereOf = (c: Card) => c.sphere ?? CORE;

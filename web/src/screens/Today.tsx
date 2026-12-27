@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { cardOf } from '../content/baza';
 import { card, exercise } from '../content/kb';
 import { addDays, daysBetween, fmtDay, nextTraining, num, plural, sameDay, WEEKDAYS, weekday, weekOf } from '../domain/dates';
+import { answerProposal, day as openDay } from '../domain/brain';
 import { isMinor } from '../domain/levels';
 import { trends } from '../domain/progress';
 import { dayKey } from '../domain/practices';
-import { program } from '../domain/programs';
+import { isBaza, OWN, program } from '../domain/programs';
 import { isForgotten, planSession, position, runWorkouts, sessionKind, startWorkout, title } from '../domain/session';
-import { setState, useStore } from '../domain/store';
+import { getState, setState, useStore } from '../domain/store';
 import type { Plan, Profile, SessionKind } from '../domain/types';
 import { META, type Part } from '../content/exerciseMeta';
 import { Barbell } from '../ui/Barbell';
@@ -34,8 +36,156 @@ export function Today() {
   const s = useStore();
   const [now] = useState(() => Date.now());
   const profile = s.profile!;
-  if (!s.plan || profile.access !== 'program') return <NoProgram profile={profile} />;
+  if (profile.access !== 'program') return <NoProgram profile={profile} />;
+  if (!s.plan) return <Choose now={now} />;
+  if (isBaza(s.plan.programId)) return s.active ? <Running plan={s.plan} now={now} /> : <BazaDay plan={s.plan} now={now} />;
   return <WithPlan profile={profile} plan={s.plan} now={now} />;
+}
+
+function Running({ plan, now }: { plan: Plan; now: number }) {
+  const a = useStore().active!;
+  const sets = a.workout.items.flatMap((i) => i.sets);
+  const forgotten = isForgotten(a.workout, now);
+  return (
+    <Screen tabs="today">
+      <header className="page-head"><h1>{forgotten ? 'Тренировка не закрыта' : 'Тренировка идёт'}</h1><Gear /></header>
+      <Week plan={plan} now={now} />
+      <section className="card col">
+        <h2>{title(a.workout.items[a.index].card)}</h2>
+        <p className="mu">Сделано {sets.filter((x) => x.done).length} из {sets.length} подходов</p>
+        {forgotten && <p className="mu">Похоже, её забыли закрыть. Засчитаем то, что сделано, или продолжай.</p>}
+        <button type="button" className="btn" onClick={() => go('workout')}>Продолжить</button>
+        {forgotten && <button type="button" className="btn second" onClick={() => finish()}>{sets.some((x) => x.done) ? 'Закончить и засчитать' : 'Отменить тренировку'}</button>}
+      </section>
+    </Screen>
+  );
+}
+
+/** Анкета есть, а программы нет: ещё не выбрали или прежняя перестала подходить. */
+function Choose({ now }: { now: number }) {
+  const known = !!useStore().brain?.client.profile;
+  return (
+    <Screen tabs="today">
+      <header className="page-head"><h1>Выбери программу</h1><Gear /></header>
+      <Week plan={null} now={now} />
+      <section className="card col">
+        <h2>{known ? 'Ответы сохранены' : 'Начнём с вопросов'}</h2>
+        <p className="mu">{known ? 'Осталось выбрать программу из подходящих. Прежние записи и веса на месте.' : 'По ответам подберём программу под твой опыт, инвентарь и дни.'}</p>
+        <button type="button" className="btn" onClick={() => go(known ? 'programs/pick' : 'start/age')}>{known ? 'Посмотреть программы' : 'Ответить на вопросы'}</button>
+      </section>
+      <DayPlan now={now} />
+      <InstallHint />
+    </Screen>
+  );
+}
+
+const dayTime = (d: string) => new Date(`${d}T12:00`).getTime();
+
+/** День по новой базе: план, перерыв, предложения и следующая тренировка приходят из неё. */
+function BazaDay({ plan, now }: { plan: Plan; now: number }) {
+  const s = useStore();
+  const [list, setList] = useState(false);
+  const [bad, setBad] = useState('');
+  const { patch, home } = useMemo(() => openDay(s, now), [s, now]);
+  useEffect(() => { if (Object.keys(patch).length) setState(patch); }, [patch]);
+  const p = program(plan.programId);
+  const pos = position(plan, s.workouts);
+  const st = (patch.brain ?? s.brain!).client.state;
+  if (!st || !home.plan) return <Choose now={now} />;
+  const today = home.plan;
+  const items = today.items;
+  const last = runWorkouts(plan, s.workouts).at(-1);
+  const doneToday = !!last && sameDay(last.endedAt, now);
+  const next = home.upcoming[0];
+  const due = next?.date === dayKey(now);
+  const proposal = st.proposal;
+  const teen = isMinor(s.profile!.age);
+  const barbell = (
+    <section className="card col">
+      <div className="between"><h2>Твоя штанга</h2><small className="mu">{Math.min(pos.done, pos.total)} из {pos.total}</small></div>
+      <Barbell done={Math.min(pos.done, pos.total)} total={pos.total} perWeek={plan.days.length} next />
+    </section>
+  );
+  const answer = (yes: boolean) => { try { setState(answerProposal(getState(), yes, now)); setBad(''); } catch (e) { setBad((e as Error).message); } };
+  const offer = proposal && (
+    <section className="card col">
+      <h2>{pos.finished ? 'Программа пройдена' : 'Есть предложение'}</h2>
+      <p>{proposal.text}</p>
+      <button type="button" className="btn" onClick={() => answer(true)}>Перейти на «{proposal.name}»</button>
+      <div className="pair"><button type="button" className="btn-text" onClick={() => go(`programs/${proposal.program}`)}>Посмотреть состав</button><button type="button" className="btn-text" onClick={() => answer(false)}>Остаться</button></div>
+      {bad && <p className="note" role="alert">{bad}</p>}
+    </section>
+  );
+  const nextRow = next && <section className="card between"><span>{doneToday ? 'Следующая' : 'Ближайшая'}: {next.name}, {fmtDay(dayTime(next.date))}, {plan.time}</span><a className="link" href="#/settings/plan">Сменить</a></section>;
+  if (doneToday) return (
+    <Screen tabs="today">
+      <header className="page-head"><h1>На сегодня всё</h1><Gear /></header>
+      <Week plan={plan} now={now} />
+      {offer}
+      {barbell}
+      {nextRow}
+      <DayPlan now={now} />
+      <InstallHint />
+    </Screen>
+  );
+  const parts = [...new Set(items.flatMap((i) => META[cardOf(i.ex)].parts))];
+  const sets = items.reduce((t, i) => t + i.sets.length, 0);
+  return (
+    <Screen tabs="today">
+      <header className="page-head"><h1>{st.break_note ? 'С возвращением' : due ? 'Сегодня тренировка' : last ? 'Сегодня отдых' : 'Можно начинать'}</h1><Gear /></header>
+      <Week plan={plan} now={now} />
+      {st.break_note && <p className="lead">{st.break_note} Все блины на месте.</p>}
+      {st.changes && st.changes.length > 0 && <section className="card col"><h2>План изменился</h2>{st.changes.map((x) => <p key={x}>{x}</p>)}</section>}
+      <section className="train on-photo rise">
+        <Photo name={dayPhoto(p.id, today.session)} size="hero" />
+        <h2>{today.name}</h2>
+        <p>{p.title}, неделя {today.week}{due ? `, начало в ${plan.time}` : ''}</p>
+        <div className="metas">
+          <div><b>{today.minutes}</b> минут</div>
+          <div><b>{items.length}</b> {plural(items.length, 'упражнение', 'упражнения', 'упражнений')}</div>
+          <div><b>{sets}</b> {plural(sets, 'подход', 'подхода', 'подходов')}</div>
+        </div>
+        {today.deload && <p>Лёгкая неделя: половина подходов и вес на 10% меньше.</p>}
+        <button type="button" className={`btn${due || !last ? '' : ' second'}`} onClick={() => go('check')}>{due || !last ? 'Начать тренировку' : 'Потренироваться сегодня'}</button>
+        <button type="button" className="btn-text" onClick={() => setList(true)}>Упражнения и мышцы</button>
+      </section>
+      {!due && last && nextRow}
+      {offer}
+      {pos.finished && !proposal && (
+        <section className="card col"><h2>Программа пройдена</h2><p className="mu">Штанга собрана. Можно продолжать, пока растут веса, или выбрать следующую: веса перейдут с тобой.</p>
+          <button type="button" className="btn" onClick={() => go('programs/pick')}>Выбрать следующую</button></section>
+      )}
+      <LastWeek plan={plan} now={now} />
+      <DayPlan now={now} />
+      {barbell}
+      {due && <Learn icon="clock" sub="Перед тренировкой, 1 минута" {...before(p.beginner, teen, !!st.break_note)} />}
+      <InstallHint />
+      {list && (
+        <Sheet title="Упражнения" onClose={() => setList(false)}>
+          <h2>{today.name}</h2>
+          <div className="maps"><BodyMap parts={parts as Part[]} side="front" h={164} label="Мышцы спереди" /><BodyMap parts={parts as Part[]} side="back" h={164} label="Мышцы сзади" /></div>
+          <div className="rows">
+            {items.map((i) => (
+              <button type="button" className="row-link" key={i.key} onClick={() => { setList(false); go(`card/${cardOf(i.ex)}`); }}>
+                <Thumb id={cardOf(i.ex)} /><span>{title(cardOf(i.ex))}{i.sets[0]?.w ? <small className="mu">{num(i.sets.at(-1)!.w!)} кг</small> : i.calibrate ? <small className="mu">Вес подберём</small> : null}</span>
+                <small className="mu">{i.sets.length} × {i.lo === i.hi ? i.lo : `${i.lo}–${i.hi}`}{i.time ? ' с' : ''}</small>
+              </button>
+            ))}
+          </div>
+          {plan.programId !== OWN && <button type="button" className="btn second" onClick={() => go(`programs/${plan.programId}`)}>Вся программа</button>}
+          <button type="button" className="btn-text" onClick={() => setList(false)}>Закрыть</button>
+        </Sheet>
+      )}
+    </Screen>
+  );
+}
+
+/** Тем, кто начал старую программу: новая база не заменяет её сама. */
+function NewBase({ child }: { child: boolean }) {
+  if (child) return null;
+  return (
+    <a className="learn" href="#/start/age"><Icon n="gym" s={26} /><span><small>Новое: 67 программ и 280 упражнений</small><b>Подобрать точнее под тебя. Записи и веса останутся</b></span><Icon n="next" s={20} /></a>
+  );
 }
 
 function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: number }) {
@@ -53,24 +203,7 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
   const effective = kind === 'restart' ? { ...plan, weekBase: mine.length } : plan;
   const epos = position(effective, s.workouts);
 
-  if (s.active) {
-    const a = s.active;
-    const sets = a.workout.items.flatMap((i) => i.sets);
-    const forgotten = isForgotten(a.workout, now);
-    return (
-      <Screen tabs="today">
-        <header className="page-head"><h1>{forgotten ? 'Тренировка не закрыта' : 'Тренировка идёт'}</h1><Gear /></header>
-        <Week plan={plan} now={now} />
-        <section className="card col">
-          <h2>{title(a.workout.items[a.index].card)}</h2>
-          <p className="mu">Сделано {sets.filter((x) => x.done).length} из {sets.length} подходов</p>
-          {forgotten && <p className="mu">Похоже, её забыли закрыть. Засчитаем то, что сделано, или продолжай.</p>}
-          <button type="button" className="btn" onClick={() => go('workout')}>Продолжить</button>
-          {forgotten && <button type="button" className="btn second" onClick={finish}>{sets.some((x) => x.done) ? 'Закончить и засчитать' : 'Отменить тренировку'}</button>}
-        </section>
-      </Screen>
-    );
-  }
+  if (s.active) return <Running plan={plan} now={now} />;
   if (pos.finished) return <Finished plan={plan} now={now} />;
 
   const items = planSession(profile, effective, s.workouts, kind);
@@ -127,6 +260,7 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
       {!returning && <LastWeek plan={plan} now={now} />}
       {epos.week >= 5 && epos.week <= 7 && !plan.lagging && !p.beginner && <Lagging plan={plan} />}
       <DayPlan now={now} />
+      <NewBase child={profile.age === 'u14'} />
       {barbell}
       {(trainingDay || returning) && <Learn icon="clock" sub="Перед тренировкой, 1 минута" {...before(p.beginner, isMinor(profile.age), returning)} />}
       <InstallHint />

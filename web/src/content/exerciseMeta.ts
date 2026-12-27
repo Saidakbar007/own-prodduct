@@ -1,3 +1,5 @@
+import { BAZA_META } from './baza';
+
 /**
  * Чего нет в базе знаний: какие мышцы подсветить и как записывать нагрузку.
  * Стартовый вес намеренно маленький, дальше его подбирают по запасу повторов.
@@ -32,6 +34,7 @@ const LEGS: Part[] = ['quad', 'hip'];
 const HINGE: Part[] = ['ham', 'glute', 'low'];
 
 export const META: Record<string, Meta> = {
+  ...BAZA_META,
   'goblet-squat': m('leg', 'front', LEGS, 'db', 10, 2),
   'leg-press': m('leg', 'front', LEGS, 'machine', 40, 5),
   'box-squat': m('leg', 'front', LEGS, 'added', 0, 2),

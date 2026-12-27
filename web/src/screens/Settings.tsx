@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
 import { LEGAL } from '../content/legal';
+import { SOURCES } from '@baza/brain';
+import { answersOf, isCareful, saveAnswers, syncPlan } from '../domain/brain';
 import { plural, WEEKDAYS } from '../domain/dates';
-import { program } from '../domain/programs';
+import { isBaza, program } from '../domain/programs';
 import { parseState, setState, useStore, wipe } from '../domain/store';
 import type { Plan } from '../domain/types';
 import { calendarFile, saveCopy, saveFile } from '../ui/files';
@@ -35,6 +37,7 @@ const MODE = { dark: 'тёмная', light: 'светлая', auto: 'как в �
 export function Settings({ page }: { page?: string }) {
   if (page === 'look') return <Page><LookPicker /></Page>;
   if (page === 'plan') return <PlanPage />;
+  if (page === 'about') return <AboutPage />;
   if (page === 'install') return <InstallPage />;
   if (page === 'data') return <DataPage />;
   if (page === 'privacy' || page === 'rules') return <LegalPage id={page} />;
@@ -44,7 +47,8 @@ export function Settings({ page }: { page?: string }) {
 const Page = ({ children }: { children: React.ReactNode }) => <Screen><TopBar onBack={() => back('settings')} />{children}</Screen>;
 
 function Home() {
-  const { plan, look, workouts } = useStore();
+  const { plan, look, workouts, brain, profile } = useStore();
+  const known = !!brain?.client.profile && profile?.access === 'program';
   const Row = ({ to, t, s }: { to: string; t: string; s: string }) => (
     <a className="row-link" href={`#/${to}`}><span>{t}<small className="mu">{s}</small></span><Icon n="next" s={18} /></a>
   );
@@ -54,7 +58,8 @@ function Home() {
       <h1>Настройки</h1>
       <div className="card rows">
         {plan && <Row to="settings/plan" t="Дни и время" s={`${[...plan.days].sort().map((d) => WEEKDAYS[d]).join(', ')} в ${plan.time}`} />}
-        <Row to="start/age" t={plan ? 'Сменить программу' : 'Подобрать программу'} s={plan ? program(plan.programId).title : 'Место, уровень и цель'} />
+        {known && <Row to="programs/pick" t={plan ? 'Сменить программу' : 'Выбрать программу'} s={plan ? program(plan.programId).title : 'По твоим ответам'} />}
+        <Row to="start/age" t={known ? 'Мои ответы' : plan ? 'Сменить программу' : 'Подобрать программу'} s={known ? 'Цель, инвентарь, сон, дни. План перестроится сразу' : plan ? program(plan.programId).title : 'Место, опыт и цель'} />
         <Row to="settings/look" t="Стиль" s={`${COLOR[look.color]}, тема ${MODE[look.mode]}`} />
       </div>
       <div className="card rows">
@@ -64,6 +69,7 @@ function Home() {
       <div className="card rows">
         <Row to="settings/privacy" t="Личные данные" s="Что хранится и где" />
         <Row to="settings/rules" t="Правила" s="Здоровье, возраст, ответственность" />
+        <Row to="settings/about" t="Источники" s="Книги и исследования за программами" />
       </div>
       <p className="note">NewLife не заменяет врача и тренера. При острой боли остановись.</p>
       <p className="note">Версия {__APP_VERSION__}, до релиза</p>
@@ -85,23 +91,60 @@ function LegalPage({ id }: { id: 'privacy' | 'rules' }) {
   );
 }
 
-function PlanPage() {
-  const { plan } = useStore();
-  const [days, setDays] = useState(plan?.days ?? []);
-  const [time, setTime] = useState(plan?.time ?? '18:30');
-  const { reminders } = useStore();
-  const [denied, setDenied] = useState(false);
-  if (!plan) return <Page><p className="lead">Сначала подбери программу.</p></Page>;
-  const p = program(plan.programId);
-  // Число дней внутри программы не меняем: по нему считаются недели и блины.
-  const need = plan.days.length;
-  const ok = days.length === need;
-  const save = () => { setState({ plan: { ...plan, days: [...days].sort(), time } }); back('settings'); };
+function AboutPage() {
+  return (
+    <Page>
+      <h1>Источники</h1>
+      <p className="lead">На эти книги и исследования опираются программы, рост нагрузки и ответы. Их авторы в NewLife не участвуют, программы не составляли и не одобряли.</p>
+      {Object.entries(SOURCES).filter(([, x]) => x.url).map(([id, x]) => (
+        <section className="legal" key={id}><h2>{x.title}</h2><p>{x.text}</p><a className="source" href={x.url} target="_blank" rel="noreferrer">Открыть источник</a></section>
+      ))}
+      <p className="note">Источники карточек о жизни указаны в самих карточках.</p>
+    </Page>
+  );
+}
+
+/** Дни в новой базе: отмечаем все удобные, программа сама возьмёт нужное число с ровным отдыхом. */
+function BazaPlan() {
+  const { plan, brain, active } = useStore();
+  const p = brain!.client.profile!;
+  const [days, setDays] = useState(p.days);
+  const [time, setTime] = useState(plan!.time);
+  const [bad, setBad] = useState('');
+  const save = () => {
+    const same = [...days].sort().join() === [...p.days].sort().join();
+    if (same) { setState({ plan: { ...plan!, time } }); back('settings'); return; }
+    const r = saveAnswers(brain!, { ...answersOf(p), days: [...days].sort() }, isCareful(p), Date.now());
+    const [error] = Object.values(r.errors);
+    if (error) { setBad(error); return; }
+    const next = syncPlan({ ...plan!, time }, r.brain.client);
+    setState({ brain: r.brain, plan: next });
+    if (next) back('settings'); else go('', true);
+  };
   return (
     <Page>
       <h1>Дни и время</h1>
-      <p className="mu">{p.title}: {need} {plural(need, 'тренировка', 'тренировки', 'тренировок')} в неделю.</p>
+      <p className="mu">Отметь все удобные дни. Сейчас из них заняты: {[...plan!.days].sort().map((d) => WEEKDAYS[d]).join(', ')}.</p>
       <DayPicker days={days} onChange={setDays} />
+      <TimeAndReminders time={time} setTime={setTime} plan={{ ...plan!, time }} ok />
+      {bad && <p className="note" role="alert">{bad}</p>}
+      {active && <p className="note">Дни можно поменять после начатой тренировки.</p>}
+      <div className="bottom"><button type="button" className="btn" disabled={days.length < 2 || !!active} onClick={save}>{days.length < 2 ? 'Нужно хотя бы 2 дня' : 'Сохранить'}</button></div>
+    </Page>
+  );
+}
+
+function PlanPage() {
+  const { plan } = useStore();
+  if (!plan) return <Page><p className="lead">Сначала подбери программу.</p></Page>;
+  return isBaza(plan.programId) ? <BazaPlan /> : <OldPlan plan={plan} />;
+}
+
+function TimeAndReminders({ time, setTime, plan, ok }: { time: string; setTime: (t: string) => void; plan: Plan; ok: boolean }) {
+  const { reminders } = useStore();
+  const [denied, setDenied] = useState(false);
+  return (
+    <>
       <label className="field">Время<input type="time" value={time} onChange={(e) => e.target.value && setTime(e.target.value)} /></label>
       {native ? (
         <>
@@ -112,10 +155,28 @@ function PlanPage() {
           }} /><span>Напоминать за 30 минут до тренировки</span></label>
           {denied && <p className="note" role="status">Телефон не разрешил уведомления. Включи их для NewLife в настройках телефона.</p>}
         </>
-      ) : <><button type="button" className="btn second" disabled={!ok} onClick={() => void saveFile('newlife-trenirovki.ics', calendarFile({ ...plan, days, time } as Plan), 'text/calendar')}>
+      ) : <><button type="button" className="btn second" disabled={!ok} onClick={() => void saveFile('newlife-trenirovki.ics', calendarFile(plan), 'text/calendar')}>
         <Icon n="clock" s={20} />Напоминания в календарь телефона
       </button>
       <p className="note">Календарь напомнит за 30 минут до тренировки. Если поменяешь дни, удали старые события и добавь новые.</p></>}
+    </>
+  );
+}
+
+function OldPlan({ plan }: { plan: Plan }) {
+  const [days, setDays] = useState(plan.days);
+  const [time, setTime] = useState(plan.time);
+  const p = program(plan.programId);
+  // Число дней внутри программы не меняем: по нему считаются недели и блины.
+  const need = plan.days.length;
+  const ok = days.length === need;
+  const save = () => { setState({ plan: { ...plan, days: [...days].sort(), time } }); back('settings'); };
+  return (
+    <Page>
+      <h1>Дни и время</h1>
+      <p className="mu">{p.title}: {need} {plural(need, 'тренировка', 'тренировки', 'тренировок')} в неделю.</p>
+      <DayPicker days={days} onChange={setDays} />
+      <TimeAndReminders time={time} setTime={setTime} plan={{ ...plan, days, time }} ok={ok} />
       <div className="bottom"><button type="button" className="btn" disabled={!ok} onClick={save}>{ok ? 'Сохранить' : `Нужно ${need} ${plural(need, 'день', 'дня', 'дней')}`}</button></div>
     </Page>
   );

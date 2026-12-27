@@ -1,6 +1,7 @@
+import { PROGRAM, PROGRAMS, type Program as BazaProgram } from '@baza/brain';
 import { kb, type Level, type Place, type RawExercise, type RawProgram } from '../content/kb';
 import { ONE_SIDE } from '../content/exerciseMeta';
-import type { Rx } from './types';
+import type { OwnProgram, Rx } from './types';
 
 export interface ProgramExercise { card: string; rx: Rx }
 export interface Program {
@@ -87,8 +88,43 @@ export function rxFor(card: string, rx: Rx, minor: boolean): Rx {
   return { ...rx, unit: own[0].unit, per, lo: teen ? 10 : own[0].lo, hi: teen ? 15 : own[0].hi };
 }
 
+/** Программа пакета в нашем виде: название, недели и дни. Упражнения под человека подбирает сам пакет. */
+const fromBaza = (p: BazaProgram): Program => ({
+  id: p.id,
+  title: p.name,
+  place: p.places.length && !p.places.includes('gym') ? 'дом' : 'зал',
+  level: '',
+  minLevel: 'новичок',
+  weeks: p.weeks,
+  perWeek: p.per_week,
+  equipment: null,
+  progression: p.how,
+  weekNotes: [],
+  days: p.sessions.map((s) => ({ name: s.name, exercises: [] })),
+  beginner: (p.exp.novice ?? 0) >= 2,
+});
+const baza = new Map(PROGRAMS.map((p) => [p.id, fromBaza(p)]));
+
+export const OWN = 'own';
+/** Программа из новой базы или своя. Старые семь работают по прежним правилам у тех, кто их начал. */
+export const isBaza = (id: string) => id === OWN || baza.has(id);
+
+/** Своя программа живёт рядом с готовыми, чтобы рост весов и отчёты работали так же. В подбор она не попадает. */
+export function registerOwn(spec: OwnProgram | null): void {
+  if (!spec) { delete PROGRAM[OWN]; baza.delete(OWN); return; }
+  const n = spec.days.length;
+  const own: BazaProgram = {
+    id: OWN, name: spec.name, kind: 'modern', tagline: 'Твоя программа', who: '', how: 'Сначала растут повторы, потом вес.', cites: [], per_week: [n], mode: 'double', weeks: 12,
+    sessions: spec.days.map((d) => ({ name: d.name, slots: [] })), goals: { mass: 1, strength: 1, recomp: 1, cut: 1, health: 1 }, exp: { novice: 1, inter: 1, adv: 1 },
+    style: 'any', rir: 2, min_age: 18, max_age: 90, needs: [], min_recovery: 0, gentle: true, deload_every: 0, rest: [120, 90], sex: 'any', places: [], focus: [], helps: [],
+    only_helps: false, kit: [], lifts: [], reps: [], sport: false, nw: true, body_only: false, origin: 'Твоя программа', reviewedBy: null,
+  };
+  PROGRAM[OWN] = own;
+  baza.set(OWN, fromBaza(own));
+}
+
 export function program(id: string): Program {
-  const p = programs.find((x) => x.id === id);
+  const p = baza.get(id) ?? programs.find((x) => x.id === id);
   if (!p) throw new Error(`Нет программы: ${id}`);
   return p;
 }

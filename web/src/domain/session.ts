@@ -222,10 +222,11 @@ export const freshSets = (rx: Rx, t: Pick<Target, 'kg' | 'reps'>): SetLog[] =>
 export function adjustAfter(i: ItemLog, rir: number): ItemLog {
   const m = META[i.card];
   const dir = tooHard(i.rx, rir) ? -1 : tooEasy(i.rx, rir) ? 1 : 0;
-  if (!dir || !hasKg(m.load)) return i;
+  if (!dir || !(i.loaded ?? hasKg(m.load))) return i;
+  const step = i.step ?? m.step;
   // Запас 5 и больше у опытного: вес совсем мимо, прибавляем сразу около 10%.
   const now = i.sets.findLast((s) => s.done)?.kg ?? 0;
-  const jump = dir > 0 && rir >= 5 && i.rx.reserve[0] < 3 ? Math.max(m.step, roundTo(now * 0.1, m.step)) : m.step;
+  const jump = dir > 0 && rir >= 5 && i.rx.reserve[0] < 3 ? Math.max(step, roundTo(now * 0.1, step)) : step;
   const by = (m.load === 'assist' ? -dir : dir) * jump;
   return { ...i, sets: i.sets.map((s) => (s.done ? s : { ...s, kg: Math.max(Math.min(floorOf(m), s.kg), s.kg + by) })) };
 }

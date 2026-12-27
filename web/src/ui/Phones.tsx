@@ -9,7 +9,10 @@ export function Phones({ text }: { text: string }) {
 
 export function CallNow({ c }: { c: KnowledgeCard }) {
   if (!URGENT_CARDS.has(c.id)) return null;
-  const list = [...new Set(`${c.action} ${c.doctor}`.match(new RegExp(NUMBERS, 'g')) ?? [])];
+  return <Calls list={[...new Set(`${c.action} ${c.doctor}`.match(new RegExp(NUMBERS, 'g')) ?? [])]} />;
+}
+
+export function Calls({ list }: { list: string[] }) {
   return (
     <nav className="calls" aria-label="Позвонить">
       {list.map((n) => <a key={n} href={`tel:${n}`}><Icon n="phone" s={24} /><b>{n}</b><small>{kb.emergency.numbers[n]}</small></a>)}

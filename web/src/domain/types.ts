@@ -1,3 +1,4 @@
+import type { Client } from '@baza/brain';
 import type { Level, Place } from '../content/kb';
 
 export type AgeGroup = 'u14' | '14-17' | '18+';
@@ -49,6 +50,20 @@ export interface ItemLog {
   rx: Rx;
   sets: SetLog[];
   skipped: boolean;
+  /** Дальше только у тренировок из новой базы. key: место упражнения в программе. */
+  key?: string;
+  /** Записывать ли вес. Одно и то же упражнение бывает и с весом, и без. */
+  loaded?: boolean;
+  step?: number;
+  /** Рабочий вес ещё не известен, его подбирают сегодня. */
+  calibrate?: boolean;
+  warm?: { kg: number; reps: number }[];
+  /** Почему сегодня иначе: «облегчено», «проверка цели». */
+  why?: string[];
+  /** Техника ломалась. */
+  sloppy?: boolean;
+  /** Боль от 0 до 10. */
+  pain?: number;
 }
 export interface Workout {
   id: string;
@@ -60,6 +75,10 @@ export interface Workout {
   startedAt: number;
   endedAt: number;
   items: ItemLog[];
+  /** Номер этой же тренировки в новой базе. */
+  brain?: number;
+  /** Название дня: своя программа может измениться, а запись останется понятной. */
+  name?: string;
 }
 export type SessionKind = 'full' | 'short' | 'restart';
 
@@ -77,6 +96,18 @@ export interface Active {
   workout: Workout;
   index: number;
   rest: { until: number; total: number; item: number; set: number } | null;
+  /** Замены только на сегодня: после тренировки вернём прежнее упражнение вместе с его прогрессом. */
+  swaps?: { key: string; item: unknown }[];
+}
+/** Своя программа: дни и упражнения выбрал сам человек. */
+export interface OwnItem { ex: string; sets: number; lo: number; hi: number; rest: number; kg: number | null }
+export interface OwnProgram { name: string; days: { name: string; items: OwnItem[] }[] }
+/** Новая база: анкета, программа и её рост. Формат client задаёт пакет «База». */
+export interface Brain {
+  client: Client;
+  own: OwnProgram | null;
+  /** День, когда человек назвал возраст: через год он станет на год старше. */
+  aged: string;
 }
 /** Дело из карточки знаний, взятое в план. Дни хранятся как «2026-12-22». */
 export interface Practice { card: string; since: number; days: string[]; active: boolean }
@@ -87,6 +118,8 @@ export interface State {
   plan: Plan | null;
   workouts: Workout[];
   active: Active | null;
+  /** Есть у всех, кто прошёл новую анкету. У старых программ пусто, они работают по-прежнему. */
+  brain: Brain | null;
   practices: Practice[];
   /** Сферы, которые человек выбрал кроме тела. */
   focus: string[];
