@@ -18,16 +18,29 @@ export function position(plan: Plan, all: Workout[]): Position {
   const p = program(plan.programId);
   const done = runWorkouts(plan, all).length;
   const perWeek = plan.days.length;
-  const total = plan.weekBase + p.weeks * perWeek;
-  const inBlock = done - plan.weekBase;
+  const base = plan.weekBase + (plan.shift ?? 0);
+  const total = base + p.weeks * perWeek;
+  const inBlock = done - base;
   return {
     done,
     total,
     week: Math.min(p.weeks, Math.floor(inBlock / perWeek) + 1),
-    day: inBlock % p.days.length,
+    day: (done - plan.weekBase) % p.days.length,
     finished: done >= total,
   };
 }
+
+/** Новые дни недели. Если их стало больше или меньше, сделанные недели остаются, пересчитываем только оставшиеся. */
+export function withDays(plan: Plan, days: number[], all: Workout[]): Plan {
+  const next = { ...plan, days: [...days].sort() };
+  if (days.length === plan.days.length) return next;
+  const { done } = position(plan, all);
+  const weeks = Math.min(program(plan.programId).weeks, Math.floor((done - plan.weekBase - (plan.shift ?? 0)) / plan.days.length));
+  return { ...next, shift: done - weeks * days.length - plan.weekBase };
+}
+
+/** День тренировки: начал до полуночи, значит, она за тот день. */
+export const dayOf = (w: Workout) => w.startedAt || w.endedAt;
 
 export function sessionKind(plan: Plan, all: Workout[], now: number): SessionKind {
   const last = runWorkouts(plan, all).at(-1);
@@ -229,6 +242,19 @@ export function adjustAfter(i: ItemLog, rir: number): ItemLog {
   const jump = dir > 0 && rir >= 5 && i.rx.reserve[0] < 3 ? Math.max(step, roundTo(now * 0.1, step)) : step;
   const by = (m.load === 'assist' ? -dir : dir) * jump;
   return { ...i, sets: i.sets.map((s) => (s.done ? s : { ...s, kg: Math.max(Math.min(floorOf(m), s.kg), s.kg + by) })) };
+}
+
+const ODD: Partial<Record<Meta['load'], number>> = { bar: 200, db: 50, machine: 300, bag: 40, added: 60, assist: 100 };
+/** Похоже на опечатку: 500 кг вместо 50. usual: вес прошлого раза или из программы. Возвращает вопрос или пустую строку. */
+export function oddSet(i: ItemLog, x: Pick<SetLog, 'kg' | 'reps'>, usual: number | null): string {
+  const n = (v: number) => String(v).replace('.', ',');
+  if (x.kg > 0) {
+    if (usual ? x.kg > Math.max(usual * 1.5, usual + 15) || (usual >= 20 && x.kg < usual * 0.4) : x.kg > (ODD[META[i.card].load] ?? 200)) {
+      return `Точно ${n(x.kg)} кг?${usual ? ` Обычно около ${n(usual)}.` : ''}`;
+    }
+  }
+  if (x.reps > Math.max(i.rx.hi * 3, i.rx.unit === 'sec' ? 300 : 50)) return `Точно ${x.reps} ${i.rx.unit === 'sec' ? 'секунд' : 'раз'}? Цель была до ${i.rx.hi}.`;
+  return '';
 }
 
 /** Забытая тренировка: после последнего подхода прошло больше двух часов. */

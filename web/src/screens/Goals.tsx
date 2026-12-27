@@ -8,6 +8,7 @@ import { title } from '../domain/session';
 import { getState, setState, useStore } from '../domain/store';
 import type { State } from '../domain/types';
 import { Thumb } from '../ui/BodyMap';
+import { useToday } from '../ui/now';
 import { Icon } from '../ui/icons';
 import { NumberField, Screen, Sheet, TopBar } from '../ui/kit';
 import { back, go } from '../ui/router';
@@ -18,7 +19,7 @@ type Edit = { id: string; name: string; reps: boolean; w: number | null; r: numb
 export function Goals() {
   const s = useStore();
   const c = s.brain?.client;
-  const [now] = useState(() => Date.now());
+  const now = useToday();
   const [edit, setEdit] = useState<Edit | null>(null);
   const [add, setAdd] = useState(false);
   const [bad, setBad] = useState('');
@@ -73,8 +74,8 @@ export function Goals() {
         <Sheet title={edit.name} onClose={() => setEdit(null)}>
           <h2>{edit.name}</h2>
           <div className="lift"><span>Цель</span>
-            {!edit.reps && <NumberField label="Вес, кг" placeholder="кг" value={edit.w} onChange={(w) => setEdit((x) => x && { ...x, w: w || null })} />}
-            <NumberField label="Повторы" placeholder="раз" value={edit.r} onChange={(r) => setEdit((x) => x && { ...x, r: Math.round(r) || null })} /></div>
+            {!edit.reps && <NumberField label="Вес, кг" placeholder="кг" value={edit.w} onClear={() => setEdit((x) => x && { ...x, w: null })} onChange={(w) => setEdit((x) => x && { ...x, w: w || null })} />}
+            <NumberField label="Повторы" placeholder="раз" value={edit.r} onClear={() => setEdit((x) => x && { ...x, r: null })} onChange={(r) => setEdit((x) => x && { ...x, r: Math.round(r) || null })} /></div>
           {bad && <p className="note" role="alert">{bad}</p>}
           <button type="button" className="btn" disabled={!edit.r || (!edit.reps && !edit.w)} onClick={() => { if (act((x) => setGoal(x, edit.id, { w: edit.reps ? null : edit.w, r: edit.r }, now))) setEdit(null); }}>Сохранить</button>
           {edit.old && <button type="button" className="btn-text" onClick={() => { if (act((x) => setGoal(x, edit.id, null, now))) setEdit(null); }}>Убрать цель</button>}

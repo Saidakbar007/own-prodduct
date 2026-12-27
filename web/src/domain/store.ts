@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { META } from '../content/exerciseMeta';
-import { lockProgram, parseBrain } from './brain';
+import { lockProgram, parseBrain, undoWorkout } from './brain';
 import { isBaza, programs, registerOwn } from './programs';
-import type { State } from './types';
+import type { Look, State } from './types';
 
 const KEY = 'newlife';
 
@@ -26,12 +26,20 @@ export const EMPTY: State = {
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null;
 
+const DAY = /^\d{4}-\d\d-\d\d$/;
+/** Незнакомый цвет или тема не повод терять записи: берём обычные. */
+const okLook = (x: Record<string, unknown>): Look => ({
+  color: ['lime', 'fire', 'ice'].includes(x.color as string) ? (x.color as Look['color']) : EMPTY.look.color,
+  mode: ['dark', 'light', 'auto'].includes(x.mode as string) ? (x.mode as Look['mode']) : EMPTY.look.mode,
+  figure: x.figure === 'female' ? 'female' : 'male',
+});
+
 /** Проверяет копию перед загрузкой: битый файл не должен сломать приложение. */
 export function parseState(text: string): State | null {
   let x: unknown;
   try { x = JSON.parse(text); } catch { return null; }
   if (!isObj(x) || x.v !== 1 || !Array.isArray(x.workouts) || !isObj(x.look)) return null;
-  const s = { ...EMPTY, ...x } as State;
+  const s = { ...EMPTY, ...x, look: okLook(x.look) } as State;
   const knownWorkout = (w: unknown) =>
     isObj(w) && typeof w.endedAt === 'number' && typeof w.runId === 'string' && Array.isArray(w.items) &&
     w.items.every((i) => isObj(i) && META[i.card as string] && isObj(i.rx) && Array.isArray(i.sets) &&
@@ -42,13 +50,16 @@ export function parseState(text: string): State | null {
   if (!Array.isArray(s.practices) || !s.practices.every(okPractice)) return null;
   if (!Array.isArray(s.focus) || !s.focus.every((f) => typeof f === 'string')) return null;
   if (!isObj(s.notes) || !Object.values(s.notes).every((n) => typeof n === 'string')) return null;
-  if (!Array.isArray(s.body) || !s.body.every((b) => isObj(b) && typeof b.day === 'string' && Number.isFinite(b.kg))) return null;
+  if (!Array.isArray(s.body) || !s.body.every((b) => isObj(b) && typeof b.day === 'string' && DAY.test(b.day) && Number.isFinite(b.kg))) return null;
   if (!Number.isFinite(s.backupAt)) return null;
   if (s.cushion !== null && !(isObj(s.cushion) && [s.cushion.goal, s.cushion.have, s.cushion.save].every(Number.isFinite))) return null;
-  if (s.active !== null && !(isObj(s.active) && knownWorkout(s.active.workout))) return null;
+  if (s.active !== null && !(isObj(s.active) && knownWorkout(s.active.workout) && s.active.workout.items.length > 0)) return null;
+  if (s.active && !s.active.workout.items[s.active.index]) s.active = { ...s.active, index: 0, rest: null };
+  if (s.active?.rest && !(Number.isFinite(s.active.rest.until) && s.active.workout.items[s.active.rest.item])) s.active = { ...s.active, rest: null };
   if (s.profile !== null && !(isObj(s.profile) && typeof s.profile.age === 'string')) return null;
   if (s.plan !== null) {
     const p = s.plan;
+    if (p.shift !== undefined && !Number.isFinite(p.shift)) return null;
     if (!isObj(p) || !Array.isArray(p.days) || !p.days.length || !isObj(p.variants)) return null;
     if (isBaza(p.programId) ? !s.brain?.client.state : !programs.some((q) => q.id === p.programId)) return null;
   }
@@ -95,15 +106,22 @@ export function removeWorkout(id: string): void {
     const shift = s.plan && w.runId === s.plan.runId && place < s.plan.weekBase;
     return {
       workouts: s.workouts.filter((x) => x.id !== id),
-      brain: s.brain && w.brain !== undefined ? { ...s.brain, client: { ...s.brain.client, workouts: s.brain.client.workouts.filter((x) => x.id !== w.brain) } } : s.brain,
+      brain: undoWorkout(s, id),
       plan: s.plan && shift ? { ...s.plan, weekBase: s.plan.weekBase - 1 } : s.plan,
     };
   });
 }
 
+/** Записи, которые не открылись. Человек может сохранить их файлом. */
+export const broken = (): string | null => { try { return localStorage.getItem(`${KEY}-broken`); } catch { return null; } };
+export const dropBroken = (): void => { try { localStorage.removeItem(`${KEY}-broken`); } catch { /* приватный режим */ } };
+
+/** Черновики анкеты и своей программы. */
+const DRAFTS = ['newlife-start', 'newlife-own'];
 export function wipe(): void {
   localStorage.removeItem(KEY);
-  localStorage.removeItem(`${KEY}-broken`);
+  dropBroken();
+  for (const k of DRAFTS) { localStorage.removeItem(k); sessionStorage.removeItem(k); }
   state = EMPTY;
   registerOwn(null);
   emit();

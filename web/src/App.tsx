@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { URGENT_CARDS } from './content/kb';
 import { canTrain } from './domain/levels';
-import { useSaveFailed, useStore } from './domain/store';
+import { broken, dropBroken, useSaveFailed, useStore } from './domain/store';
 import { Check } from './screens/Check';
 import { Done } from './screens/Done';
 import { Ask, Exercises } from './screens/Exercises';
@@ -16,8 +17,10 @@ import { Today } from './screens/Today';
 import { Welcome } from './screens/Welcome';
 import { WorkoutScreen } from './screens/Workout';
 import { Breath, Cushion, Timer } from './screens/Tools';
+import { saveFile } from './ui/files';
+import { SAVE_FAILED } from './ui/kit';
 import { Boundary } from './ui/Boundary';
-import { useRoute } from './ui/router';
+import { place, useRoute } from './ui/router';
 import { useReminders } from './ui/reminders';
 import { useTheme } from './ui/theme';
 
@@ -31,7 +34,7 @@ export function App() {
   const path = route.join('/');
   const first = useRef(true);
   useEffect(() => {
-    scrollTo(0, 0);
+    scrollTo(0, place());
     const h = document.querySelector('h1');
     document.title = h?.textContent ? `${h.textContent}. NewLife` : 'NewLife';
     // Чтение с экрана начинается с заголовка нового экрана, а не с места прошлой кнопки.
@@ -47,10 +50,12 @@ export function App() {
 }
 
 /** Без профиля открыты только вход, вопросы и часть настроек. */
-const isWelcome = (name?: string, arg?: string) => name !== 'start' && !(name === 'settings' && ['data', 'install', 'privacy', 'rules'].includes(arg ?? ''));
+const isWelcome = (name?: string, arg?: string) => name !== 'start' && !(name === 'card' && URGENT_CARDS.has(arg ?? '')) && !(name === 'settings' && ['data', 'install', 'privacy', 'rules'].includes(arg ?? ''));
 
 function screen(name: string | undefined, arg: string | undefined, arg2: string | undefined, known: boolean, train: boolean) {
   if (name === 'start') return <Onboarding step={arg ?? 'age'} />;
+  // Помощь в беде открыта сразу, ещё до вопросов.
+  if (!known && name === 'card' && URGENT_CARDS.has(arg ?? '')) return <CardScreen id={arg!} />;
   if (!known && isWelcome(name, arg)) return <Welcome />;
   if (name === 'settings') return <Settings page={arg} />;
   if (!train && (name === 'check' || name === 'own' || name === 'goals' || (name === 'programs' && arg))) return <Closed />;
@@ -74,8 +79,16 @@ function screen(name: string | undefined, arg: string | undefined, arg2: string 
 
 function Notices({ busy }: { busy: boolean }) {
   const failed = useSaveFailed();
-  const { needRefresh: [fresh], updateServiceWorker } = useRegisterSW();
-  if (failed) return <div className="toast" role="alert">Телефон не даёт сохранить данные. Освободи место или выйди из приватного режима.</div>;
+  const [lost, setLost] = useState(broken);
+  const { needRefresh: [fresh], updateServiceWorker } = useRegisterSW({
+    // Приложение с экрана телефона неделями не перезапускают, поэтому проверяем обновление при каждом возвращении.
+    onRegisteredSW: (_url, reg) => { document.addEventListener('visibilitychange', () => { if (!document.hidden && navigator.onLine) reg?.update().catch(() => {}); }); },
+  });
+  if (failed) return <div className="toast" role="alert">{SAVE_FAILED}</div>;
+  if (lost) return (
+    <div className="toast col" role="alert"><p>Прежние записи не открылись. Мы их не стёрли: сохрани файл, его можно восстановить.</p>
+      <div><button type="button" onClick={() => void saveFile('newlife-zapisi.json', lost, 'application/json')}>Сохранить файл</button><button type="button" onClick={() => { dropBroken(); setLost(null); }}>Скрыть</button></div></div>
+  );
   // Посреди тренировки не отвлекаем обновлением.
   if (fresh && !busy) return <div className="toast" role="status">Вышла новая версия<button type="button" onClick={() => void updateServiceWorker(true)}>Обновить</button></div>;
   return null;

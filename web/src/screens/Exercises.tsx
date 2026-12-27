@@ -2,7 +2,8 @@ import { expert, TOPICS } from '@baza/brain';
 import { useMemo, useState } from 'react';
 import { brainOf, needs } from '../content/baza';
 import { answerText } from '../content/answers';
-import { ALIAS, KINDS, kindOf, type Kind } from '../content/machines';
+import { gear, matcher } from '../content/find';
+import { KINDS, type Kind } from '../content/machines';
 import { META, type Group } from '../content/exerciseMeta';
 import { exercise, visibleCards, type ExerciseCard } from '../content/kb';
 import { isMinor } from '../domain/levels';
@@ -18,29 +19,30 @@ type Filter = Group | 'core' | 'move';
 const FILTERS: [Filter, string][] = [['chest', 'Грудь'], ['back', 'Спина'], ['leg', 'Ноги'], ['arm', 'Плечи и руки'], ['core', 'Пресс'], ['move', 'Растяжка и кардио']];
 const MOVE = new Set(['mob', 'balance', 'cond']);
 const filterOf = (id: string): Filter => META[id].group ?? (MOVE.has(brainOf(id)?.slot ?? '') ? 'move' : 'core');
-/** Десять наших упражнений в пакете не числятся: они со своим весом или гантелями. */
-const gear = (id: string): Kind => { const e = brainOf(id); return e ? kindOf(e) : META[id].load === 'db' ? 'free' : META[id].load === 'machine' ? 'machine' : 'body'; };
 const norm = (s: string) => s.toLowerCase().replaceAll('ё', 'е');
 const PAGE = 40;
 
+interface Look { group: Filter | null; kind: Kind | null; q: string; n: number }
+const FRESH: Look = { group: null, kind: null, q: '', n: PAGE };
+/** Каталог помнит поиск и фильтры, пока приложение открыто: из карточки возвращаемся к тому же списку. */
+let kept: Look = FRESH;
+
 /** Список упражнений с поиском и группами мышц. Нужен каталогу и своей программе. */
-export function ExerciseList({ ids, onPick, note }: { ids: string[]; onPick: (id: string) => void; note?: (id: string) => string }) {
-  const [group, setGroup] = useState<Filter | null>(null);
-  const [kind, setKind] = useState<Kind | null>(null);
-  const [q, setQ] = useState('');
-  const [n, setN] = useState(PAGE);
-  const words = norm(q).split(/\s+/).filter(Boolean);
-  const list = ids.filter((id) => (!group || filterOf(id) === group) && (!kind || gear(id) === kind) && words.every((w) => norm(`${exercise(id).title} ${exercise(id).muscles} ${ALIAS[gear(id)]}`).includes(w)));
+export function ExerciseList({ ids, onPick, note, keep = false }: { ids: string[]; onPick: (id: string) => void; note?: (id: string) => string; keep?: boolean }) {
+  const [v, setV] = useState<Look>(keep ? kept : FRESH);
+  const set = (p: Partial<Look>) => { const x = { ...v, n: PAGE, ...p }; setV(x); if (keep) kept = x; };
+  const { group, kind, q, n } = v;
+  const list = useMemo(() => { const hit = matcher(q); return ids.filter((id) => (!group || filterOf(id) === group) && (!kind || gear(id) === kind) && hit(id)); }, [ids, group, kind, q]);
   const kinds = useMemo(() => { const have = new Set(ids.map(gear)); return KINDS.filter(([k]) => have.has(k)); }, [ids]);
   return (
     <>
-      <label className="search"><Icon n="search" /><input type="search" aria-label="Поиск упражнения" placeholder="Хаммер, кроссовер, жим" value={q} onChange={(e) => { setQ(e.target.value); setN(PAGE); }} /></label>
+      <label className="search"><Icon n="search" /><input type="search" aria-label="Поиск упражнения" placeholder="Хаммер, кроссовер, жим" value={q} onChange={(e) => set({ q: e.target.value })} /></label>
       <div className="filter line" role="group" aria-label="Группа мышц">
-        {FILTERS.map(([k, t]) => <button type="button" key={k} aria-pressed={group === k} onClick={() => { setGroup(group === k ? null : k); setN(PAGE); }}>{t}</button>)}
+        {FILTERS.map(([k, t]) => <button type="button" key={k} aria-pressed={group === k} onClick={() => set({ group: group === k ? null : k })}>{t}</button>)}
       </div>
       {kinds.length > 1 && (
         <div className="filter line" role="group" aria-label="На чём">
-          {kinds.map(([k, t]) => <button type="button" key={k} aria-pressed={kind === k} onClick={() => { setKind(kind === k ? null : k); setN(PAGE); }}>{t}</button>)}
+          {kinds.map(([k, t]) => <button type="button" key={k} aria-pressed={kind === k} onClick={() => set({ kind: kind === k ? null : k })}>{t}</button>)}
         </div>
       )}
       <p className="mu" role="status">{list.length ? `Нашли: ${list.length}` : 'Ничего не нашли. Попробуй одно слово, например «тяга».'}</p>
@@ -53,7 +55,7 @@ export function ExerciseList({ ids, onPick, note }: { ids: string[]; onPick: (id
           ))}
         </div>
       )}
-      {list.length > n && <button type="button" className="btn-text" onClick={() => setN(n + PAGE)}>Показать ещё</button>}
+      {list.length > n && <button type="button" className="btn-text" onClick={() => set({ n: n + PAGE })}>Показать ещё</button>}
     </>
   );
 }
@@ -66,13 +68,13 @@ export function Exercises() {
     <Screen>
       <TopBar onBack={() => back('sphere/Тело')} />
       <h1>Упражнения</h1>
-      <ExerciseList ids={ids} onPick={(id) => go(`card/${id}`)} note={(id) => { const e = brainOf(id); return `${exercise(id).muscles}${e && needs(e) ? `. ${needs(e)}` : ''}`; }} />
+      <ExerciseList keep ids={ids} onPick={(id) => go(`card/${id}`)} note={(id) => { const e = brainOf(id); return `${exercise(id).muscles}${e && needs(e) ? `. ${needs(e)}` : ''}`; }} />
     </Screen>
   );
 }
 
 /** До 18 лет не показываем ответы о похудении и внешности: на эти темы есть общий запрет для подростков. */
-const NOT_FOR_TEENS = new Set(['fatloss', 'glutes', 'women', 'men', 'cycle', 'max', 'failure', 'age']);
+const NOT_FOR_TEENS = new Set(['fatloss', 'glutes', 'women', 'men', 'cycle', 'max', 'failure', 'age', 'weight', 'reps', 'sets', 'deload']);
 
 /** Готовые ответы с источниками. Поиск понимает вопрос своими словами. */
 export function Ask({ id }: { id?: string }) {

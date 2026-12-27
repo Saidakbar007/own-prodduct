@@ -17,6 +17,8 @@ export function setGoal(s: State, lift: string, t: Pair | null, now: number): Pa
   const c = s.brain!.client;
   const { [lift]: _old, ...rest } = c.profile!.targets;
   const client = api.saveGoals(c, t ? { ...rest, [lift]: t } : rest, dayKey(now));
+  const g = t && api.goalsView(client, dayKey(now)).goals.find((x) => x.lift === lift);
+  if (g && !g.done && g.pct !== null && g.pct >= 100) throw new Error('Столько ты уже можешь. Поставь цель больше.');
   if (c.state!.program === OWN) client.state = { ...client.state!, sessions: pinOwn(c.state!.sessions, client.profile!.targets), proposal: c.state!.proposal };
   return { brain: { ...s.brain!, client } };
 }

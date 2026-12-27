@@ -39,6 +39,8 @@ export interface Plan {
   halfFirstWeek: boolean;
   /** Постоянные замены: упражнение программы → текущий вариант. */
   variants: Record<string, string>;
+  /** Поправка счёта недель, когда поменялось число дней: сделанные недели остаются сделанными. */
+  shift?: number;
   /** Отстающее упражнение, +1 подход на неделях 5–7. */
   lagging: string | null;
 }
@@ -77,6 +79,8 @@ export interface Workout {
   items: ItemLog[];
   /** Номер этой же тренировки в новой базе. */
   brain?: number;
+  /** Облегчённая тренировка: вес ниже нарочно, для роста её не считаем. */
+  easy?: boolean;
   /** Название дня: своя программа может измениться, а запись останется понятной. */
   name?: string;
 }
@@ -95,9 +99,9 @@ export interface Rx {
 export interface Active {
   workout: Workout;
   index: number;
-  rest: { until: number; total: number; item: number; set: number } | null;
-  /** Замены только на сегодня: после тренировки вернём прежнее упражнение вместе с его прогрессом. */
-  swaps?: { key: string; item: unknown }[];
+  rest: { until: number; total: number; item: number; set: number; /** Уже выбранный запас: переживает перезагрузку. */ rir?: number | null } | null;
+  /** Замены в этой тренировке. После неё вернём прежнее упражнение, если замена не навсегда (keep). При отмене вернём всё. */
+  swaps?: { key: string; item: unknown; keep?: boolean }[];
 }
 /** Своя программа: дни и упражнения выбрал сам человек. */
 export interface OwnItem { ex: string; sets: number; lo: number; hi: number; rest: number; kg: number | null }
@@ -108,6 +112,8 @@ export interface Brain {
   own: OwnProgram | null;
   /** День, когда человек назвал возраст: через год он станет на год старше. */
   aged: string;
+  /** Состояние программы до последних тренировок: удалённая или исправленная запись не должна влиять на веса. */
+  undo?: { id: string; state: NonNullable<Client['state']> }[];
 }
 /** Дело из карточки знаний, взятое в план. Дни хранятся как «2026-12-22». */
 export interface Practice { card: string; since: number; days: string[]; active: boolean }

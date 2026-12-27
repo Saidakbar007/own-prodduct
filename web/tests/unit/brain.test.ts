@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { MACHINES } from '../../src/content/machines';
 import { BAZA_CARDS, brainOf, cardOf, teenExercise } from '../../src/content/baza';
 import { META } from '../../src/content/exerciseMeta';
-import { card as anyCard, visibleCards } from '../../src/content/kb';
+import { card as anyCard, EXERCISE_COUNT, visibleCards } from '../../src/content/kb';
 import * as brain from '../../src/domain/brain';
 import { setGoal, tryGoal, viewGoals } from '../../src/domain/goals';
 import { OWN } from '../../src/domain/programs';
@@ -59,7 +59,8 @@ describe('упражнения из базы', () => {
 
 describe('тренажёры, которых нет в пакете', () => {
   const picked = (p: object, careful = false) => brain.ownChoice(begin(p, careful).brain!.client.profile!).map((e) => e.id);
-  it('всего 365 упражнений, как написано на экране «Сегодня»', () => expect(Object.keys(EX).length).toBe(365));
+  it('всего 365 упражнений базы и тренажёров', () => expect(Object.keys(EX).length).toBe(365));
+  it('на экране «Сегодня» и в каталоге одно число', () => expect(visibleCards(false).filter((c) => c.type === 'exercise')).toHaveLength(EXERCISE_COUNT));
   it('в зале видны все, даже если их не отметили в анкете; дома не видны', () => {
     const all = picked({ equipment: ['dumbbells'] });
     for (const m of MACHINES) expect(all, m.id).toContain(m.id);

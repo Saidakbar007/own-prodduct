@@ -21,7 +21,7 @@ export function Question({ f, a, set, solo = false }: { f: Field; a: Answers; se
   const v = a[f.id];
   if (f.type === 'number') return (
     <div className="lift"><span>{f.label}{f.hint && <small className="mu">{f.hint}</small>}</span>
-      <NumberField label={`${f.label}, ${f.unit}`} placeholder={f.unit} value={(v as number | null) ?? null} onChange={(x) => set({ [f.id]: x })} /></div>
+      <NumberField label={`${f.label}, ${f.unit}`} placeholder={f.unit} value={(v as number | null) ?? null} onClear={() => set({ [f.id]: undefined })} onChange={(x) => set({ [f.id]: x })} /></div>
   );
   if (f.type === 'scale') return (
     <fieldset className="rir scale">
@@ -50,8 +50,8 @@ function Lift({ label, value, onChange, kg = true }: { label: string; value: Pai
   return (
     <div className="lift">
       <span>{label}</span>
-      {kg && <NumberField label={`${label}: вес, кг`} placeholder="кг" value={value.w ?? null} onChange={(w) => onChange({ ...value, w: w || null })} />}
-      <NumberField label={`${label}: повторы`} placeholder="раз" value={value.r ?? null} onChange={(r) => onChange({ ...value, r: Math.round(r) || null })} />
+      {kg && <NumberField label={`${label}: вес, кг`} placeholder="кг" value={value.w ?? null} onClear={() => onChange({ ...value, w: null })} onChange={(w) => onChange({ ...value, w: w || null })} />}
+      <NumberField label={`${label}: повторы`} placeholder="раз" value={value.r ?? null} onClear={() => onChange({ ...value, r: null })} onChange={(r) => onChange({ ...value, r: Math.round(r) || null })} />
     </div>
   );
 }
@@ -68,7 +68,7 @@ export function KnownLifts({ f, a, set }: { f: Field; a: Answers; set: Set }) {
       {top.length > 0 && (
         <section className="col">
           <h2>Максимум на один раз</h2>
-          {top.map(([id, t]) => <Lift key={id} label={t} value={{ r: 1, ...known[id] }} onChange={(v) => put(id, v.w ? v : {})} />)}
+          {top.map(([id, t]) => <Lift key={id} label={t} value={{ r: 1, ...known[id] }} onChange={(v) => put(id, v)} />)}
           <p className="note">Не знаешь максимум? Впиши любой недавний подход и поменяй число повторов. Проверять максимум специально не нужно.</p>
         </section>
       )}
@@ -82,9 +82,11 @@ export function KnownLifts({ f, a, set }: { f: Field; a: Answers; set: Set }) {
   );
 }
 export function knownProblem(a: Answers): string {
-  const list = Object.values((a.known ?? {}) as Record<string, Pair>);
-  if (list.some((x) => !x.w !== !x.r)) return 'Заполни и вес, и повторы.';
-  return list.some((x) => (x.r ?? 1) > 30 || (x.w ?? 1) > 500) ? 'Проверь числа: до 500 кг и до 30 повторов.' : '';
+  const known = Object.entries((a.known ?? {}) as Record<string, Pair>);
+  const list = known.map(([, x]) => x);
+  // У максимума повторы уже стоят: без веса строка просто пустая.
+  if (known.some(([id, x]) => (MAXES.some(([m]) => m === id) ? x.w && x.r === null : !x.w !== !x.r))) return 'Заполни и вес, и повторы.';
+  return list.some((x) => (x.r ?? 1) > 30 || (x.w ?? 1) > 500 || (x.w ?? 0) * (1 + (x.r ?? 1) / 30) > 600) ? 'Проверь числа: до 500 кг и до 30 повторов.' : '';
 }
 
 /** Цели в упражнениях: до трёх. */

@@ -1,8 +1,8 @@
 import { LABELS, questions, type Profile as BrainProfile } from '@baza/brain';
 import { useMemo, useState } from 'react';
-import { kb, spheres, type Level, type Place } from '../content/kb';
+import { kb, spheres, visibleCards, type Level, type Place } from '../content/kb';
 import { plural, WEEKDAYS } from '../domain/dates';
-import { answersOf, emptyBrain, knownFromHistory, saveAnswers, type Answers } from '../domain/brain';
+import { answersOf, emptyBrain, knownFromHistory, saveAnswers, syncPlan, type Answers } from '../domain/brain';
 import { isMinor } from '../domain/levels';
 import { isBaza, program } from '../domain/programs';
 import { getState, setState, useStore } from '../domain/store';
@@ -35,6 +35,9 @@ interface Draft {
 /** Программа ребёнка до 14 лет: её открывает взрослый. Пакет рассчитан на 14+. */
 const CHILD_PROGRAM = 'home-4w';
 const KEY = 'newlife-start';
+/** Первую анкету можно закрыть и дописать потом. Правку ответов дальше этого окна не храним: иначе старый черновик перебил бы новые ответы. */
+const drafts = () => (getState().profile ? sessionStorage : localStorage);
+const dropDraft = () => { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); };
 
 /** Сферы кроме фитнеса, в которых уже есть карточки. */
 const withCards = (minor: boolean) => spheres(minor).filter((x) => x.info && x.cards.length);
@@ -78,7 +81,7 @@ function firstDraft(): Draft {
   const empty: Draft = { age: s.profile?.age ?? null, noProgram: false, consent: false, gymAdult: false, a: {}, health: null, days: [], time: s.plan?.time ?? '18:30' };
   try {
     // Ответы о здоровье в черновик не попадают, поэтому после перезагрузки этот вопрос зададим снова.
-    const saved = sessionStorage.getItem(KEY);
+    const saved = drafts().getItem(KEY);
     if (saved) return { ...empty, ...JSON.parse(saved), health: null };
   } catch { /* черновик не прочитался: начинаем заново */ }
   if (p) return { ...empty, a: answersOf(p) };
@@ -94,7 +97,7 @@ export function Onboarding({ step }: { step: Step }) {
   const save = (nd: Draft) => {
     setD(nd);
     const { health: _health, a: { health_flags: _flags, doctor_ok: _ok, ...a }, ...rest } = nd;
-    try { sessionStorage.setItem(KEY, JSON.stringify({ ...rest, a })); } catch { /* приватный режим: обойдёмся без черновика */ }
+    try { drafts().setItem(KEY, JSON.stringify({ ...rest, a })); } catch { /* приватный режим: обойдёмся без черновика */ }
   };
   const set = (p: Partial<Draft>) => save({ ...d, ...p });
   const setA = (p: Answers) => set({ a: { ...d.a, ...p } });
@@ -122,7 +125,12 @@ export function Onboarding({ step }: { step: Step }) {
     const s = getState();
     const done = (x: Parameters<typeof setState>[0], to: string) => {
       setState(x);
-      sessionStorage.removeItem(KEY);
+      // Возраст сменили на подростка: сферы и дела 18+ больше не занимают места.
+      if (isMinor(d.age!)) {
+        const open = new Set(visibleCards(true).map((c) => c.id)), names = new Set(withCards(true).map((v) => v.name));
+        setState((q) => ({ focus: q.focus.filter((f) => names.has(f)), practices: q.practices.map((p) => (open.has(p.card) ? p : { ...p, active: false })) }));
+      }
+      dropDraft();
       void navigator.storage?.persist?.();
       go(to, true);
     };
@@ -151,7 +159,7 @@ export function Onboarding({ step }: { step: Step }) {
     const profile: Profile = { ...base, goal: GOAL[p.goal], place: placeOf(p.place), level: LEVEL[p.experience], hadBreak: p.layoff !== 'none', access: 'program' };
     const running = r.brain.client.state;
     // Старая программа живёт, пока человек не выбрал новую: уйти с этого экрана можно без потерь.
-    const plan = running && s.plan ? { ...s.plan, days: [...running.days].sort(), time: d.time } : s.plan && !isBaza(s.plan.programId) ? s.plan : null;
+    const plan = running && s.plan ? { ...syncPlan(s.plan, r.brain.client, s.workouts)!, time: d.time } : s.plan && !isBaza(s.plan.programId) ? s.plan : null;
     done({ profile, brain: r.brain, plan }, 'programs/pick');
   };
 
@@ -168,7 +176,7 @@ export function Onboarding({ step }: { step: Step }) {
   const q = screens.find((x) => x.screen === step);
   return (
     <Screen className="onb">
-      <TopBar onBack={() => (at === 0 ? go('', true) : back(`start/${steps[at - 1]}`))} right={<small className="mu">{at + 1} из {steps.length}</small>}>
+      <TopBar onBack={() => back(at ? `start/${steps[at - 1]}` : '')} right={<small className="mu">{at + 1} из {steps.length}</small>}>
         <Steps n={at + 1} of={steps.length} />
       </TopBar>
       {step === 'age' && <AgeStep {...props} />}
@@ -250,12 +258,16 @@ function QuizStep({ q, d, set, setA, answer, next }: { q: Screen_; d: Draft; set
         : <Question key={x.id} f={x} a={a} set={setA} solo={q.fields.length === 1 && (x.options?.length ?? 0) < 12} />))}
       {q.screen === 'schedule' && <TimeField time={d.time} set={set} />}
       {q.screen === 'limitations' && <p className="note">Это запомним на телефоне: по этим местам план выбирает упражнения. Никуда не отправляем.</p>}
+      {q.screen === 'schedule' && tight((a.days as number[]) ?? []) && <p className="note" role="status">Дни стоят подряд. Мышцам лучше хотя бы день отдыха между тренировками.</p>}
+      {q.screen === 'limitations' && ((a.limitations as string[]) ?? []).length > 3 && <p className="note" role="status">Беспокоит сразу много мест. Покажись врачу до начала, а план соберём осторожный.</p>}
       {bad && <p className="note" role="status">{bad}</p>}
       <Bottom disabled={!!bad || !questions.answered(q.fields, a)} onClick={next}
         label={q.fields.every((x) => x.optional) && q.fields.every((x) => a[x.id] == null) ? 'Пропустить' : 'Дальше'} />
     </>
   );
 }
+/** Две или три тренировки, и какие-то из них подряд. */
+const tight = (d: number[]) => d.length > 1 && d.length < 4 && d.some((x) => d.includes((x + 1) % 7));
 const outOf = (f: Screen_['fields'][number], v: unknown) =>
   f.type === 'number' && typeof v === 'number' && (v < f.min! || v > f.max!) ? `${f.label}: от ${String(f.min).replace('.', ',')} до ${f.max}.` : '';
 function ageProblem(d: Draft): string {

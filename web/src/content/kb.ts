@@ -105,13 +105,14 @@ const HIDDEN_FROM_MINORS = new Set(['weight-loss', 'supplements', 'gain-mass', '
 const ADULT_SPHERES = new Set(kb.other_spheres.filter((s) => (s.min_age ?? 0) >= 18).map((s) => s.sphere));
 
 const ALL: Card[] = [...kb.cards, ...BAZA_CARDS];
-/** Упражнения пакета, которые до 18 лет не даём. */
-const hard = (c: Card) => c.type === 'exercise' && c.topic === 'Упражнения' && !teenExercise(brainOf(c.id)!);
+/** Упражнения, которые до 18 лет не даём: со штангой, сложные или не для начинающих. */
+const hard = (c: Card) => { if (c.type !== 'exercise') return false; const e = brainOf(c.id); return e ? !teenExercise(e) : c.level_from !== 'новичок'; };
 
 export function visibleCards(minor: boolean): Card[] {
   if (!minor) return ALL;
   return ALL.filter((c) => (c.min_age ?? 0) < 18 && !HIDDEN_FROM_MINORS.has(c.id) && !ADULT_SPHERES.has(c.sphere ?? '') && !hard(c));
 }
+export const EXERCISE_COUNT = ALL.filter((c) => c.type === 'exercise').length;
 export const CORE = kb.core_sphere.sphere;
 export const sphereOf = (c: Card) => c.sphere ?? CORE;
 
