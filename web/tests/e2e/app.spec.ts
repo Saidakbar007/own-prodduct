@@ -270,7 +270,7 @@ test('дело из карточки: взять, отметить, увидет
   await expect(page.getByRole('dialog').locator('.hist-rows p')).not.toHaveCount(0);
   await click(page, 'Закрыть');
   await page.locator('.hist summary').first().click();
-  await click(page, 'Удалить, если записал по ошибке');
+  await click(page, 'Удалить');
   await page.getByRole('button', { name: 'Удалить', exact: true }).click();
   await heading(page, '2 из 12 тренировок');
 });
@@ -605,7 +605,7 @@ test('кто начал старую программу: доводит трен
   await click(page, 'Готово');
   expect((await saved(page)).workouts).toHaveLength(5);
   await page.goto('./#/');
-  await expect(page.getByText('67 программ и 365 упражнений')).toBeVisible();
+  await expect(page.getByText('67 программ и 372 упражнения')).toBeVisible();
   await page.goto('./#/programs');
   await expect(page.locator('.prog')).toHaveCount(67);
 });
@@ -640,4 +640,68 @@ test('после урока открывается луч той же сферы
   for (const b of ['Почему так', 'Что сделать', 'Сделано']) await click(page, b);
   await page.getByRole('link', { name: 'Посмотреть лучи' }).click();
   await expect(page.getByRole('button', { name: 'Деньги: 1' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('опечатка в весе: спрашиваем, прежний вес видно, исправить можно и после', async ({ page }) => {
+  await seed(page, bazaHistory({ count: 4 }));
+  await page.goto('./#/progress');
+  await page.locator('details.hist').first().locator('summary').click();
+  await click(page, 'Исправить подходы');
+  await expect(page).toHaveURL(/workout/);
+  await page.locator('.sets button').first().click();
+  const kg = page.locator('.steppers .num-input').first();
+  await kg.fill('900');
+  await kg.blur();
+  await click(page, 'Подход 1 готов');
+  await heading(page, /Точно 900 кг\? Обычно около/);
+  await page.getByRole('dialog').getByRole('button', { name: 'Исправить' }).click();
+  await kg.fill('99999');
+  await kg.blur();
+  await expect(kg).toHaveValue('999');
+});
+
+test('«Назад» возвращает туда, откуда пришли; каталог помнит поиск', async ({ page }) => {
+  await seed(page, bazaHistory({ count: 4 }));
+  await page.goto('./#/');
+  await page.locator('.deed-link').first().click();
+  await click(page, /Закрыть|Назад/);
+  await expect(page).toHaveURL(/#\/$/);
+  await page.goto('./#/settings');
+  await page.getByRole('link', { name: /Мои ответы/ }).click();
+  await click(page, 'Назад');
+  await heading(page, 'Настройки');
+  await page.goto('./#/exercises');
+  await page.getByRole('searchbox').fill('беговая дорожка');
+  await page.locator('.rows .row-link').first().click();
+  await click(page, 'Назад');
+  await expect(page.getByRole('searchbox')).toHaveValue('беговая дорожка');
+  await page.goto('./#/sphere/%E0%A4%A');
+  await expect(page.getByRole('navigation', { name: 'Разделы' })).toBeVisible();
+});
+
+test('приложение оставили на ночь: утром новый день, отметка дела работает', async ({ page }) => {
+  await page.clock.install({ time: new Date(2027, 0, 5, 23, 50) });
+  await seed(page, { ...bazaHistory({ count: 0 }), practices: [{ card: 'stress-breath', since: 1, days: ['2027-01-05'], active: true }] });
+  await page.goto('./#/');
+  const tick = page.getByRole('checkbox').first();
+  await expect(tick).toHaveAttribute('aria-checked', 'true');
+  await page.clock.runFor('00:15:00');
+  await expect(tick).toHaveAttribute('aria-checked', 'false');
+  await tick.click();
+  await expect(tick).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('listitem', { name: /6 января/ })).toHaveClass(/now/);
+});
+
+test('удаление стирает и черновики, помощь открыта до вопросов', async ({ page }) => {
+  await seed(page, bazaHistory({ count: 1 }));
+  await page.goto('./#/own');
+  await page.getByLabel('Название', { exact: true }).fill('Черновик');
+  await page.goto('./#/settings/data');
+  await click(page, 'Удалить все данные');
+  await page.getByRole('dialog').getByRole('button', { name: 'Удалить' }).click();
+  await heading(page, /Стань сильнее/);
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
+  await page.getByRole('link', { name: 'Мне плохо' }).click();
+  await heading(page, 'Мысли о том, чтобы не жить');
+  await expect(page.locator('.calls a')).toHaveCount(2);
 });

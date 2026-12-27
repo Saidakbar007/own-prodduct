@@ -4,21 +4,24 @@
  */
 import {
   BrainError, client as api, engine, EX, LABELS, PROGRAM, questions, setRules, training, weighted,
-  type Client, type Home, type Program, type Item, type Logs, type Plan as DayPlan, type Profile as BrainProfile, type Ready, type Workout as BrainWorkout,
+  type Client, type Exercise, type Home, type Program, type Item, type Logs, type Plan as DayPlan, type Profile as BrainProfile, type Ready, type Workout as BrainWorkout,
 } from '@baza/brain';
-import { brainOf, cardOf, teenExercise } from '../content/baza';
+import { BAZA_SIDE, brainOf, cardOf, teenExercise } from '../content/baza';
 import { GYM_KIT, isMachine, MACHINES, TWISTS } from '../content/machines';
-import { hasKg, META } from '../content/exerciseMeta';
+import { hasKg, META, ONE_SIDE } from '../content/exerciseMeta';
 import { DANGER_NOTE, DANGER_TEXT, isDanger } from '../content/danger';
 import { card } from '../content/kb';
 import { pinOwn } from './goals';
 import { canTrain } from './levels';
 import { dayKey } from './practices';
 import { isBaza, OWN, registerOwn } from './programs';
+import { position, withDays } from './session';
 import type { Active, Brain, ItemLog, OwnProgram, Plan, State, Workout } from './types';
 
 export type Answers = Record<string, unknown>;
 type Patch = Partial<State>;
+
+type Session = NonNullable<Client['state']>['sessions'][number];
 
 const TEEN = { sets: 2, lo: 10, hi: 15, rir: 3 };
 export const isTeen = (p: Pick<BrainProfile, 'age'>) => p.age < 18;
@@ -28,9 +31,24 @@ export const teenProgram = (x: Program) => x.id !== OWN && x.kind === 'modern' &
 /** Тренажёры, которых нет в пакете: только для зала, а при щадящем режиме без скручиваний под нагрузкой. */
 const machineFits = (id: string, p: BrainProfile) => !isMachine(id) || ((p.place === 'gym' || p.place === 'mixed') && !(TWISTS.has(id) && isCareful(p)));
 
+/** До 18 лет повторы всегда 10–15 с запасом от 3. Упражнение, которое столько раз не сделать, не ставим. */
+function teenCanDo(e: Exercise, p: BrainProfile): boolean {
+  if (e.unit === 'rep' && e.hi < TEEN.lo) return false;
+  if (!e.need) return true;
+  return ((e.need.startsWith('pull') ? p.max_pullups : p.max_pushups) ?? 0) >= TEEN.lo + TEEN.rir;
+}
+
+const BAR = 20;
+const BAR_LIKE: Record<string, string> = { hpress: 'bench', ipress: 'bench', vpress: 'bench', squat: 'squat', lunge: 'squat', hinge: 'deadlift', glute: 'deadlift' };
+/** Пустой гриф весит 20 кг. Если рабочий вес по анкете ниже, штангу не ставим: возьмём гантели или тренажёр. */
+function tooLightForBar(e: Exercise, p: BrainProfile): boolean {
+  const k = e.load === 'barbell' && p.known[e.id]?.w ? p.known[e.id] : e.load === 'barbell' ? p.known[BAR_LIKE[e.slot]] : undefined;
+  return !!k?.w && engine.e1rm(k.w, k.r) / (1 + (e.lo + 2) / 30) < BAR;
+}
+
 setRules({
   program: (prog, p) => (!isTeen(p) || teenProgram(prog) ? '' : 'до 18 лет открыты только начальные программы'),
-  exercise: (e, p) => machineFits(e.id, p) && (!isTeen(p) || (teenExercise(e) && (card(cardOf(e.id))?.min_age ?? 0) < 18)),
+  exercise: (e, p) => machineFits(e.id, p) && !tooLightForBar(e, p) && (!isTeen(p) || (teenExercise(e) && teenCanDo(e, p) && (card(cardOf(e.id))?.min_age ?? 0) < 18)),
 });
 
 // ---------------- анкета
@@ -62,9 +80,13 @@ export interface Saved { brain: Brain; changes: string[]; errors: Record<string,
 export function saveAnswers(b: Brain, raw: Answers, careful: boolean, now: number): Saved {
   const today = dayKey(now);
   const teen = typeof raw.age === 'number' && raw.age < 18;
-  const a = questions.toProfile({ ...raw, ...(teen && TEEN_ANSWERS), health_flags: careful ? [...CAREFUL] : ['none'], doctor_ok: true });
+  // Вписали повторы, но не вес: такой подход ничего не говорит, его не берём.
+  const known = Object.fromEntries(Object.entries((raw.known ?? {}) as Record<string, { w?: number | null; r?: number | null }>).filter(([, x]) => x?.w).map(([k, x]) => [k, { w: x.w, r: x.r ?? 1 }]));
+  const a = questions.toProfile({ ...raw, known, ...(teen && TEEN_ANSWERS), health_flags: careful ? [...CAREFUL] : ['none'], doctor_ok: true });
   const old = b.client.profile;
   const own = b.client.state?.program === OWN;
+  // Перешёл из зала домой: вопрос о максимумах не задаём, но прежние помним.
+  if (!teen && old && !questions.questions(raw).some((q) => q.screen === 'known')) a.known = { ...old.known };
   try {
     const r = api.saveProfile(own ? { ...b.client, state: null } : b.client, a, today);
     let changes = r.changes;
@@ -212,6 +234,31 @@ function ownSessions(spec: OwnProgram, p: BrainProfile) {
   }));
 }
 
+/** Своя программа, какой она стала сейчас: с набранными весами и заменами. Её и открываем для правки. */
+export function ownNow(b: Brain | null | undefined): OwnProgram | null {
+  const st = b?.client.state;
+  if (!b?.own || st?.program !== OWN) return b?.own ?? null;
+  return { name: b.own.name, days: st.sessions.map((d) => ({ name: d.name, items: d.items.map((i) => ({ ex: i.ex, sets: i.sets, lo: i.lo, hi: i.hi, rest: i.rest, kg: i.w ?? null })) })) };
+}
+/** Программу правят на ходу: штанга, недели и веса продолжаются. */
+export const ownGoing = (s: State) => s.brain?.client.state?.program === OWN && !!s.plan && s.plan.programId === OWN && !position(s.plan, s.workouts).finished;
+
+const GROWN = ['w', 'target', 'stall', 'e1', 'best', 'ramp', 'base', 'tm', 'wave', 'pains', 'n'] as const;
+/** Правка своей программы не стирает набранное: переносим вес, повторы и счёт каждого упражнения, которое осталось. */
+function keepGrown(sessions: Session[], old: Session[]): void {
+  const was = old.flatMap((q, d) => q.items.map((i) => ({ i, d })));
+  sessions.forEach((q, d) => q.items.forEach((i) => {
+    const same = was.filter((x) => x.i.ex === i.ex);
+    const o = (same.find((x) => x.d === d) ?? same[0])?.i;
+    if (!o) return;
+    // Человек вписал другой вес: счёт повторов начинаем с него.
+    const typed = i.w !== o.w && i.w ? i.w : null;
+    for (const k of GROWN) Object.assign(i, { [k]: o[k] });
+    if (typed) Object.assign(i, { w: typed, base: typed, stall: 0, target: i.lo });
+    else i.target = Math.max(i.lo, Math.min(i.hi, o.target));
+  }));
+}
+
 export function startOwn(s: State, b: Brain, spec: OwnProgram, time: string, now: number): Patch {
   mayTrain(s);
   const c = structuredClone(b.client);
@@ -223,6 +270,14 @@ export function startOwn(s: State, b: Brain, spec: OwnProgram, time: string, now
   const n = Math.min(spec.days.length, p.days.length);
   const built = { program: OWN, n, sessions: ownSessions(spec, p), cut: 0, missing: [], fit: 1, volume: {}, minutes: [] };
   const fresh = training.newState(built, p, dayKey(now));
+  const old = b.client.state;
+  if (old && ownGoing(s)) {
+    keepGrown(fresh.sessions, old.sessions);
+    c.state = { ...old, n, sessions: pinOwn(fresh.sessions, p.targets), days: n === old.n && old.days.every((d) => p.days.includes(d)) ? old.days : fresh.days };
+    if (n !== old.n) Object.assign(c.state, { weeks_before: training.weekOf(old) - 1, n_from: old.done, deload: Math.min(old.deload, n) });
+    seedFromHistory(c, s.workouts, now);
+    return { brain: { ...b, own: spec, client: c }, plan: { ...syncPlan(s.plan, c, s.workouts)!, time }, active: null };
+  }
   // Вес, который человек вписал сам, важнее накопленного.
   const typed = new Map(fresh.sessions.flatMap((x) => x.items).filter((i) => i.w).map((i) => [i.key, i.w]));
   c.state = training.carry(b.client.state, fresh);
@@ -252,10 +307,10 @@ export function day(s: State, now: number): Day {
   enforce(c);
   if (c.state && c.profile && isTeen(c.profile)) home.plan = training.todayPlan(c.state, c.profile);
   if (JSON.stringify(c) === JSON.stringify(s.brain!.client) && b.aged === s.brain!.aged) return { patch: {}, home };
-  return { patch: { brain: { ...b, client: c }, plan: syncPlan(s.plan, c) }, home };
+  return { patch: { brain: { ...b, client: c }, plan: syncPlan(s.plan, c, s.workouts) }, home };
 }
 /** Дни недели в плане всегда те же, что в программе. */
-export const syncPlan = (plan: Plan | null, c: Client): Plan | null => (plan && c.state ? { ...plan, days: [...c.state.days].sort() } : null);
+export const syncPlan = (plan: Plan | null, c: Client, all: Workout[]): Plan | null => (plan && c.state ? withDays(plan, c.state.days, all) : null);
 
 export const preQuestions = questions.preQuestions;
 
@@ -274,7 +329,7 @@ const itemLog = (p: DayPlan['items'][number], teen: boolean): ItemLog => {
   return {
     slot: id, card: id, key: p.key, loaded, step: teen ? Math.min(1, p.step) : p.step, calibrate: p.calibrate, why: p.why, skipped: false,
     warm: p.warm.map((x) => ({ kg: x.w ?? 0, reps: x.r })),
-    rx: { sets: p.sets.length, lo: p.lo, hi: p.hi, unit: p.time ? 'sec' : 'reps', per: '', reserve: [p.rir, p.rir], rest: p.rest },
+    rx: { sets: p.sets.length, lo: p.lo, hi: p.hi, unit: p.time ? 'sec' : 'reps', per: ONE_SIDE[id] ?? BAZA_SIDE[p.ex] ?? '', reserve: [p.rir, p.rir], rest: p.rest },
     // Веса ещё нет: у знакомых упражнений ставим лёгкий старт, остальное человек впишет сам.
     sets: p.sets.map((x) => ({ kg: loaded ? x.w ?? start : 0, reps: x.r, done: false, rir: null })),
   };
@@ -289,7 +344,7 @@ export function startWorkout(s: State, pre: Answers, now: number): Patch {
   const active: Active = {
     index: 0, rest: null,
     workout: {
-      id: `w${now}`, runId: plan.runId, programId: plan.programId, day: w.plan.session, week: Math.floor(mine / plan.days.length) + 1, kind: 'full',
+      id: `w${now}`, runId: plan.runId, programId: plan.programId, day: w.plan.session, week: Math.floor(mine / plan.days.length) + 1, kind: 'full', ...((w.ready.mode === 'easy' || w.plan.deload) && { easy: true }),
       startedAt: now, endedAt: 0, brain: w.id, name: w.plan.name, items: w.plan.items.map((i) => itemLog(i, teen)),
     },
   };
@@ -350,8 +405,23 @@ export function swapNow(s: State, n: number, to: string, keep: boolean, now: num
   const nw = next.client.workouts.find((x) => x.id === next.workout.id)!;
   nw.plan.items = open.plan.items.map((i) => (i.key === key ? fresh : i));
   const items = w.items.map((i, k) => (k === n ? { ...itemLog(fresh, isTeen(c.profile!)), slot: i.slot } : i));
-  const first = a.swaps?.some((x) => x.key === key);
-  const swaps = keep ? (a.swaps ?? []).filter((x) => x.key !== key) : first ? a.swaps : [...(a.swaps ?? []), { key, item: was }];
+  // Помним самое первое упражнение на этом месте: отмена вернёт его, даже если замен было несколько.
+  const first = a.swaps?.find((x) => x.key === key);
+  const swaps = [...(a.swaps ?? []).filter((x) => x.key !== key), { key, item: first?.item ?? was, ...(keep && { keep }) }];
+  // Боль записываем за тем упражнением, в котором она была: замена её не отменяет.
+  const hurt = (w.items[n].pain ?? 0) >= 4 && w.items[n].card === cardOf((first?.item as Item | undefined)?.ex ?? was!.ex);
+  if (hurt) {
+    const x = swaps.at(-1)!;
+    const item = structuredClone(x.item) as Item;
+    item.pains += 1;
+    x.item = item;
+    // Второй раз подряд: упражнение уходит из программы, замена остаётся.
+    if (item.pains >= 2) {
+      x.keep = true;
+      const st = next.client.state!;
+      st.banned = [...new Set([...st.banned, item.ex])].sort();
+    }
+  }
   return { brain: { ...s.brain!, client: next.client }, active: { ...a, swaps, workout: { ...w, brain: nw.id, items } } };
 }
 
@@ -384,6 +454,90 @@ function tidy(w: BrainWorkout, last: boolean): BrainWorkout {
   };
 }
 
+/** Свою программу меняет только человек: упражнения, подходы и отдых остаются его. Растут вес и повторы. Замену из-за боли не трогаем. */
+function keepOwnShape(old: NonNullable<Client['state']>, c: Client, id: number): void {
+  const res = c.workouts.find((x) => x.id === id)!.result!;
+  const was = new Map(old.sessions.flatMap((q) => q.items).map((i) => [i.key, i]));
+  for (const q of c.state!.sessions) q.items.forEach((i, k) => {
+    const o = was.get(i.key);
+    const d = res.decisions.find((x) => x.key === i.key);
+    if (!o) return;
+    if (d?.act === 'swap') {
+      const up = i.target === i.lo;
+      const target = up ? o.hi : Math.max(1, Math.round(o.target * 0.8));
+      q.items[k] = { ...o, target, stall: 0 };
+      d.act = up ? 'top' : 'back';
+      d.text = up ? 'Верх диапазона взят. Держи его или поставь вариант сложнее в своей программе.' : `Снижаю цель до ${target} и набираем заново.`;
+      return;
+    }
+    if (i.ex !== o.ex) return;
+    if (d?.act === 'rest') d.text = 'Второй недобор. Вес тот же, отдохни между подходами на полминуты дольше.';
+    Object.assign(i, { sets: o.sets, rest: o.rest });
+  });
+  res.notes = res.notes.filter((n) => n.t !== 'Больше объёма' && n.t !== 'Меньше объёма');
+}
+
+/** Сколько последних тренировок можно отменить с возвратом весов. */
+const UNDO = 6;
+/** Запись удалили или исправляют: вес и повторы в её упражнениях возвращаем, если позже они не тренировались. */
+export function undoWorkout(s: State, id: string): Brain | null {
+  const b = s.brain;
+  const w = s.workouts.find((x) => x.id === id);
+  if (!b || !w || w.brain === undefined) return b;
+  const c = structuredClone(b.client);
+  const day = c.workouts.find((x) => x.id === w.brain)?.day;
+  c.workouts = c.workouts.filter((x) => x.id !== w.brain);
+  const was = b.undo?.find((x) => x.id === id)?.state;
+  const undo = b.undo?.filter((x) => x.id !== id);
+  const st = c.state;
+  const here = s.workouts.filter((x) => x.runId === w.runId);
+  if (!st || s.plan?.runId !== w.runId) return { ...b, client: c, undo };
+  const later = here.slice(here.indexOf(w) + 1);
+  const busy = new Set(later.flatMap((x) => x.items.filter((i) => i.sets.some((q) => q.done)).map((i) => i.key)));
+  if (was) for (const q of st.sessions) q.items.forEach((i, k) => {
+    const o = busy.has(i.key) ? null : was.sessions.flatMap((x) => x.items).find((x) => x.key === i.key);
+    if (!o) return;
+    if (o.ex !== i.ex) { if (!later.length) q.items[k] = structuredClone(o); } else for (const f of GROWN) Object.assign(i, { [f]: o[f] });
+  });
+  st.done = Math.max(0, st.done - 1);
+  st.since_deload = Math.max(0, st.since_deload - 1);
+  st.last = c.workouts.filter((x) => x.status === 'done').at(-1)?.day ?? null;
+  if (!later.length) {
+    st.pos = Math.max(0, st.pos - 1);
+    if (was) Object.assign(st, { deload: was.deload, bad: was.bad, since_deload: was.since_deload, banned: [...was.banned], attempt: was.attempt, not_before: was.not_before, last: was.last, proposal: was.proposal });
+    for (const t of Object.values(c.profile?.targets ?? {})) if (t.done && t.done === day) t.done = null;
+  }
+  return { ...b, client: c, undo };
+}
+
+/** Исправить можно последнюю тренировку: открываем её снова со всеми подходами, веса посчитаем заново. */
+export const canReopen = (s: State, w: Workout) => !s.active && w.brain !== undefined && s.plan?.runId === w.runId && s.workouts.at(-1)?.id === w.id
+  && !!s.brain?.undo?.some((x) => x.id === w.id) && canTrain(s.profile);
+export function reopenWorkout(s: State, w: Workout): Patch {
+  const old = s.brain!.client.workouts.find((x) => x.id === w.brain)!;
+  const b = undoWorkout(s, w.id)!;
+  let c = b.client;
+  const st = c.state!;
+  const swaps: NonNullable<Active['swaps']> = [];
+  for (const i of w.items) {
+    const items = st.sessions[w.day].items;
+    const k = items.findIndex((x) => x.key === i.key);
+    const e = brainOf(i.card);
+    if (k < 0 || !e || items[k].ex === e.id) continue;
+    // Замену только на тот день ставим снова, после пересчёта она уйдёт.
+    swaps.push({ key: i.key!, item: structuredClone(items[k]) });
+    items[k] = engine.makeItem(i.key!, { ...items[k] }, e, PROGRAM[st.program], c.profile!);
+  }
+  enforce(c);
+  const r = api.startWorkout(c, { ...old.pre, sore: list(old.pre.sore) }, old.day);
+  c = r.client;
+  const { endedAt: _end, ...rest } = w;
+  return {
+    brain: { ...b, client: c }, workouts: s.workouts.filter((x) => x.id !== w.id),
+    active: { index: 0, rest: null, ...(swaps.length && { swaps }), workout: { ...rest, endedAt: 0, brain: r.workout.id } },
+  };
+}
+
 const TEEN_NOTES = new Set(['Больше объёма']);
 export function finishWorkout(s: State, w: Workout, comment: string): Patch {
   const b = s.brain!;
@@ -398,7 +552,8 @@ export function finishWorkout(s: State, w: Workout, comment: string): Patch {
     const [was, now] = [b.client.state!, r.client.state!].map((x) => x.sessions.flatMap((q) => q.items).find((i) => i.key === key));
     if (was && now && was.ex === now.ex) Object.assign(now, { e1: was.e1, best: was.best });
   }
-  c = undoSwaps(s.active?.swaps, r.client);
+  c = undoSwaps(s.active?.swaps?.filter((x) => !x.keep), r.client);
+  if (own) keepOwnShape(b.client.state!, c, w.brain!);
   // Пакет знает только несколько точных фраз, поэтому опасные признаки ищем сами.
   const said = c.workouts.find((x) => x.id === w.brain)!.result!;
   said.notes = said.notes.filter((n) => n.t !== DANGER_NOTE);
@@ -414,7 +569,10 @@ export function finishWorkout(s: State, w: Workout, comment: string): Patch {
   }
   enforce(c);
   c.workouts = c.workouts.map((x, k, all) => tidy(x, k === all.length - 1));
-  return { brain: { ...b, client: c }, plan: syncPlan(s.plan, c), workouts: [...s.workouts, w], active: null };
+  const workouts = [...s.workouts, w];
+  const before = undoSwaps(s.active?.swaps?.filter((x) => !x.keep), b.client).state!;
+  const undo = [...(b.undo ?? []), { id: w.id, state: before }].slice(-UNDO);
+  return { brain: { ...b, client: c, undo }, plan: syncPlan(s.plan, c, workouts), workouts, active: null };
 }
 
 export const resultOf = (s: State, w: Workout) => s.brain?.client.workouts.find((x) => x.id === w.brain)?.result;
@@ -472,6 +630,9 @@ export function parseBrain(x: unknown): x is Brain {
     if (!st.sessions.every((q) => isObj(q) && typeof q.name === 'string' && Array.isArray(q.items) && q.items.length > 0 && q.items.every(okItem))) return false;
     if (st.program === OWN ? !x.own : !(typeof st.program === 'string' && PROGRAM[st.program])) return false;
   }
+  // Снимки для отмены не так важны, как записи: битые просто убираем.
+  if (x.undo !== undefined && !(Array.isArray(x.undo) && x.undo.every((u) => isObj(u) && typeof u.id === 'string' && isObj(u.state) && Array.isArray(u.state.sessions) && Array.isArray(u.state.banned)
+    && u.state.sessions.every((q) => isObj(q) && Array.isArray(q.items) && q.items.every(okItem))))) delete x.undo;
   registerOwn(x.own as OwnProgram | null);
   return true;
 }

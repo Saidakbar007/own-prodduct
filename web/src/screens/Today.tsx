@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { EXERCISE_COUNT } from '../content/kb';
+import { useToday } from '../ui/now';
 import { cardOf } from '../content/baza';
 import { card, exercise } from '../content/kb';
 import { addDays, daysBetween, fmtDay, nextTraining, num, plural, sameDay, WEEKDAYS, weekday, weekOf } from '../domain/dates';
@@ -7,7 +9,7 @@ import { canTrain, isMinor } from '../domain/levels';
 import { trends } from '../domain/progress';
 import { dayKey } from '../domain/practices';
 import { isBaza, OWN, program } from '../domain/programs';
-import { isForgotten, planSession, position, runWorkouts, sessionKind, startWorkout, title } from '../domain/session';
+import { dayOf, isForgotten, planSession, position, runWorkouts, sessionKind, startWorkout, title } from '../domain/session';
 import { getState, setState, useStore } from '../domain/store';
 import type { Plan, Profile, SessionKind } from '../domain/types';
 import { META, type Part } from '../content/exerciseMeta';
@@ -34,7 +36,7 @@ export function begin(profile: Profile, plan: Plan, kind: SessionKind) {
 
 export function Today() {
   const s = useStore();
-  const [now] = useState(() => Date.now());
+  const now = useToday();
   const profile = s.profile!;
   if (profile.access !== 'program') return <NoProgram profile={profile} />;
   if (!s.plan) return <Choose now={now} />;
@@ -96,7 +98,7 @@ function BazaDay({ plan, now }: { plan: Plan; now: number }) {
   const today = home.plan;
   const items = today.items;
   const last = runWorkouts(plan, s.workouts).at(-1);
-  const doneToday = !!last && sameDay(last.endedAt, now);
+  const doneToday = !!last && sameDay(dayOf(last), now);
   const next = home.upcoming[0];
   const due = next?.date === dayKey(now);
   const proposal = st.proposal;
@@ -185,7 +187,7 @@ function BazaDay({ plan, now }: { plan: Plan; now: number }) {
 function NewBase({ child }: { child: boolean }) {
   if (child) return null;
   return (
-    <a className="learn" href="#/start/age"><Icon n="gym" s={26} /><span><small>Новое: 67 программ и 365 упражнений</small><b>Подобрать точнее под тебя. Записи и веса останутся</b></span><Icon n="next" s={20} /></a>
+    <a className="learn" href="#/start/age"><Icon n="gym" s={26} /><span><small>Новое: 67 программ и {EXERCISE_COUNT} {plural(EXERCISE_COUNT, 'упражнение', 'упражнения', 'упражнений')}</small><b>Подобрать точнее под тебя. Записи и веса останутся</b></span><Icon n="next" s={20} /></a>
   );
 }
 
@@ -197,7 +199,7 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
   const pos = position(plan, s.workouts);
   const mine = runWorkouts(plan, s.workouts);
   const last = mine.at(-1);
-  const doneToday = !!last && sameDay(last.endedAt, now);
+  const doneToday = !!last && sameDay(dayOf(last), now);
   const trainingDay = plan.days.includes(weekday(now));
   const auto = sessionKind(plan, s.workouts, now);
   const kind: SessionKind = auto === 'short' && fullAnyway ? 'full' : auto;
@@ -331,7 +333,7 @@ function Week({ plan, now }: { plan: Plan | null; now: number }) {
   return (
     <div className="week" role="list" aria-label="Эта неделя">
       {weekOf(now).map((t, i) => {
-        const did = workouts.some((w) => sameDay(w.endedAt, t));
+        const did = workouts.some((w) => sameDay(dayOf(w), t));
         const planned = !!plan?.days.includes(i) && daysBetween(now, t) >= 0;
         const state = did ? 'тренировка сделана' : planned ? 'тренировка по плану' : 'отдых';
         return (
@@ -345,7 +347,7 @@ function Week({ plan, now }: { plan: Plan | null; now: number }) {
 }
 
 function NoProgram({ profile }: { profile: Profile }) {
-  const [now] = useState(() => Date.now());
+  const now = useToday();
   const child = profile.access === 'cards';
   return (
     <Screen tabs="today">

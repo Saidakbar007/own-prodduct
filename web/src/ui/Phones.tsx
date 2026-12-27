@@ -9,7 +9,8 @@ export function Phones({ text }: { text: string }) {
 
 export function CallNow({ c }: { c: KnowledgeCard }) {
   if (!URGENT_CARDS.has(c.id)) return null;
-  return <Calls list={[...new Set(`${c.action} ${c.doctor}`.match(new RegExp(NUMBERS, 'g')) ?? [])]} />;
+  const list = [...new Set(`${c.action} ${c.doctor}`.match(new RegExp(NUMBERS, 'g')) ?? [])];
+  return <><Calls list={list} />{list.includes('1146') && <p className="note">Часы работы линии 1146 мы не нашли. Не отвечают? Звони 112 или 102.</p>}</>;
 }
 
 export function Calls({ list }: { list: string[] }) {

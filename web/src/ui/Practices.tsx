@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { card, sphereOf } from '../content/kb';
+import { card, sphereOf, visibleCards, type Card } from '../content/kb';
 import { daysBetween } from '../domain/dates';
 import { isMinor } from '../domain/levels';
 import { active, canTake, cardOfDay, dayKey, drop, markToday, MAX_PRACTICES, take, unmarkToday } from '../domain/practices';
@@ -12,7 +12,8 @@ export function DayPlan({ now }: { now: number }) {
   const s = useStore();
   const minor = !!s.profile && isMinor(s.profile.age);
   const today = dayKey(now);
-  const mine = active(s.practices).map((p) => card(p.card)).filter((c) => !!c);
+  const visible = visibleCards(minor);
+  const mine = active(s.practices).map((p) => card(p.card)).filter((c) => !!c && visible.includes(c)) as Card[];
   const taken = mine.map((c) => c.id);
   const free = s.focus.filter((f) => !mine.some((c) => c.sphere === f));
   const extra = (free.length || mine.length ? free.map((f) => cardOfDay(minor, [f], taken, daysBetween(0, now))) : [cardOfDay(minor, [], [], daysBetween(0, now))]).filter((c) => !!c);

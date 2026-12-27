@@ -54,12 +54,16 @@ function Pick({ b }: { b: Brain }) {
   const st = b.client.state;
   const teen = isTeen(b.client.profile!);
   const [top, ...rest] = r.options.filter((o) => o.id !== st?.program);
+  const p = b.client.profile!;
+  // Вес уже ниже нормы, а цель похудеть: говорим прямо и даём сменить.
+  const thin = !teen && p.goal === 'cut' && p.weight_kg / (p.height_cm / 100) ** 2 < 18.5;
   const old = plan && !isBaza(plan.programId) && !position(plan, workouts).finished;
   return (
     <Screen>
       <TopBar onBack={() => back('')} />
       <div className="head"><h1>{st ? 'Остаться или сменить?' : 'Твоя программа'}</h1>
         <p>{st ? `${st.changes?.length ? 'Нынешнюю программу перестроили под твои ответы. ' : ''}Веса сохранятся, что бы ты ни выбрал.` : top ? `По твоим ответам подходит ${r.total}. Начни с первой.` : 'По этим ответам готовой программы не нашлось.'}</p></div>
+      {thin && <section className="alert"><Icon n="warn" /><div className="col"><p>Для твоего роста вес уже низкий, и худеть сейчас вредно. Поставь другую цель, а если вес уходит сам, покажись врачу.</p><button type="button" className="btn second" onClick={() => go('start/goal')}>Сменить цель</button></div></section>}
       {st && (
         <section className="card col">
           <h2>{b.client.state!.program === OWN ? b.own!.name : PROGRAMS.find((x) => x.id === st.program)!.name}</h2>

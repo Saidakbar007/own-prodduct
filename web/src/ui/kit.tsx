@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { Card } from '../content/kb';
+import { useSaveFailed } from '../domain/store';
 import { Photo } from './Photo';
 import { Icon, type IconName } from './icons';
 import { back, go } from './router';
@@ -71,21 +72,27 @@ export function Seg<T extends string>({ label, value, options, onChange }: {
   );
 }
 
+export const SAVE_FAILED = 'Телефон не даёт сохранить данные. Освободи место или выйди из приватного режима.';
 /** Нижняя панель. Родной dialog сам держит фокус и закрывается кнопкой «Назад» на Android. */
 export function Sheet({ title, onClose, children, dismissible = true }: {
   title: string; onClose: () => void; children: ReactNode; dismissible?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  // Панель закрывает собой общее предупреждение внизу экрана, поэтому повторяем его здесь.
+  const failed = useSaveFailed();
   useEffect(() => {
+    const from = document.activeElement as HTMLElement | null;
     ref.current?.showModal();
     // Браузер сам встаёт в первое поле, и на телефоне выскакивает клавиатура. Её откроет человек, когда нажмёт.
     if (document.activeElement?.matches('input:not([type=checkbox]), textarea')) ref.current?.focus();
+    // Закрыли панель: чтение с экрана продолжается с кнопки, которая её открыла.
+    return () => { if (from?.isConnected) from.focus({ preventScroll: true }); };
   }, []);
   return (
     <dialog ref={ref} tabIndex={-1} className="sheet" aria-label={title}
       onCancel={(e) => { e.preventDefault(); if (dismissible) onClose(); }}
       onClick={(e) => { if (dismissible && e.target === ref.current) onClose(); }}>
-      <div className="sheet-in">{children}</div>
+      <div className="sheet-in">{failed && <p className="alert" role="alert">{SAVE_FAILED}</p>}{children}</div>
     </dialog>
   );
 }
@@ -99,21 +106,27 @@ export function Stepper({ label, value, step, min = 0, max = 999, onChange }: {
       <span>{label}</span>
       <div>
         <button type="button" className="ib" aria-label={`${label}: меньше`} onClick={() => set(value - step)}><Icon n="minus" s={20} /></button>
-        <NumberField label={label} value={value} onChange={set} />
+        <NumberField label={label} value={value} min={min} max={max} onChange={set} />
         <button type="button" className="ib" aria-label={`${label}: больше`} onClick={() => set(value + step)}><Icon n="plus" s={20} /></button>
       </div>
     </div>
   );
 }
 
-export function NumberField({ label, value, onChange, placeholder }: {
-  label: string; value: number | null; onChange: (v: number) => void; placeholder?: string;
+const shownNumber = (v: number | null) => (v === null ? '' : v >= 10_000 ? v.toLocaleString('ru-RU') : String(v).replace('.', ','));
+/** onClear: поле можно оставить пустым. Без него пустое поле возвращает прежнее число. */
+export function NumberField({ label, value, onChange, placeholder, min = 0, max = Infinity, onClear }: {
+  label: string; value: number | null; onChange: (v: number) => void; placeholder?: string; min?: number; max?: number; onClear?: () => void;
 }) {
-  const shown = value === null ? '' : value >= 10_000 ? value.toLocaleString('ru-RU') : String(value).replace('.', ',');
+  const shown = shownNumber(value);
   const commit = (el: HTMLInputElement) => {
     const v = Number(el.value.replace(/\s/g, '').replace(',', '.'));
-    if (el.value.trim() && Number.isFinite(v) && v >= 0) onChange(v);
-    else el.value = shown;
+    if (!el.value.trim() && onClear) { if (value !== null) onClear(); return; }
+    if (!el.value.trim() || !Number.isFinite(v) || v < 0) { el.value = shown; return; }
+    // Лишнее поправляем и в самом поле: видно то же число, что записано.
+    const ok = Math.min(max, Math.max(min, Math.round(v * 100) / 100));
+    el.value = shownNumber(ok);
+    if (ok !== value) onChange(ok);
   };
   // key: когда число меняют кнопками, поле пересоздаётся с новым значением.
   return (
@@ -126,8 +139,8 @@ export function NumberField({ label, value, onChange, placeholder }: {
 
 const REVIEWER: Record<string, string> = { trainer: 'тренера', doctor: 'врача', psychologist: 'психолога', finance: 'специалиста по финансам' };
 export function DraftBadge({ card }: { card: Card }) {
-  if (!card.expert_review_required || card.status !== 'draft') return null;
-  return <span className="draft">Черновик: ждёт проверки {REVIEWER[card.reviewer ?? ''] ?? 'специалиста'}</span>;
+  if (card.status !== 'draft') return null;
+  return <span className="draft">{card.expert_review_required ? `Черновик: ждёт проверки ${REVIEWER[card.reviewer ?? ''] ?? 'специалиста'}` : 'Черновик: специалист не проверял'}</span>;
 }
 
 export function CardRow({ card, thumb }: { card: Card; thumb?: ReactNode }) {

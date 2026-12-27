@@ -11,22 +11,21 @@ const base64 = (b: Blob) => new Promise<string>((ok, no) => {
   r.readAsDataURL(b);
 });
 
-/** На телефоне открываем «Поделиться», на компьютере скачиваем файл. */
-export async function saveFile(name: string, data: string | Blob, type: string): Promise<void> {
+/** На телефоне открываем «Поделиться», на компьютере скачиваем файл. Ответ: сохранили или человек передумал. */
+export async function saveFile(name: string, data: string | Blob, type: string): Promise<boolean> {
   if (native) {
     const [{ Directory, Encoding, Filesystem }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')]);
     const { uri } = await Filesystem.writeFile({ path: name, ...(typeof data === 'string' ? { data, encoding: Encoding.UTF8 } : { data: await base64(data) }), directory: Directory.Cache });
     // Закрытое окно «Поделиться» приходит как ошибка, для нас это обычная отмена.
-    await Share.share({ files: [uri] }).catch(() => undefined);
-    return;
+    return Share.share({ files: [uri] }).then(() => true, () => false);
   }
   const file = new File([data], name, { type });
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });
-      return;
+      return true;
     } catch (e) {
-      if ((e as Error).name === 'AbortError') return;
+      if ((e as Error).name === 'AbortError') return false;
     }
   }
   const url = URL.createObjectURL(file);
@@ -35,12 +34,15 @@ export async function saveFile(name: string, data: string | Blob, type: string):
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return true;
 }
 
 /** Копия всех данных. Запоминаем, на какой тренировке её сделали, чтобы не напоминать зря. */
-export async function saveCopy(): Promise<void> {
-  setState((s) => ({ backupAt: s.workouts.length }));
-  await saveFile('newlife-kopiya.json', JSON.stringify(getState()), 'application/json');
+export async function saveCopy(): Promise<boolean> {
+  const at = getState().workouts.length;
+  const ok = await saveFile('newlife-kopiya.json', JSON.stringify({ ...getState(), backupAt: at }), 'application/json').catch(() => false);
+  if (ok) setState({ backupAt: at });
+  return ok;
 }
 
 const BYDAY = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];

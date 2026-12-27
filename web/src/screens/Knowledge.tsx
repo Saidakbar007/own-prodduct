@@ -11,6 +11,7 @@ import { CardRow, DraftBadge, Learn, Screen, TopBar } from '../ui/kit';
 import { Help } from '../ui/Help';
 import { CallNow, Phones } from '../ui/Phones';
 import { hasPhoto, Photo, PhotoCredit, PhotoHead } from '../ui/Photo';
+import { Variants } from '../ui/Variants';
 import { Show } from '../ui/Show';
 import { TakeButton } from '../ui/Practices';
 import { back } from '../ui/router';
@@ -107,7 +108,7 @@ export function SphereScreen({ name }: { name: string }) {
         {s.info && s.cards.length > 0 && (
           <button type="button" className="pick" aria-pressed={mine} disabled={!mine && focus.length >= MAX_FOCUS}
             onClick={() => setState({ focus: mine ? focus.filter((f) => f !== name) : [...focus, name] })}>
-            <Icon n={mine ? 'check' : 'plus'} s={18} w={2.4} />{mine ? 'Моя сфера' : focus.length >= MAX_FOCUS ? 'Уже выбрано две' : 'Развивать'}
+            <Icon n={mine ? 'check' : 'plus'} s={18} w={2.4} />{mine ? 'Моя сфера' : focus.length >= MAX_FOCUS ? `Уже выбраны: ${focus.join(' и ')}` : 'Развивать'}
           </button>
         )}
       </div>
@@ -170,8 +171,11 @@ export function CardScreen({ id }: { id: string }) {
   );
 }
 
+/** Нормы белка, калорий и работы у отказа до 18 лет не показываем. */
+const ADULT_EVIDENCE = new Set(['protein-simple', 'canteen', 'reps-in-reserve']);
 export function Evidence({ c }: { c: Card }) {
-  if (!c.evidence) return null;
+  const minor = useMinor();
+  if (!c.evidence || (minor && ADULT_EVIDENCE.has(c.id))) return null;
   return (
     <section className="fact">
       <h2>Что известно</h2>
@@ -220,8 +224,7 @@ function ExerciseBody({ c, minor }: { c: ExerciseCard; minor: boolean }) {
           <dt>Двигайся</dt><dd>{c.movement}</dd>
           <dt>Дыши</dt><dd>{c.breathing}</dd>
           <dt>Ошибки</dt><dd>{c.mistakes}</dd>
-          <dt>Легче</dt><dd>{c.easier}</dd>
-          <dt>Тяжелее</dt><dd>{c.harder}</dd>
+          <Variants c={c} />
         </dl>
       </section>
       <Facts c={c} minor={minor} />

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { card } from '../content/kb';
+import { card, visibleCards } from '../content/kb';
+import { isMinor } from '../domain/levels';
 import { plural } from '../domain/dates';
-import { markToday } from '../domain/practices';
+import { dayKey, markToday } from '../domain/practices';
 import { setState, useStore } from '../domain/store';
 import { Icon } from '../ui/icons';
 import { DraftBadge, Screen, Stepper, TopBar } from '../ui/kit';
@@ -78,12 +79,12 @@ export function Cushion() {
         </div>
         <div className="col">
           <div><b className="jar-n">{Math.floor(share * 100)}%</b><small className="mu">уже собрано</small></div>
-          <b>{!rest ? 'Первая цель собрана' : months === null ? 'Отложи хоть немного' : `Ещё ${months} ${plural(months, 'месяц', 'месяца', 'месяцев')}`}</b>
+          <b>{!rest ? 'Первая цель собрана' : months === null ? 'Отложи хоть немного' : months > 600 ? 'С таким взносом больше 50 лет. Прибавь хоть немного' : `Ещё ${months} ${plural(months, 'месяц', 'месяца', 'месяцев')}`}</b>
           {rest > 0 && <small className="mu">осталось {rest.toLocaleString('ru-RU')} сум</small>}
         </div>
       </section>
       <section className="card col money">
-        <Stepper label="Последняя внезапная трата, сум" value={c.goal} step={STEP} min={STEP} max={1e9} onChange={(goal) => set({ goal })} />
+        <Stepper label="Последняя внезапная трата, сум" value={c.goal} step={STEP} min={10_000} max={1e9} onChange={(goal) => set({ goal })} />
         <Stepper label="Уже отложено, сум" value={c.have} step={STEP} max={1e9} onChange={(have) => set({ have })} />
         <Stepper label="Откладываю в месяц, сум" value={c.save} step={STEP} max={1e9} onChange={(save) => set({ save })} />
       </section>
@@ -100,7 +101,10 @@ export const TIMERS: Record<string, number> = {
 };
 
 export function Timer({ id }: { id: string }) {
+  const { profile, practices } = useStore();
+  const minor = !!profile && isMinor(profile.age);
   const c = card(id);
+  const [again] = useState(() => practices.some((p) => p.card === id && p.days.includes(dayKey(Date.now()))));
   const total = (TIMERS[id] ?? 5) * 60;
   const [until, setUntil] = useState<number | null>(null);
   const [left, setLeft] = useState(total);
@@ -118,7 +122,7 @@ export function Timer({ id }: { id: string }) {
     const t = setInterval(tick, 250);
     return () => clearInterval(t);
   }, [until, id]);
-  if (c?.type !== 'knowledge') return <Screen><TopBar /><h1>Таймер не найден</h1></Screen>;
+  if (c?.type !== 'knowledge' || !TIMERS[id] || !visibleCards(minor).includes(c)) return <Screen><TopBar /><h1>Таймер не найден</h1></Screen>;
   const end = left === 0;
   const on = until !== null;
   return (
@@ -130,7 +134,7 @@ export function Timer({ id }: { id: string }) {
         <b role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</b>
       </div>
       <h1>{end ? 'Готово, дело засчитано' : c.title}</h1>
-      <p>{end ? 'Луч этой сферы стал длиннее.' : c.action}</p>
+      <p>{end ? again ? 'Сегодня это дело уже было засчитано.' : 'Луч этой сферы стал длиннее.' : c.action}</p>
       <button type="button" className="btn" onClick={() => {
         primeSound();
         if (on) setUntil(null);

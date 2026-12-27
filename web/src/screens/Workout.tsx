@@ -4,12 +4,14 @@ import { hasKg, LOAD_LABEL, META } from '../content/exerciseMeta';
 import { cancelWorkout, finishWorkout, swapList, swapNow } from '../domain/brain';
 import { num, plural } from '../domain/dates';
 import { isMinor } from '../domain/levels';
-import { adjustAfter, endOf, namedWeight, position, swapped, title, tooEasy, tooHard, variantChanges } from '../domain/session';
+import { cardOf } from '../content/baza';
+import { adjustAfter, endOf, namedWeight, oddSet, position, swapped, title, tooEasy, tooHard, variantChanges } from '../domain/session';
 import { getState, setState, useStore } from '../domain/store';
 import type { Active, ItemLog, Rx } from '../domain/types';
 import { Thumb } from '../ui/BodyMap';
 import { Help } from '../ui/Help';
 import { Show } from '../ui/Show';
+import { Variants } from '../ui/Variants';
 import { Icon } from '../ui/icons';
 import { PlateLine } from '../ui/PlateLine';
 import { Sheet, Stepper, Steps } from '../ui/kit';
@@ -30,6 +32,7 @@ export function WorkoutScreen() {
   const [sheet, setSheet] = useState<'swap' | 'pain' | 'exit' | 'tech' | 'end' | null>(null);
   const [said, setSaid] = useState('');
   const [bad, setBad] = useState('');
+  const [odd, setOdd] = useState('');
   useWakeLock();
   const a = s.active;
   useEffect(() => { if (!a) go('', true); }, [a]);
@@ -53,11 +56,18 @@ export function WorkoutScreen() {
   const change = (p: Partial<{ kg: number; reps: number }>) =>
     patchItem(n, (i) => ({ ...i, sets: i.sets.map((x, k) => (k >= cur && !x.done ? { ...x, ...p } : x)) }));
 
+  // Прошлый раз, а если его не было, вес из программы.
+  const usual = [...s.workouts].reverse().flatMap((w) => w.items).find((i) => i.card === item.card && i.sets.some((x) => x.done && x.kg > 0))?.sets.filter((x) => x.done).at(-1)?.kg
+    ?? item.sets.find((x) => x.done)?.kg ?? s.brain?.client.state?.sessions.flatMap((q) => q.items).find((i) => i.key === item.key && cardOf(i.ex) === item.card)?.w ?? null;
+
   // Вес ещё не известен: без него следующий не посчитать.
   const needKg = !!item.calibrate && kg && cur >= 0 && shown.kg <= 0;
   const end = () => { if (baza && items.some((i) => i.sets.some((x) => x.done))) setSheet('end'); else finish(); };
 
-  const finishSet = () => {
+  const finishSet = (checked = false) => {
+    const ask = checked ? '' : oddSet(item, shown, usual);
+    if (ask) { setOdd(ask); return; }
+    setOdd('');
     primeSound();
     patchItem(n, (i) => ({ ...i, sets: i.sets.map((x, k) => (k === cur ? { ...x, done: true, at: Date.now() } : x)) }));
     patchActive((x) => ({ ...x, rest: { until: Date.now() + item.rx.rest * 1000, total: item.rx.rest, item: n, set: cur } }));
@@ -112,7 +122,7 @@ export function WorkoutScreen() {
             </button>
           ))}
         </div>
-        <small className="mu">{item.calibrate && kg ? `Рабочий вес пока не знаем. Возьми такой, с которым выйдет ${item.rx.lo}–${item.rx.hi} раз с запасом, дальше посчитаем сами.` : prev ? `В прошлый раз: ${prev}` : kg ? named ? 'Вес посчитан по твоим данным. Если тяжело, убавь и держи запас.' : 'Первый раз. Возьми лёгкий вес и подбери рабочий по запасу.' : 'Первый раз. Запомним результат.'}</small>
+        <small className="mu">{item.calibrate && kg ? `Рабочий вес пока не знаем. Возьми такой, с которым выйдет ${item.rx.lo}–${item.rx.hi} раз с запасом, дальше посчитаем сами.` : prev ? `В прошлый раз: ${prev}` : kg ? named || (baza && shown.kg > 0) ? 'Вес посчитан по твоим данным. Если тяжело, убавь и держи запас.' : 'Первый раз. Возьми лёгкий вес и подбери рабочий по запасу.' : 'Первый раз. Запомним результат.'}</small>
       </section>
 
       <Note key={item.card} id={item.card} />
@@ -123,7 +133,7 @@ export function WorkoutScreen() {
       <div className="bottom">
         {item.skipped && <button type="button" className="btn-text" onClick={() => patchItem(n, (i) => ({ ...i, skipped: false }))}>Вернуть пропущенное упражнение</button>}
         {cur >= 0 && !item.skipped
-          ? <button type="button" className="btn" disabled={needKg} onClick={finishSet}>{needKg ? 'Впиши вес' : `Подход ${cur + 1} готов`}</button>
+          ? <button type="button" className="btn" disabled={needKg} onClick={() => finishSet()}>{needKg ? 'Впиши вес' : `Подход ${cur + 1} готов`}</button>
           : after >= 0
             ? <button type="button" className="btn" onClick={() => show(after)}>Дальше: {title(items[after].card)}</button>
             : <button type="button" className="btn" onClick={end}>Закончить тренировку</button>}
@@ -145,6 +155,14 @@ export function WorkoutScreen() {
         else end();
       }} form={baza && !item.sets.some((x) => !x.done)} nextLabel={item.sets.some((x) => !x.done) ? 'К следующему подходу' : after >= 0 ? `Дальше: ${title(items[after].card)}` : 'Закончить тренировку'} />}
 
+      {odd && (
+        <Sheet title="Проверь число" onClose={() => setOdd('')}>
+          <h2>{odd}</h2>
+          <p className="mu">Следующий вес считаем по этой записи, поэтому опечатка собьёт план.</p>
+          <button type="button" className="btn" onClick={() => setOdd('')}>Исправить</button>
+          <button type="button" className="btn second" onClick={() => finishSet(true)}>Всё верно</button>
+        </Sheet>
+      )}
       {sheet === 'swap' && <Swap n={n} onClose={() => setSheet(null)} onSkip={() => skip()} />}
       {sheet === 'pain' && (
         <Sheet title="Больно" onClose={() => setSheet(null)}>
@@ -195,8 +213,7 @@ export function WorkoutScreen() {
             <dt>Двигайся</dt><dd>{c.movement}</dd>
             <dt>Дыши</dt><dd>{c.breathing}</dd>
             <dt>Ошибки</dt><dd>{c.mistakes}</dd>
-            <dt>Легче</dt><dd>{c.easier}</dd>
-            <dt>Тяжелее</dt><dd>{c.harder}</dd>
+            <Variants c={c} />
           </dl>
           <button type="button" className="btn second" onClick={() => setSheet(null)}>Понятно</button>
         </Sheet>
@@ -226,7 +243,9 @@ function Note({ id }: { id: string }) {
   if (!open) return <button type="button" className={text ? 'memo' : 'btn-text'} onClick={() => setOpen(true)}>{text ? <><small className="mu">Твоя пометка</small>{text}</> : 'Добавить пометку'}</button>;
   return (
     <label className="memo">Твоя пометка
-      <textarea autoFocus rows={2} maxLength={200} defaultValue={text} placeholder="Например: сиденье на 4, узкий хват" onBlur={(e) => save(e.target.value)} />
+      <textarea autoFocus rows={2} maxLength={200} defaultValue={text}
+        placeholder="Например: сиденье на 4, узкий хват" 
+        onChange={(e) => { const v = e.target.value; setState((s) => ({ notes: { ...s.notes, [id]: v } })); }} onBlur={(e) => save(e.target.value)} />
     </label>
   );
 }
@@ -277,7 +296,8 @@ function Rest({ a, onNext, nextLabel, form }: { a: Active; onNext: (rir: number 
   const [sloppy, setSloppy] = useState(false);
   const r = a.rest!;
   const item = a.workout.items[r.item];
-  const [rir, setRir] = useState<number | null>(null);
+  const [rir, setRir] = useState<number | null>(r.rir ?? null);
+  const pick = (v: number) => { setRir(v); patchActive((x) => ({ ...x, rest: x.rest && { ...x.rest, rir: v } })); };
   const now = useNow(true);
   const ms = Math.max(0, r.until - now);
   const sec = Math.ceil(ms / 1000);
@@ -311,7 +331,7 @@ function Rest({ a, onNext, nextLabel, form }: { a: Active; onNext: (rir: number 
       {item.rx.unit === 'reps' && (
         <fieldset className="rir">
           <legend>Сколько повторов в запасе?</legend>
-          <div>{[0, 1, 2, 3, 4, 5].map((v) => <button type="button" key={v} aria-pressed={rir === v} onClick={() => setRir(v)}>{v === 5 ? '5+' : v}</button>)}</div>
+          <div>{[0, 1, 2, 3, 4, 5].map((v) => <button type="button" key={v} aria-pressed={rir === v} onClick={() => pick(v)}>{v === 5 ? '5+' : v}</button>)}</div>
           <p className="mu" role="status">{rir === null ? 'Честный ответ поможет подобрать вес.' : hint(item, rir)}</p>
         </fieldset>
       )}

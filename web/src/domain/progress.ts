@@ -17,7 +17,7 @@ const done = (i: ItemLog) => i.sets.filter((s) => s.done);
 export function trends(workouts: Workout[]): Trend[] {
   const map = new Map<string, ItemLog[]>();
   for (const w of workouts) {
-    if (w.kind !== 'full') continue;
+    if (w.kind !== 'full' || w.easy) continue;
     for (const i of w.items) if (done(i).length) map.set(i.card, [...(map.get(i.card) ?? []), i]);
   }
   return [...map].map(([card, items]) => {
@@ -52,7 +52,7 @@ export interface Change { card: string; text: string }
 
 /** Что стало лучше по сравнению с прошлым разом. */
 export function changes(w: Workout, all: Workout[]): Change[] {
-  const before = all.filter((x) => x.endedAt < w.endedAt && x.kind === 'full');
+  const before = all.filter((x) => x.endedAt < w.endedAt && x.kind === 'full' && !x.easy);
   return w.items.flatMap((i) => {
     const now = done(i);
     const prev = before

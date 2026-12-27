@@ -15,7 +15,7 @@ export function Welcome() {
         <p>Тренировки под твой опыт и другие сферы жизни: стресс, учёба, деньги, люди.</p>
         <button type="button" className="btn" onClick={() => go('start/age')}>Начать</button>
         <button type="button" className="btn ghost" onClick={() => go('settings/data')}>У меня есть копия</button>
-        <nav className="welcome-links">{!isStandalone() && <a href="#/settings/install">Установить</a>}<a href="#/settings/rules">Правила</a><a href="#/settings/privacy">Личные данные</a></nav>
+        <nav className="welcome-links">{!isStandalone() && <a href="#/settings/install">Установить</a>}<a href="#/settings/rules">Правила</a><a href="#/settings/privacy">Личные данные</a><a href="#/card/emo-crisis">Мне плохо</a></nav>
       </div>
     </main>
   );

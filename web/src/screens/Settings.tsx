@@ -106,7 +106,7 @@ function AboutPage() {
 
 /** Дни в новой базе: отмечаем все удобные, программа сама возьмёт нужное число с ровным отдыхом. */
 function BazaPlan() {
-  const { plan, brain, active } = useStore();
+  const { plan, brain, active, workouts } = useStore();
   const p = brain!.client.profile!;
   const [days, setDays] = useState(p.days);
   const [time, setTime] = useState(plan!.time);
@@ -117,7 +117,7 @@ function BazaPlan() {
     const r = saveAnswers(brain!, { ...answersOf(p), days: [...days].sort() }, isCareful(p), Date.now());
     const [error] = Object.values(r.errors);
     if (error) { setBad(error); return; }
-    const next = syncPlan({ ...plan!, time }, r.brain.client);
+    const next = syncPlan({ ...plan!, time }, r.brain.client, workouts);
     setState({ brain: r.brain, plan: next });
     if (next) back('settings'); else go('', true);
   };
@@ -224,7 +224,8 @@ function DataPage() {
     <Page>
       <h1>Мои данные</h1>
       <p className="mu">Профиль и тренировки хранятся только на этом телефоне. Если удалить приложение или очистить браузер, они пропадут, поэтому иногда сохраняй копию.</p>
-      {profile && <button type="button" className="btn" onClick={() => void saveCopy()}>Сохранить копию</button>}
+      {profile && <button type="button" className="btn" onClick={() => void saveCopy().then((ok) => setMsg(ok ? 'Копия сохранена.' : 'Копию не сохранили.'))}>Сохранить копию</button>}
+      {isIOS() && !isStandalone() && <section className="alert"><Icon n="warn" /><p>Safari может стереть записи сайта, если не открывать его неделю. Поставь NewLife на экран «Домой»: там записи так не удаляются. <a className="link" href="#/settings/install">Как поставить</a></p></section>}
       <button type="button" className="btn second" onClick={() => file.current?.click()}>Загрузить копию</button>
       <input ref={file} type="file" accept=".json,application/json" hidden data-testid="import" onChange={async (e) => {
         const f = e.target.files?.[0];

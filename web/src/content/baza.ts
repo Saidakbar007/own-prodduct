@@ -24,6 +24,14 @@ export const cardOf = (ex: string) => OURS.get(ex) ?? ex;
 /** Карточка → упражнение пакета. Пусто у десяти наших упражнений, которых в пакете нет. */
 export const brainOf = (card: string): Exercise | undefined => EX[SAME[card] ?? card];
 
+/** Повторы считаем на одну сторону. Без этой подписи непонятно, 10 раз на обе ноги или на каждую. */
+const sides = (t: string, ids: string) => ids.split(' ').map((id): [string, string] => [id, t]);
+export const BAZA_SIDE: Record<string, string> = Object.fromEntries([
+  ...sides('на ногу', 'lunge_db split_bw shrimp stepup_bw db_leg_curl calf_one cossack side_lunge pistol leg_press_one lunge_bw lunge_bb goblet_lunge smith_split trx_lunge stepup_db rdl_one thrust_one hydrant side_add band_abd one_leg hip_flexor pigeon ham_wall calf_stretch wgs smith_lunge cable_lunge leg_ext_one leg_curl_kneel abd_cable add_cable'),
+  ...sides('на руку', 'press_one cable_row_one pulldown_one lat_raise_cable pushdown_one tri_one hs_one fly_one hs_row_one lat_raise_behind getup suitcase'),
+  ...sides('на сторону', 'side_plank side_bend side_leg_plank copenhagen twist_lie neck side_bend_cable'),
+]);
+
 const PART: Record<string, Part> = {
   quadriceps: 'quad', hamstring: 'ham', gluteal: 'glute', chest: 'chest', 'upper-back': 'lat', 'front-deltoids': 'delt', 'back-deltoids': 'delt', triceps: 'arm',
   biceps: 'arm', calves: 'calf', abs: 'abs', obliques: 'obl', abductor: 'hip', 'lower-back': 'low', forearm: 'fore', trapezius: 'trap',
@@ -54,7 +62,8 @@ const meta = (e: Exercise): Meta => {
 export const BAZA_META: Record<string, Meta> = Object.fromEntries(added.map((e) => [e.id, meta(e)]));
 
 export const LEVEL: Record<Exercise['level'], Level> = { novice: 'новичок', inter: 'средний', adv: 'продвинутый' };
-const name = (id: string) => EX[id]?.name ?? 'Другого варианта нет';
+export const NO_VARIANT = 'Другого варианта нет';
+const name = (id: string) => EX[id]?.name ?? NO_VARIANT;
 export const muscles = (list: string[]) => list.map((m) => LABELS.muscles[m]).join(', ');
 const lower = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 
