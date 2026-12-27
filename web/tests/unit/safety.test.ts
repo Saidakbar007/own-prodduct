@@ -1,10 +1,10 @@
-import { EX, PROGRAM } from '@baza/brain';
+import { EX, PROGRAM, PROGRAMS } from '@baza/brain';
 import { describe, expect, it } from 'vitest';
 import { META } from '../../src/content/exerciseMeta';
 import * as brain from '../../src/domain/brain';
 import { parseState } from '../../src/domain/store';
 import type { State } from '../../src/domain/types';
-import { bazaHistory, history } from '../e2e/fixture';
+import { bazaHistory, GOOD, history } from '../e2e/fixture';
 
 const full = bazaHistory({ count: 3 });
 const old = history({ count: 3 });
@@ -22,6 +22,20 @@ describe('чужая или испорченная копия', () => {
   it('целая копия открывается без изменений', () => {
     for (const s of [full, old]) expect(parseState(JSON.stringify(s))).toEqual(s);
   });
+  it('настоящие записи не меняются: ни после полного круга дней, ни посреди тренировки', () => {
+    const programs = PROGRAMS.filter((p) => p.id !== 'own' && p.places.includes('gym') && p.sex !== 'f').slice(0, 12);
+    let rounds = 0;
+    for (const p of programs) for (const count of [1, 5, 9]) {
+      let s: State;
+      try { s = bazaHistory({ count, program: p.id }); } catch { continue; } // программа не для этого человека
+      const st = s.brain!.client.state!;
+      if (st.pos >= st.sessions.length) rounds++;
+      expect(parseState(JSON.stringify(s)), `${p.id}, ${count}`).toEqual(JSON.parse(JSON.stringify(s)));
+      const go: State = { ...s, ...brain.startWorkout(s, GOOD, Date.now()) };
+      expect(parseState(JSON.stringify(go)), `${p.id}, ${count}, идёт`).toEqual(JSON.parse(JSON.stringify(go)));
+    }
+    expect(rounds).toBeGreaterThan(5);
+  });
   it.each<[string, unknown]>([
     ['plan/time', '18:30\r\nATTACH:x'], ['plan/time', {}], ['plan/weekBase', 1e300], ['plan/weekBase', 'x'], ['plan/runId', {}], ['plan/days', [9]], ['plan/variants', { a: 'constructor' }],
     ['profile', null], ['profile/age', 'x'], ['profile/access', 'x'], ['profile/strength', {}],
@@ -36,8 +50,12 @@ describe('чужая или испорченная копия', () => {
     expect(day('workouts/0/programId', 'x')).toBe('Тренировка');
     expect(day('workouts/0/day', 99)).toBe('Тренировка');
     expect(spoil(full, 'workouts/0/name', {})!.workouts).toHaveLength(3);
-    expect(spoil(full, 'brain/client/state/pos', 99)!.brain!.client.state!.pos).toBe(0);
+    expect(spoil(full, 'brain/client/state/pos', 1e300)!.brain!.client.state!.pos).toBe(0);
     expect(spoil(full, 'brain/client/state/last', {})!.brain!.client.state!.last).toBeNull();
+    for (const v of ['x', [{}]]) expect(spoil(full, 'brain/client/state/changes', v)!.brain!.client.state).not.toHaveProperty('changes');
+    expect(spoil(full, 'brain/client/state/proposal', { text: {} })!.brain!.client.state!.proposal).toBeNull();
+    expect(spoil(full, 'brain/client/workouts/2/result', 'x')!.brain!.client.workouts[2]).not.toHaveProperty('result');
+    expect(spoil(full, 'brain/client/workouts/2/result/head', {})!.brain!.client.workouts[2].result!.head).toBe('');
     expect(spoil(full, 'brain/client/profile/targets', { constructor: { w: 1, r: 1 } })!.brain!.client.profile!.targets).toEqual({});
     expect(spoil(full, 'brain/client/workouts/0/result/decisions', [null, {}])!.brain!.client.workouts[0].result!.decisions).toEqual([]);
   });

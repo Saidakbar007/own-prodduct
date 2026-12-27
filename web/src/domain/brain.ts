@@ -768,14 +768,25 @@ export function parseBrain(x: unknown): x is Brain {
   for (const w of c.workouts) {
     const keys = new Set(w.plan.items.map((i: { key: string }) => i.key));
     w.logs = only(w.logs, (v, k) => keys.has(k) && okLog(v));
-    if (isObj(w.result)) w.result.decisions = (Array.isArray(w.result.decisions) ? w.result.decisions : []).filter((d: unknown) => isObj(d) && isText(d.key) && isText(d.text) && isText(d.ex) && !!EX[d.ex]);
+    const r = w.result;
+    if (r === undefined || r === null) continue;
+    if (!isObj(r)) { delete w.result; continue; }
+    r.decisions = (Array.isArray(r.decisions) ? r.decisions : []).filter((d: unknown) => isObj(d) && isText(d.key) && isText(d.text) && isText(d.ex) && !!EX[d.ex]);
+    r.notes = (Array.isArray(r.notes) ? r.notes : []).filter((n: unknown) => isObj(n) && isText(n.t) && isText(n.d));
+    if (!isText(r.head)) r.head = '';
+    if (r.goals !== undefined && !isList(r.goals, (g): g is object => isObj(g) && isText(g.lift) && isText(g.text))) delete r.goals;
+    if (r.next && !(isObj(r.next) && isDay(r.next.date) && isText(r.next.name))) r.next = null;
   }
   if (c.state !== null) {
     const st = c.state;
     if (!c.profile || !isObj(st) || !Array.isArray(st.sessions) || !st.sessions.length || !st.sessions.every(okSession) || !isWeekdays(st.days) || !Array.isArray(st.banned) || !Array.isArray(st.history)) return false;
     if (st.program === OWN ? !x.own : !(isText(st.program) && PROGRAM[st.program])) return false;
     // Мелочи чиним: из-за них не стоит терять записи.
-    if (!isCount(st.pos) || st.pos >= st.sessions.length) st.pos = 0;
+    // pos считает все тренировки подряд, день пакет берёт остатком от деления: с числом дней его не сравниваем.
+    if (!isCount(st.pos, 1e6)) st.pos = 0;
+    if (st.changes !== undefined && !isList(st.changes, isText)) delete st.changes;
+    if (st.break_note !== undefined && !isText(st.break_note)) delete st.break_note;
+    if (st.proposal && !(isObj(st.proposal) && isText(st.proposal.type) && isText(st.proposal.name) && isText(st.proposal.text) && isText(st.proposal.program) && (st.proposal.program === OWN || !!PROGRAM[st.proposal.program]))) st.proposal = null;
     for (const k of ['last', 'not_before']) if (st[k] !== null && !isDay(st[k])) st[k] = null;
     st.banned = st.banned.filter((id) => isText(id) && !!EX[id]);
     st.history = st.history.filter(isText);
