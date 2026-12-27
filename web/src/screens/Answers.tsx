@@ -33,7 +33,7 @@ function said(q: Q, a: Raw, time: string): string {
     if (Array.isArray(v)) return v.length > 4 ? `${v.slice(0, 3).map(label).join(', ')} и ещё ${v.length - 3}` : v.map(label).join(', ');
     return f.type === 'number' ? `${num(v as number)} ${f.unit ?? ''}`.trim() : label(v);
   };
-  const list = q.fields.map((f) => { const t = one(f); return t && q.fields.length > 1 && !['known', 'targets', 'days'].includes(f.id) ? `${f.label}: ${t.toLowerCase()}` : t; }).filter(Boolean);
+  const list = q.fields.map((f) => { const t = one(f); return t && q.fields.length > 1 && !['known', 'targets', 'days'].includes(f.id) ? `${f.label.replace('?', '')}: ${t.toLowerCase()}` : t; }).filter(Boolean);
   if (q.screen === 'schedule') list.push(`начало в ${time}`);
   return list.join('; ') || 'не указано';
 }

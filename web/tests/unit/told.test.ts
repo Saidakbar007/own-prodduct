@@ -54,6 +54,18 @@ describe('рассказ о тренировке своими словами', (
     expect(list[0].sets.every((x) => x.done && x.kg === 75)).toBe(true);
     expect(list[1].sets.map((x) => x.reps)).toEqual([6, 6, 6]);
   });
+  it('«всё по плану» в одной фразе с поправками: поправки не теряются', () => {
+    const s = parseStory('всё по плану, было легко, присед 90 6 6 5 на пределе, планку не делал', DAY);
+    expect(s.all).toBe(true);
+    expect(s.items).toMatchObject([{ n: 1, sets: [{ reps: 6 }, { reps: 6 }, { reps: 5 }], rir: 0 }, { n: 4, skip: true }]);
+    const b = parseStory('жим лёжа 80 3 по 10, остальное по плану, заболело колено', DAY);
+    expect(b.all).toBe(true);
+    expect(b.items).toHaveLength(1);
+    const list = applyStory(DAY, b, 5);
+    expect(list.slice(1).every((i) => i.sets.every((x) => x.done))).toBe(true);
+    expect(parseStory('всё по плану, кроме планки', DAY)).toMatchObject({ all: true, items: [{ n: 4, skip: true }] });
+    expect(parseStory('присед, все подходы по плану', DAY).all).toBe(false);
+  });
   it('меньше подходов: остаток плана остаётся несделанным, больше: записываем все', () => {
     expect(writeSets(DAY[0], [{ kg: 80, reps: 9 }], 5, 1).sets).toMatchObject([{ kg: 80, done: true, rir: 1 }, { done: false }, { done: false }]);
     expect(writeSets(DAY[0], Array.from({ length: 5 }, () => ({ kg: 80, reps: 9 })), 5).sets).toHaveLength(5);

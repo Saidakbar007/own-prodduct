@@ -111,6 +111,9 @@ function helpers(s: State, k: number, n: number, few: boolean, main: string[]): 
 
 /** Все оставшиеся дни. today: первый день, который можно занять. */
 export function schedule(s: State, peak: Peak, today: string): PeakDay[] {
+  // Дни, которые человек уже сделал раньше срока.
+  const gone = new Set(s.workouts.filter((w) => w.peak === peak.id).map((w) => w.peakDay));
+  const ahead = (d?: { date: string }): boolean => !!d && d.date >= today && !gone.has(d.date);
   const p = s.brain!.client.profile!;
   const step = stepOf(p);
   const days: { date: string; left: number }[] = [];
@@ -118,6 +121,8 @@ export function schedule(s: State, peak: Peak, today: string): PeakDay[] {
     const t = addDays(noon(peak.date), -left);
     if (peak.days.includes(weekday(t))) days.push({ date: dayKey(t), left });
   }
+  // Между тяжёлыми днями нужен хотя бы один день отдыха. Лишние дни убираем, считая от рекорда.
+  for (let k = days.length - 2; k >= 0; k--) if (days[k].left - days[k + 1].left < 2) days.splice(k, 1);
   const check = days.findLast((d) => d.left >= RULES.check.from && d.left <= RULES.check.to);
   // Между проверкой и рекордом только один лёгкий день. Накануне отдых.
   const light = days.findLast((d) => d.left >= RULES.light.from && d.left < RULES.check.from);
@@ -165,9 +170,9 @@ export function schedule(s: State, peak: Peak, today: string): PeakDay[] {
     return { ...d, phase, name: f?.name ?? { check: 'Проверка', light: 'Лёгкая перед рекордом', record: 'День рекорда' }[phase as 'check'], items };
   };
   const out: PeakDay[] = [];
-  work.forEach((d, i) => { if (d.date >= today) out.push(make(d, PHASES.find((f) => d.left >= f.from)?.id ?? 'top', work.length - 1 - i)); });
-  if (check && check.date >= today) out.push(make(check, 'check'));
-  if (light && light.date >= today) out.push(make(light, 'light'));
+  work.forEach((d, i) => { if (ahead(d)) out.push(make(d, PHASES.find((f) => d.left >= f.from)?.id ?? 'top', work.length - 1 - i)); });
+  if (check && ahead(check)) out.push(make(check, 'check'));
+  if (light && ahead(light)) out.push(make(light, 'light'));
   if (peak.date >= today) out.push(make({ date: peak.date, left: 0 }, 'record'));
   // День, где главные движения закрыты и подсобки нет, пустой: это отдых.
   return out.filter((d) => d.phase === 'record' || d.items.some((i) => !i.off));
@@ -212,14 +217,18 @@ function toLog(x: PeakSet, p: BrainProfile, easy: boolean): ItemLog {
   };
 }
 
+/** Ближайший день можно сделать на день или два раньше. Сам рекорд не двигаем: к нему ведёт весь план. */
+export const canPull = (d: PeakDay | undefined, now: number) => !!d && d.phase !== 'record' && daysBetween(now, noon(d.date)) <= 2;
 export function startPeak(s: State, pre: Answers | null, now: number): Patch {
   mayStart(s);
   const day = planAhead(s, now)[0];
   if (!day) throw new Error('В подготовке не осталось тренировок.');
+  const early = day.date !== dayKey(now);
+  if (early && !canPull(day, now)) throw new Error('Сегодня день отдыха: до следующей тренировки ещё рано.');
   const p = s.brain!.client.profile!;
   const easy = !!pre && api.check(s.brain!.client, pre).ready.mode !== 'full';
   const active: Active = { index: 0, rest: null, workout: {
-    id: `w${now}`, runId: s.peak!.id, programId: s.plan!.programId, day: 0, week: 1, kind: 'full', peak: s.peak!.id, ...((easy || day.phase === 'light') && { easy: true }),
+    id: `w${now}`, runId: s.peak!.id, programId: s.plan!.programId, day: 0, week: 1, kind: 'full', peak: s.peak!.id, ...(early && { peakDay: day.date }), ...((easy || day.phase === 'light') && { easy: true }),
     startedAt: now, endedAt: 0, name: `Подготовка: ${day.name.toLowerCase()}`, items: day.items.filter((x) => !x.off).map((x) => toLog(x, p, easy)),
   } };
   if (!active.workout.items.length) throw new Error('Сегодня все движения закрыты из-за боли. Отдохни.');

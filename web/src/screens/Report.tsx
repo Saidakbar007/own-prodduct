@@ -63,8 +63,8 @@ export function Report() {
         {found && (
           <div className="told" role="status">
             <small className="mu">{pending ? 'Понял так:' : 'Записал ниже, проверь:'}</small>
-            {story.all && <p>Всё по плану</p>}
             {story.items.map((x) => <p key={x.n}><b>{title(items[x.n].card)}</b> {x.skip ? 'не делал' : [x.sets && text(items[x.n], x.sets), x.rir === 0 ? 'на пределе' : x.rir !== undefined && `запас ${x.rir}`].filter(Boolean).join(', ')}</p>)}
+            {story.all && <p>{story.items.length ? 'Остальное по плану' : 'Всё по плану'}</p>}
           </div>
         )}
         {story.unknown.length > 0 && <p className="note" role="status">Не понял: «{story.unknown.join('», «')}». Впиши это в списке ниже.</p>}
@@ -130,7 +130,7 @@ function odds(s: State, items: ItemLog[]): string[] {
 function example(items: ItemLog[]): string {
   const [x, y] = [items.find((i) => i.loaded), items.find((i) => !i.loaded) ?? items[1]];
   const name = (i: ItemLog) => title(i.card).toLowerCase();
-  return `Например: ${[x && `${name(x)} ${num(x.sets[0]?.kg || 20)} ${x.rx.sets} по ${x.rx.lo}`, y && y !== x && `${name(y)} не делал`].filter(Boolean).join(', ')}`;
+  return `Например: ${[x && `${name(x)} ${num(x.sets[0]?.kg || 20)} кг, ${x.rx.sets} по ${x.rx.lo}`, y && y !== x && `${name(y)} не делал`].filter(Boolean).join(', ')}`;
 }
 
 function Row({ i, n, open, setOpen, baza, onSwap, onPain }: { i: ItemLog; n: number; open: boolean; setOpen: (x: boolean) => void; baza: boolean; onSwap: () => void; onPain: () => void }) {
@@ -146,13 +146,13 @@ function Row({ i, n, open, setOpen, baza, onSwap, onPain }: { i: ItemLog; n: num
   const name = title(i.card);
   return (
     <section className="card col rep" aria-label={name}>
-      <div className="change"><Thumb id={i.card} /><span className="grow"><b>{name}</b><small className="mu">План: {plan}{i.loaded && !!kg && !lost ? `, ${num(kg)} кг` : ''}</small></span></div>
+      <div className="change"><Thumb id={i.card} /><span className="grow"><b>{name}</b><small className="mu">План: {plan}{i.loaded && !!kg && !lost ? `, ${num(kg)}\u00a0кг` : ''}</small></span></div>
       {i.skipped && !sets.length ? (
         <div className="between"><span className="mu">Не делал</span><button type="button" className="link" onClick={() => patchItem(n, (q) => ({ ...q, skipped: false }))}>Вернуть</button></div>
       ) : !sets.length ? (
         <>
           <div className="pair">
-            {!lost && <button type="button" className="btn-s up" onClick={() => patchItem(n, (q) => asPlanned(q, Date.now()))}>Как в плане</button>}
+            {!lost && <button type="button" className="btn-s up" onClick={() => patchItem(n, (q) => asPlanned(q, Date.now()))}>По плану</button>}
             <button type="button" className="btn-s up" onClick={edit}>{lost ? 'Вписать вес' : 'Иначе'}</button>
             <button type="button" className="btn-s up" onClick={() => patchItem(n, (q) => ({ ...q, skipped: true }))}>Не делал</button>
           </div>

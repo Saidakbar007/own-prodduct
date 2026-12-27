@@ -658,6 +658,7 @@ export interface Forecast { key: string; card: string; was: string; now: string;
 const load = (i: Item) => {
   const n = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',');
   if (i.mode === 'wave' && i.tm) return `волна от ${n(i.tm)} кг`;
+  if (!i.w && i.mode !== 'reps' && i.mode !== 'time' && weighted(EX[i.ex])) return `вес подберём, ${i.target} раз`;
   return `${i.w ? `${n(i.w)} кг × ` : ''}${i.target}${i.mode === 'time' ? ' с' : i.w ? '' : ' раз'}`;
 };
 /** Что изменится в следующий раз: было и станет по каждому упражнению. Есть только у последней тренировки. */
@@ -669,10 +670,14 @@ export function forecast(s: State, w: Workout): Forecast[] {
   const find = (q: typeof st, key: string) => q.sessions.flatMap((x) => x.items).find((i) => i.key === key);
   return res.decisions.flatMap((d): Forecast[] => {
     const a = find(before, d.key), b = find(st, d.key);
+    const swap = s.hurts.flatMap((h) => h.was).find((x) => x.key === d.key);
+    const to = !b && swap?.to ? st.sessions.flatMap((x) => x.items).find((i) => i.ex === swap.to) : undefined;
+    if (a && to) return [{ key: d.key, card: cardOf(to.ex), was: EX[a.ex].name, now: load(to), dir: 'new', text: 'Замена, пока бережём больное место.' }];
+    if (a && !b && swap) return [];
     if (!a || !b) return [{ key: d.key, card: cardOf(d.ex), was: '', now: '', dir: 'same', text: d.text }];
     const grew = [(b.tm ?? b.w ?? 0) - (a.tm ?? a.w ?? 0), b.target - a.target, b.wave - a.wave].find((x) => x !== 0) ?? 0;
     const dir = b.ex !== a.ex || (!a.w && !a.tm && (b.w || b.tm)) ? 'new' : grew > 0 ? 'up' : grew < 0 ? 'down' : 'same';
-    return [{ key: d.key, card: cardOf(b.ex), was: b.ex !== a.ex ? EX[a.ex].name : load(a), now: load(b), dir, text: d.text }];
+    return [{ key: d.key, card: cardOf(b.ex), was: b.ex !== a.ex ? EX[a.ex].name : load(a), now: load(b), dir, text: a.ex === b.ex && a.w && b.w && a.w !== b.w ? d.text.replace(/^Вес тот же, цель/, 'Оставляем вес, который ты взял, цель') : d.text }];
   });
 }
 /** Где человек в цикле: когда плановая лёгкая неделя и сколько тяжёлых тренировок подряд. */

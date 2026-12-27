@@ -131,15 +131,18 @@ function toSets(list: Num[], i: ItemLog): { kg: number; reps: number }[] | undef
   return ok ? out.map((x) => ({ kg: loaded ? x.kg ?? kg0 : 0, reps: Math.round(x.reps) })) : undefined;
 }
 
+const ALL = /(?<![а-я])(?:(?:все|остальн(?:ое|ые)|дальше|другое) (?:(?:сделал[аи]?|делал[аи]?|выполнил[аи]?|было|прошло|упражнения) )?(?:по плану|как в плане|как надо|как написано)|полностью по плану)/g;
+
 export function parseStory(text: string, items: ItemLog[]): Story {
   const today = items.map((i) => i.card);
   const chunks: Chunk[] = [];
   let all = false;
-  const t = text.toLowerCase().replaceAll('ё', 'е').replace(/(\d)\s*[xх]\s*(?=\d)/g, '$1 × ');
+  const t = text.toLowerCase().replaceAll('ё', 'е').replace(/(\d)\s*[xх]\s*(?=\d)/g, '$1 × ')
+    // «Всё по плану» вынимаем отдельно: рядом в том же предложении часто сказано, что было иначе.
+    .replace(ALL, () => { all = true; return '\n'; });
   // Точка внутри числа не конец предложения.
   for (const part of t.split(/[\n;!?]+|\.(?!\d)/)) {
     if (!part.trim()) continue;
-    if (/(?:все|всё) (?:\S+ )?(?:по плану|как в плане|как надо|как написано)|полностью по плану/.test(part)) { all = true; continue; }
     let cur: Chunk | null = null;
     let skipNext = false, join: Num['join'] = '', reserve = false;
     const list = tokens(part);
@@ -160,7 +163,7 @@ export function parseStory(text: string, items: ItemLog[]): Story {
       if (UNIT.some(([re]) => re.test(w))) { if (cur) cur.text += ` ${w}`; return; }
       if (/^запас/.test(w)) { reserve = true; return; }
       const no = w === 'не' && /^(делал|сделал|стал|успел|смог|пошел|пошла|получил)/.test((list[k + 1] as { word?: string })?.word ?? '');
-      if (no || /^пропусти/.test(w) || w === 'без') { if (cur && !cur.nums.length && w !== 'без') cur.skip = true; else skipNext = true; return; }
+      if (no || /^(пропусти|кроме)/.test(w) || w === 'без') { if (cur && !cur.nums.length && w !== 'без' && w !== 'кроме') cur.skip = true; else skipNext = true; return; }
       if (cur && /^(легк|легче)/.test(w)) { cur.rir = -1; return; }
       if (cur && /^(тяжел|еле|трудн|предел|отказ)/.test(w)) { cur.rir = 0; return; }
       if (cur && /^план[ауе]?$/.test(w)) { cur.plan = true; return; }

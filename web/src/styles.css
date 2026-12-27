@@ -631,3 +631,8 @@ ul.plain { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: colum
 .peak-day[open] summary .icon { transform: rotate(90deg); }
 .check.bare { padding: 0; background: none; min-height: 44px; }
 .chips button:disabled { opacity: 0.5; }
+.link.wrap { white-space: normal; }
+.card .chips button { background: var(--up); }
+.legal h3 { margin: 0; }
+.verdict p > b, .verdict p > span { display: block; }
+.ahead { gap: 12px; }

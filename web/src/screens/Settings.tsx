@@ -91,7 +91,7 @@ function LegalPage({ id }: { id: 'privacy' | 'rules' }) {
         <section className="legal" key={t}><h2>{t}</h2>{list.map((p) => <p key={p}>{p}</p>)}</section>
       ))}
       <p className="note">Обновлено {LEGAL_DATE}.</p>
-      <a className="link" href={`#/settings/${id === 'privacy' ? 'rules' : 'privacy'}`}>{id === 'privacy' ? 'Правила использования' : 'Политика конфиденциальности'}</a>
+      <a className="link wrap" href={`#/settings/${id === 'privacy' ? 'rules' : 'privacy'}`}>{id === 'privacy' ? 'Правила использования' : 'Политика конфиденциальности'}</a>
     </Page>
   );
 }

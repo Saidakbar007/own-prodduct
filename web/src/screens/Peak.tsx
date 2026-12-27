@@ -2,7 +2,7 @@ import { EX } from '@baza/brain';
 import { useMemo, useState } from 'react';
 import { cardOf } from '../content/baza';
 import { addDays, fmtDay, num, plural } from '../domain/dates';
-import { outlook, dateOf, dateProblem, daysLeft, endPrep, guessMax, PEAK_SOURCE, peakClosed, peakLifts, planAhead, planDiff, RULES, startPeak, startPrep, type PeakDay, type PeakSet } from '../domain/peak';
+import { canPull, outlook, dateOf, dateProblem, daysLeft, endPrep, guessMax, PEAK_SOURCE, peakClosed, peakLifts, planAhead, planDiff, RULES, startPeak, startPrep, type PeakDay, type PeakSet } from '../domain/peak';
 import { dayKey } from '../domain/practices';
 import { title } from '../domain/session';
 import { getState, setState, useStore } from '../domain/store';
@@ -16,15 +16,16 @@ import { back, go } from '../ui/router';
 import { HurtsCard } from './Hurts';
 
 const step = (s: State) => s.brain!.client.profile!.bar_jump || 2.5;
-const kg = (x: number) => `${num(x)} кг`;
+const kg = (x: number) => `${num(x)}\u00a0кг`;
 const name = (ex: string) => title(cardOf(ex));
 /** Словами, а не «5×3»: иначе непонятно, где подходы, а где повторы. */
 function dose(x: PeakSet): string {
   if (x.off) return `пропускаем: ${x.off}`;
   if (x.tries) return `попытки ${x.tries.map(num).join(', ')} кг`;
-  const reps = x.hi && x.hi !== x.reps ? `${x.reps}–${x.hi}` : `${x.reps}`;
-  return `${x.kg ? `${kg(x.kg)}, ` : ''}${x.sets} ${plural(x.sets, 'подход', 'подхода', 'подходов')} по ${reps}${x.time ? ' с' : ''}`;
+  const reps = x.hi && x.hi !== x.reps ? `${x.reps}\u2060–\u2060${x.hi}` : `${x.reps}`;
+  return `${x.kg ? `${kg(x.kg)}, ` : ''}${x.sets}\u00a0${plural(x.sets, 'подход', 'подхода', 'подходов')} по\u00a0${reps}${x.time ? ' с' : ''}`;
 }
+const leftText = (n: number) => (n ? `осталось ${n} ${plural(n, 'день', 'дня', 'дней')}` : 'это сегодня');
 const when = (d: PeakDay) => fmtDay(dateOf(d.date));
 
 /** Один день плана. was: каким он был до последнего отчёта, изменения показываем рядом. */
@@ -73,6 +74,8 @@ export function PeakToday({ now, week, gear }: { now: number; week: React.ReactN
   const left = daysLeft(s.peak!, now);
   const [d] = plan;
   const due = d?.date === dayKey(now);
+  // Сегодня уже тренировался: второй раз за день не зовём.
+  const early = !due && canPull(d, now) && !s.workouts.some((w) => dayKey(w.endedAt) === dayKey(now));
   const log = () => { try { setState(startPeak(getState(), null, Date.now())); go('report'); } catch (e) { setBad((e as Error).message); } };
   return (
     <Screen tabs="today">
@@ -80,12 +83,13 @@ export function PeakToday({ now, week, gear }: { now: number; week: React.ReactN
       {week}
       {d ? (
         <section className="card col">
-          <div className="between"><h2>{d.name}</h2><small className="mark">{left ? `До рекорда ${left} ${plural(left, 'день', 'дня', 'дней')}` : 'День рекорда'}</small></div>
+          <div className="between"><h2>{d.name}</h2><small className="mark">{left ? `До рекорда ${left}\u00a0${plural(left, 'день', 'дня', 'дней')}` : 'День рекорда'}</small></div>
           {!due && <p className="mu">Ближайшая тренировка: {when(d)}</p>}
           {d.items.map((x) => <div className="peak-row" key={x.ex}><span>{name(x.ex)}{x.note && <small className="mu">{x.note}</small>}</span><b>{dose(x)}</b></div>)}
           {d.phase === 'record' && <ul className="plain">{TRIES.map((t) => <li key={t}>{t}</li>)}</ul>}
           {due && <button type="button" className="btn" onClick={() => go('check')}>Начать тренировку</button>}
-          {due && <button type="button" className="btn-text" onClick={log}>Уже сделал. Записать всё разом</button>}
+          {early && <button type="button" className="btn second" onClick={() => go('check')}>Сделать её сегодня</button>}
+          {(due || early) && <button type="button" className="btn-text" onClick={log}>Уже сделал. Записать всё разом</button>}
           {bad && <p className="note" role="alert">{bad}</p>}
         </section>
       ) : (
@@ -124,7 +128,7 @@ export function PeakScreen() {
     <Screen>
       <TopBar onBack={() => back('')} />
       <span className="draft">Черновик: ждёт проверки тренера</span>
-      <div className="head"><h1>Подготовка к рекорду</h1><p>{fmtDay(dateOf(s.peak.date))}, осталось {daysLeft(s.peak, now)} дн. После каждого отчёта пересчитываем все оставшиеся дни.</p></div>
+      <div className="head"><h1>Подготовка к рекорду</h1><p>{fmtDay(dateOf(s.peak.date))}, {leftText(daysLeft(s.peak, now))}. После каждого отчёта пересчитываем все оставшиеся дни.</p></div>
       <Outlooks s={s} />
       <section className="card col"><h2>План</h2>{planAhead(s, now).map((d, k) => <Day key={d.date} d={d} open={!k} />)}</section>
       <Rules />

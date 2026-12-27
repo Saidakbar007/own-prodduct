@@ -21,10 +21,21 @@ export const needsDoctor = (h: Hurt, now: number) => h.kind === 'stop' || h.wors
 /** Были тревожные признаки: до ответа врача тренировку не начинаем. */
 export const waitsDoctor = (s: State) => s.hurts.find((h) => h.kind === 'stop');
 
-const at = (st: St, key: string) => {
-  for (const [day, s] of st.sessions.entries()) { const item = s.items.find((i) => i.key === key); if (item) return { day, item }; }
-  return null;
-};
+type Was = Hurt['was'][number];
+const exOf = (w: Was) => (w.item as Item).ex;
+/** Что ушло из программы и что встало вместо. Пакет даёт замене новый номер, поэтому сверяем по дню и движению. */
+function diff(before: St, after: St): Was[] {
+  return before.sessions.flatMap((q, day) => {
+    const now = after.sessions[day]?.items ?? [];
+    const came = now.filter((i) => !q.items.some((x) => x.ex === i.ex));
+    const lost = q.items.filter((i) => !now.some((x) => x.ex === i.ex));
+    const pairs = new Map<Item, Item>();
+    const take = (ok: (i: Item, x: Item) => boolean) => { for (const i of lost) if (!pairs.has(i)) { const k = came.findIndex((x) => ok(i, x)); if (k >= 0) pairs.set(i, came.splice(k, 1)[0]); } };
+    take((i, x) => i.slot === x.slot);
+    take(() => true);
+    return lost.map((item) => ({ key: item.key, day, item: structuredClone(item) as unknown, to: pairs.get(item)?.ex ?? null }));
+  });
+}
 
 /** Начать беречь место: упражнения, которые его нагружают, меняем на похожие. Прежние запоминаем целиком. */
 export function protect(s: State, place: HurtPlace, kind: Hurt['kind'], now: number, workout?: string): Patch {
@@ -47,11 +58,7 @@ export function protect(s: State, place: HurtPlace, kind: Hurt['kind'], now: num
   if (before && c.state) {
     seedFromHistory(c, s.workouts, now);
     enforce(c);
-    const was = before.sessions.flatMap((q, day) => q.items.map((item) => ({ item, day }))).flatMap(({ item, day }) => {
-      const x = at(c.state!, item.key)?.item;
-      return x?.ex === item.ex ? [] : [{ key: item.key, day, item: structuredClone(item) as unknown, to: x?.ex ?? null }];
-    });
-    h.was = [...h.was, ...was.filter((x) => !h.was.some((y) => y.key === x.key))];
+    h.was = [...h.was, ...diff(before, c.state).filter((x) => !h.was.some((y) => y.key === x.key))];
   }
   return { hurts, peak, brain: r.brain, plan: s.plan && c.state ? syncPlan(s.plan, c, s.workouts) : s.plan };
 }
@@ -82,27 +89,37 @@ export function recover(s: State, place: HurtPlace, now: number): Patch {
   const [error] = Object.values(r.errors);
   if (error) throw new Error(error);
   const c = r.brain.client;
+  // Ограничение ушло, поэтому нынешний план по-прежнему подходит: берём его, а не пересобранный пакетом.
+  if (c.state && start) c.state = structuredClone(start);
   const st = c.state;
   if (st && start && h.run === s.plan?.runId) {
     const k = backAt(hurtDays(h, now));
     for (const w of h.was) {
       const item = w.item as Item;
-      const cur = at(start, w.key)?.item;
-      // Поверх этой замены могло встать упражнение из-за второго больного места.
-      const over = rest.some((x) => x.was.some((y) => y.key === w.key && (y.item as Item).ex === w.to));
-      if (!(cur ? cur.ex === w.to || over : w.to === null)) continue;
+      // Поверх этой замены могло встать упражнение из-за второго больного места: идём по цепочке до того, что стоит сейчас.
+      const chain: Was[] = [];
+      let ex = w.to;
+      for (;;) {
+        const next = ex && rest.flatMap((x) => x.was).find((y) => y.day === w.day && exOf(y) === ex && !chain.includes(y));
+        if (!next) break;
+        chain.push(next);
+        ex = next.to;
+      }
+      // Замену человек уже сменил сам: его выбор не трогаем.
+      const items = st.sessions[w.day]?.items;
+      const spot = ex ? items?.findIndex((i) => i.ex === ex) ?? -1 : -1;
+      if (!items || (ex && spot < 0)) continue;
+      const free = (x: Hurt) => x.was.filter((y) => !chain.includes(y));
       if (!engine.fits(EX[item.ex], c.profile!)) {
         // Прежнее упражнение мешает ещё одному месту: вернём его, когда пройдёт и оно.
-        rest = rest.map((x) => (EX[item.ex].avoid.includes(x.place) ? { ...x, was: [...x.was.filter((y) => y.key !== w.key), { ...w, to: cur?.ex ?? null }] } : x));
+        const other = rest.find((x) => EX[item.ex].avoid.some((y) => y === x.place));
+        if (other) rest = rest.map((x) => ({ ...x, was: x === other ? [...free(x), { ...w, to: ex }] : free(x) }));
         continue;
       }
-      const now_ = at(st, w.key);
-      const day = now_?.day ?? w.day;
-      const items = st.sessions[day]?.items;
-      if (!items || items.some((i) => i.ex === item.ex && i.key !== w.key)) continue;
-      if (now_) items[items.indexOf(now_.item)] = ease(item, k); else items.push(ease(item, k));
+      if (items.some((i) => i.ex === item.ex)) continue;
+      if (spot >= 0) items[spot] = ease(item, k); else items.push(ease(item, k));
       st.banned = st.banned.filter((x) => x !== item.ex);
-      rest = rest.map((x) => ({ ...x, was: x.was.filter((y) => y.key !== w.key) }));
+      rest = rest.map((x) => ({ ...x, was: free(x) }));
     }
     enforce(c);
   }

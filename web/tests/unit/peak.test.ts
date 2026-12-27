@@ -133,3 +133,18 @@ describe('подготовка к рекорду', () => {
     expect(parseState(JSON.stringify(old))).toMatchObject({ peak: null, hurts: [] });
   });
 });
+
+describe('тренировка раньше срока', () => {
+  it('закрывает ближайший день и не повторяется; удалил запись, день вернулся; рекорд не двигается', () => {
+    const s = start();
+    const first = plan(s, 0)[0].date;
+    const a = train(s, 0);
+    // Вторник: среду делаем сегодня.
+    const b = train(a, 1);
+    expect(b.workouts.at(-1)!.peakDay).toBe(plan(a, 1)[0].date);
+    expect(plan(b, 1)[0].date > b.workouts.at(-1)!.peakDay!).toBe(true);
+    expect(plan(b, 1).map((d) => d.date)).not.toContain(first);
+    expect(plan({ ...b, workouts: b.workouts.slice(0, -1) }, 1)[0].date).toBe(b.workouts.at(-1)!.peakDay);
+    expect(() => peak.startPeak(s, null, at(15))).toThrow('рано');
+  });
+});
