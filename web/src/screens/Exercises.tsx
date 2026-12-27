@@ -1,6 +1,7 @@
 import { expert, TOPICS } from '@baza/brain';
 import { useMemo, useState } from 'react';
 import { brainOf, needs } from '../content/baza';
+import { answerText } from '../content/answers';
 import { ALIAS, KINDS, kindOf, type Kind } from '../content/machines';
 import { META, type Group } from '../content/exerciseMeta';
 import { exercise, visibleCards, type ExerciseCard } from '../content/kb';
@@ -8,6 +9,7 @@ import { isMinor } from '../domain/levels';
 import { useStore } from '../domain/store';
 import { Thumb } from '../ui/BodyMap';
 import { Icon } from '../ui/icons';
+import { Help } from '../ui/Help';
 import { Screen, TopBar } from '../ui/kit';
 import { back, go } from '../ui/router';
 import { Cite, Draft } from './Programs';
@@ -91,21 +93,20 @@ export function Ask({ id }: { id?: string }) {
         <>
           <Draft />
           <h1>{one.q}</h1>
-          {one.text.map((x) => <p key={x} className="lead">{x}</p>)}
+          {answerText(one.id, one.text).map((x) => <p key={x} className="lead">{x}</p>)}
           {one.me && <section className="advice"><h2>Для тебя</h2><p>{one.me}</p></section>}
           <section className="fact"><h2>На что опираемся</h2>{one.src.map((x) => <Cite key={x} id={x} />)}</section>
         </>
       )}
     </Screen>
   );
-  const danger = /груд|обморок|сознани|задыха/.test(text) && /бол|дав|обморок|теря|задыха/.test(text);
   const groups = [...new Set(found.map((t) => t.group))];
   return (
     <Screen>
       <TopBar onBack={() => back('sphere/Тело')} />
       <h1>Вопросы и ответы</h1>
       <label className="search"><Icon n="search" /><input type="search" aria-label="Поиск ответа" placeholder="Болит колено, вес встал" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-      {danger && <section className="alert"><Icon n="warn" /><p>Боль в груди, обморок, сильная одышка в покое: не тренируйся, вызывай скорую, 103 или 112.</p></section>}
+      <Help text={q} link />
       {!found.length && <p className="lead">Такого ответа пока нет. Поищи в карточках сферы или спроси тренера, а про здоровье врача.</p>}
       {groups.map((g) => (
         <section className="col" key={g}><h2>{g}</h2>

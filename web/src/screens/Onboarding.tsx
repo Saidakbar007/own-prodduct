@@ -23,6 +23,8 @@ type Step = string;
 interface Draft {
   age: AgeGroup | null;
   noProgram: boolean;
+  /** Взрослый ответил на вопрос и разрешил. Без этого дальше не пускаем, даже по прямой ссылке. */
+  consent: boolean;
   gymAdult: boolean;
   a: Answers;
   /** Итог, а не ответы. careful: врач разрешил, план щадящий. back: то же и беречь поясницу. null: ещё не ответили. */
@@ -73,7 +75,7 @@ const placeOf = (x: unknown): Place => (x === 'gym' || x === 'mixed' ? 'зал' 
 function firstDraft(): Draft {
   const s = getState();
   const p = s.brain?.client.profile;
-  const empty: Draft = { age: s.profile?.age ?? null, noProgram: false, gymAdult: false, a: {}, health: null, days: [], time: s.plan?.time ?? '18:30' };
+  const empty: Draft = { age: s.profile?.age ?? null, noProgram: false, consent: false, gymAdult: false, a: {}, health: null, days: [], time: s.plan?.time ?? '18:30' };
   try {
     // Ответы о здоровье в черновик не попадают, поэтому после перезагрузки этот вопрос зададим снова.
     const saved = sessionStorage.getItem(KEY);
@@ -103,7 +105,7 @@ export function Onboarding({ step }: { step: Step }) {
   const at = steps.indexOf(step);
   const healthAt = steps.indexOf('health_flags');
   // Обновили страницу посреди знакомства: возвращаем к первому вопросу, на который ещё нет ответа.
-  const lost = at < 0 || (step !== 'age' && !d.age) ? 'age' : d.health === null && !d.noProgram && healthAt >= 0 && at > healthAt ? 'health_flags' : '';
+  const lost = at < 0 || (step !== 'age' && !d.age) ? 'age' : minor && !d.consent && !d.noProgram && at > steps.indexOf('guardian') ? 'guardian' : d.health === null && !d.noProgram && healthAt >= 0 && at > healthAt ? 'health_flags' : '';
   if (lost) { queueMicrotask(() => go(`start/${lost}`, true)); return null; }
 
   const goAfter = (p: Partial<Draft>) => {
@@ -129,7 +131,7 @@ export function Onboarding({ step }: { step: Step }) {
       const access = d.noProgram ? 'cards' : d.health === 'wait' ? 'health' : 'program';
       const plan = access === 'program'
         ? { runId: `r${now}`, programId: CHILD_PROGRAM, days: [...d.days].sort(), time: d.time, weekBase: 0, halfFirstWeek: false, variants: {}, lagging: null } : null;
-      return done({ profile: { ...base, access }, plan, active: null }, '');
+      return done({ profile: { ...base, access }, plan, active: null, brain: s.brain && { ...s.brain, client: { ...s.brain.client, profile: null, state: null } } }, '');
     }
     if (d.health === 'wait') {
       // Программу снимаем, а записи и веса остаются: вернёмся к ним, когда врач разрешит.
@@ -265,7 +267,7 @@ function ageProblem(d: Draft): string {
 }
 
 function AgeStep({ d, goAfter }: StepProps) {
-  const pick = (age: AgeGroup) => goAfter({ age, noProgram: false, health: null, ...(age !== d.age && { a: {}, gymAdult: false }) });
+  const pick = (age: AgeGroup) => goAfter({ age, noProgram: false, consent: false, health: null, ...(age !== d.age && { a: {}, gymAdult: false }) });
   return (
     <>
       <Head t="Сколько тебе лет?" s="Нагрузка для подростков и взрослых разная." />
@@ -292,8 +294,8 @@ function GuardianStep({ d, goAfter }: StepProps) {
         <input inputMode="numeric" autoComplete="off" value={answer} onChange={(e) => setAnswer(e.target.value.replace(/\D/g, ''))} /></label>
       <p className="note">Острая боль означает стоп. Максимальные веса и работа до отказа до 18 лет закрыты.</p>
       <div className="bottom">
-        <button type="button" className="btn" disabled={!ok} onClick={() => goAfter({ noProgram: false })}>Разрешаю</button>
-        {young && <button type="button" className="btn ghost" onClick={() => goAfter({ noProgram: true })}>Без программы, только знания</button>}
+        <button type="button" className="btn" disabled={!ok} onClick={() => goAfter({ noProgram: false, consent: true })}>Разрешаю</button>
+        {young && <button type="button" className="btn ghost" onClick={() => goAfter({ noProgram: true, consent: false })}>Без программы, только знания</button>}
       </div>
     </>
   );

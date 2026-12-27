@@ -5,11 +5,13 @@ import { isBaza, program } from '../domain/programs';
 import { changes, records } from '../domain/progress';
 import { position, title, variantChanges } from '../domain/session';
 import { getState, useStore } from '../domain/store';
+import { DANGER_NOTE } from '../content/danger';
 import { Barbell } from '../ui/Barbell';
 import { Thumb } from '../ui/BodyMap';
 import { saveCopy, saveFile } from '../ui/files';
 import { Icon } from '../ui/icons';
 import { Screen } from '../ui/kit';
+import { Calls } from '../ui/Phones';
 import { go } from '../ui/router';
 import { drawResult } from '../ui/share';
 import { useIsLight } from '../ui/theme';
@@ -27,6 +29,7 @@ export function Done({ id }: { id: string }) {
   const baza = isBaza(plan.programId);
   const variants = res ? [] : variantChanges(w);
   const heading = pos.finished ? 'Программа пройдена' : pos.done === 1 ? 'Первый блин на штанге' : 'Ещё один блин на штанге';
+  const danger = res?.notes.find((n) => n.t === DANGER_NOTE);
   const share = async () => {
     const png = await drawResult({ big: String(pos.done), title: heading, done: pos.done, total: pos.total, perWeek: plan.days.length, lines: better.map((c) => [title(c.card), c.text]) }, getState().look, light);
     if (png) await saveFile('newlife-itog.png', png, 'image/png');
@@ -38,6 +41,7 @@ export function Done({ id }: { id: string }) {
   const half = pos.done / pos.total > 0.5;
   return (
     <Screen className="done">
+      {danger && <section className="col" role="alert"><div className="alert"><Icon n="warn" /><p>{danger.d}</p></div><Calls list={['103', '112']} /></section>}
       <div className="done-top">
         <b className="big-num roll"><i aria-hidden="true">{pos.done - 1}</i><span>{pos.done}</span></b>
         <h1>{heading}</h1>
@@ -59,7 +63,7 @@ export function Done({ id }: { id: string }) {
           {res.decisions.map((d) => <div className="verdict" key={d.key}><Thumb id={cardOf(d.ex)} /><p><b>{title(cardOf(d.ex))}</b><span className="mu">{d.text}</span></p></div>)}
         </section>
       )}
-      {res && res.notes.length > 0 && <section className="advice">{res.notes.map((n) => <div key={n.t}><h2>{n.t}</h2><p>{n.d}</p></div>)}</section>}
+      {res && res.notes.some((n) => n !== danger) && <section className="advice">{res.notes.filter((n) => n !== danger).map((n) => <div key={n.t}><h2>{n.t}</h2><p>{n.d}</p></div>)}</section>}
       {(baza || !pos.finished) && next && (
         <section className="card between"><span><Icon n="clock" s={20} /> {res?.next?.name ?? program(plan.programId).days[pos.day].name}: {fmtDay(next)}, {plan.time}</span><a className="link" href="#/settings/plan">Сменить</a></section>
       )}

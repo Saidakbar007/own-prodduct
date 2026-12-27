@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { META } from '../content/exerciseMeta';
-import { parseBrain } from './brain';
+import { lockProgram, parseBrain } from './brain';
 import { isBaza, programs, registerOwn } from './programs';
 import type { State } from './types';
 
@@ -52,7 +52,7 @@ export function parseState(text: string): State | null {
     if (!isObj(p) || !Array.isArray(p.days) || !p.days.length || !isObj(p.variants)) return null;
     if (isBaza(p.programId) ? !s.brain?.client.state : !programs.some((q) => q.id === p.programId)) return null;
   }
-  return s;
+  return lockProgram(s);
 }
 
 function load(): State {

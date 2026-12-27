@@ -1,8 +1,9 @@
-import { PROGRAMS, SOURCES, type Session } from '@baza/brain';
+import { PROGRAM, PROGRAMS, SOURCES, type Session } from '@baza/brain';
 import { useMemo, useState } from 'react';
 import { cardOf } from '../content/baza';
-import { catalog, catalogProgram, explain, isTeen, options, startProgram } from '../domain/brain';
+import { catalog, catalogProgram, explain, isTeen, options, startProgram, teenProgram } from '../domain/brain';
 import { plural } from '../domain/dates';
+import { canTrain, isMinor } from '../domain/levels';
 import { isBaza, OWN } from '../domain/programs';
 import { position, title } from '../domain/session';
 import { getState, setState, useStore } from '../domain/store';
@@ -22,20 +23,25 @@ const minutes = (s: { minutes: number }[]) => {
 };
 
 export function Programs({ page }: { page?: string }) {
-  const { brain, profile } = useStore();
+  const { brain } = useStore();
   const known = brain?.client.profile;
   if (page === 'pick' && known) return <Pick b={brain!} />;
-  if (page && page !== 'pick') return known ? <One key={page} b={brain!} id={page} /> : <NoAnswers child={profile?.age === 'u14'} />;
+  if (page && page !== 'pick') return known ? <One key={page} b={brain!} id={page} /> : <Closed />;
   return <Catalog />;
 }
 
-function NoAnswers({ child }: { child: boolean }) {
+/** Программа закрыта: анкеты ещё нет, ребёнок младше 14 или ждём врача. */
+export function Closed() {
+  const { profile } = useStore();
+  const [t, text, label] = profile?.age === 'u14' ? ['Эти программы с 14 лет', 'До 14 лет программа одна, её открывает взрослый.', 'Взрослый рядом']
+    : profile?.access === 'health' ? ['Сначала к врачу', 'Программу откроем, когда врач разрешит нагрузку. Карточки знаний можно читать сейчас.', 'Врач разрешил нагрузку']
+      : ['Сначала несколько вопросов', 'Программу собираем под твой опыт, инвентарь и дни. Ответь на вопросы, и покажем состав с упражнениями.', 'Ответить на вопросы'];
   return (
     <Screen>
-      <TopBar onBack={() => back('programs')} />
-      <h1>{child ? 'Эти программы с 14 лет' : 'Сначала несколько вопросов'}</h1>
-      <p className="lead">{child ? 'До 14 лет программа одна, её открывает взрослый.' : 'Программу собираем под твой опыт, инвентарь и дни. Ответь на вопросы, и покажем состав с упражнениями.'}</p>
-      <div className="bottom"><button type="button" className="btn" onClick={() => go('start/age')}>{child ? 'Взрослый рядом' : 'Ответить на вопросы'}</button></div>
+      <TopBar onBack={() => back('')} />
+      <h1>{t}</h1>
+      <p className="lead">{text}</p>
+      <div className="bottom"><button type="button" className="btn" onClick={() => go('start/age')}>{label}</button></div>
     </Screen>
   );
 }
@@ -92,8 +98,10 @@ function Catalog() {
   const { brain, profile } = useStore();
   const [place, setPlace] = useState<keyof typeof PLACE | null>(null);
   const [fit, setFit] = useState(false);
-  const known = !!brain?.client.profile;
-  const list = useMemo(() => catalog(brain).sort((a, b) => (a.best ?? 99) - (b.best ?? 99)), [brain]);
+  // Анкета осталась, а тренироваться пока нельзя: подходящих программ нет.
+  const known = !!brain?.client.profile && canTrain(profile);
+  const minor = !!profile && isMinor(profile.age);
+  const list = useMemo(() => catalog(known ? brain : null).filter((x) => !minor || teenProgram(PROGRAM[x.id])).sort((a, b) => (a.best ?? 99) - (b.best ?? 99)), [brain, known, minor]);
   const shown = list.filter((x) => (!place || x.places.includes(place)) && (!fit || !x.reason));
   return (
     <Screen>
@@ -114,7 +122,7 @@ function Catalog() {
           </a>
         ))}
       </div>
-      {!known && profile?.age !== 'u14' && <button type="button" className="btn" onClick={() => go('start/age')}>Подобрать под меня</button>}
+      {!known && profile?.access === 'program' && !(profile.age === 'u14') && <button type="button" className="btn" onClick={() => go('start/age')}>Подобрать под меня</button>}
       <p className="note">Программы собраны по исследованиям и книгам и ждут проверки тренера. Авторы книг их не составляли и не одобряли.</p>
     </Screen>
   );
@@ -143,7 +151,7 @@ function One({ b, id }: { b: Brain; id: string }) {
   const [ask, setAsk] = useState(false);
   const [bad, setBad] = useState('');
   const p = useMemo(() => { try { return catalogProgram(b, id); } catch { return null; } }, [b, id]);
-  if (!p) return <Screen><TopBar onBack={() => back('programs')} /><p className="lead">Такой программы нет.</p></Screen>;
+  if (!p || (isTeen(b.client.profile!) && !teenProgram(PROGRAM[id]))) return <Screen><TopBar onBack={() => back('programs')} /><p className="lead">Эта программа недоступна.</p></Screen>;
   const run = () => {
     try { setState(startProgram(getState(), b, id, s.plan?.time ?? '18:30', Date.now())); go('', true); } catch (e) { setAsk(false); setBad((e as Error).message); }
   };

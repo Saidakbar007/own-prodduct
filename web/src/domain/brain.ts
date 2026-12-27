@@ -4,15 +4,17 @@
  */
 import {
   BrainError, client as api, engine, EX, LABELS, PROGRAM, questions, setRules, training, weighted,
-  type Client, type Home, type Item, type Logs, type Plan as DayPlan, type Profile as BrainProfile, type Ready, type Workout as BrainWorkout,
+  type Client, type Home, type Program, type Item, type Logs, type Plan as DayPlan, type Profile as BrainProfile, type Ready, type Workout as BrainWorkout,
 } from '@baza/brain';
 import { brainOf, cardOf, teenExercise } from '../content/baza';
 import { GYM_KIT, isMachine, MACHINES, TWISTS } from '../content/machines';
 import { hasKg, META } from '../content/exerciseMeta';
+import { DANGER_NOTE, DANGER_TEXT, isDanger } from '../content/danger';
 import { card } from '../content/kb';
 import { pinOwn } from './goals';
+import { canTrain } from './levels';
 import { dayKey } from './practices';
-import { OWN, registerOwn } from './programs';
+import { isBaza, OWN, registerOwn } from './programs';
 import type { Active, Brain, ItemLog, OwnProgram, Plan, State, Workout } from './types';
 
 export type Answers = Record<string, unknown>;
@@ -21,15 +23,13 @@ type Patch = Partial<State>;
 const TEEN = { sets: 2, lo: 10, hi: 15, rir: 3 };
 export const isTeen = (p: Pick<BrainProfile, 'age'>) => p.age < 18;
 
+export const teenProgram = (x: Program) => x.id !== OWN && x.kind === 'modern' && x.mode === 'double' && x.sex === 'any' && !x.lifts.length && (x.exp.novice ?? 0) >= 2;
+
 /** Тренажёры, которых нет в пакете: только для зала, а при щадящем режиме без скручиваний под нагрузкой. */
 const machineFits = (id: string, p: BrainProfile) => !isMachine(id) || ((p.place === 'gym' || p.place === 'mixed') && !(TWISTS.has(id) && isCareful(p)));
 
 setRules({
-  program: (prog, p) => {
-    if (!isTeen(p)) return '';
-    const easy = prog.kind === 'modern' && prog.mode === 'double' && prog.sex === 'any' && !prog.lifts.length && (prog.exp.novice ?? 0) >= 2;
-    return easy ? '' : 'до 18 лет открыты только начальные программы';
-  },
+  program: (prog, p) => (!isTeen(p) || teenProgram(prog) ? '' : 'до 18 лет открыты только начальные программы'),
   exercise: (e, p) => machineFits(e.id, p) && (!isTeen(p) || (teenExercise(e) && (card(cardOf(e.id))?.min_age ?? 0) < 18)),
 });
 
@@ -69,6 +69,8 @@ export function saveAnswers(b: Brain, raw: Answers, careful: boolean, now: numbe
     const r = api.saveProfile(own ? { ...b.client, state: null } : b.client, a, today);
     let changes = r.changes;
     if (own) [r.client.state, changes] = refitOwn(b.client.state!, r.client.profile!);
+    // Стало меньше 18: прежняя взрослая программа не подходит, даже если её облегчить.
+    if (teen && r.client.state && (own || !teenProgram(PROGRAM[r.client.state.program]))) { r.client.state = null; changes = []; }
     enforce(r.client);
     return { brain: { ...b, client: r.client, aged: old?.age === r.client.profile!.age ? b.aged : today }, changes, errors: {} };
   } catch (e) {
@@ -136,12 +138,18 @@ function seedFromHistory(c: Client, workouts: Workout[], now: number): void {
   }
 }
 
+const mayTrain = (s: State) => { if (!canTrain(s.profile)) throw new Error(s.profile?.age === 'u14' ? 'Эти программы с 14 лет.' : 'Сначала нужно разрешение врача.'); };
+/** Программу, которую открыли в обход возраста или врача, снимаем. Записи и веса остаются. */
+export const lockProgram = (s: State): State => (canTrain(s.profile) || !s.plan || !isBaza(s.plan.programId) ? s
+  : { ...s, plan: null, active: null, brain: s.brain && { ...s.brain, client: { ...s.brain.client, state: null } } });
+
 const planFor = (c: Client, time: string, now: number): Plan => ({
   runId: `r${now}`, programId: c.state!.program, days: [...c.state!.days].sort(), time, weekBase: 0, halfFirstWeek: false, variants: {}, lagging: null,
 });
 
 /** Начать программу из базы. Прежние веса и рекорды переходят вместе с человеком. */
 export function startProgram(s: State, b: Brain, id: string, time: string, now: number): Patch {
+  mayTrain(s);
   // Старую программу могли выбрать до смены анкеты: переносим веса, но не саму программу.
   const c = api.startProgram(b.client, id, dayKey(now));
   seedFromHistory(c, s.workouts, now);
@@ -205,6 +213,7 @@ function ownSessions(spec: OwnProgram, p: BrainProfile) {
 }
 
 export function startOwn(s: State, b: Brain, spec: OwnProgram, time: string, now: number): Patch {
+  mayTrain(s);
   const c = structuredClone(b.client);
   // Поставил в программу тренажёр, которого не было в анкете: значит, он в зале есть.
   const p = c.profile!;
@@ -272,6 +281,7 @@ const itemLog = (p: DayPlan['items'][number], teen: boolean): ItemLog => {
 };
 
 export function startWorkout(s: State, pre: Answers, now: number): Patch {
+  mayTrain(s);
   const { client: c, workout: w } = api.startWorkout(day(s, now).patch.brain?.client ?? s.brain!.client, pre, dayKey(now));
   const plan = s.plan!;
   const mine = s.workouts.filter((x) => x.runId === plan.runId).length;
@@ -389,6 +399,10 @@ export function finishWorkout(s: State, w: Workout, comment: string): Patch {
     if (was && now && was.ex === now.ex) Object.assign(now, { e1: was.e1, best: was.best });
   }
   c = undoSwaps(s.active?.swaps, r.client);
+  // Пакет знает только несколько точных фраз, поэтому опасные признаки ищем сами.
+  const said = c.workouts.find((x) => x.id === w.brain)!.result!;
+  said.notes = said.notes.filter((n) => n.t !== DANGER_NOTE);
+  if (isDanger(comment)) said.notes.unshift({ t: DANGER_NOTE, d: DANGER_TEXT, src: 'aha' });
   if (isTeen(c.profile!)) {
     const res = c.workouts.find((x) => x.id === w.brain)!.result!;
     res.notes = res.notes.filter((n) => !TEEN_NOTES.has(n.t));
