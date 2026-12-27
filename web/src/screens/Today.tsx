@@ -224,6 +224,7 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
       <Week plan={plan} now={now} />
       {barbell}
       {next && <section className="card between"><span>Следующая: {fmtDay(next)}, {plan.time}</span><a className="link" href="#/settings/plan">Сменить</a></section>}
+      <NewBase child={profile.age === 'u14'} />
       <DayPlan now={now} />
       <InstallHint />
     </Screen>

@@ -47,17 +47,17 @@ function Pick({ b }: { b: Brain }) {
   const [all, setAll] = useState(false);
   const st = b.client.state;
   const teen = isTeen(b.client.profile!);
-  const [top, ...rest] = r.options;
+  const [top, ...rest] = r.options.filter((o) => o.id !== st?.program);
   const old = plan && !isBaza(plan.programId) && !position(plan, workouts).finished;
   return (
     <Screen>
       <TopBar onBack={() => back('')} />
-      <div className="head"><h1>{st ? 'Программа под новые ответы' : 'Твоя программа'}</h1>
-        <p>{st ? 'Нынешнюю программу уже перестроили. Можно остаться на ней или взять другую, веса сохранятся.' : top ? `По твоим ответам подходит ${r.total}. Начни с первой.` : 'По этим ответам готовой программы не нашлось.'}</p></div>
+      <div className="head"><h1>{st ? 'Остаться или сменить?' : 'Твоя программа'}</h1>
+        <p>{st ? `${st.changes?.length ? 'Нынешнюю программу перестроили под твои ответы. ' : ''}Веса сохранятся, что бы ты ни выбрал.` : top ? `По твоим ответам подходит ${r.total}. Начни с первой.` : 'По этим ответам готовой программы не нашлось.'}</p></div>
       {st && (
         <section className="card col">
           <h2>{b.client.state!.program === OWN ? b.own!.name : PROGRAMS.find((x) => x.id === st.program)!.name}</h2>
-          {st.changes?.length ? st.changes.map((x) => <p key={x}>{x}</p>) : <p className="mu">Состав остался прежним.</p>}
+          {st.changes?.length ? st.changes.map((x) => <p key={x}>{x}</p>) : <p className="mu">Ты занимаешься по ней сейчас.</p>}
           <button type="button" className="btn" onClick={() => go('', true)}>Остаться на ней</button>
         </section>
       )}

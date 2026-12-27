@@ -245,7 +245,7 @@ function QuizStep({ q, d, set, setA, answer, next }: { q: Screen_; d: Draft; set
       {preset && <button type="button" className="btn second" onClick={() => setA({ equipment: preset.filter((x) => !teen || !TEEN_NO_EQUIPMENT.has(x)) })}>{a.place === 'outdoor' ? 'Обычная площадка' : 'Обычный зал: отметить всё'}</button>}
       {q.fields.map((x) => (x.id === 'days'
         ? <fieldset key={x.id}><legend>{x.label}</legend><DayPicker days={(a.days as number[]) ?? []} onChange={(days) => setA({ days })} /></fieldset>
-        : <Question key={x.id} f={x} a={a} set={setA} solo={q.fields.length === 1} />))}
+        : <Question key={x.id} f={x} a={a} set={setA} solo={q.fields.length === 1 && (x.options?.length ?? 0) < 12} />))}
       {q.screen === 'schedule' && <TimeField time={d.time} set={set} />}
       {q.screen === 'limitations' && <p className="note">Это запомним на телефоне: по этим местам план выбирает упражнения. Никуда не отправляем.</p>}
       {bad && <p className="note" role="status">{bad}</p>}

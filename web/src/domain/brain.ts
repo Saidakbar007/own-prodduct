@@ -9,6 +9,7 @@ import {
 import { brainOf, cardOf, teenExercise } from '../content/baza';
 import { hasKg, META } from '../content/exerciseMeta';
 import { card } from '../content/kb';
+import { pinOwn } from './goals';
 import { dayKey } from './practices';
 import { OWN, registerOwn } from './programs';
 import type { Active, Brain, ItemLog, OwnProgram, Plan, State, Workout } from './types';
@@ -37,9 +38,9 @@ setRules({
 const CAREFUL = ['heart', 'chest_pain', 'pressure', 'surgery', 'diabetes'] as const;
 export const isCareful = (p: BrainProfile) => p.health_flags.length > 0;
 
-/** Подростка не спрашиваем о весе тела и росте. Пакету нужны числа: берём средние, на план они не влияют и нигде не видны. */
+/** Подростка не спрашиваем о поле, весе тела и росте. Пакету нужны ответы: берём средние, на план они не влияют и нигде не видны. */
 const TEEN_ANSWERS = {
-  height_cm: 165, weight_kg: 55, experience: 'novice', layoff: 'none', style: 'any', priorities: ['none'], known: {}, targets: {},
+  sex: 'm', height_cm: 165, weight_kg: 55, experience: 'novice', layoff: 'none', style: 'any', priorities: ['none'], known: {}, targets: {},
 };
 
 export const emptyBrain = (now: number): Brain => ({ client: api.newClient(), own: null, aged: dayKey(now) });
@@ -206,6 +207,7 @@ export function startOwn(s: State, b: Brain, spec: OwnProgram, time: string, now
   // Вес, который человек вписал сам, важнее накопленного.
   const typed = new Map(fresh.sessions.flatMap((x) => x.items).filter((i) => i.w).map((i) => [i.key, i.w]));
   c.state = training.carry(b.client.state, fresh);
+  c.state.sessions = pinOwn(c.state.sessions, p.targets);
   for (const i of c.state.sessions.flatMap((x) => x.items)) if (typed.has(i.key)) i.w = typed.get(i.key)!;
   if (b.client.state) c.state.last = b.client.state.last;
   seedFromHistory(c, s.workouts, now);
@@ -311,7 +313,7 @@ export function swapNow(s: State, n: number, to: string, keep: boolean, now: num
   c = api.swapExercise(c, w.day, key, brainOf(to)!.id);
   seedFromHistory(c, s.workouts, now);
   enforce(c);
-  const next = api.startWorkout(c, open.pre as unknown as Answers, open.day);
+  const next = api.startWorkout(c, { ...open.pre, sore: list(open.pre.sore) }, open.day);
   const fresh = next.workout.plan.items.find((i) => i.key === key);
   if (!fresh) return {};
   // Остальные упражнения начатой тренировки не трогаем, даже если план дня чуть сдвинулся.
@@ -323,6 +325,7 @@ export function swapNow(s: State, n: number, to: string, keep: boolean, now: num
   return { brain: { ...s.brain!, client: next.client }, active: { ...a, swaps, workout: { ...w, brain: nw.id, items } } };
 }
 
+const painOnly = (i: ItemLog) => (i.pain ?? 0) >= 4 && !i.sets.some((x) => x.done);
 /** Наши подходы в виде отчёта для пакета. */
 export function logsOf(w: Workout): Logs {
   const out: Logs = {};
@@ -331,7 +334,7 @@ export function logsOf(w: Workout): Logs {
     const done = i.sets.filter((x) => x.done);
     const sets = done.map((x) => ({ w: i.loaded && x.kg > 0 ? x.kg : null, r: x.reps }));
     // Боль до первого подхода тоже отчёт: иначе упражнение вернулось бы в следующий раз без изменений.
-    if (!sets.length && (i.pain ?? 0) >= 4) sets.push({ w: null, r: 0 });
+    if (painOnly(i)) sets.push({ w: i.loaded ? i.sets[0]?.kg || 1 : null, r: 0 });
     out[i.key] = { sets, rir: done.at(-1)?.rir ?? null, form: !i.sloppy, pain: i.pain ?? 0 };
   }
   return out;
@@ -360,6 +363,11 @@ export function finishWorkout(s: State, w: Workout, comment: string): Patch {
   // Свою программу пакет не пересобирает: считаем, что восстановление сегодня уже учтено.
   if (own) c = { ...c, profile: { ...c.profile!, live: { sleep_h: c.profile!.sleep_h, stress: c.profile!.stress, day: today } } };
   const r = api.finishWorkout(c, w.brain!, { logs: logsOf(w), comment });
+  // Подхода с болью на деле не было: силу по нему не считаем.
+  for (const { key } of w.items.filter(painOnly)) {
+    const [was, now] = [b.client.state!, r.client.state!].map((x) => x.sessions.flatMap((q) => q.items).find((i) => i.key === key));
+    if (was && now && was.ex === now.ex) Object.assign(now, { e1: was.e1, best: was.best });
+  }
   c = undoSwaps(s.active?.swaps, r.client);
   if (isTeen(c.profile!)) {
     const res = c.workouts.find((x) => x.id === w.brain)!.result!;

@@ -24,7 +24,7 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
 :focus-visible { outline: 2px solid var(--know); outline-offset: 2px; }
 .icon { flex: none; }
 .sr { position: absolute; width: 1px !important; height: 1px; overflow: hidden; clip-path: inset(50%); }
-h1:focus { outline: none; }
+h1:focus, dialog:focus { outline: none; }
 .mu { color: var(--mu); }
 .col { display: flex; flex-direction: column; gap: 14px; }
 .between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -79,7 +79,7 @@ h1:focus { outline: none; }
 .card.rows { padding: 6px 16px; }
 .rows { display: flex; flex-direction: column; }
 .row-link { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 0; text-align: left; font-weight: 600; }
-.row-link > span:not(.thumb) { flex: 1; min-width: 0; }
+.row-link > span:not(.thumb, .deed-photo) { flex: 1; min-width: 0; }
 .row-link small { font-weight: 400; }
 .row-link > span > small { display: block; }
 .row-link > .icon { color: var(--mu); }
@@ -578,7 +578,7 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
 .more dl { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
 .more dt { font-weight: 600; }
 .more dd { color: var(--tx2); }
-.meter { flex: 1; height: 10px; border-radius: 5px; background: var(--up); overflow: hidden; }
+.meter { flex: none; height: 10px; border-radius: 5px; background: var(--up); overflow: hidden; }
 .meter i { display: block; height: 100%; border-radius: 5px; background: var(--mark); }
 .vol { display: grid; grid-template-columns: 7.5rem 1fr 2.25rem; align-items: center; gap: 10px; font-size: 0.9375rem; }
 .vol b { text-align: right; }
@@ -588,3 +588,6 @@ svg .on.draw, .memory .on { stroke: var(--mark); }
 .say { width: 100%; padding: 12px 14px; border: 0; border-radius: 16px; background: var(--up); color: inherit; font: inherit; resize: none; }
 .show-map { display: flex; justify-content: center; }
 .show-maps { justify-content: center; padding: 8px 0; }
+.verdict { display: flex; align-items: flex-start; gap: 12px; }
+.verdict p { flex: 1; min-width: 0; }
+.verdict .mu { display: block; }

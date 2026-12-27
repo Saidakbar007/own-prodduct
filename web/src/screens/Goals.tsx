@@ -3,6 +3,7 @@ import { cardOf } from '../content/baza';
 import { isTeen, unban } from '../domain/brain';
 import { num } from '../domain/dates';
 import { setGoal, tryGoal, viewGoals } from '../domain/goals';
+import { OWN } from '../domain/programs';
 import { title } from '../domain/session';
 import { getState, setState, useStore } from '../domain/store';
 import type { State } from '../domain/types';
@@ -36,7 +37,7 @@ export function Goals() {
   return (
     <Screen>
       <TopBar onBack={() => back('progress')} />
-      <div className="head"><h1>Цели в упражнениях</h1><p>До трёх сразу. Закрепим упражнение в программе, подстроим повторы и покажем путь.</p></div>
+      <div className="head"><h1>Цели в упражнениях</h1><p>{c.state.program === OWN ? 'До трёх сразу. Твою программу не меняем, только следим, сколько осталось.' : 'До трёх сразу. Закрепим упражнение в программе, подстроим повторы и покажем путь.'}</p></div>
       {v.goals.map((g) => (
         <section className="card col" key={g.lift}>
           <div className="between"><Thumb id={cardOf(g.lift)} /><span className="grow"><b>{g.name}</b><small className="mu">{g.done ? 'Цель взята' : `Цель: ${text(g)}`}</small></span>
