@@ -777,7 +777,7 @@ test('отчёт таблицей: по плану, прочерк, другой
   const cell = (n: number, what: RegExp) => rows.nth(n).locator('.log-row').getByRole('textbox', { name: what });
   const items = async () => (await saved(page)).active.workout.items as { skipped: boolean; loaded: boolean; sets: { kg: number; reps: number; done: boolean }[] }[];
   // Сначала везде прочерк: ничего не засчитано, пока человек не сказал.
-  await expect(cell(0, /подходы/)).toHaveAttribute('placeholder', '—');
+  await expect(cell(0, /: подходы/)).toHaveAttribute('placeholder', '—');
   await expect(page.getByRole('button', { name: 'Впиши хотя бы одно упражнение' })).toBeDisabled();
   // Прочерк, поставленный самим человеком, «остальное по плану» не перебивает.
   await rows.nth(1).getByRole('button', { name: /^По плану/ }).click();
@@ -788,7 +788,7 @@ test('отчёт таблицей: по плану, прочерк, другой
   expect(list.filter((_, n) => n !== 1).every((i) => i.sets.every((x) => x.done))).toBe(true);
   // Одна клетка меняет все подходы, число подходов добавляет такие же.
   const n = list.findIndex((i, k) => k !== 1 && i.loaded);
-  for (const [what, v] of [[/вес/, '30'], [/повторы/, '9'], [/подходы/, '4']] as const) { await cell(n, what).fill(v); await cell(n, what).blur(); }
+  for (const [what, v] of [[/: вес/, '30'], [/: повторы/, '9'], [/: подходы/, '4']] as const) { await cell(n, what).fill(v); await cell(n, what).blur(); }
   expect((await items())[n].sets.filter((x) => x.done).map((x) => [x.kg, x.reps])).toEqual(Array(4).fill([30, 9]));
   // Разные подходы правим по одному, в таблице они видны строкой.
   await rows.nth(n).getByRole('button', { name: /^Уточнить/ }).click();
