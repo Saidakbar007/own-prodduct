@@ -4,7 +4,7 @@ import { useToday } from '../ui/now';
 import { cardOf } from '../content/baza';
 import { card, exercise } from '../content/kb';
 import { addDays, daysBetween, fmtDay, nextTraining, num, plural, sameDay, WEEKDAYS, weekday, weekOf } from '../domain/dates';
-import { answerProposal, day as openDay } from '../domain/brain';
+import { answerProposal, day as openDay, startLogged } from '../domain/brain';
 import { canTrain, isMinor } from '../domain/levels';
 import { trends } from '../domain/progress';
 import { dayKey } from '../domain/practices';
@@ -21,6 +21,8 @@ import { InstallHint } from '../ui/install';
 import { Learn, Screen, Sheet } from '../ui/kit';
 import { Icon } from '../ui/icons';
 import { go } from '../ui/router';
+import { HurtsCard } from './Hurts';
+import { PeakToday } from './Peak';
 import { finish } from './Workout';
 
 const Gear = () => <button type="button" className="ib" aria-label="Настройки" onClick={() => go('settings')}><Icon n="gear" /></button>;
@@ -40,6 +42,7 @@ export function Today() {
   const profile = s.profile!;
   if (profile.access !== 'program') return <NoProgram profile={profile} />;
   if (!s.plan) return <Choose now={now} />;
+  if (s.peak && !s.active) return <PeakToday now={now} week={<Week plan={null} now={now} />} gear={<Gear />} />;
   if (isBaza(s.plan.programId)) return s.active ? <Running plan={s.plan} now={now} /> : <BazaDay plan={s.plan} now={now} />;
   return <WithPlan profile={profile} plan={s.plan} now={now} />;
 }
@@ -57,6 +60,7 @@ function Running({ plan, now }: { plan: Plan; now: number }) {
         <p className="mu">Сделано {sets.filter((x) => x.done).length} из {sets.length} подходов</p>
         {forgotten && <p className="mu">Похоже, её забыли закрыть. Засчитаем то, что сделано, или продолжай.</p>}
         <button type="button" className="btn" onClick={() => go('workout')}>Продолжить</button>
+        <button type="button" className="btn second" onClick={() => go('report')}>Записать всё разом</button>
         {forgotten && <button type="button" className="btn second" onClick={() => finish()}>{sets.some((x) => x.done) ? 'Закончить и засчитать' : 'Отменить тренировку'}</button>}
       </section>
     </Screen>
@@ -132,6 +136,7 @@ function BazaDay({ plan, now }: { plan: Plan; now: number }) {
     </Screen>
   );
   const parts = [...new Set(items.flatMap((i) => META[cardOf(i.ex)].parts))];
+  const log = () => { try { setState(startLogged(getState(), Date.now())); go('report'); } catch (e) { setBad((e as Error).message); } };
   const sets = items.reduce((t, i) => t + i.sets.length, 0);
   return (
     <Screen tabs="today">
@@ -152,12 +157,15 @@ function BazaDay({ plan, now }: { plan: Plan; now: number }) {
         <button type="button" className={`btn${due || !last ? '' : ' second'}`} onClick={() => go('check')}>{due || !last ? 'Начать тренировку' : 'Потренироваться сегодня'}</button>
         <button type="button" className="btn-text" onClick={() => setList(true)}>Упражнения и мышцы</button>
       </section>
+      <HurtsCard list={s.hurts} />
       {!due && last && nextRow}
       {offer}
       {pos.finished && !proposal && (
         <section className="card col"><h2>Программа пройдена</h2><p className="mu">Штанга собрана. Можно продолжать, пока растут веса, или выбрать следующую: веса перейдут с тобой.</p>
           <button type="button" className="btn" onClick={() => go('programs/pick')}>Выбрать следующую</button></section>
       )}
+      <button type="button" className="learn plain" onClick={log}><Icon n="check" s={26} /><span><small>Без таймера и проверки самочувствия</small><b>Уже позанимался? Запиши всё разом</b></span><Icon n="next" s={20} /></button>
+      {bad && !proposal && <p className="note" role="alert">{bad}</p>}
       <LastWeek plan={plan} now={now} />
       <DayPlan now={now} />
       {barbell}

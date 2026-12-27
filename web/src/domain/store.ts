@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { META } from '../content/exerciseMeta';
 import { lockProgram, parseBrain, undoWorkout } from './brain';
+import { okHurt } from './hurts';
+import { okPeak } from './peak';
 import { isBaza, programs, registerOwn } from './programs';
 import type { Look, State } from './types';
 
@@ -15,6 +17,8 @@ export const EMPTY: State = {
   active: null,
   brain: null,
   practices: [],
+  hurts: [],
+  peak: null,
   focus: [],
   reminders: false,
   cushion: null,
@@ -46,6 +50,9 @@ export function parseState(text: string): State | null {
       i.sets.every((q) => isObj(q) && Number.isFinite(q.kg) && Number.isFinite(q.reps)));
   if (!s.workouts.every(knownWorkout)) return null;
   if (s.brain !== null && !parseBrain(s.brain)) return null;
+  // Битую запись о больном месте убираем: само место останется в анкете, и план его учтёт.
+  s.hurts = Array.isArray(s.hurts) ? s.hurts.filter(okHurt) : [];
+  if (s.peak !== null && !(okPeak(s.peak) && s.plan && s.brain?.client.state)) s.peak = null;
   const okPractice = (p: unknown) => isObj(p) && typeof p.card === 'string' && Array.isArray(p.days) && p.days.every((d) => typeof d === 'string');
   if (!Array.isArray(s.practices) || !s.practices.every(okPractice)) return null;
   if (!Array.isArray(s.focus) || !s.focus.every((f) => typeof f === 'string')) return null;
@@ -104,7 +111,9 @@ export function removeWorkout(id: string): void {
     if (!w) return {};
     const place = s.workouts.filter((x) => x.runId === w.runId).indexOf(w);
     const shift = s.plan && w.runId === s.plan.runId && place < s.plan.weekBase;
+    const back = s.peak?.last?.workout === id ? s.peak.last : null;
     return {
+      ...(back && { peak: { ...s.peak!, lifts: back.lifts, tired: back.tired, last: null } }),
       workouts: s.workouts.filter((x) => x.id !== id),
       brain: undoWorkout(s, id),
       plan: s.plan && shift ? { ...s.plan, weekBase: s.plan.weekBase - 1 } : s.plan,
@@ -125,6 +134,17 @@ export function wipe(): void {
   state = EMPTY;
   registerOwn(null);
   emit();
+}
+
+/** Начать начисто, но с историей: ответы, программа и подобранные веса уходят, тренировки остаются. */
+export function restart(): void {
+  for (const k of DRAFTS) { localStorage.removeItem(k); sessionStorage.removeItem(k); }
+  registerOwn(null);
+  setState((s) => ({
+    profile: null, plan: null, active: null, brain: null, hurts: [], peak: null, focus: [],
+    // Номера прежних тренировок в новой базе будут заняты новыми: связь убираем, сами записи целы.
+    workouts: s.workouts.map(({ brain: _b, ...w }) => w),
+  }));
 }
 
 const subscribe = (l: () => void) => {

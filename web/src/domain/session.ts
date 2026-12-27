@@ -248,7 +248,9 @@ const ODD: Partial<Record<Meta['load'], number>> = { bar: 200, db: 50, machine: 
 /** Похоже на опечатку: 500 кг вместо 50. usual: вес прошлого раза или из программы. Возвращает вопрос или пустую строку. */
 export function oddSet(i: ItemLog, x: Pick<SetLog, 'kg' | 'reps'>, usual: number | null): string {
   const n = (v: number) => String(v).replace('.', ',');
-  if (x.kg > 0) {
+  // Вес из плана мы предложили сами, даже если прошлый раз был намного легче.
+  const planned = !!i.plan && x.kg >= i.plan * 0.75 && x.kg <= i.plan * 1.1;
+  if (x.kg > 0 && !planned) {
     if (usual ? x.kg > Math.max(usual * 1.5, usual + 15) || (usual >= 20 && x.kg < usual * 0.4) : x.kg > (ODD[META[i.card].load] ?? 200)) {
       return `Точно ${n(x.kg)} кг?${usual ? ` Обычно около ${n(usual)}.` : ''}`;
     }

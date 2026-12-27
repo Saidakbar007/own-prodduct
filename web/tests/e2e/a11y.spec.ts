@@ -22,7 +22,7 @@ for (const color of ['lime', 'fire', 'ice'] as Look['color'][])
       expect(bad).toEqual([]);
     });
 
-const BAZA = ['', 'progress', 'programs', 'programs/pick', 'programs/mod_full3', 'own', 'goals', 'exercises', 'ask', 'ask/plateau', 'settings/about', 'start/limitations', 'check'];
+const BAZA = ['', 'progress', 'programs', 'programs/pick', 'programs/mod_full3', 'own', 'goals', 'exercises', 'ask', 'ask/plateau', 'settings/about', 'start/limitations', 'answers', 'answers/limitations', 'answers/restart', 'hurts', 'peak', 'settings/privacy', 'check'];
 for (const [color, mode] of [['lime', 'dark'], ['fire', 'light'], ['ice', 'dark'], ['lime', 'light']] as const)
   test(`доступность новой базы: ${color}, ${mode}`, async ({ page }) => {
     test.setTimeout(90_000);
@@ -40,5 +40,17 @@ for (const [color, mode] of [['lime', 'dark'], ['fire', 'light'], ['ice', 'dark'
     await check('workout');
     await click(page, /Подход 1 готов/);
     await check('отдых');
+    await page.goto('./#/report');
+    await click(page, /делал всё по плану|Остальное сделал/);
+    await check('report');
+    await click(page, 'Отметить боль');
+    await check('боль');
+    await click(page, 'Колено');
+    await click(page, 'Мешает делать');
+    await click(page, 'Закончить и посчитать');
+    await page.waitForURL(/done/);
+    await check('done');
+    await page.goto('./#/hurts');
+    await check('hurts-knee');
     expect(bad).toEqual([]);
   });

@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { exercise } from '../content/kb';
 import { hasKg, LOAD_LABEL, META } from '../content/exerciseMeta';
-import { cancelWorkout, finishWorkout, swapList, swapNow } from '../domain/brain';
+import { RED } from '../content/injury';
+import { cancelWorkout, finishWorkout, swapList, swapNow, type Feel } from '../domain/brain';
+import { protect } from '../domain/hurts';
+import { finishPeak, peakSwap, peakSwaps } from '../domain/peak';
 import { num, plural } from '../domain/dates';
 import { isMinor } from '../domain/levels';
 import { cardOf } from '../content/baza';
 import { adjustAfter, endOf, namedWeight, oddSet, position, swapped, title, tooEasy, tooHard, variantChanges } from '../domain/session';
 import { getState, setState, useStore } from '../domain/store';
-import type { Active, ItemLog, Rx } from '../domain/types';
+import type { Active, ItemLog, Rx, State, Workout } from '../domain/types';
 import { Thumb } from '../ui/BodyMap';
-import { Help } from '../ui/Help';
+import { PainSheet, type Pain } from '../ui/Pain';
 import { Show } from '../ui/Show';
 import { Variants } from '../ui/Variants';
 import { Icon } from '../ui/icons';
@@ -21,17 +24,18 @@ import { primeSound, signal, useWakeLock } from '../ui/signal';
 
 const left = (i: ItemLog) => !i.skipped && i.sets.some((s) => !s.done);
 
+/** Тренировка по новой базе или подготовка к рекорду: можно рассказать о запасе и боли. */
+export const isSmart = (w: Workout) => w.brain !== undefined || w.peak !== undefined;
+
 export function patchActive(f: (a: Active) => Active) {
   setState((s) => ({ active: s.active && f(s.active) }));
 }
-const patchItem = (n: number, f: (i: ItemLog) => ItemLog) =>
+export const patchItem = (n: number, f: (i: ItemLog) => ItemLog) =>
   patchActive((a) => ({ ...a, workout: { ...a.workout, items: a.workout.items.map((x, k) => (k === n ? f(x) : x)) } }));
 
 export function WorkoutScreen() {
   const s = useStore();
-  const [sheet, setSheet] = useState<'swap' | 'pain' | 'exit' | 'tech' | 'end' | null>(null);
-  const [said, setSaid] = useState('');
-  const [bad, setBad] = useState('');
+  const [sheet, setSheet] = useState<'swap' | 'pain' | 'exit' | 'tech' | null>(null);
   const [odd, setOdd] = useState('');
   useWakeLock();
   const a = s.active;
@@ -46,7 +50,7 @@ export function WorkoutScreen() {
   const cur = item.sets.findIndex((x) => !x.done);
   const shown = item.sets[cur < 0 ? item.sets.length - 1 : cur];
   const kg = item.loaded ?? hasKg(m.load);
-  const baza = a.workout.brain !== undefined;
+  const baza = isSmart(a.workout);
   const started = item.sets.some((x) => x.done);
   const step = item.step ?? (isMinor(s.profile!.age) ? 1 : m.step);
   const unit = item.rx.unit === 'sec' ? 'с' : 'раз';
@@ -56,13 +60,11 @@ export function WorkoutScreen() {
   const change = (p: Partial<{ kg: number; reps: number }>) =>
     patchItem(n, (i) => ({ ...i, sets: i.sets.map((x, k) => (k >= cur && !x.done ? { ...x, ...p } : x)) }));
 
-  // Прошлый раз, а если его не было, вес из программы.
-  const usual = [...s.workouts].reverse().flatMap((w) => w.items).find((i) => i.card === item.card && i.sets.some((x) => x.done && x.kg > 0))?.sets.filter((x) => x.done).at(-1)?.kg
-    ?? item.sets.find((x) => x.done)?.kg ?? s.brain?.client.state?.sessions.flatMap((q) => q.items).find((i) => i.key === item.key && cardOf(i.ex) === item.card)?.w ?? null;
+  const usual = usualKg(s, item);
 
   // Вес ещё не известен: без него следующий не посчитать.
   const needKg = !!item.calibrate && kg && cur >= 0 && shown.kg <= 0;
-  const end = () => { if (baza && items.some((i) => i.sets.some((x) => x.done))) setSheet('end'); else finish(); };
+  const end = () => { if (baza && items.some((i) => i.sets.some((x) => x.done))) go('report'); else finish(); };
 
   const finishSet = (checked = false) => {
     const ask = checked ? '' : oddSet(item, shown, usual);
@@ -97,7 +99,7 @@ export function WorkoutScreen() {
         <span className="tech-tx"><b>{c.cue}</b><small>{c.setup}</small><em>Вся техника</em></span>
       </button>
 
-      {baza && !started && item.warm?.length ? <Ramp list={item.warm} /> : null}
+      {!started && item.warm?.length ? <Ramp list={item.warm} /> : null}
       {n === 0 && !started && !heavy && !item.warm?.length && <p className="note">Сначала разминка: 4 минуты быстрой ходьбы или велосипеда, потом один лёгкий подход этого упражнения.</p>}
       {heavy && <WarmUp kg={item.sets[0].kg} />}
 
@@ -141,6 +143,7 @@ export function WorkoutScreen() {
           {n > 0 && <button type="button" className="btn-text" onClick={() => show(n - 1)}>Предыдущее</button>}
           {n < items.length - 1 && <button type="button" className="btn-text" onClick={() => show(n + 1)}>Следующее</button>}
         </div>
+        <button type="button" className="btn-text" onClick={() => go('report')}>Записать всё разом</button>
       </div>
 
       {a.rest && <Rest key={`${a.rest.item}-${a.rest.set}`} a={a} onNext={(rir, sloppy) => {
@@ -164,23 +167,23 @@ export function WorkoutScreen() {
         </Sheet>
       )}
       {sheet === 'swap' && <Swap n={n} onClose={() => setSheet(null)} onSkip={() => skip()} />}
-      {sheet === 'pain' && (
+      {sheet === 'pain' && (baza ? (
+        <PainSheet next=": дальше" onClose={() => setSheet(null)} onEnd={() => { setSheet(null); end(); }} onSave={(p) => {
+          savePain(n, p);
+          if (p.kind === 'stop') { finish(); return; }
+          if (p.pain > 2) skip(p.pain); else setSheet(null);
+        }} />
+      ) : (
         <Sheet title="Больно" onClose={() => setSheet(null)}>
           <h2>Положи вес и сядь</h2>
           <p>Острая боль в суставе или мышце: сегодня это упражнение больше не делай и не проверяй боль ещё одним подходом.</p>
           <p className="alert"><Icon n="warn" />Боль в груди, обморок, сильная одышка в покое: вызывай скорую, 103 или 112.</p>
-          {baza ? (
-            <>
-              <button type="button" className="btn" onClick={() => skip(8)}>Боль резкая или сильная: дальше</button>
-              <button type="button" className="btn second" onClick={() => skip(5)}>Мешает делать: дальше</button>
-              <button type="button" className="btn second" onClick={() => { patchItem(n, (i) => ({ ...i, pain: 2 })); setSheet(null); }}>Слегка, не мешает</button>
-              <p className="note">Вес в этом упражнении не прибавим. Если боль повторится, заменим его.</p>
-            </>
-          ) : <button type="button" className="btn" onClick={() => skip()}>Пропустить упражнение</button>}
+          <p className="note">{RED}: тоже сразу в скорую или травмпункт.</p>
+          <button type="button" className="btn" onClick={() => skip()}>Пропустить упражнение</button>
           <button type="button" className="btn second" onClick={() => { setSheet(null); end(); }}>Закончить тренировку</button>
           <button type="button" className="btn-text" onClick={() => setSheet(null)}>Вернуться</button>
         </Sheet>
-      )}
+      ))}
       {sheet === 'exit' && (
         <Sheet title="Выйти из тренировки" onClose={() => setSheet(null)}>
           <h2>Уже уходишь?</h2>
@@ -188,20 +191,9 @@ export function WorkoutScreen() {
           <button type="button" className="btn" onClick={() => setSheet(null)}>Продолжить</button>
           <button type="button" className="btn second" onClick={() => go('')}>Сделать паузу</button>
           {items.some((i) => i.sets.some((x) => x.done))
-            ? <button type="button" className="btn second" onClick={() => (baza ? setSheet('end') : finish())}>Закончить и засчитать</button>
+            ? <button type="button" className="btn second" onClick={() => (baza ? go('report') : finish())}>Закончить и засчитать</button>
             : <button type="button" className="btn second" onClick={() => { drop(); go('', true); }}>Отменить тренировку</button>}
           {baza && items.some((i) => i.sets.some((x) => x.done)) && <button type="button" className="btn-text" onClick={() => { drop(); go('', true); }}>Удалить без записи</button>}
-        </Sheet>
-      )}
-      {sheet === 'end' && (
-        <Sheet title="Закончить тренировку" onClose={() => setSheet(null)}>
-          <h2>Как прошло?</h2>
-          <textarea className="say" aria-label="Как прошло" rows={3} maxLength={1000} value={said} placeholder="Необязательно: что понравилось, что мешало" onChange={(e) => setSaid(e.target.value)} />
-          <p className="note">Если напишешь о боли, подскажем, что делать. Сам текст не сохраняем.</p>
-          <Help text={said} />
-          {bad && <p className="note" role="alert">{bad}</p>}
-          <button type="button" className="btn" onClick={() => { try { finish(said); } catch (e) { setBad((e as Error).message); } }}>Закончить и посчитать</button>
-          <button type="button" className="btn-text" onClick={() => setSheet(null)}>Вернуться</button>
         </Sheet>
       )}
       {sheet === 'tech' && (
@@ -222,7 +214,7 @@ export function WorkoutScreen() {
   );
 }
 
-function goal(rx: Rx): string {
+export function goal(rx: Rx): string {
   const r = rx.lo === rx.hi ? `${rx.lo}` : `${rx.lo}–${rx.hi}`;
   if (rx.unit === 'sec') return `Цель: ${r} секунд`;
   const [a, b] = rx.reserve;
@@ -351,7 +343,7 @@ function hint(i: ItemLog, rir: number): string {
   return 'В самый раз.';
 }
 
-function Swap({ n, onClose, onSkip }: { n: number; onClose: () => void; onSkip: () => void }) {
+export function Swap({ n, onClose, onSkip }: { n: number; onClose: () => void; onSkip: () => void }) {
   const s = useStore();
   const a = s.active!;
   const item = a.workout.items[n];
@@ -360,9 +352,10 @@ function Swap({ n, onClose, onSkip }: { n: number; onClose: () => void; onSkip: 
   const started = item.sets.some((x) => x.done);
   const [keep, setKeep] = useState(false);
   const baza = a.workout.brain !== undefined;
-  const list = baza ? swapList(s, item) : [...new Set([item.slot, ...exercise(item.card).swaps, ...exercise(item.slot).swaps])]
+  const list = a.workout.peak ? peakSwaps(s, item) : baza ? swapList(s, item) : [...new Set([item.slot, ...exercise(item.card).swaps, ...exercise(item.slot).swaps])]
     .filter((id) => id !== item.card && !used.has(id) && !(minor && exercise(id).level_from !== 'новичок'));
   const pick = (id: string) => {
+    if (a.workout.peak) { patchItem(n, (i) => peakSwap(s, i, id)); onClose(); return; }
     if (baza) { setState(swapNow(s, n, id, keep, Date.now())); onClose(); return; }
     patchItem(n, (i) => swapped(s.profile!, s.plan!, s.workouts, a.workout.kind, i, id));
     if (keep) {
@@ -375,7 +368,7 @@ function Swap({ n, onClose, onSkip }: { n: number; onClose: () => void; onSkip: 
     <Sheet title="Замена" onClose={onClose}>
       <h2>Чем заменить</h2>
       {started && <p className="mu">Сделанные подходы этого упражнения не сохранятся.</p>}
-      {list.length > 0 && <label className="check"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /><span>Оставить замену до конца программы</span></label>}
+      {list.length > 0 && !a.workout.peak && <label className="check"><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /><span>Оставить замену до конца программы</span></label>}
       <div className="rows">
         {list.map((id) => (
           <button type="button" className="row-link" key={id} onClick={() => pick(id)}><Thumb id={id} /><span>{title(id)}</span><Icon n="next" s={18} /></button>
@@ -388,13 +381,32 @@ function Swap({ n, onClose, onSkip }: { n: number; onClose: () => void; onSkip: 
   );
 }
 
+/** Прошлый раз, а если его не было, вес из программы. */
+export function usualKg(s: State, item: ItemLog): number | null {
+  return [...s.workouts].reverse().flatMap((w) => w.items).find((i) => i.card === item.card && i.sets.some((x) => x.done && x.kg > 0))?.sets.filter((x) => x.done).at(-1)?.kg
+    ?? item.sets.find((x) => x.done)?.kg ?? s.brain?.client.state?.sessions.flatMap((q) => q.items).find((i) => i.key === item.key && cardOf(i.ex) === item.card)?.w ?? null;
+}
+
+/** Боль записываем у упражнения, а место начнём беречь после тренировки. */
+export function savePain(n: number | null, p: Pain) {
+  if (n !== null) patchItem(n, (i) => ({ ...i, pain: p.pain }));
+  const { place } = p;
+  if (place && p.pain > 2) patchActive((a) => ({ ...a, hurts: [...(a.hurts ?? []).filter((h) => h.place !== place), { place, kind: p.kind }] }));
+}
+/** Места из тренировки: начинаем беречь, даже если саму запись удалили. */
+function keepSafe(list: Active['hurts'], id?: string) {
+  for (const h of list ?? []) setState((s) => protect(s, h.place, h.kind, Date.now(), id));
+}
+
 /** Убрать начатую тренировку, будто её не было. */
 function drop() {
+  const { active } = getState();
   setState((s) => (s.active?.workout.brain === undefined ? { active: null } : cancelWorkout(s)));
+  keepSafe(active?.hurts);
 }
 
 /** Засчитать тренировку. Если её забыли закрыть, временем конца станет последний подход. */
-export function finish(comment = '') {
+export function finish(comment = '', feel?: Feel) {
   const s = getState();
   const a = s.active;
   if (!a || !s.plan) return;
@@ -404,8 +416,15 @@ export function finish(comment = '') {
     return;
   }
   const w = { ...a.workout, endedAt: endOf(a.workout, Date.now()) };
+  if (w.peak !== undefined) {
+    setState(finishPeak(s, w, feel));
+    keepSafe(a.hurts, w.id);
+    go(`done/${w.id}`, true);
+    return;
+  }
   if (w.brain !== undefined) {
-    setState(finishWorkout(s, w, comment));
+    setState(finishWorkout(s, w, comment, feel));
+    keepSafe(a.hurts, w.id);
     go(`done/${w.id}`, true);
     return;
   }

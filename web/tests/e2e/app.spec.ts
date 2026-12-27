@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { startPrep } from '../../src/domain/peak';
 import { bazaHistory, history } from './fixture';
 import { adult, click, heading, noOverflow, quiz, ready, rest, seed } from './helpers';
 
@@ -276,7 +277,7 @@ test('дело из карточки: взять, отметить, увидет
 });
 
 const ROUTES = ['', 'progress', 'know', 'know/Тело/Питание', 'sphere/Тело', 'card/bench-press', 'card/missed-week', 'sphere/Деньги', 'sphere/Характер и смысл', 'know/Тело/Привычки', 'card/emo-crisis', 'card/couple-control', 'card/social-bullying', 'card/couple-consent', 'card/money-pyramid', 'start/spheres', 'progress/spheres', 'tool/breath', 'tool/cushion', 'tool/timer/emo-write', 'tool/timer/stress-nature', 'card/study-space', 'card/stress-breath', 'settings', 'settings/plan', 'settings/look', 'settings/install', 'settings/data', 'settings/privacy', 'settings/rules', 'start/age', 'workout'];
-const BAZA = ['', 'progress', 'programs', 'programs/pick', 'programs/mod_full3', 'own', 'goals', 'exercises', 'ask', 'ask/plateau', 'settings', 'settings/plan', 'settings/about', 'card/bench-press', 'check', 'workout'];
+const BAZA = ['', 'progress', 'programs', 'programs/pick', 'programs/mod_full3', 'own', 'goals', 'exercises', 'ask', 'ask/plateau', 'settings', 'settings/plan', 'settings/about', 'card/bench-press', 'answers', 'answers/place', 'answers/limitations', 'answers/schedule', 'answers/restart', 'hurts', 'peak', 'settings/privacy', 'settings/rules', 'check', 'workout'];
 // Последние два прохода: крупный шрифт, выбранный в настройках телефона (обычный 16).
 for (const [width, color, mode, font] of [[320, 'lime', 'dark', 16], [320, 'fire', 'light', 16], [320, 'ice', 'dark', 16], [375, 'lime', 'dark', 16], [375, 'fire', 'light', 16], [375, 'ice', 'dark', 16], [320, 'ice', 'light', 20], [375, 'lime', 'light', 24]] as const) {
   test(`ничего не вылезает: ${width}px, ${color}, ${mode}, шрифт ${font}`, async ({ page }) => {
@@ -326,9 +327,19 @@ for (const [width, color, mode, font] of [[320, 'lime', 'dark', 16], [375, 'fire
     await click(page, 'Закрыть тренировку');
     await shot('выход');
     await click(page, 'Закончить и засчитать');
+    await shot('report');
+    await click(page, 'Остальное сделал по плану');
+    await page.locator('.rep button').first().click();
+    await shot('report-open');
+    await click(page, 'Отметить боль');
+    await click(page, 'Колено');
+    await shot('боль-место');
+    await click(page, 'Мешает делать');
     await click(page, 'Закончить и посчитать');
     await page.waitForURL(/done/);
     await shot('done');
+    await page.goto('./#/hurts');
+    await shot('hurts-knee');
   });
 }
 
@@ -517,6 +528,8 @@ test('на слова о беде сразу видна помощь и звон
   await box.fill('сон');
   await expect(call).toHaveCount(0);
   await page.goto('./#/ask');
+  // Поле поиска есть и на прежнем экране: ждём новый, иначе слова уйдут в старое поле.
+  await heading(page, 'Вопросы и ответы');
   for (const q of ['не могу дышать', 'онемела рука', 'убью себя']) { await page.getByRole('searchbox').fill(q); await expect(call).toBeVisible(); }
 });
 
@@ -704,4 +717,159 @@ test('удаление стирает и черновики, помощь отк
   await page.getByRole('link', { name: 'Мне плохо' }).click();
   await heading(page, 'Мысли о том, чтобы не жить');
   await expect(page.locator('.calls a')).toHaveCount(2);
+});
+
+const peakState = () => {
+  const s = bazaHistory({ count: 6 });
+  const day = new Date(Date.now() + 16 * 86_400_000).toLocaleDateString('sv');
+  return { ...s, ...startPrep(s, day, [{ ex: 'squat', kg: 140, reps: 1, ago: 1, goal: 150 }, { ex: 'bench', kg: 100, reps: 1, ago: 1, goal: null }, { ex: 'deadlift', kg: 160, reps: 1, ago: 1, goal: null }], Date.now()) };
+};
+for (const [width, color, mode, font] of [[320, 'lime', 'dark', 16], [375, 'fire', 'light', 24]] as const)
+  test(`подготовка к рекорду, ничего не вылезает: ${width}px, ${color}, шрифт ${font}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    if (font !== 16) await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: font, fixed: font } });
+    await seed(page, { ...peakState(), look: { color, mode, figure: 'male' } });
+    const shot = async (r: string) => { await noOverflow(page, r); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/peak-${width}-${r}.png`, fullPage: true }); };
+    await page.goto('./#/');
+    await shot('today');
+    await page.goto('./#/peak');
+    await shot('all');
+    // Ближайшую тренировку можно сделать раньше срока, поэтому сегодня есть что записать.
+    await page.goto('./#/');
+    await click(page, 'Уже сделал. Записать всё разом');
+    await click(page, 'Сделал всё по плану');
+    await shot('report');
+    await click(page, 'Слишком тяжело');
+    await click(page, 'Закончить и посчитать');
+    await page.waitForURL(/done/);
+    await shot('done');
+    await heading(page, 'Новый план до рекорда');
+    await click(page, 'Готово');
+    expect((await saved(page)).peak.last.workout).toBeTruthy();
+  });
+
+test('подготовка к рекорду: составить план и закончить раньше, веса целы', async ({ page }) => {
+  await seed(page, bazaHistory({ count: 6 }));
+  await page.goto('./#/goals');
+  await page.locator('a[href="#/peak"]').click();
+  await heading(page, 'Подготовка к рекорду');
+  await page.getByLabel('День рекорда').fill(new Date(Date.now() + 20 * 86_400_000).toLocaleDateString('sv'));
+  await page.getByRole('checkbox', { name: 'Жим штанги лёжа' }).check();
+  for (const [l, v] of [['вес, кг', '100'], ['повторы', '1'], ['цель, кг', '102,5']]) { const e = page.getByLabel(new RegExp(`Жим штанги лёжа: ${l}`)); await e.fill(v); await e.blur(); }
+  await click(page, 'Составить план');
+  await heading(page, 'На что рассчитывать');
+  expect((await saved(page)).peak.lifts).toHaveLength(1);
+  await click(page, 'Закончить подготовку раньше');
+  await page.getByRole('dialog').getByRole('button', { name: 'Закончить', exact: true }).click();
+  const s = await saved(page);
+  expect(s.peak).toBeNull();
+  expect(s.workouts).toHaveLength(6);
+  expect(s.plan).toBeTruthy();
+});
+
+test('рассказ своими словами: разбор, следующая нагрузка и больное место', async ({ page }) => {
+  await seed(page, bazaHistory({ count: 3 }));
+  await page.goto('./#/');
+  await click(page, /Записать всё разом|Запиши всё разом/);
+  await heading(page, 'Как прошло?');
+  await page.getByRole('textbox', { name: 'Как прошло' }).fill('Всё по плану, заболело колено');
+  await click(page, 'Записать так');
+  await click(page, /Похоже, болит: колено/);
+  await click(page, 'Боль резкая или сильная');
+  await click(page, 'В самый раз');
+  await click(page, 'Закончить и посчитать');
+  await page.waitForURL(/done/);
+  await heading(page, 'Бережём колено');
+  await heading(page, 'Как пойдёт цикл');
+  await expect(page.locator('.ahead .shift').first()).toBeVisible();
+  const s = await saved(page);
+  expect(s.workouts).toHaveLength(4);
+  expect(s.hurts).toMatchObject([{ place: 'knee', kind: 'new' }]);
+  expect(JSON.stringify(s)).not.toContain('заболело');
+  // Прошло: место снято, ограничения в анкете больше нет.
+  await page.goto('./#/hurts');
+  await click(page, 'Прошло');
+  await heading(page, 'Больные места');
+  const t = await saved(page);
+  expect(t.hurts).toEqual([]);
+  expect(t.brain.client.profile.limitations).not.toContain('knee');
+});
+
+test('тревожный признак: звонки, новая тренировка закрыта до врача', async ({ page }) => {
+  await seed(page, bazaHistory({ count: 3 }));
+  await page.goto('./#/hurts');
+  await click(page, 'Что-то болит');
+  await click(page, 'Плечо');
+  await page.getByRole('dialog').locator('.check').click();
+  await expect(page.getByRole('dialog').getByRole('link', { name: /103/ })).toBeVisible();
+  await click(page, 'Понятно');
+  await page.goto('./#/check');
+  await expect(page.getByRole('button', { name: 'К тренировке' })).toHaveCount(0);
+  await expect(page.getByText(/врач/).first()).toBeVisible();
+  await page.goto('./#/hurts');
+  await click(page, 'Врач осмотрел и разрешил тренировки');
+  await page.goto('./#/check');
+  await heading(page, 'Как ты сегодня?');
+});
+
+test('мои ответы: поменять один, место тянет инвентарь, записи и веса целы', async ({ page }) => {
+  await seed(page, bazaHistory({ count: 4 }));
+  await page.goto('./#/settings');
+  await page.getByRole('link', { name: /Мои ответы/ }).click();
+  await heading(page, 'Мои ответы');
+  const before = await saved(page);
+  await page.locator('a[href="#/answers/goal"]').click();
+  await click(page, /сильнее|Сила|силу/i);
+  if (await page.getByRole('dialog').isVisible().catch(() => false)) await page.getByRole('dialog').getByRole('button', { name: 'Готово' }).click();
+  else { await click(page, 'Готово'); }
+  await heading(page, 'Мои ответы');
+  let s = await saved(page);
+  expect(s.brain.client.profile.goal).not.toBe(before.brain.client.profile.goal);
+  expect(s.workouts).toEqual(before.workouts);
+  await page.locator('a[href="#/answers/place"]').click();
+  await click(page, /^Дома/);
+  await click(page, 'Ничего, только своё тело');
+  await click(page, 'Дальше');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  s = await saved(page);
+  expect(s.brain.client.profile.place).toBe('home');
+  expect(s.workouts).toHaveLength(4);
+});
+
+test('анкета заново подставляет ответы; начать начисто оставляет историю или стирает всё', async ({ page }) => {
+  await seed(page, bazaHistory({ count: 4 }));
+  await page.goto('./#/answers');
+  await click(page, 'Пройти анкету заново');
+  await expect(page.getByRole('dialog')).toContainText('История тренировок');
+  await page.getByRole('dialog').getByRole('button', { name: 'Начать' }).click();
+  await page.waitForURL(/start\/age/);
+  expect((await saved(page)).plan).toBeTruthy();
+  await page.goto('./#/answers/restart');
+  await click(page, 'Очистить ответы');
+  await page.getByRole('dialog').getByRole('button', { name: 'Очистить' }).click();
+  await page.waitForURL(/start\/age/);
+  const s = await saved(page);
+  expect([s.profile, s.plan, s.brain]).toEqual([null, null, null]);
+  expect(s.workouts).toHaveLength(4);
+});
+
+test('стереть всё: приложение как в первый день', async ({ page }) => {
+  await seed(page, bazaHistory({ count: 4 }));
+  await page.goto('./#/answers/restart');
+  await click(page, 'Стереть всё');
+  await page.getByRole('dialog').getByRole('button', { name: 'Стереть' }).click();
+  await expect(page.getByRole('button', { name: 'Начать', exact: true })).toBeVisible();
+  const s = await page.evaluate(() => JSON.parse(localStorage.getItem('newlife') ?? '{"workouts":[]}'));
+  expect(s.workouts).toEqual([]);
+});
+
+test('политика и правила: ссылки при входе, без слов о юристе', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('link', { name: 'политику конфиденциальности' }).click();
+  await heading(page, 'Политика конфиденциальности');
+  await expect(page.locator('body')).not.toContainText(/юрист/i);
+  await page.getByRole('link', { name: 'Правила использования' }).click();
+  await heading(page, 'Правила использования');
+  await expect(page.locator('body')).not.toContainText(/юрист/i);
 });

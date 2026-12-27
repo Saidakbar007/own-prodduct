@@ -11,6 +11,10 @@ import { CardScreen, Knowledge, SphereScreen, Topic } from './screens/Knowledge'
 import { Onboarding } from './screens/Onboarding';
 import { Own } from './screens/Own';
 import { Closed, Programs } from './screens/Programs';
+import { Answers } from './screens/Answers';
+import { Hurts } from './screens/Hurts';
+import { PeakScreen } from './screens/Peak';
+import { Report } from './screens/Report';
 import { Progress } from './screens/Progress';
 import { Settings } from './screens/Settings';
 import { Today } from './screens/Today';
@@ -44,7 +48,7 @@ export function App() {
   return (
     <>
       <Boundary key={name}>{screen(name, arg, arg2, !!s.profile, canTrain(s.profile))}</Boundary>
-      <Notices busy={name === 'workout'} />
+      <Notices busy={name === 'workout' || name === 'report'} />
     </>
   );
 }
@@ -58,9 +62,13 @@ function screen(name: string | undefined, arg: string | undefined, arg2: string 
   if (!known && name === 'card' && URGENT_CARDS.has(arg ?? '')) return <CardScreen id={arg!} />;
   if (!known && isWelcome(name, arg)) return <Welcome />;
   if (name === 'settings') return <Settings page={arg} />;
-  if (!train && (name === 'check' || name === 'own' || name === 'goals' || (name === 'programs' && arg))) return <Closed />;
+  if (!train && (name === 'check' || name === 'own' || name === 'goals' || name === 'peak' || (name === 'programs' && arg))) return <Closed />;
   switch (name) {
     case 'workout': return <WorkoutScreen />;
+    case 'report': return <Report />;
+    case 'answers': return <Answers screen={arg} />;
+    case 'hurts': return <Hurts />;
+    case 'peak': return <PeakScreen />;
     case 'check': return <Check />;
     case 'programs': return <Programs page={arg} />;
     case 'own': return <Own />;

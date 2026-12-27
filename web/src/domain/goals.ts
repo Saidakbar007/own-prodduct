@@ -27,3 +27,4 @@ export const pinOwn = (sessions: Sessions, targets: Record<string, { done?: stri
   sessions.map((q) => ({ ...q, items: q.items.map((i) => ({ ...i, goal: targets[i.ex] && !targets[i.ex].done ? i.ex : null })) }));
 /** Проверка цели на ближайшей тренировке с этим упражнением. */
 export const tryGoal = (s: State, lift: string | null, now: number): Partial<State> => ({ brain: { ...s.brain!, client: api.tryGoal(s.brain!.client, lift, dayKey(now)) } });
+export const goalText = (lift: string, t: Parameters<typeof goals.text>[1]) => goals.text(lift, t);

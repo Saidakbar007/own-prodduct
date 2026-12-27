@@ -52,6 +52,7 @@ export function Goals() {
       {!v.goals.length && <p className="lead">Например, жим лёжа 100 кг на 1 или 15 подтягиваний.</p>}
       {bad && !edit && <p className="note" role="alert">{bad}</p>}
       <button type="button" className="btn" onClick={() => setAdd(true)}>Добавить цель</button>
+      <a className="learn plain" href="#/peak"><Icon n="gym" s={26} /><span><small>Жим, присед или тяга к выбранному дню</small><b>{s.peak ? 'Моя подготовка к рекорду' : 'Подготовка к рекорду'}</b></span><Icon n="next" s={20} /></a>
       {c.state.banned.length > 0 && (
         <section className="card col">
           <h2>Убрали из-за боли</h2>
