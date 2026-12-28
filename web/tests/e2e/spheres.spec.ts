@@ -135,6 +135,9 @@ test('алкоголь или ставки: сначала помощь, пот�
   await heading(page, 'Вот твоя неделя');
   await expect.poll(async () => (await saved(page)).spheres.runs.length).toBeGreaterThan(0);
   expect((await saved(page)).spheres.runs[0].id).toBe('character-help-one');
+  await page.goto('./#/');
+  await heading(page, 'Сегодня');
+  await expect(page.locator('a[href="#/word"]')).toHaveCount(0);
   await page.goto('./#/gauge/character');
   await expect(page.locator('.card')).toHaveCount(1);
 });

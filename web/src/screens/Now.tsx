@@ -4,7 +4,7 @@ import { voice } from '../domain/spheres/ask';
 import { council, duration, rescue, total } from '../domain/spheres/council';
 import { canHarder, events, mark, markOf, method, placeWeek, setLevel, spheresOf, whenText } from '../domain/spheres/engine';
 import { bodyToday, nextAsk, sphereName, type BodyToday } from '../domain/spheres/person';
-import { cycleDone, needsGauge } from '../domain/spheres/gauge';
+import { addicted, cycleDone, needsGauge } from '../domain/spheres/gauge';
 import { live } from '../domain/spheres/live';
 import type { Item } from '../domain/spheres/types';
 import { wordOf } from '../domain/spheres/words';
@@ -73,7 +73,7 @@ export function NowScreen() {
       {left > 0 && t.left === null && <button type="button" className="btn second" onClick={() => setSheet('left')}>День пошёл не так</button>}
       {cycleDone(sp, day) && <a className="learn" href="#/proof"><Icon n="prog" s={26} /><span><small>Прошло 4 недели</small><b>Сравним, что изменилось</b></span><Icon n="next" s={20} /></a>}
       {!cycleDone(sp, day) && needsGauge(sp, ctx.packs) && <a className="learn plain" href={`#/gauge/${needsGauge(sp, ctx.packs)}`}><Icon n="prog" s={26} /><span><small>Точка отсчёта, 1 минута</small><b>Запомним, с чего начинаем. Через 4 недели сравним</b></span><Icon n="next" s={20} /></a>}
-      {spheresOf(sp, ctx.packs).includes('character') && !wordOf(sp, day)?.r && <a className="learn plain" href="#/word"><Icon n="compass" s={26} /><span><small>{wordOf(sp, day) ? 'Твоё слово. Вечером ответь' : 'Слово на сегодня'}</small><b>{wordOf(sp, day)?.t ?? 'Одно обещание себе, маленькое и честное'}</b></span><Icon n="next" s={20} /></a>}
+      {spheresOf(sp, ctx.packs).includes('character') && !addicted(sp) && !wordOf(sp, day)?.r && <a className="learn plain" href="#/word"><Icon n="compass" s={26} /><span><small>{wordOf(sp, day) ? 'Твоё слово. Вечером ответь' : 'Слово на сегодня'}</small><b>{wordOf(sp, day)?.t ?? 'Одно обещание себе, маленькое и честное'}</b></span><Icon n="next" s={20} /></a>}
       {harder && (
         <section className="card col"><h2>«{method(ctx.packs, harder)!.title}» получается</h2><p className="mu">Три раза подряд. Дальше так: {method(ctx.packs, harder)!.levels[harder.level + 1].do}</p>
           <div className="pair wide"><button type="button" className="btn-s up" onClick={() => update((q) => setLevel(q, harder.id, false))}>Оставить</button><button type="button" className="btn-s ac" onClick={() => update((q) => setLevel(q, harder.id, true))}>Сложнее</button></div></section>
