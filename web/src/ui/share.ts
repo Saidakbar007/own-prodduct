@@ -49,3 +49,31 @@ export async function drawResult(c: ShareCard, look: Look, light: boolean): Prom
   });
   return new Promise((r) => cv.toBlob(r, 'image/png'));
 }
+
+/** «Было и стало» за 4 недели. Личные строки сюда попадают, только если человек их включил. */
+export async function drawProof(rows: { t: string; before: string; after: string; good: boolean }[], look: Look, light: boolean): Promise<Blob | null> {
+  const t = themes[`${look.color}-${light ? 'light' : 'dark'}`];
+  await Promise.all([document.fonts.load(`800 200px ${NUM}`, '0123456789Б'), document.fonts.load(`600 40px ${TEXT}`, 'Яa')]);
+  const cv = document.createElement('canvas');
+  const list = rows.slice(0, 4);
+  cv.width = W;
+  cv.height = 470 + list.length * 290;
+  const x = cv.getContext('2d')!;
+  const put = (s: string, px: number, py: number, font: string, color: string, max = W - 160) => { x.font = font; x.fillStyle = color; x.fillText(s, px, py, max); };
+  x.fillStyle = t.bg; x.fillRect(0, 0, W, cv.height);
+  put('NewLife', 80, 130, `700 44px ${TEXT}`, t.tx);
+  put('БЫЛО И СТАЛО', 76, 300, `800 150px ${NUM}`, t.tx);
+  put('4 недели', 80, 366, `400 40px ${TEXT}`, t.mu);
+  list.forEach((r, i) => {
+    const y = 470 + i * 290;
+    // Вопрос в две строки, если длинный.
+    x.font = `600 38px ${TEXT}`;
+    const lines: string[] = [''];
+    for (const w of r.t.split(' ')) { const next = `${lines[lines.length - 1]} ${w}`.trim(); if (x.measureText(next).width > W - 160 && lines.length < 2) lines.push(w); else lines[lines.length - 1] = next; }
+    lines.forEach((l, k) => put(l, 80, y + k * 48, `600 38px ${TEXT}`, t.tx));
+    put(r.before, 80, y + 200, `800 130px ${NUM}`, t.mu, 380);
+    put('стало', 500, y + 190, `400 34px ${TEXT}`, t.mu);
+    put(r.after, 620, y + 200, `800 130px ${NUM}`, r.good ? t.mark : t.tx, 380);
+  });
+  return new Promise((r) => cv.toBlob(r, 'image/png'));
+}

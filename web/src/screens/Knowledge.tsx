@@ -77,7 +77,7 @@ export function Knowledge() {
           <a className="sphere-main on-photo" href={`#/sphere/${enc(CORE)}`}>
             <Photo name={CORE} size="hero" /><b>{CORE}</b><small>{core.about}</small>
           </a>
-<SphereGrid>{[...open.map((id) => <SphereLink key={id} name={sphereName(id)} photo={oldNames(id)[0]} to={`path/${id}`} i={1} on={!!mine && [mine.main, ...mine.more].includes(id)} />),
+<SphereGrid>{[...open.map((id) => <SphereLink key={id} name={sphereName(id)} photo={oldNames(id)[0]} to={`path/${id}`} i={1} on={mine ? [mine.main, ...mine.more].includes(id) : oldNames(id).some((x) => focus.includes(x))} />),
             ...rest.filter((s) => !open.includes(OLD[s.name])).map((s, i) => <SphereLink key={s.name} name={s.name} i={i + 1} on={focus.includes(s.name)} />)]}</SphereGrid>
         </>
       )}

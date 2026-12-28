@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { plusDays } from '../../src/domain/spheres/engine';
-import { needsGauge, saveGauge } from '../../src/domain/spheres/gauge';
+import { again, changes, cycleDone, needsGauge, nextCycle, saveGauge } from '../../src/domain/spheres/gauge';
 import { parseSpheres } from '../../src/domain/spheres/shape';
 import { addTopics, answer, dueNow, GAPS, known, stateOf } from '../../src/domain/spheres/topics';
 import type { SpheresState, Topic } from '../../src/domain/spheres/types';
@@ -58,5 +58,20 @@ describe('хранение тем и замеров', () => {
     const n = saveGauge(s, 'study', D, { recall: 4, focus: null });
     expect(needsGauge(n, packs)).toBeUndefined();
     expect(parseSpheres(n)!.gauges).toEqual(n.gauges);
+  });
+  it('через 4 недели: было и стало, потом новый круг с другими методами', async () => {
+    const packs = await loadPacks(['study']);
+    const run = { id: 'study-blank-page', sphere: 'study' as const, since: D, level: 0 as const, marks: [], from: 0, eased: false, avoid: [] };
+    let n = saveGauge({ ...s, runs: [run] }, 'study', plusDays(D, 1), { recall: 4, focus: 20 });
+    const end = plusDays(D, 29);
+    expect([cycleDone(n, plusDays(D, 27)), cycleDone(n, end)]).toEqual([false, true]);
+    expect(again(n, packs, end)).toEqual(['study']);
+    n = saveGauge(n, 'study', end, { recall: 7, focus: null });
+    expect(again(n, packs, end)).toEqual([]);
+    expect(changes(n, packs).map((c) => [c.gauge.id, c.before, c.after, c.diff])).toEqual([['recall', 4, 7, 3]]);
+    const next = nextCycle(n, end, ['study']);
+    expect(next).toMatchObject({ start: end, runs: [], off: ['study-blank-page'] });
+    // Второй замер становится началом следующего круга.
+    expect(changes(saveGauge(next, 'study', plusDays(end, 28), { recall: 6 }), packs)[0]).toMatchObject({ before: 7, after: 6, diff: -1 });
   });
 });

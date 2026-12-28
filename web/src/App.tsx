@@ -26,6 +26,7 @@ import { Life } from './screens/Life';
 import { LightsOut } from './screens/LightsOut';
 import { MethodScreen } from './screens/Method';
 import { PathScreen } from './screens/Path';
+import { Proof } from './screens/Proof';
 import { Speak } from './screens/Speak';
 import { WeekScreen } from './screens/Week';
 import { Word } from './screens/Word';
@@ -98,6 +99,7 @@ function screen(name: string | undefined, arg: string | undefined, arg2: string 
     case 'exam': return <Exam page={arg} />;
     case 'speak': return <Speak key={arg} tool={arg === 'interview' ? 'interview' : 'minute'} />;
     case 'evening': return <LightsOut />;
+    case 'proof': return <Proof />;
     case 'word': return <Word />;
     case 'help': return <DebtHelp first={arg2 === 'first'} />;
     case 'gauge': return <GaugeScreen id={arg ?? ''} />;

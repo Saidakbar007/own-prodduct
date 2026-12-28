@@ -224,6 +224,20 @@ test('микрофон закрыт: тренажёр работает без з
   await click(page, 'Закончить');
   await heading(page, 'Спроси себя');
 });
+test('через 4 недели: повтор замера, честный итог, картинка, новый круг', async ({ page }) => {
+  await seed(page, { ...history({ count: 0 }), plan: null, spheres: student({ start: key(29), gauges: [{ sphere: 'study', id: 'recall', day: key(28), v: 4 }, { sphere: 'study', id: 'focus', day: key(28), v: 20 }] }) });
+  await page.goto('./');
+  await page.getByRole('link', { name: /Сравним, что изменилось/ }).click();
+  await page.getByRole('link', { name: 'Учёба и внимание' }).click();
+  for (const [i, v] of ['7', '20'].entries()) { await page.locator('.gauge input').nth(i).fill(v); await page.locator('.gauge input').nth(i).blur(); }
+  await click(page, 'Запомнить');
+  await expect(page.locator('.was').first()).toContainText('Лучше на 3');
+  await expect(page.locator('.was').nth(1)).toContainText('Без изменений');
+  await noOverflow(page, 'proof');
+  await click(page, 'Следующие 4 недели');
+  await click(page, 'Пропустить');
+  expect((await saved(page)).spheres.start).toBe(key(0));
+});
 test('отбой: шаги до конца, здоровому не советуем врача', async ({ page }) => {
   await seed(page, { ...history({ count: 0 }), plan: null, spheres: student({ life: { ...student().life, main: 'calm' }, deep: { calm: { goal: 'fall', signs: 'no' } } }) });
   await page.goto('./#/path/calm');

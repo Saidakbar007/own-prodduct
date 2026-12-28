@@ -772,3 +772,9 @@ ul.plain { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: colum
 .rows > .row + .row { border-top: 1px solid var(--line); }
 .rows > .row small { display: block; }
 .rows > .row b { flex: none; }
+.was { display: grid; grid-template-columns: auto auto 1fr; gap: 18px; align-items: end; margin-top: 6px; }
+.was span small { display: block; color: var(--mu); }
+.was b { font: 800 3rem/1 var(--num); color: var(--mu); }
+.was span + span b { color: var(--tx); }
+.was .good b { color: var(--mark); }
+.was > small { text-align: right; padding-bottom: 6px; font-weight: 600; }

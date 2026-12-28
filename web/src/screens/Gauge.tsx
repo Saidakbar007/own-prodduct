@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { saveGauge } from '../domain/spheres/gauge';
+import { cycleDone, saveGauge } from '../domain/spheres/gauge';
 import type { SphereId } from '../domain/spheres/types';
 import { useStore } from '../domain/store';
 import { NumberField, Screen, TopBar } from '../ui/kit';
@@ -13,12 +13,13 @@ export function GaugeScreen({ id }: { id: string }) {
   const x = useSpheres(useToday());
   const [v, set] = useState<Record<string, number | null>>({});
   if (!s.spheres) { queueMicrotask(() => go('', true)); return null; }
+  const second = !!x && cycleDone(x.sp, x.day);
   const list = x?.ctx.packs[id as SphereId]?.gauge ?? [];
-  const done = (skip: boolean) => { if (!x) return; update((q) => saveGauge(q, id as SphereId, x.day, Object.fromEntries(list.map((g) => [g.id, skip ? null : v[g.id] ?? null])))); back(''); };
+  const done = (skip: boolean) => { if (!x) return; update((q) => saveGauge(q, id as SphereId, x.day, Object.fromEntries(list.map((g) => [g.id, skip ? null : v[g.id] ?? null])))); if (second) back('proof'); else back(''); };
   return (
     <Screen className="onb">
       <TopBar onBack={() => back('')} />
-      <div className="head"><h1>С чего начинаем</h1><p>Ответь примерно. Через 4 недели спросим то же самое и сравним.</p></div>
+      <div className="head"><h1>{second ? 'Как сейчас' : 'С чего начинаем'}</h1><p>{second ? 'Ответь честно, как есть сегодня.' : 'Ответь примерно. Через 4 недели спросим то же самое и сравним.'}</p></div>
       {list.map((g) => (
         <section className="card col" key={g.id}>
           <h2>{g.t}</h2>
