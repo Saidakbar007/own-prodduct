@@ -24,8 +24,11 @@ import { go } from '../ui/router';
 import { HurtsCard } from './Hurts';
 import { PeakToday } from './Peak';
 import { finish } from './Workout';
+import { READY } from '../content/spheres';
+import { openSpheres } from '../domain/spheres/person';
+import { NowScreen } from './Now';
 
-const Gear = () => <button type="button" className="ib" aria-label="Настройки" onClick={() => go('settings')}><Icon n="gear" /></button>;
+export const Gear = () => <button type="button" className="ib" aria-label="Настройки" onClick={() => go('settings')}><Icon n="gear" /></button>;
 
 export function begin(profile: Profile, plan: Plan, kind: SessionKind) {
   setState((s) => {
@@ -36,10 +39,13 @@ export function begin(profile: Profile, plan: Plan, kind: SessionKind) {
   go('workout');
 }
 
-export function Today() {
+/** page: подробный экран тренировки, когда на «Сегодня» стоит план сфер. */
+export function Today({ page = false }: { page?: boolean }) {
   const s = useStore();
   const now = useToday();
   const profile = s.profile!;
+  if (s.spheres && !page) return <NowScreen />;
+  if (profile.access === 'life') return page ? <Choose now={now} /> : <NoWeek now={now} />;
   if (profile.access !== 'program') return <NoProgram profile={profile} />;
   if (!s.plan) return <Choose now={now} />;
   if (s.peak && !s.active) return <PeakToday now={now} week={<Week plan={null} now={now} />} gear={<Gear />} />;
@@ -67,6 +73,24 @@ function Running({ plan, now }: { plan: Plan; now: number }) {
   );
 }
 
+/** Пришёл за другой сферой и не закончил вопросы. */
+function NoWeek({ now }: { now: number }) {
+  return (
+    <Screen tabs="today">
+      <header className="page-head"><h1>Соберём неделю</h1><Gear /></header>
+      <Week plan={null} now={now} />
+      <section className="card col"><h2>Осталось ответить на вопросы</h2><p className="mu">Ответы сохранены. Продолжим с того же места.</p><button type="button" className="btn" onClick={() => go('life')}>Продолжить</button></section>
+      <InstallHint />
+    </Screen>
+  );
+}
+/** Тем, кто тренируется: остальная жизнь одним планом. */
+export function OfferWeek() {
+  const s = useStore();
+  if (s.spheres || !openSpheres(s.profile, READY).length) return null;
+  return <a className="learn" href="#/life"><Icon n="compass" s={26} /><span><small>Новое, 4 минуты</small><b>Собрать мою неделю: учёба и внимание вокруг твоих дел</b></span><Icon n="next" s={20} /></a>;
+}
+
 /** Анкета есть, а программы нет: ещё не выбрали или прежняя перестала подходить. */
 function Choose({ now }: { now: number }) {
   const s = useStore();
@@ -80,6 +104,7 @@ function Choose({ now }: { now: number }) {
         <p className="mu">{known ? 'Осталось выбрать программу из подходящих. Прежние записи и веса на месте.' : 'По ответам подберём программу под твой опыт, инвентарь и дни.'}</p>
         <button type="button" className="btn" onClick={() => go(known ? 'programs/pick' : 'start/age')}>{known ? 'Посмотреть программы' : 'Ответить на вопросы'}</button>
       </section>
+      <OfferWeek />
       <DayPlan now={now} />
       <InstallHint />
     </Screen>
@@ -131,6 +156,7 @@ function BazaDay({ plan, now }: { plan: Plan; now: number }) {
       {offer}
       {barbell}
       {nextRow}
+      <OfferWeek />
       <DayPlan now={now} />
       <InstallHint />
     </Screen>
@@ -167,6 +193,7 @@ function BazaDay({ plan, now }: { plan: Plan; now: number }) {
       <button type="button" className="learn plain" onClick={log}><Icon n="check" s={26} /><span><small>Без таймера и проверки самочувствия</small><b>Уже позанимался? Запиши всё разом</b></span><Icon n="next" s={20} /></button>
       {bad && !proposal && <p className="note" role="alert">{bad}</p>}
       <LastWeek plan={plan} now={now} />
+      <OfferWeek />
       <DayPlan now={now} />
       {barbell}
       {due && <Learn icon="clock" sub="Перед тренировкой, 1 минута" {...before(p.beginner, teen, !!st.break_note)} />}
@@ -236,6 +263,7 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
       {barbell}
       {next && <section className="card between"><span>Следующая: {fmtDay(next)}, {plan.time}</span><a className="link" href="#/settings/plan">Сменить</a></section>}
       <NewBase child={profile.age === 'u14'} />
+      <OfferWeek />
       <DayPlan now={now} />
       <InstallHint />
     </Screen>
@@ -271,6 +299,7 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
       </section>
       {!returning && <LastWeek plan={plan} now={now} />}
       {epos.week >= 5 && epos.week <= 7 && !plan.lagging && !p.beginner && <Lagging plan={plan} />}
+      <OfferWeek />
       <DayPlan now={now} />
       <NewBase child={profile.age === 'u14'} />
       {barbell}
@@ -336,7 +365,7 @@ function Lagging({ plan }: { plan: Plan }) {
   );
 }
 
-function Week({ plan, now }: { plan: Plan | null; now: number }) {
+export function Week({ plan, now }: { plan: Plan | null; now: number }) {
   const { workouts } = useStore();
   return (
     <div className="week" role="list" aria-label="Эта неделя">
@@ -376,6 +405,7 @@ function NoProgram({ profile }: { profile: Profile }) {
           </>
         )}
       </section>
+      <OfferWeek />
       <DayPlan now={now} />
       <Learn icon="know" sub="Можно читать без программы" title="Все сферы и карточки" to="know" />
       <InstallHint />
@@ -401,6 +431,7 @@ function Finished({ plan, now }: { plan: Plan; now: number }) {
         <button type="button" className="btn second" onClick={() => go('progress')}>Мой прогресс</button>
         <button type="button" className="btn-text" onClick={() => setState({ plan: { ...plan, runId: `r${Date.now()}`, weekBase: 0, halfFirstWeek: false, lagging: null } })}>Пройти эту ещё раз</button>
       </section>
+      <OfferWeek />
       <DayPlan now={now} />
     </Screen>
   );

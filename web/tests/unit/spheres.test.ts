@@ -12,7 +12,7 @@ import { person, rng, START, type Person } from './people';
 
 let packs: Packs;
 beforeAll(async () => { packs = await loadPacks(READY); });
-const begin = (p: Pick<Person, 'life' | 'deep'>): SpheresState => ({ life: p.life, deep: p.deep, start: START, runs: [], off: [], today: null });
+const begin = (p: Pick<Person, 'life' | 'deep'>): SpheresState => ({ life: p.life, deep: p.deep, start: START, runs: [], off: [], today: null, asked: null });
 
 describe('методы и программы', () => {
   it('строгая проверка: у каждого метода есть момент, действие, конец, замер и источник', () => {

@@ -19,6 +19,10 @@ import { Progress } from './screens/Progress';
 import { Settings } from './screens/Settings';
 import { Today } from './screens/Today';
 import { Welcome } from './screens/Welcome';
+import { Life } from './screens/Life';
+import { MethodScreen } from './screens/Method';
+import { PathScreen } from './screens/Path';
+import { WeekScreen } from './screens/Week';
 import { WorkoutScreen } from './screens/Workout';
 import { Breath, Cushion, Timer } from './screens/Tools';
 import { saveFile } from './ui/files';
@@ -81,6 +85,11 @@ function screen(name: string | undefined, arg: string | undefined, arg2: string 
     case 'know': return arg && arg2 ? <Topic sphere={arg} topic={arg2} /> : <Knowledge />;
     case 'sphere': return <SphereScreen name={arg ?? ''} />;
     case 'card': return <CardScreen id={arg ?? ''} />;
+    case 'train': return <Today page />;
+    case 'life': return <Life step={arg} />;
+    case 'week': return <WeekScreen page={arg} />;
+    case 'method': return <MethodScreen key={arg} id={arg ?? ''} />;
+    case 'path': return <PathScreen key={arg} id={arg ?? ''} />;
     default: return <Today />;
   }
 }

@@ -653,3 +653,71 @@ ul.plain { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: colum
   .log-head span:first-child { display: none; }
   .log-mix { grid-column: 1 / -1; }
 }
+
+/* Неделя и дела шести сфер */
+.wg { display: flex; flex-direction: column; gap: 10px; }
+.wg-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.wg-days > div { display: flex; flex-direction: column; gap: 6px; text-align: center; }
+.wg-days small { font-size: 0.8125rem; color: var(--mu); }
+.wg-days small.on { color: var(--tx); font-weight: 700; }
+.wg-col { position: relative; height: clamp(250px, 40dvh, 340px); border-radius: 10px; overflow: hidden; background: var(--card); }
+.wg-col i { position: absolute; inset-inline: 0; border-radius: 4px; }
+.wg i.sleep { background: color-mix(in srgb, var(--mu) 16%, var(--card)); }
+.wg i.study, .wg i.work { background: color-mix(in srgb, var(--mu) 46%, var(--card)); }
+.wg i.ride { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--know) 50%, var(--card)) 0 3px, var(--card) 3px 6px); }
+.wg i.train { background: color-mix(in srgb, var(--tx) 78%, var(--card)); }
+.wg-col b { position: absolute; inset-inline: 2px; height: 13px; border-radius: 5px; background: var(--ac); box-shadow: 0 0 0 2px var(--bg); animation: seat .5s calc(var(--i, 0) * 70ms) cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes seat { from { opacity: 0; transform: translateY(-40px) scale(.6); } }
+.wg-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.8125rem; color: var(--mu); }
+.wg-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.wg-legend i, .wg-legend b { width: 14px; height: 14px; border-radius: 4px; }
+.wg-legend b { background: var(--ac); }
+.rebuild-now { min-height: 118px; }
+.rebuild-now b { font: 800 2.125rem/1 var(--num); text-transform: uppercase; }
+.rebuild-now p { margin-top: 6px; }
+.found { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; color: var(--mu); }
+.found b { display: block; font: 800 2.375rem/1 var(--num); color: var(--mark); }
+.deed-link > span:nth-child(2) small { line-height: 1.35; }
+.deed-link > .icon { color: var(--mu); }
+.stages { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.stages li { display: flex; gap: 14px; padding: 14px 16px; border-radius: 20px; background: var(--card); }
+.stages li > b { font: 800 2.375rem/1 var(--num); color: var(--mu); }
+.stages li[aria-current] { box-shadow: inset 0 0 0 2px var(--mark); }
+.stages li[aria-current] > b, .stages h2 small { color: var(--mark); }
+.stages p { color: var(--tx2); }
+.day-h { padding: 12px 0 8px; }
+.now-card { min-height: clamp(290px, 46dvh, 380px); padding: 18px; border-radius: 24px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+.now-card::after { background: linear-gradient(to top, var(--photo-bg) 22%, transparent 88%); }
+.now-card h2 { font: 800 clamp(36px, 12vw, 48px)/.94 var(--num); text-transform: uppercase; }
+.now-card .btn { margin-top: 6px; }
+.line-row { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 6px 0; }
+.line-row > a:first-child { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; }
+.line-row small { display: block; }
+.council p b { display: block; font-size: 0.875rem; color: var(--mark); }
+.council > .between { padding-top: 12px; border-top: 1px solid var(--line); }
+.mini-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 10px; }
+.mini { display: flex; flex-direction: column; gap: 4px; }
+.mini b { font: 800 2.625rem/1 var(--num); color: var(--mark); }
+.mini b i { font-size: 1.5rem; font-style: normal; color: var(--mu); }
+.pair.wide { justify-content: stretch; }
+.btn-s.ac { background: var(--ac); color: var(--on); }
+.card .filter button { background: var(--up); }
+.morning button { min-height: 50px; border-radius: 14px; background: var(--up); font-weight: 600; font-size: 0.9375rem; }
+.morning button[aria-pressed='true'] { background: var(--ac); color: var(--on); }
+.method-top { margin: calc(-20px - var(--safe-t)) -16px 0; padding: calc(20px + var(--safe-t)) 16px 18px; min-height: 40dvh; display: flex; flex-direction: column; justify-content: space-between; }
+.method-top::after { background: linear-gradient(to bottom, rgb(0 0 0 / .5), transparent 90px), linear-gradient(to top, var(--photo-shade), transparent 80%); }
+.method-top .ib { background: rgb(0 0 0 / .62); color: var(--photo-tx); }
+.method-top h1 { font: 800 clamp(40px, 13vw, 54px)/.92 var(--num); letter-spacing: 0; text-transform: uppercase; }
+.method-do { font-size: 1.375rem; line-height: 1.3; font-weight: 600; text-wrap: pretty; }
+.method .lead .icon { vertical-align: -3px; color: var(--mark); }
+.method .bottom { position: sticky; bottom: 0; z-index: 2; margin: auto -16px calc(-24px - var(--safe-b)); padding: 14px 16px calc(12px + var(--safe-b)); background: linear-gradient(to bottom, transparent, var(--bg) 14px); gap: 2px; }
+.clock { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 16px; }
+.clock b { font: 800 2.625rem/1 var(--num); font-variant-numeric: tabular-nums; }
+.clock .btn-s { flex: none; }
+.life-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.life-grid .option { min-height: 84px; padding: 12px 14px; }
+.life-grid .option-tx b { font-size: 1rem; line-height: 1.25; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.75rem, 1fr)); gap: 10px; }
+.two .field, .two input { min-width: 0; width: 100%; }
+.card .days button, .card .field input { background: var(--up); }
+.card .days button[aria-pressed='true'] { background: var(--ac); }

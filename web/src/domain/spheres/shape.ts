@@ -47,7 +47,7 @@ export function parseSpheres(x: unknown): SpheresState | null {
   const t = isObj(x.today) && isDay(x.today.day) && isList(x.today.items, okItem, 12) ? x.today : null;
   const c = t && isObj(t.council) ? t.council : null;
   return {
-    life: l, deep: deep(x.deep), start: x.start, runs, off: Array.isArray(x.off) ? x.off.filter(isShort).slice(0, 500) : [],
+    life: l, deep: deep(x.deep), start: x.start, runs, off: Array.isArray(x.off) ? x.off.filter(isShort).slice(0, 500) : [], asked: isDay(x.asked) ? x.asked : null,
     today: t && {
       day: t.day as string, items: t.items as Item[], left: isCount(t.left, 600) ? t.left : null, news: isList(t.news, isShort, 20) ? t.news : [],
       council: c && isCount(c.sleep, 24) && isCount(c.energy, 5) && isCount(c.minutes, 600)

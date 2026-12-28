@@ -17,6 +17,10 @@ import { TakeButton } from '../ui/Practices';
 import { back } from '../ui/router';
 import { SphereGrid, SphereLink, TopicLink } from '../ui/SphereTiles';
 import { ASK_COUNT } from './Exercises';
+import { READY } from '../content/spheres';
+import { OLD } from '../domain/spheres/ask';
+import { openSpheres, sphereName } from '../domain/spheres/person';
+import { oldNames } from './Path';
 import { Lesson } from './Lesson';
 
 const TOPICS = ['Упражнения для зала', 'Упражнения для дома', 'Как тренироваться', 'Тяжёлые тренировки', 'Первые дни и безопасность', 'Питание', 'Сон и восстановление', 'Привычки', 'Возвращение'];
@@ -52,7 +56,9 @@ const useMinor = () => { const { profile } = useStore(); return !!profile && isM
 const enc = encodeURIComponent;
 
 export function Knowledge() {
-  const { focus } = useStore();
+  const { focus, profile, spheres: plan } = useStore();
+  const mine = plan?.life;
+  const open = openSpheres(profile, READY);
   const minor = useMinor();
   const [q, setQ] = useState('');
   const cards = visibleCards(minor);
@@ -71,7 +77,8 @@ export function Knowledge() {
           <a className="sphere-main on-photo" href={`#/sphere/${enc(CORE)}`}>
             <Photo name={CORE} size="hero" /><b>{CORE}</b><small>{core.about}</small>
           </a>
-<SphereGrid>{rest.map((s, i) => <SphereLink key={s.name} name={s.name} i={i + 1} on={focus.includes(s.name)} />)}</SphereGrid>
+<SphereGrid>{[...open.map((id) => <SphereLink key={id} name={sphereName(id)} photo={oldNames(id)[0]} to={`path/${id}`} i={1} on={!!mine && [mine.main, ...mine.more].includes(id)} />),
+            ...rest.filter((s) => !open.includes(OLD[s.name])).map((s, i) => <SphereLink key={s.name} name={s.name} i={i + 1} on={focus.includes(s.name)} />)]}</SphereGrid>
         </>
       )}
     </Screen>

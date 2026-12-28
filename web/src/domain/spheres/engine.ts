@@ -77,7 +77,7 @@ export function because(m: Method, s: SpheresState, c: Ctx, today: string, momen
   const say: string[] = [];
   if ((moment === 'ride' || moment === 'walk') && s.life.ride.min) say.push(moment === 'ride' ? `едешь ${s.life.ride.min} минут` : `идёшь ${s.life.ride.min} минут`);
   if (moment === 'gap') say.push('есть окно между делами');
-  for (const x of m.boost) if (f.has(x) && FACTS.get(x)) say.push(FACTS.get(x)!);
+  for (const x of m.boost) if (f.has(x) && FACTS.get(x) && !(say.length && x.startsWith('ride:'))) say.push(FACTS.get(x)!);
   if (say.length < 2 && s.life.quits && answersQuit(m, s.life)) say.push(FACTS.get(`quits:${s.life.quits}`)!);
   if (!say.length) return 'Подходит к твоей цели и свободному времени.';
   return `Потому что ${[...new Set(say)].slice(0, 2).join(' и ')}.`;
@@ -98,6 +98,8 @@ function turn(s: SpheresState, c: Ctx, n: number): SphereId[] {
 const startLevel = (m: Method, l: Life): Level => (m.levels[1].min > budget(l) || l.minutes === 15 || l.quits === 'tired' || l.quits === 'much' ? 0 : 1);
 const fresh = (m: Method, l: Life, day: string): Run => ({ id: m.id, sphere: m.sphere, since: day, level: startLevel(m, l), marks: [], from: 0, eased: false, avoid: [] });
 
+/** Неделя уже полна: методу не достанется ни дня, а в плане он бы числился. */
+const placed = (s: SpheresState, c: Ctx, m: Method, runs: Run[], today: string) => isEvent(m) || placeWeek({ ...s, runs: [...runs, fresh(m, s.life, today)] }, c).some((i) => i.id === m.id);
 /** Набирает недостающие методы. */
 export function fill(s: SpheresState, c: Ctx, today: string): SpheresState {
   let out = s;
@@ -105,7 +107,7 @@ export function fill(s: SpheresState, c: Ctx, today: string): SpheresState {
     const have = new Set(out.runs.map((r) => r.id));
     // Дела «если случится» не заменяют дел на каждый день: их всегда меньше.
     const events = out.runs.filter((r) => { const m = method(c.packs, r); return m && isEvent(m); }).length, timed = out.runs.length - events;
-    const next = turn(out, c, out.runs.length).map((id) => ranked(out, c, id, today).find((m) => !have.has(m.id) && (!isEvent(m) || events < timed) && !m.conflicts.some((x) => have.has(x)) && !out.runs.some((r) => method(c.packs, r)?.conflicts.includes(m.id)))).find((m) => !!m);
+    const next = turn(out, c, out.runs.length).map((id) => ranked(out, c, id, today).find((m) => !have.has(m.id) && (!isEvent(m) || events < timed) && !m.conflicts.some((x) => have.has(x)) && !out.runs.some((r) => method(c.packs, r)?.conflicts.includes(m.id)) && placed(out, c, m, out.runs, today))).find((m) => !!m);
     if (!next) {
       // Перепробовали всё: даём прежним методам второй шанс, иначе план останется пустым.
       if (timed || !out.off.length) break;
@@ -191,7 +193,7 @@ export function swap(s: SpheresState, c: Ctx, id: string, today: string): [Spher
   const gone = method(c.packs, old), wasEvent = !!gone && isEvent(gone);
   const out = { ...s, off: [...s.off, id], runs: s.runs.filter((r) => r.id !== id) };
   const have = new Set(out.runs.map((r) => r.id));
-  const next = ranked(out, c, old.sphere, today).find((m) => !have.has(m.id) && isEvent(m) === wasEvent && !m.conflicts.some((x) => have.has(x)));
+  const next = ranked(out, c, old.sphere, today).find((m) => !have.has(m.id) && isEvent(m) === wasEvent && !m.conflicts.some((x) => have.has(x)) && placed(out, c, m, out.runs, today));
   if (!next) return [out, undefined];
   const runs = [...s.runs];
   runs[runs.indexOf(old)] = fresh(next, s.life, today);

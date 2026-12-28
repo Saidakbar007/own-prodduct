@@ -1,8 +1,218 @@
 {
- "ifthen": { "title": "Sheeran, Listrom и Gollwitzer, 2024: план «если, то», 642 проверки", "url": "https://kops.uni-konstanz.de/handle/123456789/69905", "kind": "метаанализ", "opened": "2026-12-28" },
- "relearn": { "title": "Dunlosky и др.: вспоминать до верного ответа в несколько дней", "url": "https://journals.sagepub.com/doi/full/10.1177/09637214221100484", "kind": "обзор", "opened": "2026-12-28" },
- "pretest": { "title": "St. Hilaire и др., 2023: вопросы до чтения, 97 сравнений", "url": "https://doi.org/10.3758/s13423-023-02353-8", "kind": "метаанализ", "opened": "2026-12-28" },
- "l2space": { "title": "Kim и Webb, 2022: перерывы и второй язык, 48 экспериментов", "url": "https://eld.bl.uk/catalog/100152978253_0x000001", "kind": "метаанализ", "opened": "2026-12-28" },
- "quizclass": { "title": "Yang и др., 2021: проверочные вопросы, 222 исследования", "url": "https://scholars.hkbu.edu.hk/en/publications/testing-quizzing-boosts-classroom-learning-a-systematic-and-meta-/", "kind": "метаанализ", "opened": "2026-12-28" },
- "microbreak": { "title": "Albulescu и др., 2022: короткие паузы, 22 выборки", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9432722/", "kind": "метаанализ", "opened": "2026-12-28" }
+ "ifthen": {
+  "title": "Sheeran, Listrom и Gollwitzer, 2024: план «если, то», 642 проверки",
+  "url": "https://kops.uni-konstanz.de/handle/123456789/69905",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "relearn": {
+  "title": "Dunlosky и др.: вспоминать до верного ответа в несколько дней",
+  "url": "https://journals.sagepub.com/doi/full/10.1177/09637214221100484",
+  "kind": "обзор",
+  "opened": "2026-12-28"
+ },
+ "pretest": {
+  "title": "St. Hilaire и др., 2023: вопросы до чтения, 97 сравнений",
+  "url": "https://doi.org/10.3758/s13423-023-02353-8",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "l2space": {
+  "title": "Kim и Webb, 2022: перерывы и второй язык, 48 экспериментов",
+  "url": "https://eld.bl.uk/catalog/100152978253_0x000001",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "quizclass": {
+  "title": "Yang и др., 2021: проверочные вопросы, 222 исследования",
+  "url": "https://scholars.hkbu.edu.hk/en/publications/testing-quizzing-boosts-classroom-learning-a-systematic-and-meta-/",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "microbreak": {
+  "title": "Albulescu и др., 2022: короткие паузы, 22 выборки",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9432722/",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "cardsdrop": {
+  "title": "Kornell и Bjork, 2008: зря убранные карточки, 4 эксперимента",
+  "url": "https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/07/Kornell_Bjork_2008_Memory.pdf",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "ies2007": {
+  "title": "Pashler и др., 2007: руководство для школ США, семь советов с оценкой доказанности",
+  "url": "https://ies.ed.gov/ncee/WWC/Docs/PracticeGuide/20072004.pdf",
+  "kind": "руководство",
+  "opened": "2026-12-28"
+ },
+ "tenways": {
+  "title": "Donoghue и Hattie, 2021: десять способов учиться",
+  "url": "https://www.frontiersin.org/articles/10.3389/feduc.2021.581216/full",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "conceptmap": {
+  "title": "Schroeder и др., 2018: схемы понятий, 142 сравнения",
+  "url": "https://www.clearinghouse.edu.tum.de/wp-content/uploads/2023/10/CHU_KR-19_ENG_Schroeder-2_2017.pdf",
+  "kind": "метаанализ, пересказ",
+  "opened": "2026-12-28"
+ },
+ "blunt2014": {
+  "title": "Blunt и Karpicke, 2014: схема по памяти, 112 студентов",
+  "url": "https://andymatuschak.org/prompts/Blunt2014.pdf",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "drawing": {
+  "title": "Fernandes и др., 2018: рисовать или писать",
+  "url": "https://www.psychologicalscience.org/publications/observer/obsonline/for-learning-drawing-a-picture-may-really-be-worth-a-thousand-words.html",
+  "kind": "обзор, пересказ",
+  "opened": "2026-12-28"
+ },
+ "hyper": {
+  "title": "Metcalfe и Finn, 2011: как исправляются уверенные ошибки, 3 эксперимента",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3079415",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "strategic": {
+  "title": "Chen и др., 2017: выбор способов подготовки к экзамену, две группы студентов",
+  "url": "https://www.psychologicalscience.org/news/releases/thinking-strategically-about-study-resources-boosts-students-final-grades.html",
+  "kind": "эксперимент, пресс-релиз",
+  "opened": "2026-12-28"
+ },
+ "backplan": {
+  "title": "Wiese и др., 2016: план с конца, 4 исследования",
+  "url": "https://dlab.sauder.ubc.ca/sjdm/journal/16/16101/jdm16101.html",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "writingnext": {
+  "title": "Graham и Perin, 2007: что помогает писать, 11 приёмов",
+  "url": "https://www.adlit.org/topics/writing/summary-writing-next",
+  "kind": "метаанализ, пересказ",
+  "opened": "2026-12-28"
+ },
+ "answers": {
+  "title": "Kruger и др., 2005: менять ли ответ, 1 561 студент",
+  "url": "https://www.apa.org/monitor/apr05/instincts",
+  "kind": "исследование, пересказ",
+  "opened": "2026-12-28"
+ },
+ "revise": {
+  "title": "Luo и др., 2016: дополнять конспект в паузах, 72 студента",
+  "url": "https://kiewra.unl.edu/sites/unl.edu.cehs.kiewra/files/media/file/Revising%20Lecture%20Notes.pdf",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "helpseek": {
+  "title": "Fong и др., 2023: просьба о помощи в учёбе, 108 исследований",
+  "url": "https://digital.library.txst.edu/items/194cf8b2-4053-4f0c-839e-73758cf5a2d4",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "utility": {
+  "title": "Harackiewicz и др., 2014: зачем мне этот предмет, обзор опытов",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5589190",
+  "kind": "обзор",
+  "opened": "2026-12-28"
+ },
+ "loci": {
+  "title": "Обзор 2025 года: метод мест, 68 исследований",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12514325/",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "wordcards": {
+  "title": "Обзор 2022 года: карточки со словами, 32 исследования",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9485613",
+  "kind": "обзор",
+  "opened": "2026-12-28"
+ },
+ "nation": {
+  "title": "Нейшн, 2014: что нужно знать, чтобы выучить язык",
+  "url": "https://www.wgtn.ac.nz/lals/resources/paul-nations-publications/paul-nations-publications/publications/foreign-language_1125.pdf",
+  "kind": "книга, открыта автором",
+  "opened": "2026-12-28"
+ },
+ "keyword": {
+  "title": "Исследование 2023 года: слово-зацепка и вспоминание, 110 студентов",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10839596",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "extensive": {
+  "title": "Jeon и Day, 2015: много лёгкого чтения, 49 исследований",
+  "url": "https://files.eric.ed.gov/fulltext/EJ1078389.pdf",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "captions": {
+  "title": "Обзор 2022 года: видео с субтитрами и слова, 20 исследований",
+  "url": "https://mdpi.com/2079-8954/10/5/133",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "fluency": {
+  "title": "De Jong и Perfetti: рассказ за 4, 3 и 2 минуты",
+  "url": "https://learnlab.org/research/wiki/index.php/Fostering_fluency_in_second_language_learning",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "limitdev": {
+  "title": "Patterson: лимит на отвлекающие сайты, 657 студентов",
+  "url": "https://ecommons.cornell.edu/items/0ccc8fbd-c323-4536-b4a3-dd587b4f643c",
+  "kind": "эксперимент",
+  "opened": "2026-12-28"
+ },
+ "pomodoro": {
+  "title": "Biwer и др., 2023: перерывы по таймеру, 87 студентов",
+  "url": "https://cris.maastrichtuniversity.nl/en/publications/understanding-effort-regulation-comparing-pomodoro-breaks-and-sel",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "flowtime": {
+  "title": "Исследование 2025 года: три вида перерывов, 94 студента",
+  "url": "https://www.mdpi.com/2076-328X/15/7/861",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "ritual": {
+  "title": "Кэл Ньюпорт: вход в трудное дело, случай аспиранта",
+  "url": "https://www.goodreads.com/author_blog_posts/6997382-deep-habits-jumpstart-your-concentration-with-a-depth-ritual?tab=book",
+  "kind": "статья автора",
+  "opened": "2026-12-28"
+ },
+ "timeblock": {
+  "title": "Кэл Ньюпорт: дать время каждому делу",
+  "url": "https://calnewport.com/focus-week-take-control-of-your-time/",
+  "kind": "статья автора",
+  "opened": "2026-12-28"
+ },
+ "newport": {
+  "title": "Кэл Ньюпорт: разговор о внимании и прогулках с одной мыслью",
+  "url": "https://hubermanlab.com/episode/dr-cal-newport-how-to-enhance-focus-and-improve-productivity",
+  "kind": "интервью",
+  "opened": "2026-12-28"
+ },
+ "mcii": {
+  "title": "Wang и др., 2021: цель, помеха и план, 24 исследования",
+  "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2021.565202/pdf",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "nature": {
+  "title": "Stenfors и др., 2019: природа и внимание, 13 экспериментов",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6616085",
+  "kind": "анализ нескольких опытов",
+  "opened": "2026-12-28"
+ },
+ "synchrony": {
+  "title": "May и др., 2023: свои часы и внимание, обзор",
+  "url": "https://cbcc.psy.msu.edu/papers/MayEtal23.pdf",
+  "kind": "обзор",
+  "opened": "2026-12-28"
+ }
 }

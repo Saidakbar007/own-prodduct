@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { LONG_TEXT, PLACE, RED_TEXT, WORSE_TEXT } from '../content/injury';
 import { check, postpone, preQuestions, startWorkout, type Answers } from '../domain/brain';
 import { answerHurt, doctorAllowed, hurtDays, needsDoctor, SEE_DOCTOR_DAYS, waitsDoctor, type HurtAnswer } from '../domain/hurts';
+import { dayKey } from '../domain/practices';
 import { startPeak } from '../domain/peak';
 import { getState, setState, useStore } from '../domain/store';
 import { Calls } from '../ui/Phones';
@@ -13,14 +14,19 @@ import { Question } from './Quiz';
 
 /** Проверка перед тренировкой: сон, еда, силы, боль. По ней сегодня полный план, облегчённый или перенос. */
 export function Check() {
-  const { brain, active, plan, hurts, peak } = useStore();
+  const { brain, active, plan, hurts, peak, spheres } = useStore();
   const [sore, setSore] = useState<Record<string, HurtAnswer>>({});
-  const [a, setA] = useState<Answers>({});
+  const [a, setA] = useState<Answers>(() => {
+    // Сон, силы и время уже сказали утром «Совету»: второй раз не спрашиваем.
+    const m = spheres?.today?.day === dayKey(Date.now()) ? spheres.today.council : null;
+    return m ? { sleep_h: m.sleep, energy: m.energy, time: [30, 45, 60].includes(m.trainMin ?? 0) && m.minutes <= 60 ? m.trainMin : null } : {};
+  });
+  const [known] = useState(() => 'sleep_h' in a);
   const [ready, setReady] = useState<Ready | null>(null);
   const [bad, setBad] = useState('');
   if (active || !plan || !brain?.client.state) { queueMicrotask(() => go(active ? 'workout' : '', true)); return null; }
   const stopped = waitsDoctor(getState());
-  const fields = preQuestions(a);
+  const fields = preQuestions(a).filter((f) => !known || !['sleep_h', 'energy', 'time'].includes(f.id));
   const left = fields.filter((f) => !questions.answered([f], a)).length + hurts.filter((h) => !sore[h.place]).length;
   const alarm = a.alarm === 'heart' || a.alarm === 'ill' || Number(a.pain) >= 7;
   // При тревожном ответе остальное спрашивать незачем: решение уже ясно.
@@ -76,7 +82,7 @@ export function Check() {
   return (
     <Screen>
       <TopBar onBack={() => back('')} />
-      <div className="head"><h1>Как ты сегодня?</h1><p>Меньше минуты. От ответов зависит нагрузка на сегодня. Ответы о самочувствии после тренировки не храним, помним только места, которые бережём.</p></div>
+      <div className="head"><h1>Как ты сегодня?</h1><p>Меньше минуты. От ответов зависит нагрузка на сегодня. Ответы о самочувствии после тренировки не храним, помним только места, которые бережём.{known && ' Сон, силы и время взяли из утренних ответов.'}</p></div>
       {!alarm && hurts.map((h) => (
         <fieldset className="chips" key={h.place}>
           <legend>{PLACE[h.place].name}: как сейчас?</legend>

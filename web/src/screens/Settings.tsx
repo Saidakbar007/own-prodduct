@@ -5,6 +5,8 @@ import { answersOf, isCareful, saveAnswers, syncPlan } from '../domain/brain';
 import { plural, WEEKDAYS } from '../domain/dates';
 import { isMinor } from '../domain/levels';
 import { isBaza, program } from '../domain/programs';
+import { READY } from '../content/spheres';
+import { openSpheres } from '../domain/spheres/person';
 import { parseState, setState, useStore, wipe } from '../domain/store';
 import type { Plan } from '../domain/types';
 import { calendarFile, forgetFiles, saveCopy, saveFile } from '../ui/files';
@@ -48,7 +50,7 @@ export function Settings({ page }: { page?: string }) {
 const Page = ({ children }: { children: React.ReactNode }) => <Screen><TopBar onBack={() => back('settings')} />{children}</Screen>;
 
 function Home() {
-  const { plan, look, workouts, brain, profile, hurts, peak } = useStore();
+  const { plan, look, workouts, brain, profile, hurts, peak, spheres } = useStore();
   const minor = !!profile && isMinor(profile.age);
   const known = !!brain?.client.profile && profile?.access === 'program';
   const Row = ({ to, t, s }: { to: string; t: string; s: string }) => (
@@ -64,6 +66,7 @@ function Home() {
         {known ? <Row to="answers" t="Мои ответы" s="Поменять любой ответ, пройти анкету заново или начать начисто" /> : <Row to="start/age" t={plan ? 'Сменить программу' : 'Подобрать программу'} s={plan ? program(plan.programId).title : 'Место, опыт и цель'} />}
         {known && <Row to="hurts" t="Больные места" s={hurts.length ? 'Что бережём сейчас и что заменили' : 'Что-то болит? Уберём нагрузку оттуда'} />}
         {known && !minor && <Row to="peak" t="Подготовка к рекорду" s={peak ? 'План до дня рекорда' : 'План к выбранному дню'} />}
+        {(spheres || openSpheres(profile, READY).length > 0) && <Row to="life" t="Моя неделя" s={spheres ? 'Поменять ответы о жизни и сферы' : 'План для учёбы и других сфер'} />}
         <Row to="settings/look" t="Стиль" s={`${COLOR[look.color]}, тема ${MODE[look.mode]}`} />
       </div>
       <div className="card rows">
