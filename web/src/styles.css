@@ -29,6 +29,8 @@ h1:focus, dialog:focus { outline: none; }
 .col { display: flex; flex-direction: column; gap: 14px; }
 .between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .between.top { align-items: flex-start; }
+.between.wrap { flex-wrap: wrap; }
+.between.wrap > div { flex: 1 1 9.5rem; }
 .lead { color: var(--tx2); text-wrap: pretty; }
 .note { font-size: 0.875rem; color: var(--mu); text-wrap: pretty; }
 .link { white-space: nowrap; color: var(--know); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }

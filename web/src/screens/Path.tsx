@@ -53,7 +53,7 @@ export function PathScreen({ id }: { id: string }) {
       {mine ? (
         <>
           {next && <a className="start-here rise" href={`#/method/${next.id}`}><span><small>Сегодня, {next.min} мин</small><b>{method(x.ctx.packs, next)?.title}</b></span><Icon n="next" s={24} w={2.4} /></a>}
-          <section className="card between"><div><b className="ready-n">{v!.n}{v!.of}</b><p className="mu">{v!.t}. Всего сделано: {done}</p></div><a className="link" href="#/week/month">План на месяц</a></section>
+          <section className="card between wrap"><div><b className="ready-n">{v!.n}{v!.of}</b><p className="mu">{v!.t}. Всего сделано: {done}</p></div><a className="link" href="#/week/month">План на месяц</a></section>
           <a className="learn plain" href={`#/${tool.to}`}><Icon n={tool.icon} s={26} /><span><small>Тренажёр</small><b>{tool.name}</b></span><Icon n="next" s={20} /></a>
           {first.length > 0 && <section className="card rows"><h2 className="day-h">В начале</h2>{first.map((g) => <p className="row" key={g.id}><span>{g.t}</span><b>{g.v} {g.unit}</b></p>)}</section>}
           {runs.length > 0 && <section className="deeds"><h2>Сейчас в плане</h2>{runs.map((r) => { const m = method(x.ctx.packs, r); return m && <MethodRow key={r.id} m={m} sub={`${['Лёгкая версия', 'Обычная версия', 'Сложная версия'][r.level]}, ${m.levels[r.level].min} мин`} />; })}</section>}

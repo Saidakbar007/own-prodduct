@@ -71,9 +71,11 @@ export async function drawProof(rows: { t: string; before: string; after: string
     const lines: string[] = [''];
     for (const w of r.t.split(' ')) { const next = `${lines[lines.length - 1]} ${w}`.trim(); if (x.measureText(next).width > W - 160 && lines.length < 2) lines.push(w); else lines[lines.length - 1] = next; }
     lines.forEach((l, k) => put(l, 80, y + k * 48, `600 38px ${TEXT}`, t.tx));
-    put(r.before, 80, y + 200, `800 130px ${NUM}`, t.mu, 380);
-    put('стало', 500, y + 190, `400 34px ${TEXT}`, t.mu);
-    put(r.after, 620, y + 200, `800 130px ${NUM}`, r.good ? t.mark : t.tx, 380);
+    const base = y + (lines.length > 1 ? 188 : 150);
+    put('было', 80, base, `400 34px ${TEXT}`, t.mu);
+    put(r.before, 180, base, `800 130px ${NUM}`, t.mu, 300);
+    put('стало', 500, base, `400 34px ${TEXT}`, t.mu);
+    put(r.after, 620, base, `800 130px ${NUM}`, r.good ? t.mark : t.tx, 380);
   });
   return new Promise((r) => cv.toBlob(r, 'image/png'));
 }

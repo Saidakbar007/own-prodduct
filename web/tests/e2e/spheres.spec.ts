@@ -267,6 +267,24 @@ test('ответ поменяли: неделя новая, отметки на 
   expect(marks(s)).toBe(marks(before));
 });
 
+test('без интернета: дело, отметка и тренажёр работают', async ({ page, context }) => {
+  await seed(page, { ...history({ count: 0 }), plan: null, spheres: student({ topics: TOPICS }) });
+  await page.goto('./');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(async () => (await caches.keys()).length > 0);
+  await page.reload();
+  await context.setOffline(true);
+  await page.reload();
+  await heading(page, 'Сегодня');
+  for (const r of ['week', 'path/money', 'path/calm', 'evening', 'speak/minute', 'help/debt']) {
+    await page.goto(`./#/${r}`);
+    await page.locator('h1').first().waitFor();
+    await expect(page.getByText('Экран не открылся')).toHaveCount(0);
+  }
+  await page.goto('./#/exam/go');
+  await expect(page.locator('h1').first()).toBeVisible();
+});
+
 test('до 14 лет планов сфер нет ни в анкете, ни по прямой ссылке', async ({ page }) => {
   await seed(page, history({ count: 1, programId: 'home-4w', profile: { age: 'u14', place: 'дом', level: 'новичок' } }));
   for (const r of ['life', 'path/study', 'method/study-ride-recall']) {
@@ -278,8 +296,9 @@ test('до 14 лет планов сфер нет ни в анкете, ни п�
   await expect(page.getByText('Собрать мою неделю')).toHaveCount(0);
 });
 
-for (const [color, mode, width] of [['lime', 'dark', 320], ['fire', 'light', 375], ['ice', 'light', 320], ['fire', 'dark', 390]] as [Look['color'], Look['mode'], number][])
-  test(`экраны сфер: ${color}, ${mode}, ${width} px`, async ({ page }) => {
+for (const [color, mode, width, font] of [['lime', 'dark', 320, 16], ['fire', 'light', 375, 16], ['ice', 'light', 320, 16], ['fire', 'dark', 390, 16], ['lime', 'light', 375, 24], ['ice', 'dark', 320, 22]] as [Look['color'], Look['mode'], number, number][])
+  test(`экраны сфер: ${color}, ${mode}, ${width} px, шрифт ${font}`, async ({ page }) => {
+    if (font !== 16) await (await page.context().newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: font, fixed: font } });
     test.setTimeout(90_000);
     await page.setViewportSize({ width, height: 740 });
     await page.emulateMedia({ reducedMotion: 'reduce' });

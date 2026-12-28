@@ -1,7 +1,7 @@
 /** Как ответы становятся планом. Чистые функции: одинаковые ответы дают одинаковый план, без сети и случайности. */
 import { addDays, daysBetween, weekday } from '../dates';
 import { dayKey } from '../practices';
-import { FACTS, facts } from './ask';
+import { FACTS, daysLeft, facts } from './ask';
 import type { Item, Level, Life, Mark, Method, Moment, Packs, Run, SphereId, SphereProgram, SpheresState, Today } from './types';
 import { MAX_DAY, PROGRAM_WEEKS, SHARE, TIRED_MIN, W } from './weights';
 import { clock, floating, freeByDay, overlaps, roomsOf, type Room, type Train } from './week';
@@ -77,8 +77,10 @@ export function because(m: Method, s: SpheresState, c: Ctx, today: string, momen
   const say: string[] = [];
   if ((moment === 'ride' || moment === 'walk') && s.life.ride.min) say.push(moment === 'ride' ? `едешь ${s.life.ride.min} минут` : `идёшь ${s.life.ride.min} минут`);
   if (moment === 'gap') say.push('есть окно между делами');
-  for (const x of m.boost) if (f.has(x) && FACTS.get(x) && !(say.length && x.startsWith('ride:'))) say.push(FACTS.get(x)!);
-  if (say.length < 2 && s.life.quits && answersQuit(m, s.life)) say.push(FACTS.get(`quits:${s.life.quits}`)!);
+  // Сначала ответы про саму сферу. «Живёшь с родителями» одно ничего не объясняет, поэтому только вторым.
+  const rank = (x: string) => (x.startsWith(`${m.sphere}.`) ? 0 : x.startsWith('home:') ? 2 : 1);
+  for (const x of [...m.boost].sort((a, b) => rank(a) - rank(b))) if ((say.length || rank(x) < 2) && f.has(x) && FACTS.get(x) && !(say.length && x.startsWith('ride:'))) say.push(FACTS.get(x)!);
+  if (!say.length && s.life.quits && answersQuit(m, s.life)) say.push(FACTS.get(`quits:${s.life.quits}`)!);
   if (!say.length) return 'Подходит к твоей цели и свободному времени.';
   return `Потому что ${[...new Set(say)].slice(0, 2).join(' и ')}.`;
 }
@@ -95,11 +97,16 @@ function turn(s: SpheresState, c: Ctx, n: number): SphereId[] {
   const order = [main, main, ...more, main, ...more];
   return [order[n % order.length], main, ...more];
 }
-const startLevel = (m: Method, l: Life): Level => (m.levels[1].min > budget(l) || l.minutes === 15 || l.quits === 'tired' || l.quits === 'much' ? 0 : 1);
-const fresh = (m: Method, l: Life, day: string): Run => ({ id: m.id, sphere: m.sphere, since: day, level: startLevel(m, l), marks: [], from: 0, eased: false, avoid: [] });
+/** Уставшему начинаем с малого. Но если экзамен в этом месяце, учёба сразу обычной длины: растить её некогда. */
+function startLevel(m: Method, s: SpheresState, day: string): Level {
+  const l = s.life, exam = m.sphere === 'study' ? daysLeft(s.deep, day) : null;
+  if (m.levels[1].min > budget(l) || l.minutes === 15 || l.quits === 'much') return 0;
+  return l.quits === 'tired' && !(exam !== null && exam <= 31) ? 0 : 1;
+}
+const fresh = (m: Method, s: SpheresState, day: string): Run => ({ id: m.id, sphere: m.sphere, since: day, level: startLevel(m, s, day), marks: [], from: 0, eased: false, avoid: [] });
 
 /** Неделя уже полна: методу не достанется ни дня, а в плане он бы числился. */
-const placed = (s: SpheresState, c: Ctx, m: Method, runs: Run[], today: string) => isEvent(m) || placeWeek({ ...s, runs: [...runs, fresh(m, s.life, today)] }, c).some((i) => i.id === m.id);
+const placed = (s: SpheresState, c: Ctx, m: Method, runs: Run[], today: string) => isEvent(m) || placeWeek({ ...s, runs: [...runs, fresh(m, s, today)] }, c).some((i) => i.id === m.id);
 /** Врач и просрочка не ждут очереди: такой метод встаёт первым сразу, в любой из выбранных сфер. */
 const URGENT = ['calm.signs:yes', 'money.debts:late'];
 function urgent(s: SpheresState, c: Ctx, today: string): Run[] {
@@ -107,7 +114,7 @@ function urgent(s: SpheresState, c: Ctx, today: string): Run[] {
   const list = URGENT.flatMap((x) => (f.has(x) ? spheresOf(s, c.packs).flatMap((id) => c.packs[id]!.methods.filter((m) => m.only.length === 1 && m.only[0] === x).slice(0, 1)) : []));
   // По одному за раз: два срочных дела в первый день это уже много.
   if (list.some((m) => s.runs.some((r) => r.id === m.id))) return [];
-  return list.filter((m) => allowed(m, s, c, f)).slice(0, 1).map((m) => fresh(m, s.life, today));
+  return list.filter((m) => allowed(m, s, c, f)).slice(0, 1).map((m) => fresh(m, s, today));
 }
 /** Набирает недостающие методы. */
 export function fill(s: SpheresState, c: Ctx, today: string): SpheresState {
@@ -125,7 +132,7 @@ export function fill(s: SpheresState, c: Ctx, today: string): SpheresState {
       out = { ...out, off: [] };
       continue;
     }
-    out = { ...out, runs: [...out.runs, fresh(next, s.life, today)] };
+    out = { ...out, runs: [...out.runs, fresh(next, s, today)] };
   }
   return out;
 }
@@ -207,7 +214,7 @@ export function swap(s: SpheresState, c: Ctx, id: string, today: string): [Spher
   const next = ranked(out, c, old.sphere, today).find((m) => !have.has(m.id) && isEvent(m) === wasEvent && !m.conflicts.some((x) => have.has(x)) && placed(out, c, m, out.runs, today));
   if (!next) return [out, undefined];
   const runs = [...s.runs];
-  runs[runs.indexOf(old)] = fresh(next, s.life, today);
+  runs[runs.indexOf(old)] = fresh(next, s, today);
   return [{ ...out, runs }, next];
 }
 /** Реакция на отметку. Нет времени и не вышло это разное: времени нет, ищем другой момент; не вышло, делаем легче. */
