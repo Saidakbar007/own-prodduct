@@ -88,7 +88,7 @@ function NoWeek({ now }: { now: number }) {
 export function OfferWeek() {
   const s = useStore();
   if (s.spheres || !openSpheres(s.profile, READY).length) return null;
-  return <a className="learn" href="#/life"><Icon n="compass" s={26} /><span><small>Новое, 4 минуты</small><b>Собрать мою неделю: учёба и внимание вокруг твоих дел</b></span><Icon n="next" s={20} /></a>;
+  return <a className="learn" href="#/life"><Icon n="compass" s={26} /><span><small>Новое, 4 минуты</small><b>Собрать мою неделю: сферы вокруг твоих дел</b></span><Icon n="next" s={20} /></a>;
 }
 
 /** Анкета есть, а программы нет: ещё не выбрали или прежняя перестала подходить. */

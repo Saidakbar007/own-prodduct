@@ -55,7 +55,7 @@ export function nextAsk(s: SpheresState, c: Ctx, today: string): { sphere: Spher
   if (s.asked === today || s.start === today) return null;
   for (const id of [s.life.main, ...s.life.more]) {
     if (!c.packs[id]) continue;
-    for (const ask of deepAsks(id, s.deep, true)) {
+    for (const ask of deepAsks(id, s.deep, true, c.age < 18)) {
       if (ask.type === 'date' || s.deep[id]?.[ask.id] !== undefined) continue;
       const orders = new Set(ask.options!.map((o) => ranked({ ...s, deep: { ...s.deep, [id]: { ...s.deep[id], [ask.id]: ask.type === 'many' ? [o.v] : o.v } } }, c, id, today).map((m) => m.id).join()));
       if (orders.size > 1) return { sphere: id, ask };

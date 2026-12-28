@@ -42,8 +42,8 @@ const CARDS: [RegExp, string[]][] = [
   [SEX, ['couple-consent', 'couple-control']],
   [BULLY, ['social-bullying']],
   [any('анорекс', 'булими', ' рвот', 'переед', 'ненавижу (?:сво[ею] тело|себя)', 'наркот', 'зависимост', 'депресс', 'больше не могу', 'нет сил терпеть'), ['emo-when-help']],
-  [any('кредит', 'микрозайм', ' займ', 'коллектор'), ['money-debt', 'money-installments']],
-  [any('казино', 'букмекер'), ['money-gambling']],
+  [any('кредит', 'микрозайм', ' займ', 'коллектор', 'просроч'), ['money-debt', 'money-installments']],
+  [any('казино', 'букмекер', ' ставки ', ' ставк\\S* на ', ' ставлю на (?:спорт|матч|победу|деньги)', ' проиграл\\S*(?: \\S+){0,3} (?:деньг|денег|зарплат|все )', ' 1xbet', 'лудоман', 'игроман'), ['money-gambling']],
   [any('головокруж', both('круж\\S*', 'голов\\S*', 1)), ['stop-signs']],
 ];
 export const isCrisis = (text: string) => CRISIS.test(plain(text));

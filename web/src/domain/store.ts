@@ -61,7 +61,7 @@ export function parseState(text: string): State | null {
   if (!isNum(s.backupAt)) return null;
   s.reminders = s.reminders === true;
   s.installHintHidden = s.installHintHidden === true;
-  if (s.cushion !== null && !(isObj(s.cushion) && [s.cushion.goal, s.cushion.have, s.cushion.save].every((n) => isNum(n, 1e15)))) return null;
+  if (s.cushion !== null && !(isObj(s.cushion) && [s.cushion.goal, s.cushion.have, s.cushion.save, s.cushion.spend ?? 0].every((n) => isNum(n, 1e15)))) return null;
   if (s.active !== null) {
     const workout = isObj(s.active) ? cleanWorkout(s.active.workout) : null;
     if (!workout?.items.length || workout.items.some((i) => !i.sets.length)) return null;

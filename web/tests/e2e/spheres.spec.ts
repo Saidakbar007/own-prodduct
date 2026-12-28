@@ -17,7 +17,7 @@ const student = (o: Partial<SpheresState> = {}): SpheresState => ({
 });
 const topic = (id: number, t: string, r: ('yes' | 'part' | 'no')[], due: string) => ({ id, t, box: r.at(-1) === 'yes' ? r.length : 0, due, seen: r.map((x, i) => ({ day: key(r.length - i), r: x })) });
 const TOPICS = [topic(1, 'Законы Ньютона', ['yes', 'yes'], key(-3)), topic(2, 'Работа и мощность', ['no'], key(0)), topic(3, 'Электромагнитная индукция и правило Ленца', ['part'], key(0)), topic(4, 'Оптика', [], key(0))];
-const NEW = ['', 'week', 'week/month', 'week/new', 'path/study', 'life', 'life/busy', 'life/week', 'life/ride', 'life/sleep', 'life/minutes', 'life/study.how', 'know', 'train', 'exam', 'exam/add', 'exam/go', 'gauge/study'];
+const NEW = ['', 'week', 'week/month', 'week/new', 'path/study', 'life', 'life/busy', 'life/week', 'life/ride', 'life/sleep', 'life/minutes', 'life/study.how', 'know', 'train', 'exam', 'exam/add', 'exam/go', 'gauge/study', 'path/money', 'help/debt', 'life/main', 'life/more', 'life/money.leak'];
 
 test('новичок без тренировок: вопросы, неделя, утренний совет, отметка, сбитый день', async ({ page }) => {
   const errors: string[] = [];
@@ -28,6 +28,7 @@ test('новичок без тренировок: вопросы, неделя, 
   await click(page, 'Начать');
   await click(page, '18 или больше');
   await click(page, /^Моя неделя/);
+  await click(page, /^Учёба и внимание/);
   await heading(page, 'Чем занята твоя неделя?');
   await click(page, 'Учусь в колледже или вузе');
   await click(page, 'Дальше');
@@ -42,9 +43,11 @@ test('новичок без тренировок: вопросы, неделя, 
   await click(page, 'Дальше');
   await click(page, 'С родителями');
   await page.getByRole('button', { name: 'Да', exact: true }).click();
+  await click(page, 'Впритык');
   await click(page, 'Дальше');
   await click(page, 'Вечером');
   await click(page, /^60 минут/);
+  await click(page, 'Пока только главное');
   await click(page, 'Забываю');
   await click(page, 'Сдать экзамен');
   for (let i = 0; i < 12 && page.url().includes('#/life'); i++) {
@@ -148,6 +151,33 @@ test('экзамен сегодня: темы, подход, забытое ещ
   await expect(page.getByText('4 из 10')).toBeVisible();
 });
 
+test('деньги: просрочка сначала ведёт к помощи, покупка видна в днях', async ({ page }) => {
+  const base = student();
+  await seed(page, { ...history({ count: 0 }), plan: null, cushion: { goal: 1_000_000, have: 1_000_000, save: 50_000 }, spheres: student({ life: { ...base.life, main: 'money' }, deep: { money: { goal: 'debt' } } }) });
+  await page.goto('./#/life/money.debts');
+  await click(page, 'Уже есть просрочка');
+  await click(page, 'Дальше');
+  await click(page, 'Собрать неделю заново');
+  await heading(page, 'Долг не платится');
+  await expect(page.getByRole('link', { name: /102/ })).toBeVisible();
+  await click(page, 'Дальше, к моей неделе');
+  await click(page, 'Пропустить');
+  await click(page, 'К сегодняшнему дню');
+  await page.goto('./#/tool/cushion');
+  const spend = page.getByLabel('Обязательные траты в месяц, сум', { exact: true });
+  await spend.fill('3000000');
+  await spend.blur();
+  await expect(page.locator('.know-n')).toContainText('10');
+  await page.getByRole('button', { name: /Сколько дней она заберёт/ }).click();
+  const price = page.getByLabel('Сколько стоит, сум', { exact: true });
+  await price.fill('500000');
+  await price.blur();
+  await expect(page.getByRole('dialog')).toContainText('Останется 5 дней');
+  await click(page, 'Понятно');
+  await page.goto('./#/');
+  await expect(page.locator('.mini').first()).toContainText('дней запаса');
+});
+
 test('ответ поменяли: неделя новая, отметки на месте', async ({ page }) => {
   await seed(page, { ...history({ count: 0 }), plan: null, spheres: student() });
   await page.goto('./');
@@ -181,7 +211,7 @@ for (const [color, mode, width] of [['lime', 'dark', 320], ['fire', 'light', 375
     test.setTimeout(90_000);
     await page.setViewportSize({ width, height: 740 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await seed(page, { ...bazaHistory({ count: 3, look: { color, mode } }), spheres: student({ topics: TOPICS }) });
+    await seed(page, { ...bazaHistory({ count: 3, look: { color, mode } }), spheres: student({ topics: TOPICS, life: { ...student().life, more: ['money'] } }) });
     const bad: string[] = [];
     const check = async (r: string) => {
       await page.locator('h1').first().waitFor();

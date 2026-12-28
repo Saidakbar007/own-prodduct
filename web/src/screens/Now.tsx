@@ -5,6 +5,7 @@ import { council, duration, rescue, total } from '../domain/spheres/council';
 import { canHarder, events, mark, markOf, method, placeWeek, setLevel, spheresOf, whenText } from '../domain/spheres/engine';
 import { bodyToday, nextAsk, sphereName, type BodyToday } from '../domain/spheres/person';
 import { needsGauge } from '../domain/spheres/gauge';
+import { reserveDays } from '../domain/spheres/reserve';
 import { known } from '../domain/spheres/topics';
 import type { Item } from '../domain/spheres/types';
 import { clock, minutesOf } from '../domain/spheres/week';
@@ -87,6 +88,8 @@ export function NowScreen() {
         {spheresOf(sp, ctx.packs).slice(0, 2).map((id) => {
           const live = id === 'study' && sp.topics.length > 0;
           if (live) return <a className="mini card" key={id} href="#/exam"><small className="mu">{sphereName(id)}</small><b>{known(sp.topics, day)}<i>/{sp.topics.length}</i></b><small>{plural(sp.topics.length, 'тему', 'темы', 'тем')} помнишь</small></a>;
+          const reserve = id === 'money' ? reserveDays(s.cushion) : null;
+          if (reserve !== null) return <a className="mini card" key={id} href="#/tool/cushion"><small className="mu">{sphereName(id)}</small><b>{reserve}</b><small>{plural(reserve, 'день', 'дня', 'дней')} запаса</small></a>;
           const n = sp.runs.filter((r) => r.sphere === id).reduce((k, r) => k + r.marks.filter((q) => q.r === 'done' && week.has(q.day)).length, 0);
           return <a className="mini card" key={id} href={`#/path/${id}`}><small className="mu">{sphereName(id)}</small><b>{n}</b><small>{plural(n, 'дело', 'дела', 'дел')} за неделю</small></a>;
         })}

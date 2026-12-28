@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { MONEY_NOTE } from '../content/spheres/help';
 import { sourceOf } from '../content/spheres';
 import { weekday } from '../domain/dates';
 import { because, budget, fail, mark, markOf, placeWeek, replace, whenText } from '../domain/spheres/engine';
@@ -15,8 +16,8 @@ import { update, usePacks, useSpheres } from '../ui/useSpheres';
 import { daysText } from './Week';
 
 /** Тренажёры, которые уже есть. */
-const TOOLS: Record<string, string> = { exam: 'exam' };
-const TOOL_NAME: Record<string, string> = { exam: 'Экзамен сегодня' };
+const TOOLS: Record<string, string> = { exam: 'exam', cushion: 'tool/cushion' };
+const TOOL_NAME: Record<string, string> = { exam: 'Экзамен сегодня', cushion: 'Запас жизни' };
 const LEVEL = ['Легче', 'Обычно', 'Сложнее'];
 /** Одно дело: действие крупно, время и честный ответ. Объяснения открываются отдельно. */
 export function MethodScreen({ id }: { id: string }) {
@@ -78,6 +79,7 @@ export function MethodScreen({ id }: { id: string }) {
           {m.sources.map((k) => { const y = sourceOf(packs[sphere]!, k); return y && <a className="source" key={k} href={y.url} target="_blank" rel="noreferrer">{y.title}</a>; })}
           {!m.sources.length && <p className="note">Это наш совет: исследований именно про него мы не нашли.</p>}
           {m.card && <button type="button" className="btn second" onClick={() => { setWhy(false); go(`card/${m.card}`); }}>Подробнее в карточке</button>}
+          {sphere === 'money' && <p className="note">{MONEY_NOTE}</p>}
           <PhotoCredit name={m.photo} />
           <button type="button" className="btn-text" onClick={() => setWhy(false)}>Закрыть</button>
         </Sheet>

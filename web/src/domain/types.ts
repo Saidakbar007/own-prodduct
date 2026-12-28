@@ -187,7 +187,8 @@ export interface State {
   /** Напоминания о тренировке, только в Android-приложении. */
   reminders: boolean;
   /** Запас на чёрный день: цель, отложено, взнос в месяц. */
-  cushion: { goal: number; have: number; save: number } | null;
+  /** spend: обязательные траты месяца, из них считаем дни запаса. В старых записях его нет. */
+  cushion: { goal: number; have: number; save: number; spend?: number } | null;
   /** Личные пометки к упражнениям: высота сиденья, хват. */
   notes: Record<string, string>;
   /** Вес тела по дням, только 18+. */

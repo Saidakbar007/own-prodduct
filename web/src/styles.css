@@ -687,7 +687,7 @@ ul.plain { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: colum
 .stages p { color: var(--tx2); }
 .day-h { padding: 12px 0 8px; }
 .now-card { min-height: clamp(290px, 46dvh, 380px); padding: 18px; border-radius: 24px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
-.now-card::after { background: linear-gradient(to top, var(--photo-bg) 22%, transparent 88%); }
+.now-card::after { inset: -1px; background: linear-gradient(to top, var(--photo-bg) 22%, transparent 88%); }
 .now-card h2 { font: 800 clamp(36px, 12vw, 48px)/.94 var(--num); text-transform: uppercase; }
 .now-card .btn { margin-top: 6px; }
 .line-row { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 6px 0; }
@@ -746,3 +746,4 @@ ul.plain { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: colum
 .reply .btn { padding-inline: 4px; font-size: 1rem; }
 .gauge { flex-direction: row; align-items: center; gap: 12px; }
 .gauge input { width: 7rem; background: var(--up); }
+.card .money { display: flex; flex-direction: column; gap: 14px; }

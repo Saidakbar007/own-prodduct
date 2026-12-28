@@ -43,10 +43,13 @@ export const voice = (who: SphereId | 'body') => (who === 'body' ? 'Тренер
 /** Прежние сферы знаний и новые сферы с программами. */
 export const OLD: Record<string, SphereId> = { Учёба: 'study', Внимание: 'study', Деньги: 'money', Общение: 'talk', Карьера: 'career', Стресс: 'calm', 'Характер и смысл': 'character' };
 
-/** Вопросы сферы: по главной все, по дополнительной только короткие. */
-export function deepAsks(id: SphereId, deep: Deep, main: boolean): Ask[] {
+/** Вопросы и ответы только для взрослых: проценты, кредиты и обязательные платежи. */
+const ADULT = new Set(['money.percent', 'money.bills', 'money.debts:bank', 'money.debts:instal', 'money.debts:late']);
+/** Вопросы сферы: по главной все, по дополнительной только короткие. До 18 лет без взрослых. */
+export function deepAsks(id: SphereId, deep: Deep, main: boolean, minor = false): Ask[] {
   const a = deep[id] ?? {};
-  const list = ASK[id].questions.filter((q) => (main || q.short) && (!q.when || q.when.in.includes(String(a[q.when.id] ?? ''))));
+  const list = ASK[id].questions.filter((q) => (main || q.short) && (!q.when || q.when.in.includes(String(a[q.when.id] ?? ''))) && !(minor && ADULT.has(`${id}.${q.id}`)))
+    .map((q) => (minor && q.options ? { ...q, options: q.options.filter((o) => !ADULT.has(`${id}.${q.id}:${o.v}`)) } : q));
   return [{ id: 'goal', t: `${ASK[id].name}: чего хочешь?`, type: 'one', options: ASK[id].goals, short: true }, ...list];
 }
 

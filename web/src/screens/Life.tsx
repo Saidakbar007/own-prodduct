@@ -5,6 +5,7 @@ import { dayKey } from '../domain/practices';
 import { ASK, BUSY, deepAsks, HOME, MONEY, OLD, PEAK, QUITS, type Ask, type Opt } from '../domain/spheres/ask';
 import { EMPTY_LIFE, openSpheres, sphereName } from '../domain/spheres/person';
 import type { Block, Busy, Deep, Life as LifeData, Ride, SphereId } from '../domain/spheres/types';
+import { isMinor } from '../domain/levels';
 import { clock, minutesOf } from '../domain/spheres/week';
 import { getState, setState, useStore } from '../domain/store';
 import { Icon } from '../ui/icons';
@@ -42,14 +43,14 @@ function first(): Draft {
 }
 
 type Step = { id: string; ask?: Ask; sphere?: SphereId };
-function steps(d: Draft, open: SphereId[]): Step[] {
+function steps(d: Draft, open: SphereId[], minor: boolean): Step[] {
   const l = d.life;
   const works = l.busy.some((b) => USUAL[b]);
   return [
     ...(open.length > 1 ? [{ id: 'main' }] : []),
-    { id: 'busy' }, ...(works ? [{ id: 'week' }, { id: 'ride' }] : []), { id: 'home' }, { id: 'quiet' }, ...(open.includes('money') ? [{ id: 'money' }] : []),
+    { id: 'busy' }, ...(works ? [{ id: 'week' }, { id: 'ride' }] : []), { id: 'home' }, { id: 'quiet' }, ...(open.includes('money') && !minor ? [{ id: 'money' }] : []),
     { id: 'sleep' }, { id: 'peak' }, { id: 'minutes' }, ...(open.length > 1 ? [{ id: 'more' }] : []), { id: 'quits' },
-    ...[l.main, ...l.more].filter((x) => open.includes(x)).flatMap((sphere, i) => deepAsks(sphere, d.deep, i === 0).map((ask) => ({ id: `${sphere}.${ask.id}`, ask, sphere }))),
+    ...[l.main, ...l.more].filter((x) => open.includes(x)).flatMap((sphere, i) => deepAsks(sphere, d.deep, i === 0, minor).map((ask) => ({ id: `${sphere}.${ask.id}`, ask, sphere }))),
   ];
 }
 const label = (list: Opt[], v: unknown) => list.find((o) => o.v === v)?.t ?? '';
@@ -96,7 +97,8 @@ export function Life({ step }: { step?: string }) {
   const [edit] = useState(() => !!s.spheres);
   const open = openSpheres(s.profile, READY);
   if (!open.length) { queueMicrotask(() => go('', true)); return null; }
-  const list = steps(d, open);
+  const minor = isMinor(s.profile!.age);
+  const list = steps(d, open, minor);
   const save = (nd: Draft) => { setD(nd); try { localStorage.setItem(KEY, JSON.stringify(nd)); } catch { /* приватный режим */ } };
   const finish = (nd: Draft) => {
     const life = { ...nd.life, blocks: nd.loose ? [] : blocksOf(nd.rows), more: nd.life.more.filter((x) => open.includes(x) && x !== nd.life.main) };
@@ -111,7 +113,9 @@ export function Life({ step }: { step?: string }) {
       focus: x.focus.filter((f) => !OLD[f] || !READY.includes(OLD[f])),
     }));
     void navigator.storage?.persist?.();
-    go('week/new', true);
+    // Просрочка: сначала куда обратиться, план потом.
+    const late = chosen.includes('money') && [nd.deep.money?.debts].flat().includes('late');
+    go(late ? 'help/debt/first' : 'week/new', true);
   };
   if (!step) {
     if (!edit) { queueMicrotask(() => go(`life/${list[0].id}`, true)); return null; }
@@ -129,7 +133,7 @@ export function Life({ step }: { step?: string }) {
   const now = list[at];
   const next = (nd: Draft = d) => {
     save(nd);
-    const after = steps(nd, open);
+    const after = steps(nd, open, minor);
     const i = after.findIndex((x) => x.id === step);
     // Правка одного ответа: дальше идём, только если от него появился новый вопрос без ответа.
     if (edit) { const fresh = after.slice(i + 1).find((x) => !list.some((y) => y.id === x.id)); if (fresh) go(`life/${fresh.id}`); else back('life'); return; }
