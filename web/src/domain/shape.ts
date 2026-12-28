@@ -46,7 +46,7 @@ export function cleanWorkout(w: unknown): Workout | null {
 }
 
 const okStrength = (x: unknown) => isObj(x) && isNum(x.bodyKg) && isObj(x.max) && Object.values(x.max).every((n) => isNum(n));
-export const okProfile = (p: unknown): p is Profile => isObj(p) && ['u14', '14-17', '18+'].includes(p.age as string) && ['program', 'health', 'cards'].includes(p.access as string)
+export const okProfile = (p: unknown): p is Profile => isObj(p) && ['u14', '14-17', '18+'].includes(p.age as string) && ['program', 'health', 'cards', 'life'].includes(p.access as string)
   && isText(p.goal) && isText(p.place) && ['новичок', 'средний', 'продвинутый'].includes(p.level as string) && (p.strength == null || okStrength(p.strength));
 export const okPlan = (p: unknown): p is Plan => isObj(p) && isText(p.runId) && isText(p.programId) && isWeekdays(p.days) && p.days.length > 0
   && isText(p.time) && /^([01]\d|2[0-3]):[0-5]\d$/.test(p.time) && Number.isInteger(p.weekBase) && isNum(p.weekBase, 1e5)

@@ -4,6 +4,7 @@ import { okHurt, okSwap, okToday } from './hurts';
 import { okPeak } from './peak';
 import { isBaza, programs, registerOwn } from './programs';
 import { cleanWorkout, isCount, isDay, isList, isNum, isObj, isText, isTime, okPlan, okProfile } from './shape';
+import { parseSpheres } from './spheres/shape';
 import type { Look, Practice, State } from './types';
 
 const KEY = 'newlife';
@@ -20,6 +21,7 @@ export const EMPTY: State = {
   hurts: [],
   peak: null,
   focus: [],
+  spheres: null,
   reminders: false,
   cushion: null,
   notes: {},
@@ -52,6 +54,8 @@ export function parseState(text: string): State | null {
   const okPractice = (p: unknown): p is Practice => isObj(p) && isText(p.card) && (p.since === undefined || isTime(p.since)) && isList(p.days, isText, 1e5);
   if (!isList(s.practices, okPractice)) return null;
   if (!isList(s.focus, isText)) return null;
+  // Непонятный план сфер убираем, тренировки от этого не страдают.
+  s.spheres = parseSpheres(s.spheres);
   if (!isObj(s.notes) || !Object.values(s.notes).every(isText)) return null;
   if (!Array.isArray(s.body) || !s.body.every((b) => isObj(b) && isDay(b.day) && isNum(b.kg))) return null;
   if (!isNum(s.backupAt)) return null;
@@ -130,7 +134,7 @@ export const broken = (): string | null => { try { return localStorage.getItem(`
 export const dropBroken = (): void => { try { localStorage.removeItem(`${KEY}-broken`); } catch { /* приватный режим */ } };
 
 /** Черновики анкеты и своей программы. */
-const DRAFTS = ['newlife-start', 'newlife-own'];
+const DRAFTS = ['newlife-start', 'newlife-own', 'newlife-life'];
 export function wipe(): void {
   localStorage.removeItem(KEY);
   dropBroken();
@@ -145,7 +149,7 @@ export function restart(): void {
   for (const k of DRAFTS) { localStorage.removeItem(k); sessionStorage.removeItem(k); }
   registerOwn(null);
   setState((s) => ({
-    profile: null, plan: null, active: null, brain: null, hurts: [], peak: null, focus: [],
+    profile: null, plan: null, active: null, brain: null, hurts: [], peak: null, focus: [], spheres: null,
     // Номера прежних тренировок в новой базе будут заняты новыми: связь убираем, сами записи целы.
     workouts: s.workouts.map(({ brain: _b, ...w }) => w),
   }));

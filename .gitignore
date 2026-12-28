@@ -12,3 +12,4 @@ playwright-report/
 *.jks
 *.keystore
 !web/vendor/**/dist/
+books/
