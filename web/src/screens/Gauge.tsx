@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { cycleDone, saveGauge } from '../domain/spheres/gauge';
+import { cycleDone, gaugesOf, saveGauge } from '../domain/spheres/gauge';
 import type { SphereId } from '../domain/spheres/types';
 import { useStore } from '../domain/store';
 import { NumberField, Screen, TopBar } from '../ui/kit';
@@ -14,7 +14,7 @@ export function GaugeScreen({ id }: { id: string }) {
   const [v, set] = useState<Record<string, number | null>>({});
   if (!s.spheres) { queueMicrotask(() => go('', true)); return null; }
   const second = !!x && cycleDone(x.sp, x.day);
-  const list = x?.ctx.packs[id as SphereId]?.gauge ?? [];
+  const list = x ? gaugesOf(x.sp, x.ctx.packs, id as SphereId) : [];
   const done = (skip: boolean) => { if (!x) return; update((q) => saveGauge(q, id as SphereId, x.day, Object.fromEntries(list.map((g) => [g.id, skip ? null : v[g.id] ?? null])))); if (second) back('proof'); else back(''); };
   return (
     <Screen className="onb">

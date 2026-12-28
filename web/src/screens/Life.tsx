@@ -3,6 +3,7 @@ import { READY } from '../content/spheres';
 
 import { dayKey } from '../domain/practices';
 import { ASK, BUSY, deepAsks, HOME, MONEY, OLD, PEAK, QUITS, type Ask, type Opt } from '../domain/spheres/ask';
+import { addicted } from '../domain/spheres/gauge';
 import { EMPTY_LIFE, openSpheres, sphereName } from '../domain/spheres/person';
 import type { Block, Busy, Deep, Life as LifeData, Ride, SphereId } from '../domain/spheres/types';
 import { isMinor } from '../domain/levels';
@@ -115,7 +116,8 @@ export function Life({ step }: { step?: string }) {
     void navigator.storage?.persist?.();
     // Просрочка: сначала куда обратиться, план потом.
     const late = chosen.includes('money') && [nd.deep.money?.debts].flat().includes('late');
-    go(late ? 'help/debt/first' : 'week/new', true);
+    const need = chosen.includes('character') && addicted(nd);
+    go(need ? 'help/habit/first' : late ? 'help/debt/first' : 'week/new', true);
   };
   if (!step) {
     if (!edit) { queueMicrotask(() => go(`life/${list[0].id}`, true)); return null; }

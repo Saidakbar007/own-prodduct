@@ -1,0 +1,301 @@
+[
+ {
+  "id": "character-delay-plan",
+  "goal": "delay",
+  "title": "Начать и довести",
+  "about": "Маленький первый шаг, точное время и без ругани за срыв.",
+  "photo": "character-match",
+  "only": [],
+  "boost": [],
+  "methods": [
+   "character-five-minutes",
+   "character-next-action",
+   "character-when-then",
+   "character-out-of-sight",
+   "character-twice-time",
+   "character-forgive",
+   "character-week-review"
+  ],
+  "check": "Сколько отложенных дел закрыто с первого дня?"
+ },
+ {
+  "id": "character-delay-fear-plan",
+  "goal": "delay",
+  "title": "Начать, когда страшно",
+  "about": "Назвать страх, сделать плохой черновик и поправить потом.",
+  "photo": "character-light",
+  "only": [
+   "character.why:fear"
+  ],
+  "boost": [
+   "character.why:fear",
+   "character.when:stress"
+  ],
+  "methods": [
+   "character-name-fear",
+   "character-five-minutes",
+   "character-having-thought",
+   "character-next-action",
+   "character-forgive",
+   "character-advise"
+  ],
+  "check": "Сколько раз начал вместе со страхом?"
+ },
+ {
+  "id": "character-delay-dull-plan",
+  "goal": "delay",
+  "title": "Скучные дела без войны",
+  "about": "Соединить скучное с приятным и закрывать мелочи подряд.",
+  "photo": "character-run",
+  "only": [],
+  "boost": [
+   "character.why:bored",
+   "character.area:home",
+   "quits:bored"
+  ],
+  "methods": [
+   "character-sweet-pair",
+   "character-two-min-errand",
+   "character-ready-evening",
+   "character-side-by-side",
+   "character-five-minutes",
+   "character-twice-time",
+   "character-week-review"
+  ],
+  "check": "Сколько скучных дел закрыто за 4 недели?"
+ },
+ {
+  "id": "character-build-plan",
+  "goal": "build",
+  "title": "Привычка с полминуты",
+  "about": "Одна маленькая привычка после знакомого дела.",
+  "photo": "character-sprout",
+  "only": [],
+  "boost": [],
+  "methods": [
+   "character-recipe",
+   "character-tiny",
+   "character-joy-now",
+   "character-mark-it",
+   "character-bad-day",
+   "character-back-after",
+   "character-same-slot"
+  ],
+  "check": "Сколько раз сделал без напоминания на этой неделе?"
+ },
+ {
+  "id": "character-build-again-plan",
+  "goal": "build",
+  "title": "Привычка после срывов",
+  "about": "Уже начинал и бросал: запас на плохой день и простой возврат.",
+  "photo": "character-lamp",
+  "only": [],
+  "boost": [
+   "character.tried:big",
+   "character.tried:force",
+   "quits:sudden",
+   "character.when:trip"
+  ],
+  "methods": [
+   "character-tiny",
+   "character-back-after",
+   "character-ready-evening",
+   "character-when-then",
+   "character-forgive",
+   "character-same-slot",
+   "character-week-review"
+  ],
+  "check": "Через сколько дней возвращаешься после пропуска?"
+ },
+ {
+  "id": "character-break-plan",
+  "goal": "break",
+  "title": "Меньше поводов",
+  "about": "Найти начало привычки, убрать соблазн и выбрать замену.",
+  "photo": "character-grip",
+  "only": [],
+  "boost": [],
+  "methods": [
+   "character-trigger-diary",
+   "character-out-of-sight",
+   "character-swap",
+   "character-ten-minutes",
+   "character-when-then",
+   "character-i-dont",
+   "character-forgive"
+  ],
+  "check": "Сколько раз привычка случилась на этой неделе и сколько в первую?"
+ },
+ {
+  "id": "character-break-screen-plan",
+  "goal": "break",
+  "title": "Вечер без ленты",
+  "about": "Телефон дальше, вечер спокойнее.",
+  "photo": "character-door",
+  "only": [
+   "character.habit:phone",
+   "character.habit:late"
+  ],
+  "boost": [
+   "character.habit:phone",
+   "character.habit:late",
+   "character.near:phone"
+  ],
+  "methods": [
+   "character-late-stop",
+   "character-two-steps",
+   "character-swap",
+   "character-when-then",
+   "character-do-not-dont",
+   "character-new-route"
+  ],
+  "check": "Во сколько ты убираешь телефон теперь?"
+ },
+ {
+  "id": "character-break-smoke-plan",
+  "goal": "break",
+  "title": "Бросать с поддержкой",
+  "about": "Врач, близкий человек и план на минуту, когда тянет.",
+  "photo": "character-hands",
+  "only": [
+   "character.habit:smoke"
+  ],
+  "boost": [
+   "character.habit:smoke"
+  ],
+  "methods": [
+   "character-smoke-help",
+   "character-trigger-diary",
+   "character-ride-urge",
+   "character-out-of-sight",
+   "character-swap",
+   "character-when-then",
+   "character-forgive"
+  ],
+  "check": "Что сказал врач и какой шаг следующий?"
+ },
+ {
+  "id": "character-break-drink-plan",
+  "goal": "break",
+  "title": "Первый шаг к помощи",
+  "about": "Люди и врач рядом. Пьёшь каждый день: сам резко не бросай, сначала врач.",
+  "photo": "character-hands",
+  "only": [
+   "character.habit:drink"
+  ],
+  "boost": [
+   "character.habit:drink"
+  ],
+  "methods": [
+   "character-help-one",
+   "character-help-safe",
+   "character-help-doctor",
+   "character-help-ready",
+   "character-help-day"
+  ],
+  "check": "Есть ли врач и человек, который знает?"
+ },
+ {
+  "id": "character-break-bets-plan",
+  "goal": "break",
+  "title": "Выйти из игры с помощью",
+  "about": "Близкий, врач и закрытый путь к ставкам. Отыграться не выйдет.",
+  "photo": "character-grip",
+  "only": [
+   "character.habit:bets"
+  ],
+  "boost": [
+   "character.habit:bets"
+  ],
+  "methods": [
+   "character-help-one",
+   "character-help-money",
+   "character-help-doctor",
+   "character-help-ready",
+   "character-help-day"
+  ],
+  "check": "Есть ли врач и человек, который знает?"
+ },
+ {
+  "id": "character-word-plan",
+  "goal": "word",
+  "title": "Одно слово в день",
+  "about": "Одно обещание, честный ответ вечером и право уменьшить.",
+  "photo": "character-promise",
+  "only": [],
+  "boost": [],
+  "methods": [
+   "character-one-promise",
+   "character-evening-answer",
+   "character-shrink",
+   "character-pause-yes",
+   "character-twice-time",
+   "character-warn-early",
+   "character-week-review"
+  ],
+  "check": "Какую долю обещаний сдержал за 4 недели?"
+ },
+ {
+  "id": "character-word-less-plan",
+  "goal": "word",
+  "title": "Меньше обещаний, больше дела",
+  "about": "Снять лишнее, отказывать спокойно и исправлять, если подвёл.",
+  "photo": "character-wraps",
+  "only": [],
+  "boost": [
+   "character.slip:toomany",
+   "character.slip:noask",
+   "character.near:people"
+  ],
+  "methods": [
+   "character-list-promises",
+   "character-pause-yes",
+   "character-kind-no",
+   "character-one-promise",
+   "character-repair",
+   "character-friend-report",
+   "character-evening-answer"
+  ],
+  "check": "Сколько лишних обещаний ты снял?"
+ },
+ {
+  "id": "character-values-plan",
+  "goal": "values",
+  "title": "Что для меня важно",
+  "about": "Найти важное и каждую неделю отдавать ему время.",
+  "photo": "character-compass",
+  "only": [],
+  "boost": [],
+  "methods": [
+   "character-four-areas",
+   "character-value-step",
+   "character-why-matters",
+   "character-three-good",
+   "character-value-goals",
+   "character-compare-self",
+   "character-kind-deed"
+  ],
+  "check": "Оцени четыре части жизни ещё раз и сравни."
+ },
+ {
+  "id": "character-values-own-plan",
+  "goal": "values",
+  "title": "Своё дело в жизни",
+  "about": "От мечты к первому шагу, вместе с сомнениями.",
+  "photo": "character-light",
+  "only": [],
+  "boost": [
+   "character.area:own",
+   "character.tried:none"
+  ],
+  "methods": [
+   "character-best-self",
+   "character-value-step",
+   "character-wish",
+   "character-having-thought",
+   "character-trait-week",
+   "character-fresh-monday"
+  ],
+  "check": "Что из хорошего дня через год уже есть?"
+ }
+]

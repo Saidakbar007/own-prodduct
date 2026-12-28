@@ -108,10 +108,13 @@ const fresh = (m: Method, s: SpheresState, day: string): Run => ({ id: m.id, sph
 /** Неделя уже полна: методу не достанется ни дня, а в плане он бы числился. */
 const placed = (s: SpheresState, c: Ctx, m: Method, runs: Run[], today: string) => isEvent(m) || placeWeek({ ...s, runs: [...runs, fresh(m, s, today)] }, c).some((i) => i.id === m.id);
 /** Врач и просрочка не ждут очереди: такой метод встаёт первым сразу, в любой из выбранных сфер. */
-const URGENT = ['calm.signs:yes', 'money.debts:late'];
+const URGENT = ['calm.signs:yes', 'money.debts:late', 'character.habit:drink', 'character.habit:bets'];
+/** Шаги к врачу и близким: после неудачи делаем короче, но сами не убираем и «не твоё» не пишем. */
+const HELP = new Set(['calm.signs:yes', 'character.habit:drink', 'character.habit:bets', 'character.habit:smoke']);
+const isHelp = (m: Method) => m.only.length > 0 && m.only.every((x) => HELP.has(x));
 function urgent(s: SpheresState, c: Ctx, today: string): Run[] {
   const f = factsOf(s, c, today);
-  const list = URGENT.flatMap((x) => (f.has(x) ? spheresOf(s, c.packs).flatMap((id) => c.packs[id]!.methods.filter((m) => m.only.length === 1 && m.only[0] === x).slice(0, 1)) : []));
+  const list = URGENT.flatMap((x) => (f.has(x) ? spheresOf(s, c.packs).flatMap((id) => c.packs[id]!.methods.filter((m) => !isEvent(m) && m.only.includes(x) && m.only.every((o) => URGENT.includes(o))).slice(0, 1)) : []));
   // По одному за раз: два срочных дела в первый день это уже много.
   if (list.some((m) => s.runs.some((r) => r.id === m.id))) return [];
   return list.filter((m) => allowed(m, s, c, f)).slice(0, 1).map((m) => fresh(m, s, today));
@@ -222,6 +225,7 @@ function react(s: SpheresState, c: Ctx, id: string, today: string): [SpheresStat
   const r = s.runs.find((x) => x.id === id);
   const m = r && method(c.packs, r);
   if (!r || !m) return [s];
+  if (isHelp(m)) return tail(r, 2, (x) => x === 'time' || x === 'hard' || x === 'miss') ? [patch(s, id, { level: 0, from: r.marks.length }), `«${m.title}»: не вышло, так бывает. Шаг оставили${r.level ? ' и сделали короче' : ''}. Можно попросить близкого помочь.`] : [s];
   if (tail(r, 2, (x) => x === 'time')) {
     const now = placeWeek(s, c).find((i) => i.id === id)?.moment;
     const avoid = now && m.moments.length > r.avoid.length + 1 ? [...r.avoid, now] : r.avoid;

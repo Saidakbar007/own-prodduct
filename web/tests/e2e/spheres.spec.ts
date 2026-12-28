@@ -17,7 +17,7 @@ const student = (o: Partial<SpheresState> = {}): SpheresState => ({
 });
 const topic = (id: number, t: string, r: ('yes' | 'part' | 'no')[], due: string) => ({ id, t, box: r.at(-1) === 'yes' ? r.length : 0, due, seen: r.map((x, i) => ({ day: key(r.length - i), r: x })) });
 const TOPICS = [topic(1, 'Законы Ньютона', ['yes', 'yes'], key(-3)), topic(2, 'Работа и мощность', ['no'], key(0)), topic(3, 'Электромагнитная индукция и правило Ленца', ['part'], key(0)), topic(4, 'Оптика', [], key(0))];
-const NEW = ['', 'week', 'week/month', 'week/new', 'path/study', 'life', 'life/busy', 'life/week', 'life/ride', 'life/sleep', 'life/minutes', 'life/study.how', 'know', 'train', 'exam', 'exam/add', 'exam/go', 'gauge/study', 'path/money', 'help/debt', 'life/main', 'life/more', 'life/money.leak', 'path/talk', 'path/career', 'path/calm', 'speak/minute', 'speak/interview', 'evening', 'method/talk-critic'];
+const NEW = ['', 'week', 'week/month', 'week/new', 'path/study', 'life', 'life/busy', 'life/week', 'life/ride', 'life/sleep', 'life/minutes', 'life/study.how', 'know', 'train', 'exam', 'exam/add', 'exam/go', 'gauge/study', 'path/money', 'help/debt', 'life/main', 'life/more', 'life/money.leak', 'path/talk', 'path/career', 'path/calm', 'speak/minute', 'speak/interview', 'evening', 'method/talk-critic', 'path/character', 'word', 'help/habit', 'gauge/character', 'life/character.habit'];
 
 test('новичок без тренировок: вопросы, неделя, утренний совет, отметка, сбитый день', async ({ page }) => {
   const errors: string[] = [];
@@ -123,13 +123,28 @@ test('дело: «нет времени» два раза переставляе
   expect(s.spheres.runs.map((r: { id: string }) => r.id)).not.toContain(id);
 });
 
+test('алкоголь или ставки: сначала помощь, потом шаг к близкому, про обещания не спрашиваем', async ({ page }) => {
+  const at = (v: string) => ({ ...history({ count: 0 }), plan: null, spheres: student({ life: { ...student().life, main: 'character' }, deep: { character: { goal: 'break', habit: v } } }) });
+  await seed(page, at('phone'));
+  await page.goto('./#/life/character.habit');
+  await click(page, /^Алкоголь или наркотики/);
+  for (let i = 0; i < 12 && page.url().includes('#/life'); i++) { const was = page.url(); await page.locator('.bottom button').last().click(); await expect(page).not.toHaveURL(was); }
+  await heading(page, 'Это лечится');
+  await expect(page.locator('a[href="tel:103"]').first()).toBeVisible();
+  await click(page, 'Дальше, к моей неделе');
+  await heading(page, 'Вот твоя неделя');
+  await expect.poll(async () => (await saved(page)).spheres.runs.length).toBeGreaterThan(0);
+  expect((await saved(page)).spheres.runs[0].id).toBe('character-help-one');
+  await page.goto('./#/gauge/character');
+  await expect(page.locator('.card')).toHaveCount(1);
+});
 test('слово дня: взял, уменьшил, ответил', async ({ page }) => {
   await seed(page, { ...history({ count: 0 }), plan: null, spheres: student() });
   await page.goto('./#/word');
-  await page.getByLabel('Сегодня я').fill('напишу три страницы');
+  await page.getByLabel('Моё слово').fill('напишу три страницы');
   await click(page, 'Беру');
   await click(page, 'Уменьшить слово');
-  await page.getByLabel('Сегодня я').fill('напишу абзац');
+  await page.getByLabel('Моё слово').fill('напишу абзац');
   await click(page, 'Беру');
   await click(page, 'Да');
   await expect(page.locator('.know-n')).toContainText('из 1 сдержано');

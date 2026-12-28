@@ -3,7 +3,7 @@ import { loadPacks } from '../../src/content/spheres';
 import { ageOf, ctxOf, nextAsk, openSpheres } from '../../src/domain/spheres/person';
 import { deepAsks } from '../../src/domain/spheres/ask';
 import { reserveDays } from '../../src/domain/spheres/reserve';
-import { open } from '../../src/domain/spheres/engine';
+import { fail, open, plusDays, type Ctx } from '../../src/domain/spheres/engine';
 import { EMPTY, parseState } from '../../src/domain/store';
 import type { Profile, State } from '../../src/domain/types';
 import { keepWord, kept, setWord } from '../../src/domain/spheres/words';
@@ -86,7 +86,7 @@ describe('голос, слово и срочное', () => {
 describe('виджет на главном экране', () => {
   const at = new Date(`${START}T07:00`).getTime();
   it('называет только учёбу, остальное нейтрально', async () => {
-    const all = await loadPacks(['study', 'money', 'talk', 'calm', 'career']);
+    const all = await loadPacks(['study', 'money', 'talk', 'calm', 'career', 'character']);
     for (let n = 0; n < 200; n++) {
       const p = person(n, all);
       const s: State = { ...EMPTY, profile, spheres: open({ ...make(1).spheres!, life: p.life, deep: p.deep, runs: [], today: null }, p.ctx, START) };
@@ -101,4 +101,15 @@ describe('виджет на главном экране', () => {
     expect(widgetText(EMPTY, {}, START, at).title).toBe('');
     expect(widgetText({ ...make(1), profile: { ...profile, age: 'u14' } }, packs, START, at).title).toBe('');
   });
+});
+
+it('шаг к помощи после неудач остаётся в плане и не называется «не твоё»', async () => {
+  const all = await loadPacks(['character']);
+  const c: Ctx = { packs: all, age: 18, train: null };
+  const base = make(1).spheres!;
+  let s = open({ ...base, life: { ...base.life, main: 'character', more: [] }, deep: { character: { goal: 'break', habit: 'bets' } }, runs: [], off: [], today: null }, c, START);
+  const id = 'character-help-one';
+  expect(s.runs[0].id).toBe(id);
+  for (let i = 0; i < 6; i++) { const day = plusDays(START, i); let said: string | undefined; [s, said] = fail(s, c, id, day, i % 4 < 2 ? 'time' : 'hard'); expect(said ?? '').not.toContain('не твоё'); }
+  expect(s.runs.some((r) => r.id === id)).toBe(true);
 });

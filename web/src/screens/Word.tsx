@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ready from '../content/spheres/character/tool.json';
 import { isCrisis } from '../content/danger';
 import { fmtDay } from '../domain/dates';
 import { markTool, noon } from '../domain/spheres/engine';
@@ -28,13 +29,18 @@ export function Word() {
   const v = text ?? '';
   const k = kept(sp, day);
   const past = sp.words.filter((q) => q.day !== day).slice(-7).reverse();
+  // Три примера на день: пока слово держится редко, только лёгкие.
+  const top = k.of >= 5 && k.yes / k.of >= 0.7 ? 2 : k.of >= 3 && k.yes / k.of >= 0.5 ? 1 : 0;
+  const fit = ready.items.filter((i) => i.level <= top), shift = Math.floor(noon(day) / 86_400_000) * 3;
+  const hints = [0, 1, 2].map((i) => fit[(shift + i) % fit.length].t);
   return (
     <Screen className="onb">
       <TopBar onBack={() => back('path/character')}><small>Слово на сегодня</small></TopBar>
       {edit ? (
         <>
           <div className="head"><h1>{w ? 'Сделай слово меньше' : 'Что сделаешь сегодня?'}</h1><p>Одно дело, которое точно по силам. Лучше маленькое и сделанное.</p></div>
-          <label className="field topics-in">Сегодня я<textarea rows={3} maxLength={140} value={v} onChange={(e) => setText(e.target.value)} placeholder="напишу первый абзац до обеда" /></label>
+          <label className="field topics-in">Моё слово<textarea rows={3} maxLength={140} value={v} onChange={(e) => setText(e.target.value)} placeholder="Напишу первый абзац до обеда" /></label>
+          {!w && !v && <section className="col"><h2>Или возьми готовое</h2><div className="card rows">{hints.map((t) => <button type="button" className="row-link" key={t} onClick={() => setText(t)}><span>{t}</span><Icon n="plus" s={18} /></button>)}</div></section>}
           {isCrisis(v) && <Help text={v} link />}
         </>
       ) : <><h1 className="promise">{w.t}</h1><p className="lead">{w.r ? SAY[w.r] : 'Вечером ответь честно. Тяжело: уменьши слово, это не поражение.'}</p></>}

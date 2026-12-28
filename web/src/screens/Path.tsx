@@ -43,7 +43,7 @@ export function PathScreen({ id }: { id: string }) {
   const first = mine ? (x.ctx.packs[sphere]?.gauge ?? []).flatMap((g) => { const v = x.sp.gauges.find((y) => y.sphere === sphere && y.id === g.id)?.v; return v === undefined || v === null ? [] : [{ ...g, v }]; }) : [];
   const next = mine ? x.sp.today?.items.find((i) => i.sphere === sphere) : undefined;
   const list = packs?.[sphere]?.methods.filter((m) => m.min_age <= ageOf(s)) ?? [];
-  const rest = list.filter((m) => !runs.some((r) => r.id === m.id) && !m.only.some((f) => f === 'calm.signs:yes'));
+  const rest = list.filter((m) => !runs.some((r) => r.id === m.id) && !m.only.some((f) => ['calm.signs:yes', 'character.habit:drink', 'character.habit:bets'].includes(f)));
   const cards = visibleCards(minor).filter((c) => c.sphere && OLD[c.sphere] === sphere);
   const photo = oldNames(sphere)[0];
   return (
@@ -61,6 +61,7 @@ export function PathScreen({ id }: { id: string }) {
       ) : <><p className="lead">{list.length} методов, которые встают в твою обычную неделю. Ответь на вопросы, и план соберётся сам.</p><button type="button" className="btn" onClick={() => go('life')}>{s.spheres ? 'Добавить в мою неделю' : 'Собрать мою неделю'}</button></>}
       {sphere === 'money' && !minor && <a className="learn" href="#/help/debt"><Icon n="shield" s={26} /><span><small>Просрочка, коллекторы</small><b>Куда обратиться, если долг не платится</b></span><Icon n="next" s={20} /></a>}
       {sphere === 'talk' && x?.sp.deep.talk?.goal === 'hard' && <Safe />}
+      {sphere === 'character' && <a className="learn" href="#/help/habit"><Icon n="shield" s={26} /><span><small>Алкоголь, наркотики, ставки</small><b>Когда нужна помощь, а не сила воли</b></span><Icon n="next" s={20} /></a>}
       {sphere === 'career' && <a className="learn" href="#/method/career-no-prepay"><Icon n="warn" s={26} /><span><small>Ищешь работу</small><b>Просят деньги за работу? Это обман</b></span><Icon n="next" s={20} /></a>}
       <section className="card rows"><h2 className="day-h">Все методы</h2>{(all ? rest : rest.slice(0, SHOWN)).map((m) => <a className="row-link" key={m.id} href={`#/method/${m.id}`}><span>{m.title}<small className="mu">{m.trigger ?? `${m.levels[0].min}–${m.levels[2].min} мин`}</small></span><Icon n="next" s={18} /></a>)}</section>
       {!all && rest.length > SHOWN && <button type="button" className="btn second" onClick={() => setAll(true)}>Показать все {rest.length}</button>}

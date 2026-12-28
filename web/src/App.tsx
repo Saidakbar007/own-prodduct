@@ -22,6 +22,7 @@ import { Welcome } from './screens/Welcome';
 import { Exam } from './screens/Exam';
 import { GaugeScreen } from './screens/Gauge';
 import { DebtHelp } from './screens/DebtHelp';
+import { HabitHelp } from './screens/HabitHelp';
 import { Life } from './screens/Life';
 import { LightsOut } from './screens/LightsOut';
 import { MethodScreen } from './screens/Method';
@@ -103,7 +104,7 @@ function screen(name: string | undefined, arg: string | undefined, arg2: string 
     case 'evening': return <LightsOut />;
     case 'proof': return <Proof />;
     case 'word': return <Word />;
-    case 'help': return <DebtHelp first={arg2 === 'first'} />;
+    case 'help': return arg === 'habit' ? <HabitHelp first={arg2 === 'first'} /> : <DebtHelp first={arg2 === 'first'} />;
     case 'gauge': return <GaugeScreen id={arg ?? ''} />;
     case 'path': return <PathScreen key={arg} id={arg ?? ''} />;
     default: return <Today />;

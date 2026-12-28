@@ -6,8 +6,8 @@ import { EMPTY_LIFE } from '../../src/domain/spheres/person';
 import type { Block, Deep, Life, SphereId, SpheresState } from '../../src/domain/spheres/types';
 import { START } from './people';
 
-/** 12 людей из задания. PRINT=1 печатает их планы, по ним пишется docs/personas.md. */
-const packs = await loadPacks(['study', 'money', 'talk', 'calm', 'career']);
+/** 14 людей из задания. PRINT=1 печатает их планы, по ним пишется docs/personas.md. */
+const packs = await loadPacks(['study', 'money', 'talk', 'calm', 'career', 'character']);
 const days = (list: number[], from: number, to: number, kind: Block['kind']) => list.map((day) => ({ day, from: from * 60, to: to * 60, kind }));
 const WEEK = [0, 1, 2, 3, 4];
 const P: [string, number, Partial<Life>, Deep, Ctx['train']?][] = [
@@ -23,6 +23,8 @@ const P: [string, number, Partial<Life>, Deep, Ctx['train']?][] = [
   ['Водитель', 18, { busy: ['work'], blocks: days([0, 1, 2, 3, 4, 5], 7, 19, 'work'), ride: { by: 'drive', min: 45, seat: true }, home: 'family', quiet: true, money: 'tight', bed: 1350, up: 330, peak: null, minutes: 30, main: 'calm', more: ['money'], quits: 'tired' }, { calm: { goal: 'fall', signs: 'no', fall: 'half', late: ['screen'], cup: 'day' }, money: { goal: 'target', term: 'year', leak: ['small'] } }],
   ['15 минут в день', 18, { busy: ['work', 'kids'], blocks: days(WEEK, 9, 18, 'work'), ride: { by: 'transit', min: 20, seat: false }, home: 'family', quiet: false, peak: 'evening', minutes: 15, main: 'career', more: [], quits: 'sudden' }, { career: { goal: 'grow', exp: 'years', stuck: ['unseen'], term: 'season' } }],
   ['Бросает через неделю', 18, { busy: ['work'], blocks: days(WEEK, 10, 19, 'work'), ride: { by: 'transit', min: 35, seat: true }, home: 'alone', quiet: true, peak: 'morning', minutes: 30, main: 'study', more: [], quits: 'much' }, { study: { goal: 'focus', distract: ['phone'], begin: 'start' } }],
+  ['Хочет бросить пить', 18, { busy: ['work'], blocks: days(WEEK, 9, 18, 'work'), ride: { by: 'transit', min: 30, seat: false }, home: 'family', quiet: true, peak: 'evening', minutes: 30, main: 'character', more: [], quits: 'tired' }, { character: { goal: 'break', habit: 'drink', when: 'evening' } }],
+  ['Всё откладывает', 18, { busy: ['work'], blocks: days(WEEK, 10, 19, 'work'), ride: { by: 'transit', min: 30, seat: true }, home: 'alone', quiet: true, peak: 'morning', minutes: 30, main: 'character', more: ['career'], quits: 'much' }, { character: { goal: 'delay', why: 'fear', area: 'own', when: 'alone' }, career: { goal: 'grow', exp: 'start' } }],
 ];
 const plans = P.map(([name, age, life, deep, train]) => {
   const ctx: Ctx = { packs, age, train: train ?? null };
@@ -31,7 +33,7 @@ const plans = P.map(([name, age, life, deep, train]) => {
   const later = fill(fill(s, ctx, plusDays(START, 7)), ctx, plusDays(START, 14));
   return { name, s, ctx, items, later };
 });
-describe('12 людей', () => {
+describe('14 людей', () => {
   it('у каждого есть дела, за рулём и сверх обещанного нет', () => {
     for (const { name, s, items } of plans) {
       expect(items.length, name).toBeGreaterThan(0);
