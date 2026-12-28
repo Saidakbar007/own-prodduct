@@ -1,10 +1,10 @@
 import { useSyncExternalStore } from 'react';
-import { META } from '../content/exerciseMeta';
 import { lockProgram, parseBrain, undoWorkout } from './brain';
-import { okHurt } from './hurts';
+import { okHurt, okSwap, okToday } from './hurts';
 import { okPeak } from './peak';
 import { isBaza, programs, registerOwn } from './programs';
-import type { Look, State } from './types';
+import { cleanWorkout, isCount, isDay, isList, isNum, isObj, isText, isTime, okPlan, okProfile } from './shape';
+import type { Look, Practice, State } from './types';
 
 const KEY = 'newlife';
 
@@ -28,9 +28,6 @@ export const EMPTY: State = {
   installHintHidden: false,
 };
 
-const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null;
-
-const DAY = /^\d{4}-\d\d-\d\d$/;
 /** Незнакомый цвет или тема не повод терять записи: берём обычные. */
 const okLook = (x: Record<string, unknown>): Look => ({
   color: ['lime', 'fire', 'ice'].includes(x.color as string) ? (x.color as Look['color']) : EMPTY.look.color,
@@ -43,32 +40,39 @@ export function parseState(text: string): State | null {
   let x: unknown;
   try { x = JSON.parse(text); } catch { return null; }
   if (!isObj(x) || x.v !== 1 || !Array.isArray(x.workouts) || !isObj(x.look)) return null;
-  const s = { ...EMPTY, ...x, look: okLook(x.look) } as State;
-  const knownWorkout = (w: unknown) =>
-    isObj(w) && typeof w.endedAt === 'number' && typeof w.runId === 'string' && Array.isArray(w.items) &&
-    w.items.every((i) => isObj(i) && META[i.card as string] && isObj(i.rx) && Array.isArray(i.sets) &&
-      i.sets.every((q) => isObj(q) && Number.isFinite(q.kg) && Number.isFinite(q.reps)));
-  if (!s.workouts.every(knownWorkout)) return null;
+  // Берём только известные поля: лишнее из чужого файла в память не кладём.
+  const s = { ...EMPTY, ...Object.fromEntries(Object.keys(EMPTY).filter((k) => x[k] !== undefined).map((k) => [k, x[k]])), look: okLook(x.look) } as State;
+  const workouts = x.workouts.map(cleanWorkout);
+  if (workouts.includes(null)) return null;
+  s.workouts = workouts as State['workouts'];
   if (s.brain !== null && !parseBrain(s.brain)) return null;
   // Битую запись о больном месте убираем: само место останется в анкете, и план его учтёт.
   s.hurts = Array.isArray(s.hurts) ? s.hurts.filter(okHurt) : [];
   if (s.peak !== null && !(okPeak(s.peak) && s.plan && s.brain?.client.state)) s.peak = null;
-  const okPractice = (p: unknown) => isObj(p) && typeof p.card === 'string' && Array.isArray(p.days) && p.days.every((d) => typeof d === 'string');
-  if (!Array.isArray(s.practices) || !s.practices.every(okPractice)) return null;
-  if (!Array.isArray(s.focus) || !s.focus.every((f) => typeof f === 'string')) return null;
-  if (!isObj(s.notes) || !Object.values(s.notes).every((n) => typeof n === 'string')) return null;
-  if (!Array.isArray(s.body) || !s.body.every((b) => isObj(b) && typeof b.day === 'string' && DAY.test(b.day) && Number.isFinite(b.kg))) return null;
-  if (!Number.isFinite(s.backupAt)) return null;
-  if (s.cushion !== null && !(isObj(s.cushion) && [s.cushion.goal, s.cushion.have, s.cushion.save].every(Number.isFinite))) return null;
-  if (s.active !== null && !(isObj(s.active) && knownWorkout(s.active.workout) && s.active.workout.items.length > 0)) return null;
-  if (s.active && !s.active.workout.items[s.active.index]) s.active = { ...s.active, index: 0, rest: null };
-  if (s.active?.rest && !(Number.isFinite(s.active.rest.until) && s.active.workout.items[s.active.rest.item])) s.active = { ...s.active, rest: null };
-  if (s.profile !== null && !(isObj(s.profile) && typeof s.profile.age === 'string')) return null;
+  const okPractice = (p: unknown): p is Practice => isObj(p) && isText(p.card) && (p.since === undefined || isTime(p.since)) && isList(p.days, isText, 1e5);
+  if (!isList(s.practices, okPractice)) return null;
+  if (!isList(s.focus, isText)) return null;
+  if (!isObj(s.notes) || !Object.values(s.notes).every(isText)) return null;
+  if (!Array.isArray(s.body) || !s.body.every((b) => isObj(b) && isDay(b.day) && isNum(b.kg))) return null;
+  if (!isNum(s.backupAt)) return null;
+  s.reminders = s.reminders === true;
+  s.installHintHidden = s.installHintHidden === true;
+  if (s.cushion !== null && !(isObj(s.cushion) && [s.cushion.goal, s.cushion.have, s.cushion.save].every((n) => isNum(n, 1e15)))) return null;
+  if (s.active !== null) {
+    const workout = isObj(s.active) ? cleanWorkout(s.active.workout) : null;
+    if (!workout?.items.length || workout.items.some((i) => !i.sets.length)) return null;
+    s.active = { ...s.active, workout };
+    if (!isCount(s.active.index) || !workout.items[s.active.index]) s.active = { ...s.active, index: 0, rest: null };
+    const r = s.active.rest;
+    if (r && !(isTime(r.until) && isNum(r.total) && isCount(r.set) && isCount(r.item) && workout.items[r.item])) s.active = { ...s.active, rest: null };
+    if (s.active.hurts && !isList(s.active.hurts, okToday)) s.active = { ...s.active, hurts: [] };
+    if (s.active.swaps && !isList(s.active.swaps, okSwap)) s.active = { ...s.active, swaps: [] };
+  }
+  if (s.profile !== null && !okProfile(s.profile)) return null;
   if (s.plan !== null) {
-    const p = s.plan;
-    if (p.shift !== undefined && !Number.isFinite(p.shift)) return null;
-    if (!isObj(p) || !Array.isArray(p.days) || !p.days.length || !isObj(p.variants)) return null;
-    if (isBaza(p.programId) ? !s.brain?.client.state : !programs.some((q) => q.id === p.programId)) return null;
+    if (!s.profile || !okPlan(s.plan)) return null;
+    const id = s.plan.programId;
+    if (isBaza(id) ? !s.brain?.client.state : !programs.some((q) => q.id === id)) return null;
   }
   return lockProgram(s);
 }

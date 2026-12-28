@@ -11,11 +11,24 @@ const base64 = (b: Blob) => new Promise<string>((ok, no) => {
   r.readAsDataURL(b);
 });
 
+/** Файлы для «Поделиться» в Android лежат в своей папке. Чистим её при запуске, перед новым файлом и когда человек удаляет данные. */
+const SHARED = 'share';
+export async function forgetFiles(): Promise<void> {
+  if (!native) return;
+  const { Directory, Filesystem } = await import('@capacitor/filesystem');
+  try {
+    // Сначала смотрим, есть ли папка: удаление несуществующей попадает в журнал телефона как ошибка.
+    const { files } = await Filesystem.readdir({ path: '', directory: Directory.Cache });
+    if (files.some((f) => f.name === SHARED)) await Filesystem.rmdir({ path: SHARED, directory: Directory.Cache, recursive: true });
+  } catch (e) { console.warn('Папка для отправки не очистилась', e); }
+}
+
 /** На телефоне открываем «Поделиться», на компьютере скачиваем файл. Ответ: сохранили или человек передумал. */
 export async function saveFile(name: string, data: string | Blob, type: string): Promise<boolean> {
   if (native) {
     const [{ Directory, Encoding, Filesystem }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')]);
-    const { uri } = await Filesystem.writeFile({ path: name, ...(typeof data === 'string' ? { data, encoding: Encoding.UTF8 } : { data: await base64(data) }), directory: Directory.Cache });
+    await forgetFiles();
+    const { uri } = await Filesystem.writeFile({ path: `${SHARED}/${name}`, recursive: true, ...(typeof data === 'string' ? { data, encoding: Encoding.UTF8 } : { data: await base64(data) }), directory: Directory.Cache });
     // Закрытое окно «Поделиться» приходит как ошибка, для нас это обычная отмена.
     return Share.share({ files: [uri] }).then(() => true, () => false);
   }

@@ -12,11 +12,12 @@ import { firstKg, hasKg, META, ONE_SIDE } from '../content/exerciseMeta';
 import { DANGER_NOTE, DANGER_TEXT, isDanger } from '../content/danger';
 import { card } from '../content/kb';
 import { pinOwn } from './goals';
-import { canTrain } from './levels';
+import { canTrain, isMinor } from './levels';
 import { dayKey } from './practices';
-import { isBaza, OWN, registerOwn } from './programs';
+import { CHILD_PROGRAM, isBaza, OWN, program, registerOwn } from './programs';
 import { position, withDays } from './session';
-import type { Active, Brain, ItemLog, OwnProgram, Plan, State, Workout } from './types';
+import { isCount, isDay, isList, isNum, isObj, isText, isWeekdays } from './shape';
+import type { Active, AgeGroup, Brain, ItemLog, OwnProgram, Plan, State, Workout } from './types';
 
 export type Answers = Record<string, unknown>;
 type Patch = Partial<State>;
@@ -182,11 +183,26 @@ export function seedFromHistory(c: Client, workouts: Workout[], now: number): vo
   }
 }
 
-export const mayStart = (s: State) => { mayTrain(s); if (s.hurts.some((h) => h.kind === 'stop')) throw new Error('Сначала покажись врачу: были тревожные признаки.'); };
+const stopped = (s: State) => s.hurts.some((h) => h.kind === 'stop');
+export const mayStart = (s: State) => { mayTrain(s); if (stopped(s)) throw new Error('Сначала покажись врачу: были тревожные признаки.'); };
 const mayTrain = (s: State) => { if (!canTrain(s.profile)) throw new Error(s.profile?.age === 'u14' ? 'Эти программы с 14 лет.' : 'Сначала нужно разрешение врача.'); };
+/** Можно ли этому человеку его нынешнюю программу: по возрасту, здоровью и допуску. */
+function planAllowed(s: State): boolean {
+  const { profile, plan, brain } = s;
+  if (!plan) return true;
+  if (!profile || profile.access !== 'program') return false;
+  if (!isBaza(plan.programId)) return oldAllowed(profile.age, plan.programId);
+  const p = brain?.client.profile, st = brain?.client.state;
+  // Возраст в анкете и в программе должен сходиться: в копии его могли поменять только в одном месте.
+  return canTrain(profile) && !!p && !!st && isTeen(p) === isMinor(profile.age) && (!isTeen(p) || teenProgram(PROGRAM[st.program]));
+}
+/** Старые программы: до 14 лет одна детская, до 18 только начальные. */
+export const oldAllowed = (age: AgeGroup, id: string) => (age === 'u14' ? id === CHILD_PROGRAM : age === '18+' || program(id).beginner);
 /** Программу, которую открыли в обход возраста или врача, снимаем. Записи и веса остаются. */
-export const lockProgram = (s: State): State => (canTrain(s.profile) || !s.plan || !isBaza(s.plan.programId) ? s
-  : { ...s, plan: null, active: null, brain: s.brain && { ...s.brain, client: { ...s.brain.client, state: null } } });
+export function lockProgram(s: State): State {
+  const x = s.peak && s.profile && isMinor(s.profile.age) ? { ...s, peak: null } : s;
+  return planAllowed(x) ? x : { ...x, plan: null, active: null, peak: null, brain: x.brain && { ...x.brain, client: { ...x.brain.client, state: null } } };
+}
 
 const planFor = (c: Client, time: string, now: number): Plan => ({
   runId: `r${now}`, programId: c.state!.program, days: [...c.state!.days].sort(), time, weekBase: 0, halfFirstWeek: false, variants: {}, lagging: null,
@@ -543,8 +559,9 @@ export function undoWorkout(s: State, id: string): Brain | null {
 
 /** Исправить можно последнюю тренировку: открываем её снова со всеми подходами, веса посчитаем заново. */
 export const canReopen = (s: State, w: Workout) => !s.active && w.brain !== undefined && s.plan?.runId === w.runId && s.workouts.at(-1)?.id === w.id
-  && !!s.brain?.undo?.some((x) => x.id === w.id) && canTrain(s.profile);
+  && !!s.brain?.undo?.some((x) => x.id === w.id) && canTrain(s.profile) && !stopped(s);
 export function reopenWorkout(s: State, w: Workout): Patch {
+  mayStart(s);
   const old = s.brain!.client.workouts.find((x) => x.id === w.brain)!;
   const b = undoWorkout(s, w.id)!;
   let c = b.client;
@@ -718,35 +735,65 @@ export function bodyWeight(b: Brain, kg: number, busy: boolean, now: number): Br
 
 // ---------------- хранение
 
-const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
-const okItem = (i: unknown) => isObj(i) && typeof i.ex === 'string' && !!EX[i.ex] && typeof i.key === 'string' && Number.isFinite(i.sets) && Number.isFinite(i.target);
+/** Имя места в программе. Встроенные имена вроде constructor не берём: по ним в таблицах нашлось бы чужое. */
+const okKey = (k: unknown): k is string => isText(k) && !(k in {});
+const okItem = (i: unknown): i is Item => isObj(i) && isText(i.ex) && !!EX[i.ex] && okKey(i.key) && isCount(i.sets, 100) && i.sets > 0 && isNum(i.target);
 function okOwn(o: unknown): o is OwnProgram {
-  return isObj(o) && typeof o.name === 'string' && Array.isArray(o.days) && o.days.length > 0 && o.days.every((d) =>
-    isObj(d) && typeof d.name === 'string' && Array.isArray(d.items) && d.items.every((i) =>
-      isObj(i) && typeof i.ex === 'string' && !!EX[i.ex] && [i.sets, i.lo, i.hi, i.rest].every(Number.isFinite) && (i.kg === null || Number.isFinite(i.kg))));
+  return isObj(o) && isText(o.name) && Array.isArray(o.days) && o.days.length > 0 && o.days.length <= 7 && o.days.every((d) =>
+    isObj(d) && isText(d.name) && Array.isArray(d.items) && d.items.length <= 100 && d.items.every((i) =>
+      isObj(i) && isText(i.ex) && !!EX[i.ex] && isCount(i.sets, 100) && [i.lo, i.hi, i.rest].every((n) => isNum(n)) && (i.kg === null || isNum(i.kg))));
 }
+const okSession = (q: unknown) => isObj(q) && isText(q.name) && Array.isArray(q.items) && q.items.length > 0 && q.items.every(okItem);
+const okLog = (l: unknown) => isObj(l) && isList(l.sets, (x): x is object => isObj(x) && (x.w === null || isNum(x.w)) && isNum(x.r), 100);
+const okTarget = (t: unknown) => isObj(t) && (t.w === null || isNum(t.w)) && isNum(t.r) && [t.since, t.done].every((d) => d === null || d === undefined || isDay(d));
+/** Оставляет только подходящие записи. */
+const only = (x: unknown, ok: (v: unknown, k: string) => boolean) => Object.fromEntries(Object.entries(isObj(x) ? x : {}).filter(([k, v]) => ok(v, k)));
+
 /** Проверяет сохранённую базу. Заодно открывает свою программу, чтобы по ней можно было считать. */
 export function parseBrain(x: unknown): x is Brain {
-  if (!isObj(x) || typeof x.aged !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(x.aged) || !isObj(x.client)) return false;
+  if (!isObj(x) || !isDay(x.aged) || !isObj(x.client)) return false;
   if (x.own !== null && !okOwn(x.own)) return false;
   const c = x.client;
   if (c.version !== 1 || !Array.isArray(c.workouts) || !Array.isArray(c.body)) return false;
   if (c.profile !== null) {
-    if (!isObj(c.profile) || ![c.profile.health_flags, c.profile.limitations, c.profile.equipment, c.profile.priorities].every(Array.isArray)) return false;
-    if (Object.keys(engine.validate(answersOf(c.profile as unknown as BrainProfile)).errors).length) return false;
+    const p = c.profile;
+    if (!isObj(p) || ![p.health_flags, p.limitations, p.equipment, p.priorities].every((v) => isList(v, isText))) return false;
+    p.known = only(p.known, (v, k) => !!EX[k] && isObj(v) && isNum(v.w) && isNum(v.r));
+    p.targets = only(p.targets, (v, k) => !!EX[k] && okTarget(v));
+    if (Object.keys(engine.validate(answersOf(p as unknown as BrainProfile)).errors).length) return false;
   }
-  const okWorkout = (w: unknown) => isObj(w) && Number.isFinite(w.id) && typeof w.day === 'string' && isObj(w.pre) && isObj(w.ready) && isObj(w.logs) && isObj(w.plan) &&
-    Array.isArray(w.plan.items) && w.plan.items.every((i) => isObj(i) && typeof i.ex === 'string' && !!EX[i.ex]);
+  const okWorkout = (w: unknown) => isObj(w) && isNum(w.id, 1e15) && isDay(w.day) && isObj(w.pre) && isObj(w.ready) && isObj(w.logs) && isObj(w.plan) &&
+    Array.isArray(w.plan.items) && w.plan.items.every((i) => isObj(i) && isText(i.ex) && !!EX[i.ex] && okKey(i.key));
   if (!c.workouts.every(okWorkout)) return false;
+  for (const w of c.workouts) {
+    const keys = new Set(w.plan.items.map((i: { key: string }) => i.key));
+    w.logs = only(w.logs, (v, k) => keys.has(k) && okLog(v));
+    const r = w.result;
+    if (r === undefined || r === null) continue;
+    if (!isObj(r)) { delete w.result; continue; }
+    r.decisions = (Array.isArray(r.decisions) ? r.decisions : []).filter((d: unknown) => isObj(d) && isText(d.key) && isText(d.text) && isText(d.ex) && !!EX[d.ex]);
+    r.notes = (Array.isArray(r.notes) ? r.notes : []).filter((n: unknown) => isObj(n) && isText(n.t) && isText(n.d));
+    if (!isText(r.head)) r.head = '';
+    if (r.goals !== undefined && !isList(r.goals, (g): g is object => isObj(g) && isText(g.lift) && isText(g.text))) delete r.goals;
+    if (r.next && !(isObj(r.next) && isDay(r.next.date) && isText(r.next.name))) r.next = null;
+  }
   if (c.state !== null) {
     const st = c.state;
-    if (!isObj(st) || !Array.isArray(st.sessions) || !st.sessions.length || !Array.isArray(st.days) || !Array.isArray(st.banned) || !Array.isArray(st.history)) return false;
-    if (!st.sessions.every((q) => isObj(q) && typeof q.name === 'string' && Array.isArray(q.items) && q.items.length > 0 && q.items.every(okItem))) return false;
-    if (st.program === OWN ? !x.own : !(typeof st.program === 'string' && PROGRAM[st.program])) return false;
+    if (!c.profile || !isObj(st) || !Array.isArray(st.sessions) || !st.sessions.length || !st.sessions.every(okSession) || !isWeekdays(st.days) || !Array.isArray(st.banned) || !Array.isArray(st.history)) return false;
+    if (st.program === OWN ? !x.own : !(isText(st.program) && PROGRAM[st.program])) return false;
+    // Мелочи чиним: из-за них не стоит терять записи.
+    // pos считает все тренировки подряд, день пакет берёт остатком от деления: с числом дней его не сравниваем.
+    if (!isCount(st.pos, 1e6)) st.pos = 0;
+    if (st.changes !== undefined && !isList(st.changes, isText)) delete st.changes;
+    if (st.break_note !== undefined && !isText(st.break_note)) delete st.break_note;
+    if (st.proposal && !(isObj(st.proposal) && isText(st.proposal.type) && isText(st.proposal.name) && isText(st.proposal.text) && isText(st.proposal.program) && (st.proposal.program === OWN || !!PROGRAM[st.proposal.program]))) st.proposal = null;
+    for (const k of ['last', 'not_before']) if (st[k] !== null && !isDay(st[k])) st[k] = null;
+    st.banned = st.banned.filter((id) => isText(id) && !!EX[id]);
+    st.history = st.history.filter(isText);
   }
   // Снимки для отмены не так важны, как записи: битые просто убираем.
-  if (x.undo !== undefined && !(Array.isArray(x.undo) && x.undo.every((u) => isObj(u) && typeof u.id === 'string' && isObj(u.state) && Array.isArray(u.state.sessions) && Array.isArray(u.state.banned)
-    && u.state.sessions.every((q) => isObj(q) && Array.isArray(q.items) && q.items.every(okItem))))) delete x.undo;
+  if (x.undo !== undefined && !(Array.isArray(x.undo) && x.undo.every((u) => isObj(u) && isText(u.id) && isObj(u.state) && Array.isArray(u.state.banned)
+    && Array.isArray(u.state.sessions) && u.state.sessions.every(okSession)))) delete x.undo;
   registerOwn(x.own as OwnProgram | null);
   return true;
 }

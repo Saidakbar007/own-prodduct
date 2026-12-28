@@ -2,11 +2,11 @@ import { LABELS, questions, type Profile as BrainProfile } from '@baza/brain';
 import { useMemo, useState } from 'react';
 import { kb, spheres, visibleCards, type Level, type Place } from '../content/kb';
 import { plural, WEEKDAYS } from '../domain/dates';
-import { answersOf, emptyBrain, knownFromHistory, saveAnswers, syncPlan, type Answers } from '../domain/brain';
+import { oldAllowed, answersOf, emptyBrain, knownFromHistory, saveAnswers, syncPlan, type Answers } from '../domain/brain';
 import { recover, syncHurts } from '../domain/hurts';
 import { isMinor } from '../domain/levels';
 import { peakClosed } from '../domain/peak';
-import { isBaza, program } from '../domain/programs';
+import { CHILD_PROGRAM, isBaza, program } from '../domain/programs';
 import { getState, setState, useStore } from '../domain/store';
 import type { AgeGroup, Goal, Look, Profile, State } from '../domain/types';
 import { onPerson, Person } from '../ui/Person';
@@ -35,7 +35,6 @@ export interface Draft {
   time: string;
 }
 /** Программа ребёнка до 14 лет: её открывает взрослый. Пакет рассчитан на 14+. */
-const CHILD_PROGRAM = 'home-4w';
 const KEY = 'newlife-start';
 /** Первую анкету можно закрыть и дописать потом. Правку ответов дальше этого окна не храним: иначе старый черновик перебил бы новые ответы. */
 const drafts = () => (getState().profile ? sessionStorage : localStorage);
@@ -133,7 +132,9 @@ export function commit(d: Draft): { problem?: string; pick?: boolean; changes: s
   const profile: Profile = { ...base, goal: GOAL[p.goal], place: placeOf(p.place), level: LEVEL[p.experience], hadBreak: p.layoff !== 'none', access: 'program' };
   const running = r.brain.client.state;
   // Старая программа живёт, пока человек не выбрал новую: уйти с этого экрана можно без потерь.
-  const plan = running && s.plan ? { ...syncPlan(s.plan, r.brain.client, s.workouts)!, time: d.time } : s.plan && !isBaza(s.plan.programId) ? s.plan : null;
+  // Стало меньше 18: взрослая программа и её веса не подходят, даже начальная.
+  const keepOld = !!s.plan && !isBaza(s.plan.programId) && (!isMinor(d.age!) || (!!s.profile && isMinor(s.profile.age) && oldAllowed(d.age!, s.plan.programId)));
+  const plan = running && s.plan ? { ...syncPlan(s.plan, r.brain.client, s.workouts)!, time: d.time } : keepOld ? s.plan : null;
   const next = { ...s, profile, brain: r.brain, plan };
   write({ profile, brain: r.brain, plan, hurts: syncHurts(next), peak: s.peak && plan && !peakClosed(p) ? { ...s.peak, days: plan.days } : null });
   return { pick: true, changes: r.changes };
@@ -157,7 +158,9 @@ export function Onboarding({ step }: { step: Step }) {
   const at = steps.indexOf(step);
   const healthAt = steps.indexOf('health_flags');
   // Обновили страницу посреди знакомства: возвращаем к первому вопросу, на который ещё нет ответа.
-  const lost = at < 0 || (step !== 'age' && !d.age) ? 'age' : minor && !d.consent && !d.noProgram && at > steps.indexOf('guardian') ? 'guardian' : d.health === null && !d.noProgram && healthAt >= 0 && at > healthAt ? 'health_flags' : '';
+  const lost = at < 0 || (step !== 'age' && !d.age) ? 'age' : minor && !d.consent && !d.noProgram && at > steps.indexOf('guardian') ? 'guardian' : d.health === null && !d.noProgram && healthAt >= 0 && at > healthAt ? 'health_flags'
+    // Подростку в зале нужен взрослый рядом: по прямой ссылке этот вопрос не обойти.
+    : minor && !d.gymAdult && (d.a.place === 'gym' || d.a.place === 'mixed') && steps.includes('place') && at > steps.indexOf('place') ? 'place' : '';
   if (lost) { queueMicrotask(() => go(`start/${lost}`, true)); return null; }
 
   const goAfter = (p: Partial<Draft>) => {

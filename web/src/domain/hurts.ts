@@ -6,7 +6,8 @@ import { EX, engine, type Client, type Item } from '@baza/brain';
 import { answersOf, enforce, isCareful, saveAnswers, seedFromHistory, syncPlan } from './brain';
 import { daysBetween } from './dates';
 import { dayKey } from './practices';
-import type { Hurt, HurtPlace, PeakLift, State } from './types';
+import { isCount, isDay, isNum, isObj, isText } from './shape';
+import type { Active, Hurt, HurtPlace, PeakLift, State } from './types';
 
 export const PLACES: HurtPlace[] = ['lower_back', 'knee', 'shoulder', 'elbow', 'wrist', 'hip', 'neck', 'other'];
 export type HurtAnswer = 'gone' | 'better' | 'same' | 'worse';
@@ -142,9 +143,11 @@ export function syncHurts(s: State): Hurt[] {
   return list ? s.hurts.filter((h) => h.place === 'other' || h.kind === 'stop' || list.includes(h.place)) : s.hurts;
 }
 
-const DAY = /^\d{4}-\d\d-\d\d$/;
-const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
-const okItem = (i: unknown) => isObj(i) && typeof i.ex === 'string' && !!EX[i.ex] && typeof i.key === 'string' && [i.sets, i.target, i.lo, i.hi, i.step, i.floor].every(Number.isFinite);
-export const okHurt = (h: unknown): h is Hurt => isObj(h) && PLACES.includes(h.place as HurtPlace) && ['new', 'old', 'stop'].includes(h.kind as string)
-  && [h.since, h.asked].every((d) => typeof d === 'string' && DAY.test(d)) && typeof h.worse === 'boolean' && typeof h.ours === 'boolean' && (h.run === null || typeof h.run === 'string')
-  && Array.isArray(h.was) && h.was.every((w) => isObj(w) && typeof w.key === 'string' && Number.isInteger(w.day) && okItem(w.item) && (w.to === null || (typeof w.to === 'string' && !!EX[w.to])));
+const isPlace = (x: unknown) => PLACES.includes(x as HurtPlace);
+const isKind = (x: unknown) => ['new', 'old', 'stop'].includes(x as string);
+const okItem = (i: unknown): i is Item => isObj(i) && isText(i.ex) && !!EX[i.ex] && isText(i.key) && isCount(i.sets, 100) && [i.target, i.lo, i.hi, i.step, i.floor].every((n) => isNum(n));
+export const okHurt = (h: unknown): h is Hurt => isObj(h) && isPlace(h.place) && isKind(h.kind) && isDay(h.since) && isDay(h.asked) && typeof h.worse === 'boolean' && typeof h.ours === 'boolean'
+  && (h.run === null || isText(h.run)) && Array.isArray(h.was) && h.was.every((w) => isObj(w) && isText(w.key) && isCount(w.day) && okItem(w.item) && (w.to === null || (isText(w.to) && !!EX[w.to])));
+/** Место, о котором сказали посреди тренировки, и замена в ней. */
+export const okToday = (h: unknown): h is NonNullable<Active['hurts']>[number] => isObj(h) && isPlace(h.place) && isKind(h.kind);
+export const okSwap = (x: unknown): x is NonNullable<Active['swaps']>[number] => isObj(x) && isText(x.key) && okItem(x.item);

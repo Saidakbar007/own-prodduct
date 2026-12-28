@@ -18,6 +18,7 @@ import { ONE_SIDE } from '../content/exerciseMeta';
 import { isCareful, isTeen, mayStart, type Answers, type Feel } from './brain';
 import { addDays, daysBetween, weekday } from './dates';
 import { dayKey } from './practices';
+import { isDay, isNum, isObj, isText, isWeekdays } from './shape';
 import type { Active, ItemLog, Peak, PeakLift, SetLog, State, Workout } from './types';
 
 type Patch = Partial<State>;
@@ -352,10 +353,8 @@ export function planDiff(s: State, now: number): { day: PeakDay; was: PeakDay | 
   return next.map((day) => ({ day, was: last ? old.find((x) => x.date === day.date) : undefined }));
 }
 
-const DAY = /^\d{4}-\d\d-\d\d$/;
-const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
-const okLifts = (x: unknown) => Array.isArray(x) && x.length > 0 && x.every((l) => isObj(l) && LIFTS.includes(l.ex as string) && Number.isFinite(l.e1) && (l.goal === null || Number.isFinite(l.goal)) && ['ok', 'test', 'back'].includes(l.mode as string));
+const okLifts = (x: unknown) => Array.isArray(x) && x.length > 0 && x.length <= LIFTS.length && x.every((l) => isObj(l) && LIFTS.includes(l.ex as string) && isNum(l.e1) && (l.goal === null || isNum(l.goal)) && ['ok', 'test', 'back'].includes(l.mode as string));
 export function okPeak(x: unknown): x is Peak {
-  return isObj(x) && typeof x.id === 'string' && [x.start, x.date].every((d) => typeof d === 'string' && DAY.test(d)) && Array.isArray(x.days) && x.days.length > 0 && x.days.every(Number.isInteger)
-    && okLifts(x.lifts) && typeof x.tired === 'boolean' && (x.last === null || (isObj(x.last) && typeof x.last.workout === 'string' && okLifts(x.last.lifts) && Array.isArray(x.last.notes) && x.last.notes.every((n) => isObj(n) && typeof n.t === 'string' && typeof n.d === 'string')));
+  return isObj(x) && isText(x.id) && isDay(x.start) && isDay(x.date) && Math.abs(Date.parse(x.date) - Date.parse(x.start)) <= 400 * 86_400_000 && isWeekdays(x.days) && x.days.length > 0
+    && okLifts(x.lifts) && typeof x.tired === 'boolean' && (x.last === null || (isObj(x.last) && isText(x.last.workout) && okLifts(x.last.lifts) && Array.isArray(x.last.notes) && x.last.notes.every((n) => isObj(n) && isText(n.t) && isText(n.d))));
 }

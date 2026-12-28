@@ -13,6 +13,7 @@ export class Boundary extends Component<{ children: ReactNode }, { broken: boole
         <p className="lead">Твои записи на месте. Вернись на главный экран. Если не поможет, сохрани копию данных и обнови приложение.</p>
         <button type="button" className="btn" onClick={() => { location.hash = '/'; location.reload(); }}>На главный экран</button>
         <button type="button" className="btn second" onClick={() => void saveCopy()}>Сохранить копию</button>
+        <button type="button" className="btn-text" onClick={() => { location.hash = '/settings/data'; location.reload(); }}>Загрузить другую копию или удалить данные</button>
       </main>
     );
   }

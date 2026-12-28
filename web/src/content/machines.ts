@@ -4,7 +4,7 @@
  * Посадка и движение: руководство Hammer Strength Plate Loaded (1000420-0001) и памятка по тренажёрам Munson Healthcare.
  * Всё это черновик до проверки тренером. Сами программы такие упражнения не ставят: их выбирает человек.
  */
-import { EX, type Exercise } from '@baza/brain';
+import { EX, PROGRAM, type Exercise } from '@baza/brain';
 
 export type Kind = 'hammer' | 'cable' | 'machine' | 'smith' | 'cardio' | 'free' | 'body';
 type Own = Exclude<Kind, 'free' | 'body'>;
@@ -147,6 +147,8 @@ add('cardio', 'cond', 'ski_erg', 'Лыжный тренажёр', ['upper-back',
 add('cardio', 'cond', 'air_bike', 'Велотренажёр с ручками', ['quadriceps'], 'Седло на высоте таза, внизу колено чуть согнуто.', ['Толкай и тяни ручки', 'Начинай спокойно', 'Плечи расслаблены'], 'Стартуешь на максимуме.', { ...CARDIO, help: ['upper-back', 'chest', 'gluteal'] });
 
 export const MACHINES: readonly Exercise[] = list;
+// Поиск по имени не должен находить встроенные свойства вроде constructor: имя может прийти из чужого файла или ссылки.
+for (const table of [EX, PROGRAM]) Object.setPrototypeOf(table, null);
 for (const e of list) {
   if (EX[e.id]) throw new Error(`Упражнение ${e.id} уже есть в пакете`);
   EX[e.id] = e;

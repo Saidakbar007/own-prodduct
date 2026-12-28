@@ -106,6 +106,8 @@ const fromBaza = (p: BazaProgram): Program => ({
 const baza = new Map(PROGRAMS.map((p) => [p.id, fromBaza(p)]));
 
 export const OWN = 'own';
+/** Единственная программа до 14 лет. */
+export const CHILD_PROGRAM = 'home-4w';
 /** Программа из новой базы или своя. Старые семь работают по прежним правилам у тех, кто их начал. */
 export const isBaza = (id: string) => id === OWN || baza.has(id);
 
