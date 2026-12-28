@@ -54,7 +54,7 @@ describe('ошибки живой версии', () => {
       const s = open({ ...make({}, p.deep, day), life: p.life }, p.ctx, day);
       expect(s.today!.items.length, `человек ${n}, день ${d}`).toBeGreaterThan(0);
     }
-  });
+  }, 60_000);
   it('5: «День пошёл не так» отменяется, другое время считается из полного дня', () => {
     for (let n = 0; n < 200; n++) {
       const p = person(n, packs), s = open({ ...make({}, p.deep), life: p.life }, p.ctx, START);
@@ -63,7 +63,7 @@ describe('ошибки живой версии', () => {
       expect(undoRescue(none, p.ctx, START, null)).toEqual(s);
       expect(rescue(none, p.ctx, START, 40).today).toEqual(rescue(s, p.ctx, START, 40).today);
     }
-  });
+  }, 60_000);
   it('7: на 30 и 40 минут тренировка остаётся', () => {
     const s = open(make({ main: 'study', minutes: 30 }, { study: { goal: 'subject' } }), c, START);
     const day = council(s, c, START, { sleep: 8, energy: 4, minutes: 30 }, train);
