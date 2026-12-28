@@ -12,7 +12,7 @@ import { person, rng, START, type Person } from './people';
 
 let packs: Packs;
 beforeAll(async () => { packs = await loadPacks(READY); });
-const begin = (p: Pick<Person, 'life' | 'deep'>): SpheresState => ({ life: p.life, deep: p.deep, start: START, runs: [], off: [], today: null, asked: null, topics: [], gauges: [] });
+const begin = (p: Pick<Person, 'life' | 'deep'>): SpheresState => ({ life: p.life, deep: p.deep, start: START, runs: [], off: [], today: null, asked: null, topics: [], words: [], nights: [], gauges: [] });
 
 describe('методы и программы', () => {
   it('строгая проверка: у каждого метода есть момент, действие, конец, замер и источник', () => {
@@ -73,8 +73,8 @@ describe('тысяча вымышленных людей по 28 дней', () =
 describe('каждый вопрос меняет план', () => {
   const plan = (p: Person) => JSON.stringify(placeWeek(fill(fill(begin(p), p.ctx, START), p.ctx, plusDays(START, 14)), p.ctx));
   /** Для ответа ищем человека, у которого без этого ответа или с другим план не такой. */
-  const matters = (name: string, change: (p: Person) => [Person, Person] | null) => {
-    for (let n = 0; n < 400; n++) { const x = change(structuredClone(person(n, packs))); if (x && plan(x[0]) !== plan(x[1])) return; }
+  const matters = (name: string, change: (p: Person) => [Person, Person] | null, ready = READY) => {
+    for (let n = 0; n < 400; n++) { const x = change(structuredClone(person(n, packs, ready))); if (x && plan(x[0]) !== plan(x[1])) return; }
     throw new Error(`Ответ ни на что не влияет: ${name}`);
   };
   const life = (name: string, a: Partial<Life>, b: Partial<Life>) => it(name, () => matters(name, (p) => [{ ...p, life: { ...p.life, ...a } }, { ...p, life: { ...p.life, ...b } }]));
@@ -90,11 +90,11 @@ describe('каждый вопрос меняет план', () => {
   life('дорога пешком', { ride: { by: 'walk', min: 20, seat: false } }, { ride: { by: 'none', min: 0, seat: false } });
   for (const id of READY) for (const q of deepAsks(id, {}, true).concat(ASK[id].questions)) for (const o of q.options ?? [])
     it(`${id}, ${q.t} ${o.t}`, () => matters(`${id}.${q.id}:${o.v}`, (p) => {
-      if (p.life.main !== id || (q.when && !q.when.in.includes(String(p.deep[id]?.[q.when.id])))) return null;
+      if ((q.when && !q.when.in.includes(String(p.deep[id]?.[q.when.id])))) return null;
       const other = q.options!.find((x) => x.v !== o.v)!.v;
       const put = (v: string) => ({ ...p, deep: { ...p.deep, [id]: { ...p.deep[id], [q.id]: q.type === 'many' ? [v] : v } } });
       return [put(o.v), q.id === 'goal' ? put(other) : { ...p, deep: { ...p.deep, [id]: { ...p.deep[id], [q.id]: [] } } }];
-    }));
+    }, [id]));
 });
 
 describe('подстройка', () => {

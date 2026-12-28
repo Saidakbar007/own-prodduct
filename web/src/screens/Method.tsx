@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MONEY_NOTE } from '../content/spheres/help';
+import { HARD_TALK, TOOLS } from '../content/spheres/tools';
 import { sourceOf } from '../content/spheres';
 import { weekday } from '../domain/dates';
 import { because, budget, fail, mark, markOf, placeWeek, replace, whenText } from '../domain/spheres/engine';
@@ -13,11 +14,9 @@ import { Photo, PhotoCredit } from '../ui/Photo';
 import { back, go } from '../ui/router';
 import { primeSound, signal, useWakeLock } from '../ui/signal';
 import { update, usePacks, useSpheres } from '../ui/useSpheres';
+import { Safe } from '../ui/Safe';
 import { daysText } from './Week';
 
-/** Тренажёры, которые уже есть. */
-const TOOLS: Record<string, string> = { exam: 'exam', cushion: 'tool/cushion' };
-const TOOL_NAME: Record<string, string> = { exam: 'Экзамен сегодня', cushion: 'Запас жизни' };
 const LEVEL = ['Легче', 'Обычно', 'Сложнее'];
 /** Одно дело: действие крупно, время и честный ответ. Объяснения открываются отдельно. */
 export function MethodScreen({ id }: { id: string }) {
@@ -62,9 +61,10 @@ export function MethodScreen({ id }: { id: string }) {
       <p className="method-do">{l.do}</p>
       <p className="lead"><Icon n="check" s={18} /> Готово, когда: {l.end[0].toLowerCase() + l.end.slice(1)}</p>
       <fieldset className="chips three"><legend className="sr">Сложность</legend><div>{m.levels.map((y, i) => <button type="button" key={y.do} aria-pressed={i === level} disabled={!!sp && y.min > Math.max(budget(sp.life), item?.min ?? 0)} onClick={() => setPick(i as Level)}>{LEVEL[i]}<small>{y.min} мин</small></button>)}</div></fieldset>
-      {m.tool && TOOLS[m.tool] && sp ? <a className="learn plain" href={`#/${TOOLS[m.tool]}`}><Icon n="play" s={26} /><span><small>Тренажёр</small><b>{TOOL_NAME[m.tool]}</b></span><Icon n="next" s={20} /></a> : <Clock key={`${level}`} min={l.min} />}
+      {m.tool && TOOLS[m.tool] && sp ? <a className="learn plain" href={`#/${TOOLS[m.tool].to}`}><Icon n={TOOLS[m.tool].icon} s={26} /><span><small>Тренажёр</small><b>{TOOLS[m.tool].name}</b></span><Icon n="next" s={20} /></a> : <Clock key={`${level}`} min={l.min} />}
       {said && <p className="note" role="status">{said}</p>}
       <button type="button" className="learn" onClick={() => setWhy(true)}><Icon n="know" s={26} /><span><small>Уровень доказательств: {m.evidence_level}</small><b>Почему это работает</b></span><Icon n="next" s={20} /></button>
+      {HARD_TALK.has(id) && <Safe />}
       {week.length > 0 && <p className="note">В плане: {daysText(week)}. {x && because(m, x.sp, x.ctx, x.day, week[0].moment)}</p>}
       <div className="bottom">
         {run ? <><button type="button" className={`btn${done ? ' second' : ''}`} onClick={finish}>{done ? <><Icon n="check" s={20} />Сделано. Отменить</> : 'Готово'}</button>{!done && <button type="button" className="btn-text" onClick={() => setAsk(true)}>Не сейчас</button>}</>

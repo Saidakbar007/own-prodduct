@@ -747,3 +747,28 @@ ul.plain { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: colum
 .gauge { flex-direction: row; align-items: center; gap: 12px; }
 .gauge input { width: 7rem; background: var(--up); }
 .card .money { display: flex; flex-direction: column; gap: 14px; }
+/* «Минута», «Собеседование», «Отбой», «Слово» */
+.speak { text-align: center; padding: 26px 16px; }
+.speak b { display: block; font: 800 5.5rem/1 var(--num); font-variant-numeric: tabular-nums; }
+.speak.on { box-shadow: inset 0 0 0 2px var(--mark); }
+.speak.on b { color: var(--mark); }
+.clip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 0; }
+.clip > span { flex: 1; min-width: 0; }
+.clip small { display: block; }
+.clip .btn-text { width: auto; padding-inline: 8px; }
+.clip audio { width: 100%; }
+.night { min-height: 100dvh; padding: calc(20px + var(--safe-t)) 20px calc(20px + var(--safe-b)); display: flex; flex-direction: column; background: rgb(0 0 0); color: rgb(255 255 255 / .74); }
+.night > .ib { background: rgb(255 255 255 / .1); color: inherit; }
+.night-mid { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; width: 100%; max-width: 488px; margin-inline: auto; }
+.night h1 { font-size: 2rem; line-height: 1.2; font-weight: 600; text-wrap: balance; }
+.night p { line-height: 1.5; }
+.night > .col { width: 100%; max-width: 488px; margin-inline: auto; }
+.night .btn, .night .btn-s { background: rgb(255 255 255 / .13); color: rgb(255 255 255 / .84); }
+.night .btn-text { color: rgb(255 255 255 / .66); }
+.night-breath { display: grid; justify-items: center; gap: 10px; }
+.night-breath i { width: 150px; height: 150px; border-radius: 50%; background: rgb(255 255 255 / .2); transform: scale(var(--sc)); transition: transform var(--dur) ease-in-out; }
+.promise { font: 800 clamp(36px, 11vw, 48px)/1 var(--num); letter-spacing: 0; overflow-wrap: anywhere; }
+.rows > .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; margin: 0; }
+.rows > .row + .row { border-top: 1px solid var(--line); }
+.rows > .row small { display: block; }
+.rows > .row b { flex: none; }

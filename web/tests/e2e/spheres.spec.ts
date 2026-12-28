@@ -13,11 +13,11 @@ const student = (o: Partial<SpheresState> = {}): SpheresState => ({
     busy: ['uni', 'work'], blocks: [0, 1, 2, 3, 4].flatMap((day) => [{ day, from: 540, to: 840, kind: 'study' as const }, { day, from: 900, to: 1140, kind: 'work' as const }]),
     ride: { by: 'transit', min: 45, seat: true }, home: 'parents', quiet: true, money: null, bed: 1410, up: 420, peak: 'evening', minutes: 60, main: 'study', more: [], quits: 'sudden',
   },
-  deep: { study: { goal: 'exam', how: 'reread' } }, start: key(0), runs: [], off: [], today: null, asked: null, topics: [], gauges: [], ...o,
+  deep: { study: { goal: 'exam', how: 'reread' } }, start: key(0), runs: [], off: [], today: null, asked: null, topics: [], words: [], nights: [], gauges: [], ...o,
 });
 const topic = (id: number, t: string, r: ('yes' | 'part' | 'no')[], due: string) => ({ id, t, box: r.at(-1) === 'yes' ? r.length : 0, due, seen: r.map((x, i) => ({ day: key(r.length - i), r: x })) });
 const TOPICS = [topic(1, 'Законы Ньютона', ['yes', 'yes'], key(-3)), topic(2, 'Работа и мощность', ['no'], key(0)), topic(3, 'Электромагнитная индукция и правило Ленца', ['part'], key(0)), topic(4, 'Оптика', [], key(0))];
-const NEW = ['', 'week', 'week/month', 'week/new', 'path/study', 'life', 'life/busy', 'life/week', 'life/ride', 'life/sleep', 'life/minutes', 'life/study.how', 'know', 'train', 'exam', 'exam/add', 'exam/go', 'gauge/study', 'path/money', 'help/debt', 'life/main', 'life/more', 'life/money.leak'];
+const NEW = ['', 'week', 'week/month', 'week/new', 'path/study', 'life', 'life/busy', 'life/week', 'life/ride', 'life/sleep', 'life/minutes', 'life/study.how', 'know', 'train', 'exam', 'exam/add', 'exam/go', 'gauge/study', 'path/money', 'help/debt', 'life/main', 'life/more', 'life/money.leak', 'path/talk', 'path/career', 'path/calm', 'speak/minute', 'speak/interview', 'evening', 'method/talk-critic'];
 
 test('новичок без тренировок: вопросы, неделя, утренний совет, отметка, сбитый день', async ({ page }) => {
   const errors: string[] = [];
@@ -123,6 +123,19 @@ test('дело: «нет времени» два раза переставляе
   expect(s.spheres.runs.map((r: { id: string }) => r.id)).not.toContain(id);
 });
 
+test('слово дня: взял, уменьшил, ответил', async ({ page }) => {
+  await seed(page, { ...history({ count: 0 }), plan: null, spheres: student() });
+  await page.goto('./#/word');
+  await page.getByLabel('Сегодня я').fill('напишу три страницы');
+  await click(page, 'Беру');
+  await click(page, 'Уменьшить слово');
+  await page.getByLabel('Сегодня я').fill('напишу абзац');
+  await click(page, 'Беру');
+  await click(page, 'Да');
+  await expect(page.locator('.know-n')).toContainText('из 1 сдержано');
+  expect((await saved(page)).spheres.words).toHaveLength(1);
+});
+
 test('экзамен сегодня: темы, подход, забытое ещё раз, карта и замер', async ({ page }) => {
   await seed(page, { ...history({ count: 0 }), plan: null, spheres: student() });
   await page.goto('./#/path/study');
@@ -178,6 +191,51 @@ test('деньги: просрочка сначала ведёт к помощи
   await expect(page.locator('.mini').first()).toContainText('дней запаса');
 });
 
+test.describe('голос', () => {
+  test.use({ permissions: ['microphone'] });
+  test('«Минута»: запись остаётся на телефоне, слушается и удаляется, в копию не входит', async ({ page }) => {
+    const bad: string[] = [];
+    page.on('console', (m) => m.type() === 'error' && bad.push(m.text()));
+    await seed(page, { ...history({ count: 0 }), plan: null, spheres: student({ life: { ...student().life, main: 'talk' }, deep: { talk: { goal: 'sure' } } }) });
+    await page.goto('./#/speak/minute');
+    await click(page, 'Начать с записью голоса');
+    await expect(page.getByText('Идёт запись')).toBeVisible();
+    await page.waitForTimeout(1500);
+    await click(page, 'Закончить');
+    await heading(page, 'Спроси себя');
+    await expect(page.locator('.clip')).toHaveCount(1);
+    await page.reload();
+    await expect(page.locator('.clip')).toHaveCount(1);
+    await page.getByRole('button', { name: /^Слушать/ }).click();
+    await expect.poll(() => page.locator('audio').evaluate((a: HTMLAudioElement) => a.readyState)).toBeGreaterThan(1);
+    expect(await page.evaluate(() => localStorage.getItem('newlife'))).not.toContain('blob');
+    await page.getByRole('button', { name: /^Удалить запись/ }).click();
+    await expect(page.locator('.clip')).toHaveCount(0);
+    expect(bad).toEqual([]);
+  });
+});
+test('микрофон закрыт: тренажёр работает без записи', async ({ page }) => {
+  await page.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')); });
+  await seed(page, { ...history({ count: 0 }), plan: null, spheres: student({ life: { ...student().life, main: 'career' }, deep: { career: { goal: 'interview' } } }) });
+  await page.goto('./#/speak/interview');
+  await click(page, 'Начать с записью голоса');
+  await expect(page.getByRole('status')).toContainText('Микрофон закрыт');
+  await click(page, 'Начать, 2 мин');
+  await click(page, 'Закончить');
+  await heading(page, 'Спроси себя');
+});
+test('отбой: шаги до конца, здоровому не советуем врача', async ({ page }) => {
+  await seed(page, { ...history({ count: 0 }), plan: null, spheres: student({ life: { ...student().life, main: 'calm' }, deep: { calm: { goal: 'fall', signs: 'no' } } }) });
+  await page.goto('./#/path/calm');
+  await click(page, /^Показать все/);
+  await expect(page.getByText('Запишись к врачу')).toHaveCount(0);
+  await page.getByRole('link', { name: /Отбой/ }).click();
+  await click(page, /^Коротко/);
+  for (let i = 0; i < 4; i++) await click(page, 'Дальше');
+  await click(page, 'Закончить');
+  await heading(page, 'Спокойной ночи');
+});
+
 test('ответ поменяли: неделя новая, отметки на месте', async ({ page }) => {
   await seed(page, { ...history({ count: 0 }), plan: null, spheres: student() });
   await page.goto('./');
@@ -211,7 +269,7 @@ for (const [color, mode, width] of [['lime', 'dark', 320], ['fire', 'light', 375
     test.setTimeout(90_000);
     await page.setViewportSize({ width, height: 740 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await seed(page, { ...bazaHistory({ count: 3, look: { color, mode } }), spheres: student({ topics: TOPICS, life: { ...student().life, more: ['money'] } }) });
+    await seed(page, { ...bazaHistory({ count: 3, look: { color, mode } }), spheres: student({ topics: TOPICS, life: { ...student().life, more: ['money', 'calm'] } }) });
     const bad: string[] = [];
     const check = async (r: string) => {
       await page.locator('h1').first().waitFor();

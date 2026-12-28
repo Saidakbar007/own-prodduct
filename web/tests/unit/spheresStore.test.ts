@@ -6,11 +6,13 @@ import { reserveDays } from '../../src/domain/spheres/reserve';
 import { open } from '../../src/domain/spheres/engine';
 import { EMPTY, parseState } from '../../src/domain/store';
 import type { Profile, State } from '../../src/domain/types';
+import { keepWord, kept, setWord } from '../../src/domain/spheres/words';
+import { toDrop } from '../../src/domain/voice';
 import { person, START } from './people';
 
 const packs = await loadPacks(['study']);
 const profile: Profile = { age: '18+', goal: 'fit', place: 'дом', level: 'новичок', hadBreak: false, strength: null, access: 'life' };
-const make = (n: number): State => { const p = person(n, packs); return { ...EMPTY, profile, spheres: open({ life: p.life, deep: p.deep, start: START, runs: [], off: [], today: null, asked: null, topics: [], gauges: [] }, p.ctx, START) }; };
+const make = (n: number): State => { const p = person(n, packs); return { ...EMPTY, profile, spheres: open({ life: p.life, deep: p.deep, start: START, runs: [], off: [], today: null, asked: null, topics: [], words: [], nights: [], gauges: [] }, p.ctx, START) }; };
 
 describe('деньги', () => {
   it('дни запаса: без трат числа нет', () => {
@@ -52,5 +54,30 @@ describe('хранение плана сфер', () => {
     expect(nextAsk(bare, c, START)).toBeNull();
     expect(nextAsk(bare, c, '2027-01-20')?.sphere).toBe('study');
     expect(nextAsk({ ...bare, asked: '2027-01-20' }, c, '2027-01-20')).toBeNull();
+  });
+});
+
+describe('голос, слово и срочное', () => {
+  it('записи: первая и пять последних', () => {
+    const list = [1, 2, 3, 4, 5, 6, 7, 8].map((at) => ({ at }));
+    expect(toDrop(list).map((x) => x.at)).toEqual([2, 3]);
+    expect(toDrop(list.slice(0, 6))).toEqual([]);
+    expect(toDrop([])).toEqual([]);
+  });
+  it('слово: одно на день, без ответа не считается срывом', () => {
+    let s = make(1).spheres!;
+    s = setWord(setWord(s, START, 'много'), START, 'мало');
+    expect(s.words).toEqual([{ day: START, t: 'мало', r: null }]);
+    expect(kept(s, START)).toEqual({ yes: 0, of: 0 });
+    expect(kept(keepWord(s, START, 'yes'), START)).toEqual({ yes: 1, of: 1 });
+    expect(parseState(JSON.stringify({ ...make(1), spheres: s }))!.spheres!.words).toEqual(s.words);
+  });
+  it('признаки болезни сна: метод «к врачу» в плане с первого дня, даже если сфера дополнительная', async () => {
+    const all = await loadPacks(['study', 'calm']);
+    for (let n = 0; n < 60; n++) {
+      const p = person(n, all, ['study', 'calm']);
+      const s = open({ ...make(1).spheres!, life: { ...p.life, main: 'study', more: ['calm'] }, deep: { ...p.deep, calm: { goal: 'fall', signs: 'yes' } }, runs: [], today: null, start: START }, { ...p.ctx, packs: all }, START);
+      expect(s.runs.map((r) => r.id)).toContain('calm-doctor');
+    }
   });
 });

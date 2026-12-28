@@ -100,9 +100,20 @@ const fresh = (m: Method, l: Life, day: string): Run => ({ id: m.id, sphere: m.s
 
 /** Неделя уже полна: методу не достанется ни дня, а в плане он бы числился. */
 const placed = (s: SpheresState, c: Ctx, m: Method, runs: Run[], today: string) => isEvent(m) || placeWeek({ ...s, runs: [...runs, fresh(m, s.life, today)] }, c).some((i) => i.id === m.id);
+/** Врач и просрочка не ждут очереди: такой метод встаёт первым сразу, в любой из выбранных сфер. */
+const URGENT = ['calm.signs:yes', 'money.debts:late'];
+function urgent(s: SpheresState, c: Ctx, today: string): Run[] {
+  const f = factsOf(s, c, today);
+  const list = URGENT.flatMap((x) => (f.has(x) ? spheresOf(s, c.packs).flatMap((id) => c.packs[id]!.methods.filter((m) => m.only.length === 1 && m.only[0] === x).slice(0, 1)) : []));
+  // По одному за раз: два срочных дела в первый день это уже много.
+  if (list.some((m) => s.runs.some((r) => r.id === m.id))) return [];
+  return list.filter((m) => allowed(m, s, c, f)).slice(0, 1).map((m) => fresh(m, s.life, today));
+}
 /** Набирает недостающие методы. */
 export function fill(s: SpheresState, c: Ctx, today: string): SpheresState {
-  let out = s;
+  const first = urgent(s, c, today);
+  // Мест больше не становится: срочное занимает место последнего.
+  let out: SpheresState = first.length ? { ...s, runs: [...first, ...s.runs.slice(0, wanted(s.life, weekNo(s, today)) - 1)] } : s;
   for (let guard = 0; guard < 8 && out.runs.length < wanted(s.life, weekNo(s, today)); guard++) {
     const have = new Set(out.runs.map((r) => r.id));
     // Дела «если случится» не заменяют дел на каждый день: их всегда меньше.
@@ -254,6 +265,8 @@ export function mark(s: SpheresState, id: string, day: string, r: Mark | null): 
   const marks = run.marks.filter((m) => m.day !== day);
   return patch(s, id, { marks: r ? [...marks, { day, r }] : marks, from: Math.min(run.from, marks.length) });
 }
+/** Тренажёр пройден: дела дня, которые на нём держатся, сделаны. */
+export const markTool = (s: SpheresState, c: Ctx, day: string, tool: string): SpheresState => (s.today?.items ?? []).filter((i) => method(c.packs, i)?.tool === tool).reduce((z, i) => mark(z, i.id, day, 'done'), s);
 /** Отметка «не вышло» или «нет времени» вместе с тем, что из-за неё поменяется. */
 export function fail(s: SpheresState, c: Ctx, id: string, day: string, r: 'hard' | 'time'): [SpheresState, string?] {
   const [out, say] = react(mark(s, id, day, r), c, id, day);

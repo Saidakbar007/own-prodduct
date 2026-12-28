@@ -2,7 +2,7 @@ import { kb, type Source } from '../kb';
 import type { Pack, Packs, SphereId } from '../../domain/spheres/types';
 
 /** Готовые сферы. Остальные скрыты и живут прежними карточками: переключатель один на всё приложение. */
-export const READY: SphereId[] = ['study', 'money'];
+export const READY: SphereId[] = ['study', 'money', 'talk', 'calm', 'career'];
 const files = import.meta.glob<{ default: unknown }>('./*/{methods,programs,sources,gauge}.json');
 const read = async (id: SphereId, f: string) => (await files[`./${id}/${f}.json`]()).default;
 const loaded: Packs = {};

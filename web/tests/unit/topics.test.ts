@@ -46,10 +46,10 @@ describe('темы экзамена', () => {
   });
 });
 describe('хранение тем и замеров', () => {
-  const s: SpheresState = { life: EMPTY_LIFE, deep: {}, start: D, runs: [], off: [], today: null, asked: null, topics: [answer(one(), 'part', D)], gauges: [] };
+  const s: SpheresState = { life: EMPTY_LIFE, deep: {}, start: D, runs: [], off: [], today: null, asked: null, topics: [answer(one(), 'part', D)], words: [], nights: [], gauges: [] };
   it('записи без тем открываются, битые темы уходят', () => {
     const { topics: _, gauges: __, ...old } = s;
-    expect(parseSpheres(old)).toMatchObject({ topics: [], gauges: [] });
+    expect(parseSpheres(old)).toMatchObject({ topics: [], words: [], nights: [], gauges: [] });
     expect(parseSpheres({ ...s, topics: [s.topics[0], { id: 2, t: 5 }, { ...s.topics[0] }, null] })!.topics).toEqual(s.topics);
   });
   it('замер просим один раз, пропуск запоминаем', async () => {

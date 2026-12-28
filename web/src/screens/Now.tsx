@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { plural, weekOf } from '../domain/dates';
+import { plural } from '../domain/dates';
 import { voice } from '../domain/spheres/ask';
 import { council, duration, rescue, total } from '../domain/spheres/council';
 import { canHarder, events, mark, markOf, method, placeWeek, setLevel, spheresOf, whenText } from '../domain/spheres/engine';
 import { bodyToday, nextAsk, sphereName, type BodyToday } from '../domain/spheres/person';
 import { needsGauge } from '../domain/spheres/gauge';
-import { reserveDays } from '../domain/spheres/reserve';
-import { known } from '../domain/spheres/topics';
+import { live } from '../domain/spheres/live';
 import type { Item } from '../domain/spheres/types';
+import { wordOf } from '../domain/spheres/words';
 import { clock, minutesOf } from '../domain/spheres/week';
-import { dayKey } from '../domain/practices';
 import { setState, useStore } from '../domain/store';
 import { Icon } from '../ui/icons';
 import { InstallHint } from '../ui/install';
@@ -42,7 +41,6 @@ export function NowScreen() {
   const trains = !!body?.due && t.left === null && t.council?.trainMin !== null || !!body?.done;
   const trainMin = t.council ? t.council.trainMin : body?.due ? body.min : null;
   const bodyFirst = !!s.active || (!!body?.due && trains && (!next || (next.at ?? 0) > minutesOf(s.plan!.time)));
-  const week = new Set(weekOf(now).map(dayKey));
   const sum = total(sp, body?.due && trains ? trainMin : null);
   const planned = placeWeek(sp, ctx).length;
   const harder = sp.runs.find((r) => canHarder(sp, ctx, r));
@@ -74,6 +72,7 @@ export function NowScreen() {
       )}
       {left > 0 && t.left === null && <button type="button" className="btn second" onClick={() => setSheet('left')}>День пошёл не так</button>}
       {needsGauge(sp, ctx.packs) && <a className="learn plain" href={`#/gauge/${needsGauge(sp, ctx.packs)}`}><Icon n="prog" s={26} /><span><small>Точка отсчёта, 1 минута</small><b>Запомним, с чего начинаем. Через 4 недели сравним</b></span><Icon n="next" s={20} /></a>}
+      {spheresOf(sp, ctx.packs).includes('character') && !wordOf(sp, day)?.r && <a className="learn plain" href="#/word"><Icon n="compass" s={26} /><span><small>{wordOf(sp, day) ? 'Твоё слово. Вечером ответь' : 'Слово на сегодня'}</small><b>{wordOf(sp, day)?.t ?? 'Одно обещание себе, маленькое и честное'}</b></span><Icon n="next" s={20} /></a>}
       {harder && (
         <section className="card col"><h2>«{method(ctx.packs, harder)!.title}» получается</h2><p className="mu">Три раза подряд. Дальше так: {method(ctx.packs, harder)!.levels[harder.level + 1].do}</p>
           <div className="pair wide"><button type="button" className="btn-s up" onClick={() => update((q) => setLevel(q, harder.id, false))}>Оставить</button><button type="button" className="btn-s ac" onClick={() => update((q) => setLevel(q, harder.id, true))}>Сложнее</button></div></section>
@@ -85,19 +84,12 @@ export function NowScreen() {
           <button type="button" className="btn-text" onClick={() => update((q) => ({ ...q, asked: day }))}>Не сегодня</button></section>
       )}
       <div className="mini-grid">
-        {spheresOf(sp, ctx.packs).slice(0, 2).map((id) => {
-          const live = id === 'study' && sp.topics.length > 0;
-          if (live) return <a className="mini card" key={id} href="#/exam"><small className="mu">{sphereName(id)}</small><b>{known(sp.topics, day)}<i>/{sp.topics.length}</i></b><small>{plural(sp.topics.length, 'тему', 'темы', 'тем')} помнишь</small></a>;
-          const reserve = id === 'money' ? reserveDays(s.cushion) : null;
-          if (reserve !== null) return <a className="mini card" key={id} href="#/tool/cushion"><small className="mu">{sphereName(id)}</small><b>{reserve}</b><small>{plural(reserve, 'день', 'дня', 'дней')} запаса</small></a>;
-          const n = sp.runs.filter((r) => r.sphere === id).reduce((k, r) => k + r.marks.filter((q) => q.r === 'done' && week.has(q.day)).length, 0);
-          return <a className="mini card" key={id} href={`#/path/${id}`}><small className="mu">{sphereName(id)}</small><b>{n}</b><small>{plural(n, 'дело', 'дела', 'дел')} за неделю</small></a>;
-        })}
+        {spheresOf(sp, ctx.packs).map((id) => { const v = live(id, sp, s.cushion, day); return <a className="mini card" key={id} href={`#/${v.to}`}><small className="mu">{sphereName(id)}</small><b>{v.n}{v.of && <i>{v.of}</i>}</b><small>{v.t}</small></a>; })}
         <a className="mini card" href="#/week"><small className="mu">Моя неделя</small><b>{planned}</b><small>{plural(planned, 'дело', 'дела', 'дел')} в плане</small></a>
       </div>
       {(s.focus.length > 0 || s.practices.some((p) => p.active)) && <DayPlan now={now} />}
       <InstallHint />
-      {sheet === 'morning' && <Morning onClose={() => setSheet(null)} was={t.council} onSave={(m) => { update((q) => council(q, ctx, day, m, body?.training ?? null)); setSheet(null); }} />}
+      {sheet === 'morning' && <Morning onClose={() => setSheet(null)} was={t.council} onSave={(m) => { update((q) => ({ ...council(q, ctx, day, m, body?.training ?? null), nights: spheresOf(q, ctx.packs).includes('calm') ? [...q.nights.filter((n) => n.day !== day), { day, sleep: m.sleep, energy: m.energy }].slice(-28) : [] })); setSheet(null); }} />}
       {sheet === 'left' && (
         <Sheet title="День пошёл не так" onClose={() => setSheet(null)}>
           <h2>Сколько времени осталось?</h2><p className="mu">Соберём остаток заново. Пропущенное на завтра не переносится.</p>

@@ -5,6 +5,7 @@ import { answersOf, isCareful, saveAnswers, syncPlan } from '../domain/brain';
 import { plural, WEEKDAYS } from '../domain/dates';
 import { isMinor } from '../domain/levels';
 import { isBaza, program } from '../domain/programs';
+import { dropVoice } from '../domain/voice';
 import { READY } from '../content/spheres';
 import { openSpheres } from '../domain/spheres/person';
 import { parseState, setState, useStore, wipe } from '../domain/store';
@@ -232,7 +233,7 @@ function DataPage() {
   return (
     <Page>
       <h1>Мои данные</h1>
-      <p className="mu">Профиль и тренировки хранятся только на этом телефоне. Если удалить приложение или очистить браузер, они пропадут, поэтому иногда сохраняй копию.</p>
+      <p className="mu">Профиль и тренировки хранятся только на этом телефоне. Если удалить приложение или очистить браузер, они пропадут, поэтому иногда сохраняй копию. Записи голоса в копию не входят.</p>
       {profile && <button type="button" className="btn" onClick={() => void saveCopy().then((ok) => setMsg(ok ? 'Копия сохранена.' : 'Копию не сохранили.'))}>Сохранить копию</button>}
       {isIOS() && !isStandalone() && <section className="alert"><Icon n="warn" /><p>Safari может стереть записи сайта, если не открывать его неделю. Поставь NewLife на экран «Домой»: там записи так не удаляются. <a className="link" href="#/settings/install">Как поставить</a></p></section>}
       {profile && <a className="btn second" href="#/answers/restart">Начать начисто</a>}
@@ -252,7 +253,7 @@ function DataPage() {
         <Sheet title="Подтверждение" onClose={() => setAsk(null)}>
           <h2>{ask === 'wipe' ? 'Удалить все данные?' : 'Заменить данные копией?'}</h2>
           <p className="mu">{ask === 'wipe' ? 'Профиль, программа и все тренировки исчезнут. Вернуть их можно только из копии.' : 'Всё, что сейчас на телефоне, заменит содержимое файла.'}</p>
-          <button type="button" className="btn" onClick={() => { const x = ask; setAsk(null); if (x === 'wipe') { wipe(); void forgetFiles(); go('', true); } else load(x.text); }}>{ask === 'wipe' ? 'Удалить' : 'Заменить'}</button>
+          <button type="button" className="btn" onClick={() => { const x = ask; setAsk(null); if (x === 'wipe') { wipe(); void dropVoice(); void forgetFiles(); go('', true); } else load(x.text); }}>{ask === 'wipe' ? 'Удалить' : 'Заменить'}</button>
           <button type="button" className="btn second" onClick={() => setAsk(null)}>Отмена</button>
         </Sheet>
       )}

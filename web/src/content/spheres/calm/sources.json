@@ -1,0 +1,218 @@
+{
+ "jacobs1": {
+  "title": "Джейкобс, Медшкола Массачусетса: программа от бессонницы, занятие 1",
+  "url": "https://www.umassmed.edu/globalassets/psychiatry/cbti/overcoming_insomnia_session_1.pdf",
+  "kind": "программа автора",
+  "opened": "2026-12-28"
+ },
+ "jacobs2": {
+  "title": "Джейкобс: занятие 2, время сна и кровать только для сна",
+  "url": "https://www.umassmed.edu/globalassets/psychiatry/cbti/overcoming_insomnia_session_2.pdf",
+  "kind": "программа автора",
+  "opened": "2026-12-28"
+ },
+ "jacobs3": {
+  "title": "Джейкобс: занятие 3, мысли о сне",
+  "url": "https://www.umassmed.edu/globalassets/psychiatry/cbti/overcoming_insomnia_session_3.pdf",
+  "kind": "программа автора",
+  "opened": "2026-12-28"
+ },
+ "jacobs4": {
+  "title": "Джейкобс: занятие 4, расслабление днём и отношение к стрессу",
+  "url": "https://www.umassmed.edu/globalassets/psychiatry/cbti/overcoming_insomnia_session_4.pdf",
+  "kind": "программа автора",
+  "opened": "2026-12-28"
+ },
+ "jacobs5": {
+  "title": "Джейкобс: занятие 5, кофеин, свет, движение",
+  "url": "https://umassmed.edu/globalassets/psychiatry/cbti/overcoming_insomnia_session_5.pdf",
+  "kind": "программа автора",
+  "opened": "2026-12-28"
+ },
+ "arizona": {
+  "title": "Аризонский университет: материалы для людей с бессонницей",
+  "url": "https://insomnia.arizona.edu/sites/default/files/2024-01/CBTI-M%20Patient%20Materials.pdf",
+  "kind": "программа",
+  "opened": "2026-12-28"
+ },
+ "eu_insomnia": {
+  "title": "Европейское руководство по бессоннице, 2023",
+  "url": "https://pure.uva.nl/ws/files/260029353/Journal_of_Sleep_Research_-_2023_-_Riemann_-_The_European_Insomnia_Guideline.pdf",
+  "kind": "рекомендации",
+  "opened": "2026-12-28"
+ },
+ "cbti_parts": {
+  "title": "Furukawa и др., 2024: какие части терапии сна работают, 241 исследование",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10794978",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "apnoea": {
+  "title": "NHS: остановки дыхания во сне",
+  "url": "https://www.nhs.uk/conditions/obstructive-sleep-apnoea",
+  "kind": "справка для пациентов",
+  "opened": "2026-12-28"
+ },
+ "nhlbi_diary": {
+  "title": "NHLBI, США: дневник сна",
+  "url": "https://internet-prod.nhlbi.nih.gov/sites/default/files/publications/Sleep_Diary_508.pdf",
+  "kind": "памятка",
+  "opened": "2026-12-28"
+ },
+ "lightguide": {
+  "title": "Brown и др., 2022: сколько света нужно днём, вечером и ночью",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8929548",
+  "kind": "согласованные рекомендации учёных",
+  "opened": "2026-12-28"
+ },
+ "lightfield": {
+  "title": "Wams и др., 2017: свет днём и сон ночью, 20 человек",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5806586",
+  "kind": "наблюдение",
+  "opened": "2026-12-28"
+ },
+ "owls": {
+  "title": "Facer-Childs и др., 2019: совы сдвигают режим, 22 человека",
+  "url": "https://www.monash.edu/news/articles/night-owls-can-retrain-body-clock-to-improve-health-and-performance",
+  "kind": "исследование, пресс-релиз",
+  "opened": "2026-12-28"
+ },
+ "inertia": {
+  "title": "Hilditch и McHill, 2019: тяжёлая голова после сна",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6710480",
+  "kind": "обзор",
+  "opened": "2026-12-28"
+ },
+ "niosh_nap": {
+  "title": "NIOSH, США: сколько длится короткий сон",
+  "url": "https://www.cdc.gov/niosh/work-hour-training-for-nurses/longhours/mod7/05.html",
+  "kind": "официальный курс",
+  "opened": "2026-12-28"
+ },
+ "niosh_night": {
+  "title": "NIOSH, США: сон после ночной смены",
+  "url": "https://www.cdc.gov/niosh/work-hour-training-for-nurses/longhours/mod9/05.html",
+  "kind": "официальный курс",
+  "opened": "2026-12-28"
+ },
+ "niosh_anchor": {
+  "title": "NIOSH, США: общие часы сна при сменах",
+  "url": "https://www.cdc.gov/niosh/work-hour-training-for-nurses/longhours/mod9/06.html",
+  "kind": "официальный курс",
+  "opened": "2026-12-28"
+ },
+ "niosh_light": {
+  "title": "NIOSH, США: свет на ночной смене",
+  "url": "https://www.cdc.gov/niosh/work-hour-training-for-nurses/longhours/mod9/03.html",
+  "kind": "официальный курс",
+  "opened": "2026-12-28"
+ },
+ "niosh_drive": {
+  "title": "NIOSH, США: сонливость за рулём, что делать",
+  "url": "https://www.cdc.gov/niosh/work-hour-training-for-nurses/longhours/mod11/04.html",
+  "kind": "официальный курс",
+  "opened": "2026-12-28"
+ },
+ "niosh_drive2": {
+  "title": "NIOSH, США: что не помогает сонному водителю",
+  "url": "https://www.cdc.gov/niosh/work-hour-training-for-nurses/longhours/mod11/05.html",
+  "kind": "официальный курс",
+  "opened": "2026-12-28"
+ },
+ "masks": {
+  "title": "Маска и беруши в больнице, 19 исследований, 1 379 человек",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/28944590/",
+  "kind": "систематический обзор, аннотация",
+  "opened": "2026-12-28"
+ },
+ "imagery": {
+  "title": "Harvey и Payne, 2002: картинка вместо тревог, 41 человек",
+  "url": "https://data.zhenzhi.com/details/1/868961708",
+  "kind": "исследование, аннотация",
+  "opened": "2026-12-28"
+ },
+ "bedplan": {
+  "title": "Valshtein и др., 2020: план «если, то» против засиживания, 383 и 178 студентов",
+  "url": "https://www.psy.uni-hamburg.de/arbeitsbereiche/paedagogische-psychologie-und-motivation/personen/oettingen-gabriele/dokumente/valshtein-oettingen-gollwitzer-2020-bedtime-procrastination.pdf",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "exercise_sleep": {
+  "title": "BMJ, 2025: движение при бессоннице, 22 исследования, 1 348 человек",
+  "url": "https://bmjgroup.com/yoga-tai-chi-walking-and-jogging-may-be-best-forms-of-exercise-for-insomnia/",
+  "kind": "метаанализ, пресс-релиз",
+  "opened": "2026-12-28"
+ },
+ "sighing": {
+  "title": "Balban и др., 2023: дыхание по 5 минут в день, 108 человек",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9873947",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "who_dwm": {
+  "title": "ВОЗ, 2020: важные навыки в периоды стресса",
+  "url": "https://www.who.int/publications/i/item/9789240003927",
+  "kind": "руководство",
+  "opened": "2026-12-28"
+ },
+ "shplus": {
+  "title": "Acarturk и др., 2022: групповые занятия ВОЗ, 642 беженца",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8751562",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "labels": {
+  "title": "Lieberman и др., 2011: назвать чувство словом, 4 опыта",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21534661/",
+  "kind": "исследование, аннотация",
+  "opened": "2026-12-28"
+ },
+ "calm_mindful": {
+  "title": "Rusch и др., 2019: медитация и сон, 18 исследований, 1 654 человека",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6557693",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "batching": {
+  "title": "Fitz, Kushlev и др., 2019: уведомления три раза в день, больше 200 человек",
+  "url": "https://communities.springernature.com/posts/batching-notifications-can-improve-attention-well-being-and-productivity",
+  "kind": "исследование, рассказ авторов",
+  "opened": "2026-12-28"
+ },
+ "recovery": {
+  "title": "Smithsonian, 2022: как восстанавливаются после работы, обзор исследований",
+  "url": "https://www.smithsonianmag.com/science-nature/how-to-deal-with-work-stress-and-recover-from-burnout-180980413/",
+  "kind": "пересказ исследований",
+  "opened": "2026-12-28"
+ },
+ "burnout_steps": {
+  "title": "Demerouti, 2015: что человек может сделать против выгорания",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/26153110/",
+  "kind": "обзор, аннотация",
+  "opened": "2026-12-28"
+ },
+ "timework": {
+  "title": "Aeon и др., 2021: порядок во времени и самочувствие, 158 исследований",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7799745",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "nhs_baby": {
+  "title": "NHS: сон и усталость после рождения ребёнка",
+  "url": "https://www.nhs.uk/baby/support-and-services/sleep-and-tiredness-after-having-a-baby/",
+  "kind": "справка",
+  "opened": "2026-12-28"
+ },
+ "aap_sleep": {
+  "title": "Академия педиатрии США, 2022: безопасный сон младенца",
+  "url": "https://publications.aap.org/pediatrics/article/150/1/e2022057990/188304/Sleep-Related-Infant-Deaths-Updated-2022",
+  "kind": "рекомендации",
+  "opened": "2026-12-28"
+ },
+ "lullaby": {
+  "title": "Lullaby Trust: недосып и безопасный сон младенца",
+  "url": "https://lullabytrust.org.uk/baby-safety/being-a-parent-or-caregiver/sleep-deprivation/",
+  "kind": "памятка",
+  "opened": "2026-12-28"
+ }
+}

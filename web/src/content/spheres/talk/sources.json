@@ -1,0 +1,242 @@
+{
+ "strangers": {
+  "title": "Sandstrom, Boothby и Cooney, 2022: неделя разговоров с незнакомыми, 286 человек",
+  "url": "https://www.psypost.org/2022/12/psychology-researchers-find-that-a-simple-talking-to-strangers-intervention-is-surprisingly-effective-64561",
+  "kind": "исследование, пересказ",
+  "opened": "2026-12-28"
+ },
+ "strangers_blog": {
+  "title": "Sandstrom, Boothby и Cooney: рассказ авторов, 1 336 разговоров",
+  "url": "https://spsp.org/news/character-and-context-blog/sandstrom-boothby-cooney-talking-to-strangers",
+  "kind": "исследование, рассказ авторов",
+  "opened": "2026-12-28"
+ },
+ "busdriver": {
+  "title": "Gunaydin и др., 2020: слова водителю автобуса, опыт на 265 людях",
+  "url": "https://spsp.org/news-center/character-context-blog/dont-talk-strangers-bus-or-do",
+  "kind": "исследование, рассказ авторов",
+  "opened": "2026-12-28"
+ },
+ "barista": {
+  "title": "Sandstrom и Dunn, 2014: короткий разговор в кофейне",
+  "url": "https://repository.essex.ac.uk/15301/",
+  "kind": "исследование, аннотация",
+  "opened": "2026-12-28"
+ },
+ "topicprep": {
+  "title": "Abi-Esber и др., 2020: темы до разговора, 74 и 44 человека",
+  "url": "https://dlab.sauder.ubc.ca/sjdm/presentations/2020-Poster-Abi-Esber-Nicole-Topic-Preparation-Conversations~.pdf",
+  "kind": "исследование, стенд",
+  "opened": "2026-12-28"
+ },
+ "talktips": {
+  "title": "Greater Good, Беркли: советы для разговора по исследованиям Brooks",
+  "url": "https://greatergood.berkeley.edu/article/item/10_scientific_tips_to_make_you_better_at_conversation",
+  "kind": "пересказ исследований",
+  "opened": "2026-12-28"
+ },
+ "names": {
+  "title": "Morris и Fritz, 2000: игра с именами, два опыта",
+  "url": "https://www.apa.org/news/press/releases/2000/06/name-game",
+  "kind": "исследование, пресс-релиз",
+  "opened": "2026-12-28"
+ },
+ "nhs_fear": {
+  "title": "NHS: как постепенно идти навстречу страху",
+  "url": "https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/facing-your-fears",
+  "kind": "справка для пациентов",
+  "opened": "2026-12-28"
+ },
+ "cci_shield": {
+  "title": "Центр клинических вмешательств, Австралия, 2020: защиты в общении",
+  "url": "https://www.cci.health.wa.gov.au/~/media/CCI/Consumer-Modules/Stepping-out-of-Social-Anxiety/Stepping-out-of-Social-Anxiety---Module-5---Safety-Behaviours.pdf",
+  "kind": "рабочая тетрадь",
+  "opened": "2026-12-28"
+ },
+ "cci_behave": {
+  "title": "Центр клинических вмешательств, Австралия: как говорить прямо",
+  "url": "https://cci.health.wa.gov.au/~/media/CCI/Consumer%20Modules/Assert%20Yourself/Assert%20Yourself%20-%2004%20-%20How%20to%20Behave%20More%20Assertively.pdf",
+  "kind": "рабочая тетрадь",
+  "opened": "2026-12-28"
+ },
+ "cci_no": {
+  "title": "Центр клинических вмешательств, Австралия: как отказывать",
+  "url": "https://cci.health.wa.gov.au/~/media/CCI/Consumer%20Modules/Assert%20Yourself/Assert%20Yourself%20-%2006%20-%20How%20to%20Say%20No%20Assertively.pdf",
+  "kind": "рабочая тетрадь",
+  "opened": "2026-12-28"
+ },
+ "cci_critic": {
+  "title": "Центр клинических вмешательств, Австралия: ответ на критику",
+  "url": "https://cci.health.wa.gov.au/~/media/CCI/Consumer%20Modules/Assert%20Yourself/Assert%20Yourself%20-%2007%20%20-%20Dealing%20With%20Criticism%20Assertively.pdf",
+  "kind": "рабочая тетрадь",
+  "opened": "2026-12-28"
+ },
+ "outward": {
+  "title": "VR-тренировка внимания, 2021: смотреть наружу, 41 человек",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8712494/",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "selfkind": {
+  "title": "Stevenson и др., 2019: письмо себе при страхе общения, 119 человек",
+  "url": "https://self-compassion.org/wp-content/uploads/2020/10/Stevenson2019.pdf",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "speechprep": {
+  "title": "Menzel и Carrell, 1994: подготовка и качество речи, 119 студентов",
+  "url": "https://informahealthcare.com/doi/abs/10.1080/03634529409378958",
+  "kind": "исследование, аннотация",
+  "opened": "2026-12-28"
+ },
+ "tabletopics": {
+  "title": "Toastmasters: речь без подготовки, 1–2 минуты",
+  "url": "https://toastmasters.org/membership/club-meeting-roles/table-topics-speaker",
+  "kind": "методика клуба",
+  "opened": "2026-12-28"
+ },
+ "abrahams": {
+  "title": "Абрахамс, Стэнфорд, 2023: как отвечать без подготовки",
+  "url": "https://www.gsb.stanford.edu/insights/how-think-faster-talk-smarter-masterclass-matt-abrahams",
+  "kind": "методика преподавателя",
+  "opened": "2026-12-28"
+ },
+ "practice_oer": {
+  "title": "Communication in the Real World, глава 10.2: как репетировать речь",
+  "url": "https://courses.lumenlearning.com/suny-realworldcomm/chapter/10-2-delivery-methods-and-practice-sessions/",
+  "kind": "открытый учебник",
+  "opened": "2026-12-28"
+ },
+ "videofb": {
+  "title": "Rodebaugh и др., 2010: запись своей речи, 22 человека",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2922463",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "audience": {
+  "title": "Запись и отзывы слушателей, 2018: 140 студентов",
+  "url": "https://researchportalplus.anu.edu.au/en/publications/combined-audience-and-video-feedback-with-cognitive-review-improv/",
+  "kind": "исследование, аннотация",
+  "opened": "2026-12-28"
+ },
+ "selftalk": {
+  "title": "Kross и др., 2014: обращение к себе по имени, 7 опытов, 585 человек",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/24467424/",
+  "kind": "исследование, аннотация",
+  "opened": "2026-12-28"
+ },
+ "excited": {
+  "title": "Brooks, 2013: «мне интересно» перед речью, 140 человек",
+  "url": "https://www.apa.org/news/press/releases/2013/12/performance-anxiety",
+  "kind": "исследование, пресс-релиз",
+  "opened": "2026-12-28"
+ },
+ "woop": {
+  "title": "Wang и др., 2021: цель, помеха и план, 24 сравнения",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8149892",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "talk_ifthen": {
+  "title": "Sheeran, Listrom и Gollwitzer, 2024: план «если, то», 642 проверки",
+  "url": "https://kops.uni-konstanz.de/handle/123456789/69905",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "heart": {
+  "title": "Crucial Learning, 2022: начни с себя, статья школы авторов «Трудных диалогов»",
+  "url": "https://cruciallearning.com/blog/crucial-conversations-skill-summary-start-with-heart/",
+  "kind": "методика авторов",
+  "opened": "2026-12-28"
+ },
+ "state": {
+  "title": "Университет Южной Дакоты: пять шагов из «Трудных диалогов»",
+  "url": "https://extension.sdstate.edu/state-what-matters-most-building-better-dialog-crucial-conversations",
+  "kind": "пересказ методики",
+  "opened": "2026-12-28"
+ },
+ "thirdstory": {
+  "title": "Beyond Intractability: конспект книги Стоуна, Паттон и Хин",
+  "url": "https://www.beyondintractability.org/bksum/stone-difficult",
+  "kind": "пересказ методики",
+  "opened": "2026-12-28"
+ },
+ "confront": {
+  "title": "Dungan и Epley, 2024: честный разговор, 7 опытов",
+  "url": "https://www.yorku.ca/gradstudies/supervisiontoolkit/wp-content/uploads/sites/370/2025/05/Surprisingly-Good-Talk-Misunderstanding-Others-Create-a-Barrier-to-Constructive-Confrontation-2024-Article.pdf",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "weger": {
+  "title": "Weger и др., 2014: пересказ услышанного, 115 студентов",
+  "url": "https://reachfamilies.umn.edu/sites/default/files/prtw/2021-09/Weger_2014__2021091010606.pdf",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "receptive": {
+  "title": "Yeomans и др., 2020: язык открытого спора, 4 исследования",
+  "url": "https://www.hks.harvard.edu/publications/conversational-receptiveness-improving-engagement-opposing-views",
+  "kind": "исследование, аннотация",
+  "opened": "2026-12-28"
+ },
+ "hear": {
+  "title": "Минсон, Гарвард, 2026: как не соглашаться",
+  "url": "https://news.harvard.edu/gazette/story/2026/03/ways-to-keep-talking-and-maybe-find-way-forward-amid-riven-times",
+  "kind": "отрывок из книги",
+  "opened": "2026-12-28"
+ },
+ "talk_apology": {
+  "title": "Lewicki, Polin и Lount, 2016: части извинения, 755 человек",
+  "url": "https://ncmr.lps.library.cmu.edu/article/264/galley/267/view",
+  "kind": "исследование",
+  "opened": "2026-12-28"
+ },
+ "voice": {
+  "title": "Kumar и Epley, 2020: звонок или письмо старому другу, 200 человек",
+  "url": "https://news.utexas.edu/phone-calls-create-stronger-bonds-than-text-based-communications",
+  "kind": "исследование, пресс-релиз",
+  "opened": "2026-12-28"
+ },
+ "oneconvo": {
+  "title": "Hall и др., 2023: один разговор с другом в день, больше 900 человек",
+  "url": "https://news.ku.edu/2023/02/01/just-one-quality-conversation-friend-boosts-daily-well-being-0",
+  "kind": "исследование, пресс-релиз",
+  "opened": "2026-12-28"
+ },
+ "talk_goodnews": {
+  "title": "Gable и др., 2004: отклик на хорошую новость, 4 исследования",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/15301629/",
+  "kind": "исследование, аннотация",
+  "opened": "2026-12-28"
+ },
+ "fastfriends": {
+  "title": "Greater Good, Беркли: вопросы Арона для сближения",
+  "url": "https://ggia.berkeley.edu/practice/36_questions_for_increasing_closeness",
+  "kind": "практика с обзором исследований",
+  "opened": "2026-12-28"
+ },
+ "talk_gratitude": {
+  "title": "Kumar и Epley, 2018: письма благодарности, 4 опыта",
+  "url": "https://news.uchicago.edu/story/people-underestimate-value-sending-letters-appreciation",
+  "kind": "исследование, пресс-релиз",
+  "opened": "2026-12-28"
+ },
+ "goodlife": {
+  "title": "Уолдингер и Шульц, 2023: отрывок из «Хорошей жизни»",
+  "url": "https://www.ted.com/ideas/how-to-add-new-life-to-your-relationships-even-your-best-ones/",
+  "kind": "отрывок из книги",
+  "opened": "2026-12-28"
+ },
+ "decay": {
+  "title": "Roberts и Dunbar, 2015: как слабеет дружба за 18 месяцев",
+  "url": "https://www.neuroscience.ox.ac.uk/publications/572905",
+  "kind": "наблюдение, аннотация",
+  "opened": "2026-12-28"
+ },
+ "phonetable": {
+  "title": "Dwyer, Kushlev и Dunn, 2018: телефон за столом, больше 300 человек",
+  "url": "https://www.sciencedaily.com/releases/2018/02/180226122506.htm",
+  "kind": "исследование, пресс-релиз",
+  "opened": "2026-12-28"
+ }
+}

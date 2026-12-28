@@ -109,7 +109,7 @@ export function Life({ step }: { step?: string }) {
     localStorage.removeItem(KEY);
     setState((x) => ({
       // Отметки остаются. Сферу убрали: её методы уходят, а не висят в плане.
-      spheres: { life, deep: nd.deep, start: old?.start ?? today, runs: old?.runs.filter((r) => chosen.includes(r.sphere)) ?? [], off: old?.off ?? [], today: null, asked: old?.asked ?? null, topics: old?.topics ?? [], gauges: old?.gauges ?? [] },
+      spheres: { life, deep: nd.deep, start: old?.start ?? today, runs: old?.runs.filter((r) => chosen.includes(r.sphere)) ?? [], off: old?.off ?? [], today: null, asked: old?.asked ?? null, topics: old?.topics ?? [], words: old?.words ?? [], nights: chosen.includes('calm') ? old?.nights ?? [] : [], gauges: old?.gauges ?? [] },
       focus: x.focus.filter((f) => !OLD[f] || !READY.includes(OLD[f])),
     }));
     void navigator.storage?.persist?.();

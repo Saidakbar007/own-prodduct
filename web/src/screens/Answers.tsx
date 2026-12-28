@@ -5,6 +5,7 @@ import { num, WEEKDAYS } from '../domain/dates';
 import { goalText } from '../domain/goals';
 import { isMinor } from '../domain/levels';
 import { program } from '../domain/programs';
+import { dropVoice } from '../domain/voice';
 import { getState, restart, useStore, wipe } from '../domain/store';
 import { saveCopy } from '../ui/files';
 import { Icon } from '../ui/icons';
@@ -164,7 +165,7 @@ function Restart() {
         <Sheet title="Подтверждение" onClose={() => setAsk(null)}>
           <h2>{ask === 'all' ? 'Стереть всё, вместе с тренировками?' : 'Очистить ответы и программу?'}</h2>
           <p className="mu">{ask === 'all' ? 'Вернуть можно только из копии.' : 'Тренировки останутся. Сразу откроется пустая анкета.'}</p>
-          <button type="button" className="btn" onClick={() => { if (ask === 'all') wipe(); else restart(); go(ask === 'all' ? '' : 'start/age', true); }}>{ask === 'all' ? 'Стереть' : 'Очистить'}</button>
+          <button type="button" className="btn" onClick={() => { if (ask === 'all') wipe(); else restart(); void dropVoice(); go(ask === 'all' ? '' : 'start/age', true); }}>{ask === 'all' ? 'Стереть' : 'Очистить'}</button>
           <button type="button" className="btn second" onClick={() => setAsk(null)}>Отмена</button>
         </Sheet>
       )}

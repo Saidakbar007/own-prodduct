@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import tool from '../content/spheres/study/tool.json';
 import { fmtDay, plural } from '../domain/dates';
 import { daysLeft } from '../domain/spheres/ask';
-import { mark, method, noon } from '../domain/spheres/engine';
+import { markTool, noon } from '../domain/spheres/engine';
 import { addTopics, answer, dueNow, known, ROUND, stateOf, type TopicState } from '../domain/spheres/topics';
 import type { Recall, Topic } from '../domain/spheres/types';
 import { useStore } from '../domain/store';
@@ -104,7 +104,7 @@ function Round({ sp, day, ctx }: P & { ctx: NonNullable<ReturnType<typeof useSph
       const out = { ...y, topics: y.topics.map((t) => (t.id === topic.id ? answer(t, r, day, typeof y.deep.study?.date === 'string' ? y.deep.study.date : undefined) : t)) };
       if (q.length) return out;
       // Подход закончен: дело с этим тренажёром на сегодня сделано.
-      return (y.today?.items ?? []).filter((i) => method(ctx.packs, i)?.tool === 'exam').reduce((z, i) => mark(z, i.id, day, 'done'), out);
+      return markTool(out, ctx, day, 'exam');
     });
     setQueue(q);
     setAsked(asked + 1);

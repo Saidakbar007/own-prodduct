@@ -40,6 +40,8 @@ function run(x: unknown): Run[] {
 export const okItem = (i: unknown): i is Item => isObj(i) && isShort(i.id) && isId(i.sphere) && isLevel(i.level) && isCount(i.min, 240) && isCount(i.day, 6) && (i.at === null || isCount(i.at, 2880)) && isMoment(i.moment);
 
 const okTopic = (t: unknown): t is Topic => isObj(t) && isCount(t.id, 1e6) && isText(t.t) && t.t.length > 0 && t.t.length <= 120 && isCount(t.box, 10) && isDay(t.due) && isList(t.seen, (x): x is Topic['seen'][number] => isObj(x) && isDay(x.day) && one(x.r, ['yes', 'part', 'no']), 30);
+const okWord = (w: unknown): w is SpheresState['words'][number] => isObj(w) && isDay(w.day) && isShort(w.t) && (w.r === null || one(w.r, ['yes', 'part', 'no']));
+const okNight = (n: unknown): n is SpheresState['nights'][number] => isObj(n) && isDay(n.day) && isCount(n.sleep, 24) && isCount(n.energy, 5);
 const okGauge = (g: unknown): g is SpheresState['gauges'][number] => isObj(g) && isId(g.sphere) && isShort(g.id) && isDay(g.day) && (g.v === null || (typeof g.v === 'number' && Number.isFinite(g.v) && g.v >= 0 && g.v <= 1e9));
 export function parseSpheres(x: unknown): SpheresState | null {
   if (!isObj(x) || !isDay(x.start)) return null;
@@ -51,6 +53,8 @@ export function parseSpheres(x: unknown): SpheresState | null {
   return {
     life: l, deep: deep(x.deep), start: x.start, runs, off: Array.isArray(x.off) ? x.off.filter(isShort).slice(0, 500) : [], asked: isDay(x.asked) ? x.asked : null,
     topics: (Array.isArray(x.topics) ? x.topics.filter(okTopic) : []).filter((q, i, all) => all.findIndex((y) => y.id === q.id) === i).slice(0, 300),
+    words: Array.isArray(x.words) ? x.words.filter(okWord).slice(-60) : [],
+    nights: Array.isArray(x.nights) ? x.nights.filter(okNight).slice(-28) : [],
     gauges: Array.isArray(x.gauges) ? x.gauges.filter(okGauge).slice(-200) : [],
     today: t && {
       day: t.day as string, items: t.items as Item[], left: isCount(t.left, 600) ? t.left : null, news: isList(t.news, isShort, 20) ? t.news : [],

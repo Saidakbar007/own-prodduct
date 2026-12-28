@@ -117,6 +117,10 @@ export interface SpheresState {
   /** День, когда задали последний уточняющий вопрос: не больше одного в день. */
   asked: string | null;
   topics: Topic[];
+  /** «Слово»: одно обещание себе на день. r: null значит ещё не ответил. */
+  words: { day: string; t: string; r: Recall | null }[];
+  /** Сон и силы из утренних ответов за 28 дней. Копим, только если выбрана сфера «Сон и стресс». */
+  nights: { day: string; sleep: number; energy: number }[];
   /** Замеры: первый в начале, следующий через 4 недели. v: null значит пропустил. */
   gauges: { sphere: SphereId; id: string; day: string; v: number | null }[];
 }
