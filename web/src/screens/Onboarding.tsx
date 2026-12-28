@@ -17,6 +17,8 @@ import { SphereGrid, SphereToggle } from '../ui/SphereTiles';
 import { back, go } from '../ui/router';
 import { accent, useIsLight } from '../ui/theme';
 import { MAX_FOCUS } from './Knowledge';
+import { READY } from '../content/spheres';
+import { ASK } from '../domain/spheres/ask';
 import { KnownLifts, knownProblem, Question, Targets, targetsProblem } from './Quiz';
 
 /** Свои экраны знакомства. Остальные приходят из анкеты пакета под своими именами. */
@@ -67,9 +69,11 @@ function order(d: Draft): Step[] {
   if (d.age === null) return ['age', 'goal'];
   if (d.age === 'u14') return d.noProgram ? ['age', 'guardian', 'look'] : ['age', 'guardian', 'spheres', 'health_flags', ...(d.health === 'wait' ? [] : ['days']), 'look'];
   const minor = isMinor(d.age);
+  // С чего начать, спрашиваем один раз: пришедший за учёбой не проходит вопросы про зал.
+  const from = getState().profile ? [] : ['from'];
   const list = quiz(d).map((q) => q.screen);
   const stop = list.indexOf('health_flags') + 1;
-  return ['age', ...(minor ? ['guardian'] : []), ...(d.health === 'wait' ? list.slice(0, stop) : list), 'spheres', 'look'];
+  return ['age', ...(minor ? ['guardian'] : []), ...from, ...(d.health === 'wait' ? list.slice(0, stop) : list), 'spheres', 'look'];
 }
 
 const GOAL: Record<BrainProfile['goal'], Goal> = { mass: 'muscle', strength: 'strength', recomp: 'fit', cut: 'lose', health: 'fit' };
@@ -198,6 +202,7 @@ export function Onboarding({ step }: { step: Step }) {
       </TopBar>
       {step === 'age' && <AgeStep {...props} />}
       {step === 'guardian' && <GuardianStep {...props} />}
+      {step === 'from' && <FromStep onBody={next} onLife={() => { setState({ profile: { age: d.age!, strength: null, hadBreak: false, level: 'новичок', goal: 'fit', place: 'дом', access: 'life' } }); dropDraft(); go('life', true); }} />}
       {step === 'spheres' && <SpheresStep minor={minor} next={next} />}
       {step === 'health_flags' && <HealthStep {...props} />}
       {step === 'place' && <PlaceStep {...props} minor={minor} />}
@@ -318,7 +323,7 @@ function GuardianStep({ d, goAfter }: StepProps) {
       <Head t={young ? 'Позови взрослого' : 'Нужно согласие родителей'}
         s={young ? 'До 14 лет программу открывает родитель или опекун.' : 'Покажи приложение родителю или опекуну. Дальше отвечайте вместе.'} />
       <label className="check"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-        <span>Я родитель или опекун и разрешаю тренироваться по начальной программе</span></label>
+        <span>Я родитель или опекун и разрешаю пользоваться приложением и начальными программами</span></label>
       <label className="field">Чтобы ребёнок не ответил за вас: сколько будет {q[0]} × {q[1]}?
         <input inputMode="numeric" autoComplete="off" value={answer} onChange={(e) => setAnswer(e.target.value.replace(/\D/g, ''))} /></label>
       <p className="note">Острая боль означает стоп. Максимальные веса и работа до отказа до 18 лет закрыты.</p>
@@ -330,6 +335,15 @@ function GuardianStep({ d, goAfter }: StepProps) {
   );
 }
 
+function FromStep({ onBody, onLife }: { onBody: () => void; onLife: () => void }) {
+  return (
+    <>
+      <Head t="С чего начнём?" s="Второе можно добавить в любой день." />
+      <PlaceCard on={false} photo="body" title="Тренировки" sub="Программа под опыт, место и дни" onClick={onBody} />
+      <PlaceCard on={false} photo="study" title="Моя неделя" sub={READY.map((id) => ASK[id].name.toLowerCase()).join(', ').replace(/^./, (x) => x.toUpperCase())} onClick={onLife} />
+    </>
+  );
+}
 export function SpheresStep({ minor, next }: { minor: boolean; next: () => void }) {
   const { focus } = useStore();
   const flip = (n: string) => setState({ focus: focus.includes(n) ? focus.filter((f) => f !== n) : [...focus, n].slice(-MAX_FOCUS) });
@@ -427,9 +441,9 @@ const HEALTH = Object.fromEntries(
   questions.questions({}).find((q) => q.screen === 'health_flags')!.fields[0].options!.map((o) => [String(o.value), o.label]),
 );
 
-export function DayPicker({ days, onChange }: { days: number[]; onChange: (d: number[]) => void }) {
+export function DayPicker({ days, onChange, label = 'Дни тренировок' }: { days: number[]; onChange: (d: number[]) => void; label?: string }) {
   return (
-    <div className="days" role="group" aria-label="Дни тренировок">
+    <div className="days" role="group" aria-label={label}>
       {WEEKDAYS.map((t, i) => (
         <button type="button" key={t} aria-pressed={days.includes(i)}
           onClick={() => onChange(days.includes(i) ? days.filter((x) => x !== i) : [...days, i])}>{t}</button>

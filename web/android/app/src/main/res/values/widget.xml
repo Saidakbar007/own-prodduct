@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_card">#FFFFFF</color>
+    <color name="widget_text">#12161C</color>
+    <color name="widget_muted">#56606E</color>
+    <color name="widget_mark">#4B7300</color>
+    <color name="widget_on">#FFFFFF</color>
+    <string name="widget_name">Следующее дело</string>
+    <string name="widget_about">Одно дело на сейчас и сколько минут оно займёт</string>
+    <string name="widget_now">Сейчас</string>
+    <string name="widget_open">Открой NewLife</string>
+    <string name="widget_plan">План на сегодня внутри</string>
+    <string name="widget_go">Начать</string>
+</resources>

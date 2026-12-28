@@ -1,0 +1,188 @@
+{
+ "ilojob": {
+  "title": "МОТ: как организовать поиск работы, пошаговое пособие",
+  "url": "https://www.ilo.org/sites/default/files/wcmsp5/groups/public/%40ed_emp/documents/publication/wcms_829530.pdf",
+  "kind": "пособие",
+  "opened": "2026-12-28"
+ },
+ "bolles": {
+  "title": "Shortform: «Какого цвета ваш парашют?», изложение",
+  "url": "https://www.shortform.com/blog/the-parachute-book/",
+  "kind": "изложение книги",
+  "opened": "2026-12-28"
+ },
+ "bolles_mt": {
+  "title": "MindTools: разбор книги Ричарда Боллса",
+  "url": "https://www.mindtools.com/?p=58589",
+  "kind": "изложение книги",
+  "opened": "2026-12-28"
+ },
+ "c80jobs": {
+  "title": "80 000 Hours: как получить работу",
+  "url": "https://80000hours.org/topic/planning/how-to-get-jobs/",
+  "kind": "открытая книга",
+  "opened": "2026-12-28"
+ },
+ "c80fit": {
+  "title": "80 000 Hours: как понять, что работа тебе подходит",
+  "url": "https://80000hours.org/career-guide/personal-fit/",
+  "kind": "открытая книга",
+  "opened": "2026-12-28"
+ },
+ "c80dec": {
+  "title": "80 000 Hours: как выбирать из вариантов",
+  "url": "https://80000hours.org/career-guide/career-decisions/",
+  "kind": "открытая книга",
+  "opened": "2026-12-28"
+ },
+ "c80plan": {
+  "title": "80 000 Hours: план карьеры",
+  "url": "https://80000hours.org/career-guide/career-planning/",
+  "kind": "открытая книга",
+  "opened": "2026-12-28"
+ },
+ "c80cap": {
+  "title": "80 000 Hours: с чем расти быстрее",
+  "url": "https://80000hours.org/career-guide/career-capital/",
+  "kind": "открытая книга",
+  "opened": "2026-12-28"
+ },
+ "c80net": {
+  "title": "80 000 Hours: как знакомиться по делу",
+  "url": "https://80000hours.org/career-guide/how-to-network/",
+  "kind": "открытая книга",
+  "opened": "2026-12-28"
+ },
+ "c80dream": {
+  "title": "80 000 Hours: из чего состоит хорошая работа",
+  "url": "https://80000hours.org/career-guide/dream-job/",
+  "kind": "открытая книга, обзор",
+  "opened": "2026-12-28"
+ },
+ "peakwh": {
+  "title": "Андерс Эрикссон о книге «Максимум», беседа Wharton",
+  "url": "https://knowledge.wharton.upenn.edu/article/anders-ericsson-book-interview-peak-secrets-from/",
+  "kind": "интервью автора",
+  "opened": "2026-12-28"
+ },
+ "peakaom": {
+  "title": "Андерс Эрикссон о книге «Максимум», Art of Manliness",
+  "url": "https://www.artofmanliness.com/articles/podcast-221-reach-your-peak/",
+  "kind": "интервью автора",
+  "opened": "2026-12-28"
+ },
+ "peakbs": {
+  "title": "Андерс Эрикссон, беседа Behavioral Scientist",
+  "url": "https://behavioralscientist.org/achieving-peak-performance-a-conversation-with-anders-ericsson/",
+  "kind": "интервью автора",
+  "opened": "2026-12-28"
+ },
+ "gybi": {
+  "title": "МОТ: найди идею своего дела, пособие",
+  "url": "https://nydawebsite.azurewebsites.net/Portals/0/WebSitesCreative_MyContentManager/1092/GYBI.pdf",
+  "kind": "пособие",
+  "opened": "2026-12-28"
+ },
+ "syb": {
+  "title": "МОТ: начни своё дело, пособие",
+  "url": "https://nydawebsite.azurewebsites.net/Portals/0/WebSitesCreative_MyContentManager/1092/Start_Your_Business_Manual.pdf",
+  "kind": "пособие",
+  "opened": "2026-12-28"
+ },
+ "refs": {
+  "title": "Abel и др.: рекомендательные письма, ЮАР",
+  "url": "https://www.povertyactionlab.org/print/pdf/node/2378?lang=en",
+  "kind": "эксперимент",
+  "opened": "2026-12-28"
+ },
+ "resumehelp": {
+  "title": "NBER, 2023: помощь с резюме, около 500 000 человек",
+  "url": "https://nber.org/papers/w30886",
+  "kind": "эксперимент, аннотация",
+  "opened": "2026-12-28"
+ },
+ "broad": {
+  "title": "Belot, Kircher, Muller: подсказка соседних работ, 300 человек",
+  "url": "https://cepr.org/voxeu/columns/how-low-cost-labour-market-information-benefits-job-seekers",
+  "kind": "эксперимент, пересказ авторов",
+  "opened": "2026-12-28"
+ },
+ "certs": {
+  "title": "Carranza и др.: справка о навыках, 6 891 человек, ЮАР",
+  "url": "https://docs.iza.org/dp14529.pdf",
+  "kind": "эксперимент",
+  "opened": "2026-12-28"
+ },
+ "actionplan": {
+  "title": "Abel и др., 2019: план поиска по дням, 1 100 человек, ЮАР",
+  "url": "https://www.voxdev.org/topic/labour-markets/effect-plan-making-prompts-job-search-and-employment-south-africa",
+  "kind": "эксперимент, пересказ авторов",
+  "opened": "2026-12-28"
+ },
+ "linkedin": {
+  "title": "Wheeler и др., 2022: курс о профиле для работы, 1 638 человек, ЮАР",
+  "url": "https://www.povertyactionlab.org/print/pdf/node/3709961",
+  "kind": "эксперимент",
+  "opened": "2026-12-28"
+ },
+ "starstory": {
+  "title": "Lin-Stephens и др., 2022: обучение рассказу о своём опыте, 21 студент",
+  "url": "https://emerald.com/insight/content/doi/10.1108/ET-08-2021-0320/full/html",
+  "kind": "маленький эксперимент",
+  "opened": "2026-12-28"
+ },
+ "sciapp": {
+  "title": "Camuffo и др.: проверка догадок в новом деле, 116 команд, Италия",
+  "url": "https://cepr.org/voxeu/columns/scientific-approach-entrepreneurial-decision-making-evidence-randomised-control-trial",
+  "kind": "эксперимент, пересказ авторов",
+  "opened": "2026-12-28"
+ },
+ "reflect": {
+  "title": "Di Stefano и др., 2014: записи в конце рабочего дня",
+  "url": "https://www.library.hbs.edu/working-knowledge/reflecting-on-work-improves-job-performance",
+  "kind": "эксперимент, пересказ",
+  "opened": "2026-12-28"
+ },
+ "advice": {
+  "title": "Blunden и др., 2025: просить совет вместо отзыва",
+  "url": "https://www.library.hbs.edu/working-knowledge/want-better-performance-reviews-change-this-one-word",
+  "kind": "эксперименты, пересказ",
+  "opened": "2026-12-28"
+ },
+ "crafting": {
+  "title": "Frederick и VanderWeele, 2020: люди сами меняют свою работу, метаанализ",
+  "url": "https://doaj.org/article/bf886cd176b148fd98c7cd50eb41c97d",
+  "kind": "метаанализ, аннотация",
+  "opened": "2026-12-28"
+ },
+ "ftcjobs": {
+  "title": "FTC, США: обман с работой, признаки",
+  "url": "https://consumer.ftc.gov/articles/job-scams",
+  "kind": "памятка",
+  "opened": "2026-12-28"
+ },
+ "labor_uz": {
+  "title": "Трудовой кодекс Узбекистана, статьи 106–109 о договоре",
+  "url": "https://prg.kz/m/amp/document/39247440/5/890000",
+  "kind": "закон, перепечатка",
+  "opened": "2026-12-28"
+ },
+ "age_uz": {
+  "title": "Advice.uz: с какого возраста берут на работу",
+  "url": "https://advice.uz/ru/document/2227",
+  "kind": "юридическая справка",
+  "opened": "2026-12-28"
+ },
+ "selfemp": {
+  "title": "Uzum Media, 2024: как стать самозанятым",
+  "url": "https://uzum.uz/media/kak-stat-samozanyatym",
+  "kind": "статья о правилах",
+  "opened": "2026-12-28"
+ },
+ "selftax": {
+  "title": "Kun.uz, декабрь 2026: налог самозанятых станет обязательным",
+  "url": "https://kun.uz/ru/news/2026/12/23/samozanyatykh-obyazhut-uplachivat-sotsialnyy-nalog-66069",
+  "kind": "новость о правилах",
+  "opened": "2026-12-28"
+ }
+}

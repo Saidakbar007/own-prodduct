@@ -19,6 +19,19 @@ import { Progress } from './screens/Progress';
 import { Settings } from './screens/Settings';
 import { Today } from './screens/Today';
 import { Welcome } from './screens/Welcome';
+import { Exam } from './screens/Exam';
+import { GaugeScreen } from './screens/Gauge';
+import { DebtHelp } from './screens/DebtHelp';
+import { HabitHelp } from './screens/HabitHelp';
+import { Life } from './screens/Life';
+import { LightsOut } from './screens/LightsOut';
+import { MethodScreen } from './screens/Method';
+import { PathScreen } from './screens/Path';
+import { Proof } from './screens/Proof';
+import { Speak } from './screens/Speak';
+import { WeekScreen } from './screens/Week';
+import { Word } from './screens/Word';
+import { useWidget } from './ui/widget';
 import { WorkoutScreen } from './screens/Workout';
 import { Breath, Cushion, Timer } from './screens/Tools';
 import { saveFile } from './ui/files';
@@ -35,6 +48,7 @@ export function App() {
   // Вход целиком на тёмном фото, поэтому и цвета там тёмные, в том числе строка состояния.
   useTheme(s.look, !s.profile && isWelcome(name, arg));
   useReminders(s);
+  useWidget();
   const path = route.join('/');
   const first = useRef(true);
   useEffect(() => {
@@ -81,6 +95,18 @@ function screen(name: string | undefined, arg: string | undefined, arg2: string 
     case 'know': return arg && arg2 ? <Topic sphere={arg} topic={arg2} /> : <Knowledge />;
     case 'sphere': return <SphereScreen name={arg ?? ''} />;
     case 'card': return <CardScreen id={arg ?? ''} />;
+    case 'train': return <Today page />;
+    case 'life': return <Life step={arg} />;
+    case 'week': return <WeekScreen page={arg} />;
+    case 'method': return <MethodScreen key={arg} id={arg ?? ''} />;
+    case 'exam': return <Exam page={arg} />;
+    case 'speak': return <Speak key={arg} tool={arg === 'interview' ? 'interview' : 'minute'} />;
+    case 'evening': return <LightsOut />;
+    case 'proof': return <Proof />;
+    case 'word': return <Word />;
+    case 'help': return arg === 'habit' ? <HabitHelp first={arg2 === 'first'} /> : <DebtHelp first={arg2 === 'first'} />;
+    case 'gauge': return <GaugeScreen id={arg ?? ''} />;
+    case 'path': return <PathScreen key={arg} id={arg ?? ''} />;
     default: return <Today />;
   }
 }

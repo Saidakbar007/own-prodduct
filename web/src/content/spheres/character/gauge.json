@@ -1,0 +1,4 @@
+[
+{"id": "kept", "t": "Сколько из 10 обещаний себе ты держишь?", "type": "number", "unit": "из 10", "max": 10, "better": "up", "private": true},
+{"id": "own", "t": "Насколько твои дни похожи на то, что для тебя важно?", "type": "scale", "max": 10, "better": "up", "private": true}
+]

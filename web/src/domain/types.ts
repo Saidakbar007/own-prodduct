@@ -1,5 +1,6 @@
 import type { Client } from '@baza/brain';
 import type { Level, Place } from '../content/kb';
+import type { SpheresState } from './spheres/types';
 
 export type AgeGroup = 'u14' | '14-17' | '18+';
 export type Goal = 'strength' | 'muscle' | 'fit' | 'lose';
@@ -19,8 +20,8 @@ export interface Profile {
   /** Ответ о перерыве: true, если не тренировался больше месяца. */
   hadBreak: boolean;
   strength: Strength | null;
-  /** program: всё открыто. health: ждём разрешения врача. cards: ребёнок без взрослого. */
-  access: 'program' | 'health' | 'cards';
+  /** program: всё открыто. health: ждём разрешения врача. cards: ребёнок без взрослого. life: пришёл за другой сферой, про зал ещё не спрашивали. */
+  access: 'program' | 'health' | 'cards' | 'life';
 }
 export interface Look {
   color: 'lime' | 'fire' | 'ice';
@@ -181,10 +182,13 @@ export interface State {
   peak: Peak | null;
   /** Сферы, которые человек выбрал кроме тела. */
   focus: string[];
+  /** План шести сфер: ответы, методы и сегодняшний день. */
+  spheres: SpheresState | null;
   /** Напоминания о тренировке, только в Android-приложении. */
   reminders: boolean;
   /** Запас на чёрный день: цель, отложено, взнос в месяц. */
-  cushion: { goal: number; have: number; save: number } | null;
+  /** spend: обязательные траты месяца, из них считаем дни запаса. В старых записях его нет. */
+  cushion: { goal: number; have: number; save: number; spend?: number } | null;
   /** Личные пометки к упражнениям: высота сиденья, хват. */
   notes: Record<string, string>;
   /** Вес тела по дням, только 18+. */

@@ -1,0 +1,266 @@
+{
+ "cf_spend": {
+  "title": "CFPB, США: учёт трат за месяц, рабочий лист",
+  "url": "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_spending_tracker_2018-11_ADA.pdf",
+  "kind": "памятка",
+  "opened": "2026-12-28"
+ },
+ "cf_cut": {
+  "title": "CFPB, США: где урезать траты, рабочий лист",
+  "url": "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_cutting-expenses_tool.pdf",
+  "kind": "памятка",
+  "opened": "2026-12-28"
+ },
+ "cf_bills": {
+  "title": "CFPB, США: какие счета платить первыми",
+  "url": "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_prioritizing-bills_tool.pdf",
+  "kind": "памятка",
+  "opened": "2026-12-28"
+ },
+ "cf_flow": {
+  "title": "CFPB, США: как сдвинуть платежи к дню дохода",
+  "url": "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_improve-cash-flow_tool.pdf",
+  "kind": "памятка",
+  "opened": "2026-12-28"
+ },
+ "cf_calendar": {
+  "title": "CFPB, США: календарь приходов и платежей",
+  "url": "https://files.consumerfinance.gov/f/documents/cfbp_your-money-your-goals_adjust_cash_flow_tool_2018-11_ADA.pdf",
+  "kind": "памятка",
+  "opened": "2026-12-28"
+ },
+ "cf_save": {
+  "title": "CFPB, США: план накоплений по неделям",
+  "url": "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_savings_plan_tool_2018-11_ADA.pdf",
+  "kind": "памятка",
+  "opened": "2026-12-28"
+ },
+ "cf_income": {
+  "title": "CFPB, США: учёт дохода, в том числе неровного",
+  "url": "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_income_benefits_tool_2018-11_ADA.pdf",
+  "kind": "памятка",
+  "opened": "2026-12-28"
+ },
+ "cf_events": {
+  "title": "CFPB, США: план больших трат и событий",
+  "url": "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_events-purchases_tool_2018-11.pdf",
+  "kind": "памятка",
+  "opened": "2026-12-28"
+ },
+ "cf_debtlog": {
+  "title": "CFPB, США: список долгов, рабочий лист",
+  "url": "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_debt_log_tool_2018-11_ADA.pdf",
+  "kind": "памятка",
+  "opened": "2026-12-28"
+ },
+ "cf_debtplan": {
+  "title": "CFPB, США: два порядка закрытия долгов",
+  "url": "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_debt-action-plan_tool_2018-11.pdf",
+  "kind": "памятка",
+  "opened": "2026-12-28"
+ },
+ "cf_collect": {
+  "title": "CFPB, США: разговор со взыскателем долга",
+  "url": "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_debt-collectors_tool_2018-11.pdf",
+  "kind": "памятка",
+  "opened": "2026-12-28"
+ },
+ "cf_flags": {
+  "title": "CFPB, США: 12 тревожных признаков в договоре",
+  "url": "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_spotting_red_flags_handout_2018-11.pdf",
+  "kind": "памятка",
+  "opened": "2026-12-28"
+ },
+ "cf_more": {
+  "title": "CFPB, США: как увеличить доход, рабочий лист",
+  "url": "https://files.consumerfinance.gov/f/documents/cfpb_your-money-your-goals_increase-inc-benefits_tool_2018-11.pdf",
+  "kind": "памятка",
+  "opened": "2026-12-28"
+ },
+ "ymoyl": {
+  "title": "Вики Робин: девять шагов программы «Кошелёк или жизнь?»",
+  "url": "https://vickirobin.substack.com/p/summary-of-the-9-step-program-in",
+  "kind": "изложение автора",
+  "opened": "2026-12-28"
+ },
+ "figuide": {
+  "title": "New Road Map Foundation, 2009: пособие к программе, шаги 1–6",
+  "url": "https://cdn2.sportngin.com/attachments/document/0040/9211/Financial_Integrity_program_guide.pdf",
+  "kind": "пособие",
+  "opened": "2026-12-28"
+ },
+ "epb": {
+  "title": "Howard и др., 2022: почему мы занижаем будущие траты, 6 044 человека",
+  "url": "https://research-repository.st-andrews.ac.uk/bitstream/10023/24931/1/Howard_2022_JMR_ExpensePredictionBias_CC.pdf",
+  "kind": "эксперименты",
+  "opened": "2026-12-28"
+ },
+ "exceptional": {
+  "title": "Sussman и Alter, 2012: необычные траты, пересказ университета",
+  "url": "https://www.stern.nyu.edu/experience-stern/faculty-research/adam-alter-exceptional-expense",
+  "kind": "исследование, пересказ",
+  "opened": "2026-12-28"
+ },
+ "slack": {
+  "title": "Stilley и др., 2010: запас на незапланированное в магазине",
+  "url": "https://news.pitt.edu/node/19854",
+  "kind": "исследование, пересказ",
+  "opened": "2026-12-28"
+ },
+ "useup": {
+  "title": "Cooper и др., 2023: «день остатков», 2 опыта, 2 252 семьи",
+  "url": "https://edepot.wur.nl/629394",
+  "kind": "эксперимент",
+  "opened": "2026-12-28"
+ },
+ "postpone": {
+  "title": "Пауза перед покупкой в сети, 1 945 человек, воображаемые покупки",
+  "url": "https://cambridge.org/core/services/aop-cambridge-core/content/view/996B92402604A7E3D417ECBAE2C38362/S2398063X22000112a.pdf/dark-patterns-in-online-shopping-do-they-work-and-can-nudges-help-mitigate-impulse-buying.pdf",
+  "kind": "эксперимент",
+  "opened": "2026-12-28"
+ },
+ "oppcost": {
+  "title": "Напоминание «на что ещё эти деньги», 39 экспериментов",
+  "url": "https://core-prod.cambridgecore.org/core/services/aop-cambridge-core/content/view/C54264D3D73EC39853FB5C7E0D69E77E/S21996784001316a.pdf/opportunity-cost-neglect-a-meta-analysis.pdf",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "oneclick": {
+  "title": "Корнелл, 2023: покупка в одно нажатие, 977 покупателей",
+  "url": "https://news.cornell.edu/node/325992",
+  "kind": "наблюдение, пересказ",
+  "opened": "2026-12-28"
+ },
+ "cashless": {
+  "title": "Карта или наличные, 71 исследование из 17 стран",
+  "url": "https://www.eurekalert.org/news-releases/1047827",
+  "kind": "метаанализ, пресс-релиз",
+  "opened": "2026-12-28"
+ },
+ "sad": {
+  "title": "Повтор опыта о грусти и цене, 111 человек",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6021081",
+  "kind": "эксперимент",
+  "opened": "2026-12-28"
+ },
+ "refund": {
+  "title": "Лаборатория Common Cents: доля налогового возврата, решение заранее",
+  "url": "https://irrationallabs.com/case-studies/digit-case-study-tax-refunds/",
+  "kind": "эксперимент, отчёт",
+  "opened": "2026-12-28"
+ },
+ "ifthen2": {
+  "title": "Sheeran и др., 2024: план «если, то», 642 проверки",
+  "url": "https://kops.uni-konstanz.de/handle/123456789/69905",
+  "kind": "метаанализ",
+  "opened": "2026-12-28"
+ },
+ "lockbox": {
+  "title": "Dupas и Robinson, 2013: копилка и общий котёл, 771 человек",
+  "url": "https://www.povertyactionlab.org/evaluation/saving-health-expenditures-kenya",
+  "kind": "эксперимент",
+  "opened": "2026-12-28"
+ },
+ "seed": {
+  "title": "Ashraf и др., 2006: счёт с обещанием себе, 1 777 клиентов",
+  "url": "https://www.povertyactionlab.org/print/pdf/node/1423",
+  "kind": "эксперимент",
+  "opened": "2026-12-28"
+ },
+ "groups": {
+  "title": "Kast и др., 2018: сверка целей в группе и по СМС, Чили",
+  "url": "https://www.povertyactionlab.org/print/pdf/node/1767?lang=en",
+  "kind": "эксперимент",
+  "opened": "2026-12-28"
+ },
+ "reminders": {
+  "title": "Karlan и др.: напоминания откладывать, 3 страны",
+  "url": "https://www.nber.org/bah/2010no3/do-reminders-increase-saving",
+  "kind": "эксперимент",
+  "opened": "2026-12-28"
+ },
+ "onegoal": {
+  "title": "Soman и Zhao, 2011: одна цель или несколько, разбор Всемирного банка",
+  "url": "https://blogs.worldbank.org/en/impactevaluations/marketing-saving-fewer-goals-can-lead-to-higher-savings",
+  "kind": "эксперимент, пересказ",
+  "opened": "2026-12-28"
+ },
+ "subgoal": {
+  "title": "Colby и Chapman, 2013: недельные части цели, 476 человек",
+  "url": "https://www.cambridge.org/core/product/DD1CB5AF3F2127517B3669C14452BBC9/core-reader",
+  "kind": "эксперимент",
+  "opened": "2026-12-28"
+ },
+ "daily": {
+  "title": "Hershfield и др., 2020: сумма в день вместо суммы в месяц",
+  "url": "https://pubsonline.informs.org/doi/epdf/10.1287/mksc.2019.1177",
+  "kind": "эксперимент",
+  "opened": "2026-12-28"
+ },
+ "concentrate": {
+  "title": "Kettle и др., 2016: платежи в один долг, полевые данные и 3 опыта",
+  "url": "https://econpapers.repec.org/RePEc:oup:jconrs:v:43:y:2016:i:3:p:460-477.",
+  "kind": "исследование, аннотация",
+  "opened": "2026-12-28"
+ },
+ "snowball": {
+  "title": "Gal и McShane, 2012: маленькие победы над долгом, 6 000 человек",
+  "url": "https://www.kellogg.northwestern.edu/News_Articles/2012/snowball-approach.aspx",
+  "kind": "наблюдение, пересказ",
+  "opened": "2026-12-28"
+ },
+ "holiday": {
+  "title": "UzDaily, январь 2026: отсрочка по кредиту в трудной ситуации",
+  "url": "https://www.uzdaily.uz/ru/tsb-uzbekistana-razreshil-kreditnye-otpuska-bez-ukhudsheniia-statusa-zaima/",
+  "kind": "новость о правилах",
+  "opened": "2026-12-28"
+ },
+ "selfban": {
+  "title": "Spot, январь 2026: бесплатный запрет на оформление кредитов",
+  "url": "https://www.spot.uz/ru/2026/01/09/credit-self-ban/",
+  "kind": "новость о законе",
+  "opened": "2026-12-28"
+ },
+ "friendloan": {
+  "title": "UCLA: почему деньги в долг портят дружбу, 6 экспериментов",
+  "url": "https://anderson-review.ucla.edu/oversight-of-borrowed-money-creates-animosity",
+  "kind": "исследование, пересказ",
+  "opened": "2026-12-28"
+ },
+ "diaries": {
+  "title": "U.S. Financial Diaries: неровный доход, 235 семей",
+  "url": "https://crr.bc.edu/squared-away/americans-cope-with-income-swings//",
+  "kind": "наблюдение, пересказ",
+  "opened": "2026-12-28"
+ },
+ "haggle": {
+  "title": "Consumer Reports: просьба о скидке у оператора, опрос 176 000 человек",
+  "url": "https://www.consumerreports.org/tv-service/it-pays-to-haggle-over-your-cable-tv-bill",
+  "kind": "опрос",
+  "opened": "2026-12-28"
+ },
+ "taxback": {
+  "title": "Kun.uz, февраль 2026: как вернуть налог за оплату учёбы",
+  "url": "https://kun.uz/ru/news/2026/02/21/kak-vernut-12-ot-kontrakta-v-universitete",
+  "kind": "новость о правилах",
+  "opened": "2026-12-28"
+ },
+ "drawers": {
+  "title": "Drexler, Fischer, Schoar, 2014: простые правила для малого дела, 1 193 человека",
+  "url": "https://web.mit.edu/aschoar/www/KIS-DFS-March2013.pdf",
+  "kind": "эксперимент",
+  "opened": "2026-12-28"
+ },
+ "cyber": {
+  "title": "Anhor.uz, 2026: что делать при обмане с картой",
+  "url": "https://anhor.uz/ru/banki/zaschita-ot-kibermoshennichestva-sovety",
+  "kind": "новость",
+  "opened": "2026-12-28"
+ },
+ "holiday2": {
+  "title": "Условия отсрочки по кредиту, январь 2026",
+  "url": "https://fintech-retail.com/2026/01/16/zaymi-3/",
+  "kind": "новость о правилах",
+  "opened": "2026-12-28"
+ }
+}

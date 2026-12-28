@@ -18,7 +18,7 @@ export function history(o: { programId?: string; days?: number[]; count: number;
     for (const i of w.items) i.sets = i.sets.map((s) => ({ ...s, reps: n % 3 ? i.rx.hi : Math.max(i.rx.lo, i.rx.hi - 1), done: true, rir: i.rx.reserve[1] }));
     workouts.push(w);
   }
-  return { v: 1, look: { color: 'lime', mode: 'dark', figure: 'male', ...o.look }, profile, plan, workouts, active: null, brain: null, practices: [], hurts: [], peak: null, focus: [], reminders: false, cushion: null, notes: {}, body: [], backupAt: 0, installHintHidden: false };
+  return { v: 1, look: { color: 'lime', mode: 'dark', figure: 'male', ...o.look }, profile, plan, workouts, active: null, brain: null, practices: [], hurts: [], peak: null, focus: [], spheres: null, reminders: false, cushion: null, notes: {}, body: [], backupAt: 0, installHintHidden: false };
 }
 
 export const GOOD = { sleep_h: 8, meals: 3, last_meal_h: 2, energy: 4, sore: ['none'], activity: 'none', stress: 2, pain: 0, alarm: 'none' };

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { bazaHistory, history } from './fixture';
 import { click, heading, rest, seed } from './helpers';
 
-const ROUTES = ['', 'progress', 'progress/spheres', 'know', 'sphere/Стресс', 'card/bench-press', 'tool/breath', 'tool/cushion', 'programs', 'exercises', 'goals', 'peak', 'answers', 'hurts', 'settings', 'settings/look', 'settings/data', 'settings/install', 'check'];
+const ROUTES = ['', 'progress', 'progress/spheres', 'know', 'sphere/Стресс', 'card/bench-press', 'tool/breath', 'tool/cushion', 'programs', 'exercises', 'goals', 'peak', 'answers', 'hurts', 'settings', 'settings/look', 'settings/data', 'settings/install', 'check', 'life', 'path/study', 'method/study-blank-page'];
 
 test('страница берёт код и картинки только у себя, экраны при этом целы', async ({ page }) => {
   const bad: string[] = [];

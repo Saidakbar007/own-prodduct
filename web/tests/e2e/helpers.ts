@@ -12,6 +12,7 @@ export async function quiz(p: Page, o: { goal?: string; age?: string; body?: [st
   await p.goto('./');
   await click(p, 'Начать');
   await click(p, '18 или больше');
+  await click(p, /^Тренировки/);
   await click(p, new RegExp(o.goal ?? 'Набрать мышцы'));
   await click(p, 'Мужской');
   await fill(p, 'Возраст, лет', o.age ?? '28');

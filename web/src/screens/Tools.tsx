@@ -5,9 +5,12 @@ import { plural } from '../domain/dates';
 import { dayKey, markToday } from '../domain/practices';
 import { setState, useStore } from '../domain/store';
 import { Icon } from '../ui/icons';
-import { DraftBadge, Screen, Stepper, TopBar } from '../ui/kit';
+import { DraftBadge, Screen, Sheet, Stepper, TopBar } from '../ui/kit';
 import { coverOf, Photo } from '../ui/Photo';
 import { back } from '../ui/router';
+import moneyTool from '../content/spheres/money/tool.json';
+import { ageOf } from '../domain/spheres/person';
+import { reserveDays } from '../domain/spheres/reserve';
 import { primeSound, signal, useWakeLock } from '../ui/signal';
 
 /** Счёт и длительность взяты из карточки «Успокоиться за пять минут». */
@@ -62,16 +65,24 @@ const WAVE = `M0 12${'q20 -12 40 0t40 0'.repeat(5)}V260H0z`;
 const STEP = 100_000;
 
 export function Cushion() {
-  const saved = useStore().cushion;
+  const { cushion: saved, spheres, profile, brain } = useStore();
+  const [buy, setBuy] = useState(false);
   const c = saved ?? { goal: 1_000_000, have: 0, save: 200_000 };
   const set = (p: Partial<typeof c>) => setState({ cushion: { ...c, ...p } });
+  const days = reserveDays(c);
   const share = c.goal ? Math.min(1, c.have / c.goal) : 0;
   const rest = Math.max(0, c.goal - c.have);
   const months = c.save ? Math.ceil(rest / c.save) : null;
   return (
     <Screen>
-      <TopBar onBack={() => back('card/money-cushion')} />
-      <div className="head"><h1>Запас на чёрный день</h1><p>Первая цель: сумма твоей последней внезапной траты.</p></div>
+      <TopBar onBack={() => back(spheres ? 'path/money' : 'card/money-cushion')} />
+      <div className="head"><h1>Запас жизни</h1><p>На сколько дней хватит отложенного, если новых денег не будет.</p></div>
+      <section className="card col">
+        {days === null ? <p>Впиши, сколько отложено и сколько уходит в месяц на обязательное.</p> : <p className="know-n"><b>{days.toLocaleString('ru-RU')}</b><span>{plural(days, 'день', 'дня', 'дней')} запаса</span></p>}
+        <div className="money"><Stepper label="Уже отложено, сум" value={c.have} step={STEP} max={1e9} onChange={(have) => set({ have })} /><Stepper label="Обязательные траты в месяц, сум" value={c.spend ?? 0} step={STEP} max={1e9} onChange={(spend) => set({ spend })} /></div>
+      </section>
+      <button type="button" className="learn plain" onClick={() => setBuy(true)}><Icon n="coin" s={26} /><span><small>Перед покупкой</small><b>Сколько дней она заберёт</b></span><Icon n="next" s={20} /></button>
+      <h2>Первая цель: сумма последней внезапной траты</h2>
       <DraftBadge card={card('money-cushion')!} />
       <section className="jar-row">
         <div className="jar" role="img" aria-label={`Банка заполнена на ${Math.floor(share * 100)}%`}>
@@ -85,11 +96,30 @@ export function Cushion() {
       </section>
       <section className="card col money">
         <Stepper label="Последняя внезапная трата, сум" value={c.goal} step={STEP} min={10_000} max={1e9} onChange={(goal) => set({ goal })} />
-        <Stepper label="Уже отложено, сум" value={c.have} step={STEP} max={1e9} onChange={(have) => set({ have })} />
         <Stepper label="Откладываю в месяц, сум" value={c.save} step={STEP} max={1e9} onChange={(save) => set({ save })} />
       </section>
       <p className="note">Числа остаются на телефоне. Это общая информация, а не личный финансовый совет.</p>
+      {buy && <Buy have={c.have} spend={c.spend ?? 0} age={spheres ? ageOf({ profile, brain }) : 14} onClose={() => setBuy(false)} />}
     </Screen>
+  );
+}
+
+/** Перед покупкой: цена в днях запаса и вопросы. Решает человек, приложение не запрещает. */
+function Buy({ have, spend, age, onClose }: { have: number; spend: number; age: number; onClose: () => void }) {
+  const [price, setPrice] = useState(0);
+  const took = spend ? Math.round(price / (spend / 30)) : null;
+  // Чем больше дней забирает вещь, тем больше вопросов.
+  const level = took === null || took < 3 ? 0 : took < 10 ? 1 : 2;
+  const list = moneyTool.items.filter((q) => q.level <= level && (q.min_age ?? 0) <= age);
+  const left = reserveDays({ have: Math.max(0, have - price), spend });
+  return (
+    <Sheet title="Перед покупкой" onClose={onClose}>
+      <h2>Перед покупкой</h2>
+      <div className="money"><Stepper label="Сколько стоит, сум" value={price} step={STEP} max={1e9} onChange={setPrice} /></div>
+      <div role="status">{price > 0 && (took === null ? <p className="note">Впиши обязательные траты месяца, и посчитаем цену в днях.</p> : <p className="know-n"><b>{took.toLocaleString('ru-RU')}</b><span>{plural(took, 'день', 'дня', 'дней')} запаса заберёт{left !== null && <small className="mu">{price > have ? 'Отложенного на неё не хватает' : `Останется ${left} ${plural(left, 'день', 'дня', 'дней')}`}</small>}</span></p>)}</div>
+      {price > 0 && <ul className="ok-list">{[...list].sort((a, b) => b.level - a.level).slice(0, 5).map((q) => <li key={q.t}><Icon n="next" s={18} />{q.t}</li>)}</ul>}
+      <button type="button" className="btn" onClick={onClose}>Понятно</button>
+    </Sheet>
   );
 }
 

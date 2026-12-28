@@ -116,6 +116,7 @@ test('подросток: согласие, только начальные пр
   const [a, b] = (await page.locator('.field').innerText()).match(/\d+/g)!.map(Number);
   await page.locator('.field input').fill(String(a * b));
   await allow.click();
+  await click(page, /^Тренировки/);
   await heading(page, 'Чего хочешь добиться?');
   await expect(page.getByRole('button', { name: /Похудеть|Подтянуть/ })).toHaveCount(0);
   await click(page, /Здоровье и тонус/);
