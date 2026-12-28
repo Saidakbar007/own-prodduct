@@ -19,6 +19,8 @@ import { Progress } from './screens/Progress';
 import { Settings } from './screens/Settings';
 import { Today } from './screens/Today';
 import { Welcome } from './screens/Welcome';
+import { Exam } from './screens/Exam';
+import { GaugeScreen } from './screens/Gauge';
 import { Life } from './screens/Life';
 import { MethodScreen } from './screens/Method';
 import { PathScreen } from './screens/Path';
@@ -89,6 +91,8 @@ function screen(name: string | undefined, arg: string | undefined, arg2: string 
     case 'life': return <Life step={arg} />;
     case 'week': return <WeekScreen page={arg} />;
     case 'method': return <MethodScreen key={arg} id={arg ?? ''} />;
+    case 'exam': return <Exam page={arg} />;
+    case 'gauge': return <GaugeScreen id={arg ?? ''} />;
     case 'path': return <PathScreen key={arg} id={arg ?? ''} />;
     default: return <Today />;
   }

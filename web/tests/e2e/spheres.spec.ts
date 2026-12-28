@@ -13,9 +13,11 @@ const student = (o: Partial<SpheresState> = {}): SpheresState => ({
     busy: ['uni', 'work'], blocks: [0, 1, 2, 3, 4].flatMap((day) => [{ day, from: 540, to: 840, kind: 'study' as const }, { day, from: 900, to: 1140, kind: 'work' as const }]),
     ride: { by: 'transit', min: 45, seat: true }, home: 'parents', quiet: true, money: null, bed: 1410, up: 420, peak: 'evening', minutes: 60, main: 'study', more: [], quits: 'sudden',
   },
-  deep: { study: { goal: 'exam', how: 'reread' } }, start: key(0), runs: [], off: [], today: null, asked: null, ...o,
+  deep: { study: { goal: 'exam', how: 'reread' } }, start: key(0), runs: [], off: [], today: null, asked: null, topics: [], gauges: [], ...o,
 });
-const NEW = ['', 'week', 'week/month', 'week/new', 'path/study', 'life', 'life/busy', 'life/week', 'life/ride', 'life/sleep', 'life/minutes', 'life/study.how', 'know', 'train'];
+const topic = (id: number, t: string, r: ('yes' | 'part' | 'no')[], due: string) => ({ id, t, box: r.at(-1) === 'yes' ? r.length : 0, due, seen: r.map((x, i) => ({ day: key(r.length - i), r: x })) });
+const TOPICS = [topic(1, 'Законы Ньютона', ['yes', 'yes'], key(-3)), topic(2, 'Работа и мощность', ['no'], key(0)), topic(3, 'Электромагнитная индукция и правило Ленца', ['part'], key(0)), topic(4, 'Оптика', [], key(0))];
+const NEW = ['', 'week', 'week/month', 'week/new', 'path/study', 'life', 'life/busy', 'life/week', 'life/ride', 'life/sleep', 'life/minutes', 'life/study.how', 'know', 'train', 'exam', 'exam/add', 'exam/go', 'gauge/study'];
 
 test('новичок без тренировок: вопросы, неделя, утренний совет, отметка, сбитый день', async ({ page }) => {
   const errors: string[] = [];
@@ -118,6 +120,34 @@ test('дело: «нет времени» два раза переставляе
   expect(s.spheres.runs.map((r: { id: string }) => r.id)).not.toContain(id);
 });
 
+test('экзамен сегодня: темы, подход, забытое ещё раз, карта и замер', async ({ page }) => {
+  await seed(page, { ...history({ count: 0 }), plan: null, spheres: student() });
+  await page.goto('./#/path/study');
+  await page.getByRole('link', { name: /Экзамен сегодня/ }).click();
+  await page.getByLabel('Твои темы').fill('1. Сила\n2. Работа\n2. Работа');
+  await click(page, 'Добавить 2 темы');
+  await click(page, 'Начать, 2 темы');
+  await expect(page).toHaveURL(/exam\/go/);
+  await expect(page.locator('.exam h1')).toBeVisible();
+  const lost = await page.locator('h1').innerText();
+  await click(page, 'Нет');
+  await click(page, 'Вспомнил');
+  await expect(page.locator('h1')).toHaveText(lost, { ignoreCase: true });
+  await click(page, 'Вспомнил');
+  await heading(page, 'Сразу вышло 1 из 2');
+  await click(page, 'К карте тем');
+  await expect(page.locator('.know-n')).toContainText('из 2 тем');
+  expect((await saved(page)).spheres.topics.map((t: { box: number }) => t.box).sort()).toEqual([0, 1]);
+  await page.goto('./#/');
+  await page.getByRole('link', { name: /Точка отсчёта/ }).click();
+  await page.locator('.gauge input').first().fill('4');
+  await page.locator('.gauge input').first().blur();
+  await click(page, 'Запомнить');
+  await expect(page.getByRole('link', { name: /Точка отсчёта/ })).toHaveCount(0);
+  await page.goto('./#/path/study');
+  await expect(page.getByText('4 из 10')).toBeVisible();
+});
+
 test('ответ поменяли: неделя новая, отметки на месте', async ({ page }) => {
   await seed(page, { ...history({ count: 0 }), plan: null, spheres: student() });
   await page.goto('./');
@@ -151,7 +181,7 @@ for (const [color, mode, width] of [['lime', 'dark', 320], ['fire', 'light', 375
     test.setTimeout(90_000);
     await page.setViewportSize({ width, height: 740 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await seed(page, { ...bazaHistory({ count: 3, look: { color, mode } }), spheres: student() });
+    await seed(page, { ...bazaHistory({ count: 3, look: { color, mode } }), spheres: student({ topics: TOPICS }) });
     const bad: string[] = [];
     const check = async (r: string) => {
       await page.locator('h1').first().waitFor();

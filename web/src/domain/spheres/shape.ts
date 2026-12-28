@@ -1,7 +1,7 @@
 /** Проверка сфер из копии или памяти телефона. Непонятное поле заменяем пустым, непонятную запись убираем: чужой файл не должен ронять экран. */
 import { isCount, isDay, isList, isObj, isText } from '../shape';
 import { BUSY } from './ask';
-import { MOMENTS, SPHERE_IDS, type Block, type Deep, type Item, type Life, type Moment, type Run, type SphereId, type SpheresState } from './types';
+import { MOMENTS, SPHERE_IDS, type Block, type Deep, type Item, type Life, type Moment, type Run, type SphereId, type SpheresState, type Topic } from './types';
 
 const one = <T,>(x: unknown, list: readonly T[]): x is T => list.includes(x as T);
 const isId = (x: unknown): x is SphereId => one(x, SPHERE_IDS);
@@ -39,6 +39,8 @@ function run(x: unknown): Run[] {
 }
 export const okItem = (i: unknown): i is Item => isObj(i) && isShort(i.id) && isId(i.sphere) && isLevel(i.level) && isCount(i.min, 240) && isCount(i.day, 6) && (i.at === null || isCount(i.at, 2880)) && isMoment(i.moment);
 
+const okTopic = (t: unknown): t is Topic => isObj(t) && isCount(t.id, 1e6) && isText(t.t) && t.t.length > 0 && t.t.length <= 120 && isCount(t.box, 10) && isDay(t.due) && isList(t.seen, (x): x is Topic['seen'][number] => isObj(x) && isDay(x.day) && one(x.r, ['yes', 'part', 'no']), 30);
+const okGauge = (g: unknown): g is SpheresState['gauges'][number] => isObj(g) && isId(g.sphere) && isShort(g.id) && isDay(g.day) && (g.v === null || (typeof g.v === 'number' && Number.isFinite(g.v) && g.v >= 0 && g.v <= 1e9));
 export function parseSpheres(x: unknown): SpheresState | null {
   if (!isObj(x) || !isDay(x.start)) return null;
   const l = life(x.life);
@@ -48,6 +50,8 @@ export function parseSpheres(x: unknown): SpheresState | null {
   const c = t && isObj(t.council) ? t.council : null;
   return {
     life: l, deep: deep(x.deep), start: x.start, runs, off: Array.isArray(x.off) ? x.off.filter(isShort).slice(0, 500) : [], asked: isDay(x.asked) ? x.asked : null,
+    topics: (Array.isArray(x.topics) ? x.topics.filter(okTopic) : []).filter((q, i, all) => all.findIndex((y) => y.id === q.id) === i).slice(0, 300),
+    gauges: Array.isArray(x.gauges) ? x.gauges.filter(okGauge).slice(-200) : [],
     today: t && {
       day: t.day as string, items: t.items as Item[], left: isCount(t.left, 600) ? t.left : null, news: isList(t.news, isShort, 20) ? t.news : [],
       council: c && isCount(c.sleep, 24) && isCount(c.energy, 5) && isCount(c.minutes, 600)

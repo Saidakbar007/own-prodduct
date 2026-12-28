@@ -101,6 +101,10 @@ export interface Today {
   /** Что приложение поменяло само. */
   news: string[];
 }
+/** Ответ на тему без подсказки. */
+export type Recall = 'yes' | 'part' | 'no';
+/** Своя тема в тренажёре. box: сколько раз подряд вспомнил с перерывами. */
+export interface Topic { id: number; t: string; box: number; due: string; seen: { day: string; r: Recall }[] }
 export interface SpheresState {
   life: Life;
   deep: Deep;
@@ -112,4 +116,7 @@ export interface SpheresState {
   today: Today | null;
   /** День, когда задали последний уточняющий вопрос: не больше одного в день. */
   asked: string | null;
+  topics: Topic[];
+  /** Замеры: первый в начале, следующий через 4 недели. v: null значит пропустил. */
+  gauges: { sphere: SphereId; id: string; day: string; v: number | null }[];
 }

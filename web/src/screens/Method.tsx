@@ -14,6 +14,9 @@ import { primeSound, signal, useWakeLock } from '../ui/signal';
 import { update, usePacks, useSpheres } from '../ui/useSpheres';
 import { daysText } from './Week';
 
+/** Тренажёры, которые уже есть. */
+const TOOLS: Record<string, string> = { exam: 'exam' };
+const TOOL_NAME: Record<string, string> = { exam: 'Экзамен сегодня' };
 const LEVEL = ['Легче', 'Обычно', 'Сложнее'];
 /** Одно дело: действие крупно, время и честный ответ. Объяснения открываются отдельно. */
 export function MethodScreen({ id }: { id: string }) {
@@ -58,7 +61,7 @@ export function MethodScreen({ id }: { id: string }) {
       <p className="method-do">{l.do}</p>
       <p className="lead"><Icon n="check" s={18} /> Готово, когда: {l.end[0].toLowerCase() + l.end.slice(1)}</p>
       <fieldset className="chips three"><legend className="sr">Сложность</legend><div>{m.levels.map((y, i) => <button type="button" key={y.do} aria-pressed={i === level} disabled={!!sp && y.min > Math.max(budget(sp.life), item?.min ?? 0)} onClick={() => setPick(i as Level)}>{LEVEL[i]}<small>{y.min} мин</small></button>)}</div></fieldset>
-      <Clock key={`${level}`} min={l.min} />
+      {m.tool && TOOLS[m.tool] && sp ? <a className="learn plain" href={`#/${TOOLS[m.tool]}`}><Icon n="play" s={26} /><span><small>Тренажёр</small><b>{TOOL_NAME[m.tool]}</b></span><Icon n="next" s={20} /></a> : <Clock key={`${level}`} min={l.min} />}
       {said && <p className="note" role="status">{said}</p>}
       <button type="button" className="learn" onClick={() => setWhy(true)}><Icon n="know" s={26} /><span><small>Уровень доказательств: {m.evidence_level}</small><b>Почему это работает</b></span><Icon n="next" s={20} /></button>
       {week.length > 0 && <p className="note">В плане: {daysText(week)}. {x && because(m, x.sp, x.ctx, x.day, week[0].moment)}</p>}
@@ -93,7 +96,7 @@ export function MethodScreen({ id }: { id: string }) {
 }
 
 /** Таймер по часам: телефон могли заблокировать. Закончился, но «Готово» нажимает сам человек. */
-function Clock({ min }: { min: number }) {
+export function Clock({ min }: { min: number }) {
   const [until, setUntil] = useState<number | null>(null);
   const [left, setLeft] = useState(min * 60);
   useWakeLock();

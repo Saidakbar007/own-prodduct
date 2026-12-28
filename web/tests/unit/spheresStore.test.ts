@@ -8,7 +8,7 @@ import { person, START } from './people';
 
 const packs = await loadPacks(['study']);
 const profile: Profile = { age: '18+', goal: 'fit', place: 'дом', level: 'новичок', hadBreak: false, strength: null, access: 'life' };
-const make = (n: number): State => { const p = person(n, packs); return { ...EMPTY, profile, spheres: open({ life: p.life, deep: p.deep, start: START, runs: [], off: [], today: null, asked: null }, p.ctx, START) }; };
+const make = (n: number): State => { const p = person(n, packs); return { ...EMPTY, profile, spheres: open({ life: p.life, deep: p.deep, start: START, runs: [], off: [], today: null, asked: null, topics: [], gauges: [] }, p.ctx, START) }; };
 
 describe('хранение плана сфер', () => {
   it('записали и открыли: план тот же', () => {

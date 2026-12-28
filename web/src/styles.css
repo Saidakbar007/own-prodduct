@@ -721,3 +721,28 @@ ul.plain { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: colum
 .two .field, .two input { min-width: 0; width: 100%; }
 .card .days button, .card .field input { background: var(--up); }
 .card .days button[aria-pressed='true'] { background: var(--ac); }
+/* Тренажёр «Экзамен сегодня» */
+.know-n { display: flex; align-items: center; gap: 14px; }
+.know-n b { font: 800 4rem/1 var(--num); color: var(--mark); }
+.know-n small { display: block; }
+.know-bar { display: flex; gap: 3px; height: 12px; }
+.know-bar i { min-width: 4px; border-radius: 4px; background: var(--up); }
+.know-bar .know { background: var(--ac); }
+.know-bar .due { background: var(--know); }
+.know-bar .lost { background: var(--tx2); }
+.topic-map { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr)); gap: 8px; }
+.topic-map button { width: 100%; height: 100%; min-height: 76px; padding: 12px; border-radius: 16px; background: var(--card); text-align: left; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; overflow-wrap: anywhere; }
+.topic-map button > span { font-weight: 600; font-size: 0.9375rem; line-height: 1.25; }
+.topic-map small { display: flex; align-items: center; gap: 5px; color: var(--mu); }
+.topic-map .know { box-shadow: inset 0 0 0 2px var(--mark); }
+.topic-map .know .icon { color: var(--mark); }
+.topic-map .lost, .topic-map .due { background: var(--up); }
+.topic-map .lost small, .topic-map .due small { color: var(--tx); }
+.topics-in textarea { font: inherit; color: var(--tx); border: 0; border-radius: 16px; padding: 14px 16px; background: var(--card); resize: vertical; line-height: 1.5; }
+.exam h1 { font: 800 clamp(38px, 12vw, 52px)/.96 var(--num); letter-spacing: 0; text-transform: uppercase; overflow-wrap: anywhere; }
+.ok-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; color: var(--tx2); }
+.ok-list li { display: flex; align-items: center; gap: 10px; }
+.reply { display: grid; grid-template-columns: 1fr 1.25fr 1.35fr; gap: 8px; }
+.reply .btn { padding-inline: 4px; font-size: 1rem; }
+.gauge { flex-direction: row; align-items: center; gap: 12px; }
+.gauge input { width: 7rem; background: var(--up); }
