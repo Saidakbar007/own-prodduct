@@ -98,6 +98,8 @@ export interface Today {
   council: { sleep: number; energy: number; minutes: number; said: Said[]; trainMin: number | null } | null;
   /** Сколько минут осталось, когда день пошёл не так. */
   left: number | null;
+  /** Минут на тренировку в таком дне. Нет поля: тренировка переносится. */
+  train?: number;
   /** Что приложение поменяло само. */
   news: string[];
 }

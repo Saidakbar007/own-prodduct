@@ -3,7 +3,7 @@ import { READY } from '../content/spheres';
 
 import { dayKey } from '../domain/practices';
 import { ASK, BUSY, deepAsks, HOME, MONEY, OLD, PEAK, QUITS, type Ask, type Opt } from '../domain/spheres/ask';
-import { addicted } from '../domain/spheres/gauge';
+import { helpOf } from '../domain/spheres/engine';
 import { EMPTY_LIFE, openSpheres, sphereName } from '../domain/spheres/person';
 import type { Block, Busy, Deep, Life as LifeData, Ride, SphereId } from '../domain/spheres/types';
 import { isMinor } from '../domain/levels';
@@ -33,10 +33,21 @@ const USUAL: Partial<Record<Busy, Row>> = {
 /** Учёба вместе с работой: смена начинается после занятий. */
 const guess = (busy: Busy[]): Row[] => busy.flatMap((b) => (USUAL[b] ? [structuredClone(USUAL[b])] : [])).map((r, _, all) => (r.kind === 'work' && all.some((x) => x.kind === 'study') && r.from < 900 ? { ...r, from: 960, to: 1260 } : r));
 
+const same = (a: Row[], b: Row[]) => JSON.stringify(a) === JSON.stringify(b);
+/** Занятость поменяли: свои часы остаются, новое дело добавляем рядом и просим проверить. */
+function rowsFor(was: Busy[], busy: Busy[], rows: Row[]): Row[] {
+  if (!rows.length || same(rows, guess(was))) return guess(busy);
+  const need = new Set(guess(busy).map((r) => r.kind)), keep = rows.filter((r) => need.has(r.kind));
+  return [...keep, ...guess(busy).filter((r) => !keep.some((x) => x.kind === r.kind)).map((r) => {
+    const end = Math.max(0, ...keep.filter((x) => x.from < r.to && x.to > r.from).map((x) => x.to));
+    return end ? { ...r, from: Math.min(end + 60, 1140), to: Math.min(end + 60, 1140) + 240 } : r;
+  })];
+}
+
 function first(): Draft {
   const s = getState();
-  try { const saved = localStorage.getItem(KEY); if (saved) return { ...JSON.parse(saved) }; } catch { /* начнём заново */ }
   if (s.spheres) return { life: s.spheres.life, deep: s.spheres.deep, rows: rowsOf(s.spheres.life.blocks), loose: s.spheres.life.busy.includes('shifts') && !s.spheres.life.blocks.length };
+  try { const saved = localStorage.getItem(KEY); if (saved) return { ...JSON.parse(saved) }; } catch { /* начнём заново */ }
   // Прежний выбор сфер становится ответом, который можно поменять.
   const open = openSpheres(s.profile, READY);
   const was = [...new Set(s.focus.map((f) => OLD[f]).filter((x) => x && open.includes(x)))];
@@ -100,7 +111,8 @@ export function Life({ step }: { step?: string }) {
   if (!open.length) { queueMicrotask(() => go('', true)); return null; }
   const minor = isMinor(s.profile!.age);
   const list = steps(d, open, minor);
-  const save = (nd: Draft) => { setD(nd); try { localStorage.setItem(KEY, JSON.stringify(nd)); } catch { /* приватный режим */ } };
+  // Правку храним, только пока открыт экран: брошенная не должна выглядеть как настоящий ответ.
+  const save = (nd: Draft) => { setD(nd); if (edit) return; try { localStorage.setItem(KEY, JSON.stringify(nd)); } catch { /* приватный режим */ } };
   const finish = (nd: Draft) => {
     const life = { ...nd.life, blocks: nd.loose ? [] : blocksOf(nd.rows), more: nd.life.more.filter((x) => open.includes(x) && x !== nd.life.main) };
     if (!nd.life.busy.some((b) => USUAL[b])) Object.assign(life, { blocks: [], ride: { by: 'none', min: 0, seat: false } });
@@ -115,9 +127,8 @@ export function Life({ step }: { step?: string }) {
     }));
     void navigator.storage?.persist?.();
     // Просрочка: сначала куда обратиться, план потом.
-    const late = chosen.includes('money') && [nd.deep.money?.debts].flat().includes('late');
-    const need = chosen.includes('character') && addicted(nd);
-    go(need ? 'help/habit/first' : late ? 'help/debt/first' : 'week/new', true);
+    const need = helpOf({ life, deep: nd.deep }, today, minor);
+    go(need ? `help/${need}/first` : 'week/new', true);
   };
   if (!step) {
     if (!edit) { queueMicrotask(() => go(`life/${list[0].id}`, true)); return null; }
@@ -138,6 +149,8 @@ export function Life({ step }: { step?: string }) {
     const after = steps(nd, open, minor);
     const i = after.findIndex((x) => x.id === step);
     // Правка одного ответа: дальше идём, только если от него появился новый вопрос без ответа.
+    // Появилась новая учёба или работа: её часы приложение только угадало, просим проверить.
+    if (edit && step === 'busy' && nd.rows.some((r) => !rowsOf(s.spheres!.life.blocks).some((x) => x.kind === r.kind))) { go('life/week'); return; }
     if (edit) { const fresh = after.slice(i + 1).find((x) => !list.some((y) => y.id === x.id)); if (fresh) go(`life/${fresh.id}`); else back('life'); return; }
     if (after[i + 1]) go(`life/${after[i + 1].id}`); else finish(nd);
   };
@@ -180,7 +193,7 @@ function Body({ st, d, open, life, save, next, last }: BodyProps) {
     case 'more': return <>{open.filter((x) => x !== l.main).map((id) => <Option key={id} on={l.more.includes(id)} icon={sphereIcon(ASK[id].name)} title={ASK[id].name} sub={ASK[id].ask} onClick={() => save(life({ more: l.more.includes(id) ? l.more.filter((x) => x !== id) : [...l.more, id].slice(-2) }))} />)}<Next t={l.more.length ? `Дальше, выбрано ${l.more.length}` : 'Пока только главное'} /></>;
     case 'busy': return (
       <>
-        <div className="life-grid">{BUSY.map((o) => { const v = o.v as Busy, on = l.busy.includes(v); return <Option key={v} on={on} title={o.t} onClick={() => { const busy = on ? l.busy.filter((x) => x !== v) : [...l.busy, v]; save({ ...life({ busy }), rows: guess(busy), loose: false }); }} />; })}</div>
+        <div className="life-grid">{BUSY.map((o) => { const v = o.v as Busy, on = l.busy.includes(v); return <Option key={v} on={on} title={o.t} onClick={() => { const busy = on ? l.busy.filter((x) => x !== v) : [...l.busy, v]; save({ ...life({ busy }), rows: rowsFor(l.busy, busy, d.rows), loose: v !== 'shifts' && busy.includes('shifts') && d.loose }); }} />; })}</div>
         <Next t={l.busy.length ? 'Дальше' : 'Ничего из этого'} />
       </>
     );

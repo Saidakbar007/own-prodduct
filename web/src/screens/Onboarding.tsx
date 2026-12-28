@@ -101,6 +101,8 @@ export function commit(d: Draft): { problem?: string; pick?: boolean; changes: s
   let s = getState();
   const write = (x: Partial<State>) => {
     setState(x);
+    // План сфер собираем заново: с новым возрастом часть методов и ответов закрыта.
+    if (s.profile?.age !== d.age) setState((q) => ({ spheres: q.spheres && { ...q.spheres, today: null } }));
     // Возраст сменили на подростка: сферы и дела 18+ больше не занимают места.
     if (isMinor(d.age!)) {
       const open = new Set(visibleCards(true).map((c) => c.id)), names = new Set(withCards(true).map((v) => v.name));
@@ -202,7 +204,7 @@ export function Onboarding({ step }: { step: Step }) {
       </TopBar>
       {step === 'age' && <AgeStep {...props} />}
       {step === 'guardian' && <GuardianStep {...props} />}
-      {step === 'from' && <FromStep onBody={next} onLife={() => { setState({ profile: { age: d.age!, strength: null, hadBreak: false, level: 'новичок', goal: 'fit', place: 'дом', access: 'life' } }); dropDraft(); go('life', true); }} />}
+      {step === 'from' && <FromStep onBody={next} onLife={() => { setState((q) => ({ spheres: q.spheres && { ...q.spheres, today: null }, profile: { age: d.age!, strength: null, hadBreak: false, level: 'новичок', goal: 'fit', place: 'дом', access: 'life' } })); dropDraft(); go('life', true); }} />}
       {step === 'spheres' && <SpheresStep minor={minor} next={next} />}
       {step === 'health_flags' && <HealthStep {...props} />}
       {step === 'place' && <PlaceStep {...props} minor={minor} />}

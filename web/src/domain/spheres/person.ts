@@ -31,21 +31,21 @@ export interface BodyToday { patch: Partial<State>; due: boolean; done: boolean;
 export function bodyToday(s: State, now: number): BodyToday | null {
   if (!trainsNow(s)) return null;
   const plan = s.plan!;
-  const done = s.workouts.some((w) => sameDay(dayOf(w), now));
+  const last = s.workouts.findLast((w) => sameDay(dayOf(w), now)), done = !!last;
   const full = () => ({ mode: 'full', text: '' });
   if (s.peak) { const due = s.peak.days.includes(weekday(now)); return { patch: {}, due: due && !done, done, name: 'Подготовка к рекорду', min: 60, training: due && !done ? { min: 60, verdict: full } : null }; }
   if (!isBaza(plan.programId)) {
     const p = bodyProgram(plan.programId), pos = position(plan, s.workouts);
     const due = plan.days.includes(weekday(now)) && !done && !pos.finished;
-    return { patch: {}, due, done, name: p.days[pos.day]?.name ?? p.title, min: 45, training: due ? { min: 45, verdict: full } : null };
+    return { patch: {}, due, done, name: (last ? last.name ?? p.days[last.day]?.name : p.days[pos.day]?.name) ?? p.title, min: 45, training: due ? { min: 45, verdict: full } : null };
   }
   if (!canTrain(s.profile) || !s.brain?.client.state) return null;
   const { patch, home } = openDay(s, now);
-  if (!home.plan) return { patch, due: false, done, name: '', min: 0, training: null };
+  if (!home.plan) return { patch, due: false, done, name: last?.name ?? '', min: 0, training: null };
   const due = !done && home.upcoming[0]?.date === dayKey(now);
   const brain = patch.brain ?? s.brain;
   return {
-    patch, due, done, name: home.plan.name, min: home.plan.minutes,
+    patch, due, done, name: last?.name ?? home.plan.name, min: home.plan.minutes,
     training: due ? { min: home.plan.minutes, verdict: (a) => { try { return check(brain, { ...NEUTRAL, ...a }); } catch { return full(); } } } : null,
   };
 }

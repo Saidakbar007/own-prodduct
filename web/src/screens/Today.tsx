@@ -44,7 +44,7 @@ export function Today({ page = false }: { page?: boolean }) {
   const s = useStore();
   const now = useToday();
   const profile = s.profile!;
-  if (s.spheres && !page) return <NowScreen />;
+  if (s.spheres && !page && openSpheres(profile, READY).length) return <NowScreen />;
   if (profile.access === 'life') return page ? <Choose now={now} /> : <NoWeek now={now} />;
   if (profile.access !== 'program') return <NoProgram profile={profile} />;
   if (!s.plan) return <Choose now={now} />;

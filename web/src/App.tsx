@@ -61,7 +61,7 @@ export function App() {
   }, [path]);
   return (
     <>
-      <Boundary key={name}>{screen(name, arg, arg2, !!s.profile, canTrain(s.profile))}</Boundary>
+      <Boundary key={name}>{screen(name, arg, arg2, !!s.profile, canTrain(s.profile), s.profile?.age === 'u14')}</Boundary>
       <Notices busy={name === 'workout' || name === 'report'} />
     </>
   );
@@ -70,13 +70,15 @@ export function App() {
 /** Без профиля открыты только вход, вопросы и часть настроек. */
 const isWelcome = (name?: string, arg?: string) => name !== 'start' && !(name === 'card' && URGENT_CARDS.has(arg ?? '')) && !(name === 'settings' && ['data', 'install', 'privacy', 'rules'].includes(arg ?? ''));
 
-function screen(name: string | undefined, arg: string | undefined, arg2: string | undefined, known: boolean, train: boolean) {
+function screen(name: string | undefined, arg: string | undefined, arg2: string | undefined, known: boolean, train: boolean, kid: boolean) {
   if (name === 'start') return <Onboarding step={arg ?? 'age'} />;
   // Помощь в беде открыта сразу, ещё до вопросов.
   if (!known && name === 'card' && URGENT_CARDS.has(arg ?? '')) return <CardScreen id={arg!} />;
   if (!known && isWelcome(name, arg)) return <Welcome />;
   if (name === 'settings') return <Settings page={arg} />;
   if (!train && (name === 'check' || name === 'own' || name === 'goals' || name === 'peak' || (name === 'programs' && arg))) return <Closed />;
+  // Возраст сменили на «меньше 14»: экраны плана закрыты, а не висят на загрузке.
+  if (kid && ['week', 'exam', 'proof', 'word', 'gauge'].includes(name ?? '')) return <Today />;
   switch (name) {
     case 'workout': return <WorkoutScreen />;
     case 'report': return <Report />;

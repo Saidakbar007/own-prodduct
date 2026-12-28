@@ -16,15 +16,23 @@ export const saveGauge = (s: SpheresState, sphere: SphereId, day: string, v: Rec
 });
 
 const values = (s: SpheresState, sphere: SphereId, id: string) => s.gauges.filter((x) => x.sphere === sphere && x.id === id).sort((a, b) => (a.day < b.day ? -1 : 1));
-/** «Было»: последний замер до конца второй недели. «Стало»: последний через 4 недели. */
+/** Между замерами хотя бы две недели, иначе сравнивать нечего. */
+const GAP = 14;
+/** «Было»: последний замер до конца программы, даже если сферу добавили в середине. «Стало»: последний через 4 недели. */
 const pair = (s: SpheresState, sphere: SphereId, id: string) => {
   const all = values(s, sphere, id);
-  return { before: all.filter((x) => x.day < plusDays(s.start, 14)).at(-1)?.v ?? null, after: all.filter((x) => x.day >= plusDays(s.start, CYCLE)).at(-1) };
+  const first = all.filter((x) => x.day < plusDays(s.start, CYCLE)).at(-1);
+  const from = first && first.day > plusDays(s.start, CYCLE - GAP) ? plusDays(first.day, GAP) : plusDays(s.start, CYCLE);
+  return { before: first?.v ?? null, from, after: all.filter((x) => x.day >= from).at(-1) };
 };
 export const cycleDone = (s: SpheresState, today: string) => daysBetween(noon(s.start), noon(today)) >= CYCLE;
 /** Сферы, где пора измерить второй раз: первое число есть, второго нет. */
 export const again = (s: SpheresState, packs: Packs, today: string): SphereId[] =>
-  cycleDone(s, today) ? spheresOf(s, packs).filter((id) => { const p = gaugesOf(s, packs, id).map((g) => pair(s, id, g.id)); return p.some((x) => x.before !== null) && !p.some((x) => x.after); }) : [];
+  cycleDone(s, today) ? spheresOf(s, packs).filter((id) => { const p = gaugesOf(s, packs, id).map((g) => pair(s, id, g.id)); return p.some((x) => x.before !== null && x.from <= today) && !p.some((x) => x.after); }) : [];
+
+/** Первый замер был недавно: с какого дня сравним. */
+export const later = (s: SpheresState, packs: Packs, id: SphereId, today: string): string | null =>
+  gaugesOf(s, packs, id).map((g) => pair(s, id, g.id)).find((x) => x.before !== null && !x.after && x.from > today)?.from ?? null;
 
 export interface Change { sphere: SphereId; gauge: Gauge; before: number; after: number; /** Больше нуля: стало лучше. */ diff: number }
 export const changes = (s: SpheresState, packs: Packs): Change[] => spheresOf(s, packs).flatMap((sphere) => gaugesOf(s, packs, sphere).flatMap((gauge) => {

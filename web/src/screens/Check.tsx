@@ -18,7 +18,10 @@ export function Check() {
   const [sore, setSore] = useState<Record<string, HurtAnswer>>({});
   const [a, setA] = useState<Answers>(() => {
     // Сон, силы и время уже сказали утром «Совету»: второй раз не спрашиваем.
-    const m = spheres?.today?.day === dayKey(Date.now()) ? spheres.today.council : null;
+    const t = spheres?.today?.day === dayKey(Date.now()) ? spheres.today : null, m = t?.council;
+    // «День пошёл не так»: время на тренировку уже посчитано по остатку дня.
+    const time = [30, 45, 60].includes(t?.train ?? 0) ? t!.train! : null;
+    if (time) return m ? { sleep_h: m.sleep, energy: m.energy, time } : { time };
     return m ? { sleep_h: m.sleep, energy: m.energy, time: [30, 45, 60].includes(m.trainMin ?? 0) && m.minutes <= 60 ? m.trainMin : null } : {};
   });
   const [known] = useState(() => 'sleep_h' in a);

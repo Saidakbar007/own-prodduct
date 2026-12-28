@@ -1,5 +1,6 @@
 /** Проверка сфер из копии или памяти телефона. Непонятное поле заменяем пустым, непонятную запись убираем: чужой файл не должен ронять экран. */
 import { isCount, isDay, isList, isObj, isText } from '../shape';
+import { isCrisis } from '../../content/danger';
 import { BUSY } from './ask';
 import { MOMENTS, SPHERE_IDS, type Block, type Deep, type Item, type Life, type Moment, type Run, type SphereId, type SpheresState, type Topic } from './types';
 
@@ -53,11 +54,11 @@ export function parseSpheres(x: unknown): SpheresState | null {
   return {
     life: l, deep: deep(x.deep), start: x.start, runs, off: Array.isArray(x.off) ? x.off.filter(isShort).slice(0, 500) : [], asked: isDay(x.asked) ? x.asked : null,
     topics: (Array.isArray(x.topics) ? x.topics.filter(okTopic) : []).filter((q, i, all) => all.findIndex((y) => y.id === q.id) === i).slice(0, 300),
-    words: Array.isArray(x.words) ? x.words.filter(okWord).slice(-60) : [],
+    words: Array.isArray(x.words) ? x.words.filter(okWord).filter((w) => !isCrisis(w.t)).slice(-60) : [],
     nights: Array.isArray(x.nights) ? x.nights.filter(okNight).slice(-28) : [],
     gauges: Array.isArray(x.gauges) ? x.gauges.filter(okGauge).slice(-200) : [],
     today: t && {
-      day: t.day as string, items: t.items as Item[], left: isCount(t.left, 600) ? t.left : null, news: isList(t.news, isShort, 20) ? t.news : [],
+      day: t.day as string, items: t.items as Item[], left: isCount(t.left, 600) ? t.left : null, ...(isCount(t.train, 600) && t.train > 0 && { train: t.train }), news: isList(t.news, isShort, 20) ? t.news : [],
       council: c && isCount(c.sleep, 24) && isCount(c.energy, 5) && isCount(c.minutes, 600)
         ? { sleep: c.sleep, energy: c.energy, minutes: c.minutes, trainMin: isCount(c.trainMin, 600) ? c.trainMin : null, said: isList(c.said, (q): q is { who: SphereId | 'body'; text: string } => isObj(q) && (isId(q.who) || q.who === 'body') && isShort(q.text), 6) ? c.said : [] } : null,
     },

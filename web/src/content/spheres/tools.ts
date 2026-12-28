@@ -9,6 +9,7 @@ export const TOOLS: Record<string, Tool> = {
   minute: { to: 'speak/minute', name: 'Минута', icon: 'people' },
   interview: { to: 'speak/interview', name: 'Собеседование', icon: 'work' },
   lightsout: { to: 'evening', name: 'Отбой', icon: 'sleep' },
+  breath: { to: 'tool/breath', name: 'Дыхание', icon: 'sleep' },
   word: { to: 'word', name: 'Слово', icon: 'compass' },
 };
 export const SPHERE_TOOL: Record<SphereId, string> = { study: 'exam', money: 'cushion', talk: 'minute', career: 'interview', calm: 'lightsout', character: 'word' };
