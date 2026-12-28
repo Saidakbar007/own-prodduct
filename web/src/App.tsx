@@ -30,6 +30,7 @@ import { Proof } from './screens/Proof';
 import { Speak } from './screens/Speak';
 import { WeekScreen } from './screens/Week';
 import { Word } from './screens/Word';
+import { useWidget } from './ui/widget';
 import { WorkoutScreen } from './screens/Workout';
 import { Breath, Cushion, Timer } from './screens/Tools';
 import { saveFile } from './ui/files';
@@ -46,6 +47,7 @@ export function App() {
   // Вход целиком на тёмном фото, поэтому и цвета там тёмные, в том числе строка состояния.
   useTheme(s.look, !s.profile && isWelcome(name, arg));
   useReminders(s);
+  useWidget();
   const path = route.join('/');
   const first = useRef(true);
   useEffect(() => {

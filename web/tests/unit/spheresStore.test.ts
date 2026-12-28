@@ -7,6 +7,7 @@ import { open } from '../../src/domain/spheres/engine';
 import { EMPTY, parseState } from '../../src/domain/store';
 import type { Profile, State } from '../../src/domain/types';
 import { keepWord, kept, setWord } from '../../src/domain/spheres/words';
+import { widgetText } from '../../src/domain/spheres/widget';
 import { toDrop } from '../../src/domain/voice';
 import { person, START } from './people';
 
@@ -79,5 +80,25 @@ describe('голос, слово и срочное', () => {
       const s = open({ ...make(1).spheres!, life: { ...p.life, main: 'study', more: ['calm'] }, deep: { ...p.deep, calm: { goal: 'fall', signs: 'yes' } }, runs: [], today: null, start: START }, { ...p.ctx, packs: all }, START);
       expect(s.runs.map((r) => r.id)).toContain('calm-doctor');
     }
+  });
+});
+
+describe('виджет на главном экране', () => {
+  const at = new Date(`${START}T07:00`).getTime();
+  it('называет только учёбу, остальное нейтрально', async () => {
+    const all = await loadPacks(['study', 'money', 'talk', 'calm', 'career']);
+    for (let n = 0; n < 200; n++) {
+      const p = person(n, all);
+      const s: State = { ...EMPTY, profile, spheres: open({ ...make(1).spheres!, life: p.life, deep: p.deep, runs: [], today: null }, p.ctx, START) };
+      const w = widgetText(s, all, START, at);
+      const item = s.spheres!.today!.items.find((i) => w.route === `method/${i.id}`);
+      if (item && item.sphere !== 'study') expect(w.title).toBe('Дело для себя');
+      if (!s.spheres!.today!.items.length) expect(w.title).toBe('На сегодня всё');
+      expect(w.route).toMatch(/^$|^[a-z]{1,10}(\/[a-z0-9-]{1,40})?$/);
+    }
+  });
+  it('без анкеты и до 14 лет пусто', () => {
+    expect(widgetText(EMPTY, {}, START, at).title).toBe('');
+    expect(widgetText({ ...make(1), profile: { ...profile, age: 'u14' } }, packs, START, at).title).toBe('');
   });
 });

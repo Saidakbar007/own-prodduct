@@ -12,6 +12,8 @@ for _ in $(seq 1 20); do
     sleep 3
     # Смотрим падения только нашего приложения: сам uiautomator на эмуляторе тоже иногда падает.
     if adb logcat -d | grep -E "E Capacitor/Console|AndroidRuntime: Process: $app|Fatal signal .*newlife"; then echo "Экран открылся, но в журнале ошибки"; exit 1; fi
+    # Виджет «Следующее дело» должен быть в списке телефона.
+    if ! adb shell dumpsys appwidget | grep -q NextDeedWidget; then echo "Виджета нет в списке"; exit 1; fi
     echo "Первый экран открылся"
     exit 0
   fi
