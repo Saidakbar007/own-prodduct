@@ -8,7 +8,7 @@ import {
 } from '@baza/brain';
 import { BAZA_SIDE, brainOf, cardOf, teenExercise } from '../content/baza';
 import { GYM_KIT, isMachine, MACHINES, TWISTS } from '../content/machines';
-import { hasKg, META, ONE_SIDE } from '../content/exerciseMeta';
+import { firstKg, hasKg, META, ONE_SIDE } from '../content/exerciseMeta';
 import { DANGER_NOTE, DANGER_TEXT, isDanger } from '../content/danger';
 import { card } from '../content/kb';
 import { pinOwn } from './goals';
@@ -345,10 +345,11 @@ export function check(b: Brain, pre: Answers): Ready {
   return neutral(api.check(b.client, pre).ready);
 }
 
-const itemLog = (p: DayPlan['items'][number], teen: boolean): ItemLog => {
+const itemLog = (p: DayPlan['items'][number], who: BrainProfile): ItemLog => {
+  const teen = isTeen(who);
   const id = cardOf(p.ex);
   const loaded = weighted(EX[p.ex]) || p.sets.some((x) => !!x.w);
-  const start = teen ? Math.min(META[id].start, 10) : META[id].start;
+  const start = firstKg(id, who);
   return {
     slot: id, card: id, key: p.key, loaded, step: teen ? Math.min(1, p.step) : p.step, calibrate: p.calibrate, why: p.why, skipped: false,
     warm: p.warm.map((x) => ({ kg: x.w ?? 0, reps: x.r })),
@@ -364,12 +365,11 @@ export function startWorkout(s: State, pre: Answers, now: number): Patch {
   const { client: c, workout: w } = api.startWorkout(day(s, now).patch.brain?.client ?? s.brain!.client, pre, dayKey(now));
   const plan = s.plan!;
   const mine = s.workouts.filter((x) => x.runId === plan.runId).length;
-  const teen = isTeen(c.profile!);
   const active: Active = {
     index: 0, rest: null,
     workout: {
       id: `w${now}`, runId: plan.runId, programId: plan.programId, day: w.plan.session, week: Math.floor(mine / plan.days.length) + 1, kind: 'full', ...((w.ready.mode === 'easy' || w.plan.deload) && { easy: true }),
-      startedAt: now, endedAt: 0, brain: w.id, name: w.plan.name, items: w.plan.items.map((i) => itemLog(i, teen)),
+      startedAt: now, endedAt: 0, brain: w.id, name: w.plan.name, items: w.plan.items.map((i) => itemLog(i, c.profile!)),
     },
   };
   return { brain: { ...s.brain!, client: c }, active };
@@ -434,7 +434,7 @@ export function swapNow(s: State, n: number, to: string, keep: boolean, now: num
   // Остальные упражнения начатой тренировки не трогаем, даже если план дня чуть сдвинулся.
   const nw = next.client.workouts.find((x) => x.id === next.workout.id)!;
   nw.plan.items = open.plan.items.map((i) => (i.key === key ? fresh : i));
-  const items = w.items.map((i, k) => (k === n ? { ...itemLog(fresh, isTeen(c.profile!)), slot: i.slot } : i));
+  const items = w.items.map((i, k) => (k === n ? { ...itemLog(fresh, c.profile!), slot: i.slot } : i));
   // Помним самое первое упражнение на этом месте: отмена вернёт его, даже если замен было несколько.
   const first = a.swaps?.find((x) => x.key === key);
   const swaps = [...(a.swaps ?? []).filter((x) => x.key !== key), { key, item: first?.item ?? was, ...(keep && { keep }) }];

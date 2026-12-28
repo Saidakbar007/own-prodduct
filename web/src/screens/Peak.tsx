@@ -2,7 +2,7 @@ import { EX } from '@baza/brain';
 import { useMemo, useState } from 'react';
 import { cardOf } from '../content/baza';
 import { addDays, fmtDay, num, plural } from '../domain/dates';
-import { canPull, outlook, dateOf, dateProblem, daysLeft, endPrep, guessMax, PEAK_SOURCE, peakClosed, peakLifts, planAhead, planDiff, RULES, startPeak, startPrep, type PeakDay, type PeakSet } from '../domain/peak';
+import { canPull, outlook, dateOf, dateProblem, daysLeft, endPrep, guessMax, PEAK_SOURCES, peakClosed, peakLifts, planAhead, planDiff, RULES, startPeak, startPrep, type PeakDay, type PeakSet } from '../domain/peak';
 import { dayKey } from '../domain/practices';
 import { title } from '../domain/session';
 import { getState, setState, useStore } from '../domain/store';
@@ -117,7 +117,7 @@ export function PeakReport({ now }: { now: number }) {
   );
 }
 
-const AGO = [[1, 'В этом месяце'], [0.95, '1–3 месяца назад'], [0.87, 'Раньше']] as const;
+const AGO = [[1, 'В этом месяце'], [0.9, '1–3 месяца назад'], [0.8, 'Раньше']] as const;
 type Form = Record<string, { kg: number | null; reps: number | null; ago: number; goal: number | null }>;
 
 export function PeakScreen() {
@@ -127,7 +127,7 @@ export function PeakScreen() {
   if (s.peak) return (
     <Screen>
       <TopBar onBack={() => back('')} />
-      <span className="draft">Черновик: ждёт проверки тренера</span>
+      <span className="draft">Черновик: сверено с исследованиями, тренер не проверял</span>
       <div className="head"><h1>Подготовка к рекорду</h1><p>{fmtDay(dateOf(s.peak.date))}, {leftText(daysLeft(s.peak, now))}. После каждого отчёта пересчитываем все оставшиеся дни.</p></div>
       <Outlooks s={s} />
       <section className="card col"><h2>План</h2>{planAhead(s, now).map((d, k) => <Day key={d.date} d={d} open={!k} />)}</section>
@@ -150,7 +150,7 @@ const Rules = () => (
       <li>Заболело: движение уходит из плана, потом проба с половиной веса, потом возвращение на 10% легче.</li>
       <li>Пропустил день: его не догоняем, план идёт по календарю.</li>
     </ul>
-    <a className="source" href={PEAK_SOURCE} target="_blank" rel="noreferrer">Источник: обзор подводки в пауэрлифтинге, 2020</a>
+    {PEAK_SOURCES.map(([href, text]) => <a className="source" key={href} href={href} target="_blank" rel="noreferrer">{text}</a>)}
   </section>
 );
 
@@ -176,7 +176,7 @@ function Setup({ s, now }: { s: State; now: number }) {
   return (
     <Screen>
       <TopBar onBack={() => back('')} />
-      <span className="draft">Черновик: ждёт проверки тренера</span>
+      <span className="draft">Черновик: сверено с исследованиями, тренер не проверял</span>
       <div className="head"><h1>Подготовка к рекорду</h1><p>Выбери день и движения. Составим план до этого дня и будем менять его после каждого твоего отчёта. Обычная программа подождёт.</p></div>
       <label className="field">День рекорда<input type="date" value={date} min={dayKey(addDays(now, RULES.days[0]))} max={dayKey(addDays(now, RULES.days[1]))} onChange={(e) => setDate(e.target.value)} /></label>
       {date && why && <p className="note" role="status">{why}</p>}

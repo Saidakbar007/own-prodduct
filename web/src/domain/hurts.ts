@@ -63,8 +63,9 @@ export function protect(s: State, place: HurtPlace, kind: Hurt['kind'], now: num
   return { hurts, peak, brain: r.brain, plan: s.plan && c.state ? syncPlan(s.plan, c, s.workouts) : s.plan };
 }
 
-/** Насколько легче начинать: после короткой паузы как в разгрузку, после долгой те же доли, что у пакета после перерыва. */
-const backAt = (days: number) => (days < 21 ? 0.9 : days < 60 ? 0.87 : 0.75);
+/** Насколько легче начинать. До двух недель как в разгрузку, до месяца −20% (strongerbyscience.com/detraining), дальше сила уходит быстрее,
+ * поэтому 70% и 60%. Для возвращения после травмы точных данных мало: это наш осторожный выбор. */
+const backAt = (days: number) => (days < 14 ? 0.9 : days < 28 ? 0.8 : days < 60 ? 0.7 : 0.6);
 function ease(x: Item, k: number): Item {
   const i = structuredClone(x);
   Object.assign(i, { stall: 0, pains: 0, target: i.mode === 'reps' || i.mode === 'time' ? Math.max(1, Math.round(i.target * k)) : i.lo });
