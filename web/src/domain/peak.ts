@@ -3,8 +3,14 @@
  * а оценка меняется после каждого отчёта: сделал больше или легко, вес растёт; была борьба или недобор, план становится легче.
  *
  * Все числа собраны здесь, в PHASES и RULES: тренер может поправить их, не трогая остальной код.
- * Опора: обзор Travis и соавт., 2020 (объём перед стартом −30–70% за 1–2 недели, веса держать высокими,
- * последние 2–7 дней отдых, становую убрать раньше остальных). Доли по неделям это черновик до проверки тренером.
+ * Сверены с исследованиями 27.12.2026, тренер их не проверял. Опора:
+ * - подводка: Travis 2020 (PMC7552788) и опрос 364 лифтёров, Travis 2021 (dc.etsu.edu/etsu-works-2/366): последние тяжёлые
+ *   присед и становая за 7–10 дней с 90–92,5%, жим позже; в последние дни 70–80%; объём меньше на 40–60%;
+ * - попытки: первая около 91% третьей, дальше примерно +5% и +3–4% (dc.etsu.edu/etsu-works/9651);
+ * - доля максимума и повторы: 5 повторов это около 86%, 10 около 70–76% (unm.edu/~rrobergs/478RMStrengthPrediction.pdf, Nuzzo 2023), точнее всего расчёт по 5 и меньше;
+ * - повторное измерение максимума гуляет в среднем на 4,2% (Grgic 2020, PMC7367986): отсюда «хороший день» и осторожный сдвиг оценки;
+ * - перерыв: сила держится до 4 недель, потом уходит быстрее (strongerbyscience.com/detraining).
+ * Данные в основном о соревнующихся лифтёрах. Для любителей их мало, поэтому там, где был выбор, стоит число легче.
  */
 import { client as api, engine, EX, goals, PROGRAM, weighted, type Exercise, type Item, type Profile as BrainProfile } from '@baza/brain';
 import { BAZA_SIDE, brainOf, cardOf } from '../content/baza';
@@ -18,21 +24,27 @@ import type { Active, ItemLog, Peak, PeakLift, SetLog, State, Workout } from './
 type Patch = Partial<State>;
 type Phase = 'base' | 'build' | 'heavy' | 'top' | 'check' | 'light' | 'record';
 
-export const PEAK_SOURCE = 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7552788/';
+export const PEAK_SOURCES = [
+  ['https://pmc.ncbi.nlm.nih.gov/articles/PMC7552788/', 'Источник: обзор подводки в пауэрлифтинге, 2020'],
+  ['https://dc.etsu.edu/etsu-works-2/366', 'Источник: как подводят себя 364 лифтёра, 2021'],
+  ['https://dc.etsu.edu/etsu-works/9651', 'Источник: как выбирают веса попыток'],
+  ['https://pmc.ncbi.nlm.nih.gov/articles/PMC7367986/', 'Источник: насколько точно измеряют максимум, 2020'],
+] as const;
 /** from: за сколько дней до рекорда и раньше. part: доля оценки максимума. extra: сколько подсобных упражнений. */
 const PHASES: { id: Phase; name: string; from: number; sets: number; reps: number; part: number; rir: number; extra: number }[] = [
   { id: 'base', name: 'Втягиваемся', from: 22, sets: 4, reps: 6, part: 0.725, rir: 4, extra: 4 },
   { id: 'build', name: 'Набираем силу', from: 15, sets: 5, reps: 5, part: 0.775, rir: 3, extra: 4 },
   { id: 'heavy', name: 'Тяжёлые тройки', from: 10, sets: 5, reps: 3, part: 0.85, rir: 2, extra: 4 },
-  { id: 'top', name: 'Тяжёлые двойки', from: 7, sets: 4, reps: 2, part: 0.9, rir: 1, extra: 3 },
+  { id: 'top', name: 'Тяжёлые двойки', from: 7, sets: 3, reps: 2, part: 0.9, rir: 1, extra: 3 },
 ];
 export const RULES = {
   days: [10, 42] as const,
   /** Лёгкий день для движения, которое сегодня не главное. */
   second: { sets: 3, minus: 0.12, rir: 4 },
-  check: { from: 4, to: 6, part: 0.93, pull: 0.75 },
-  light: { from: 2, sets: 3, reps: 2, part: 0.72 },
-  tries: [0.925, 0.98, 1.02],
+  /** За 4–6 дней тяжёлого уже нет: жим восстанавливается быстрее, ему один подход на раз, приседу и становой только техника. */
+  check: { from: 4, to: 6, upper: { sets: 1, reps: 1, part: 0.9, rir: 2 }, squat: { sets: 2, reps: 2, part: 0.775, rir: 4 }, pull: { sets: 1, reps: 2, part: 0.7, rir: 4 } },
+  light: { from: 2, sets: 2, reps: 2, part: 0.7 },
+  tries: [0.925, 0.975, 1.02],
   goodDay: 1.025,
   /** Насколько отчёт может сдвинуть оценку за раз и какую часть разницы берём. */
   up: 1.05, take: 0.6, hard: 0.975, miss: 0.95,
@@ -40,6 +52,8 @@ export const RULES = {
   /** Плохой сон или мало сил: столько же снимает пакет в облегчённый день. */
   easy: 0.95,
   restAfter: 7,
+  /** Подход длиннее пяти повторов оценивает максимум грубее: берём чуть меньше. */
+  long: { reps: 5, part: 0.97 },
 };
 const REST = { main: 210, extra: 105 };
 
@@ -98,7 +112,7 @@ export function outlook(l: PeakLift, step: number): Outlook {
   const down = (x: number) => Math.floor(x / step + 1e-6) * step;
   const real = down(l.e1), good = Math.max(real, down(l.e1 * RULES.goodDay));
   const g = l.goal;
-  return { real, good, goal: !g ? '' : g <= real ? 'Цель по силам уже сейчас.' : g <= good ? 'Цель возможна в хороший день.' : g <= l.e1 * RULES.up ? 'До цели чуть дальше, чем обычно прибавляют к этой дате. Решит проверка.' : 'К этой дате цель пока слишком далеко. Возьмём ближайший рекорд, а к ней вернёмся следующим циклом.' };
+  return { real, good, goal: !g ? '' : g <= real ? 'Цель по силам уже сейчас.' : g <= good ? 'Цель возможна в хороший день.' : g <= l.e1 * RULES.up ? 'До цели чуть дальше, чем обычно прибавляют к этой дате. Решат последние тяжёлые тренировки.' : 'К этой дате цель пока слишком далеко. Возьмём ближайший рекорд, а к ней вернёмся следующим циклом.' };
 }
 
 /** Подсобка из обычной программы: без штанги на спине и с пола и без движений, которые и так главные. */
@@ -125,7 +139,7 @@ export function schedule(s: State, peak: Peak, today: string): PeakDay[] {
   // Между тяжёлыми днями нужен хотя бы один день отдыха. Лишние дни убираем, считая от рекорда.
   for (let k = days.length - 2; k >= 0; k--) if (days[k].left - days[k + 1].left < 2) days.splice(k, 1);
   const check = days.findLast((d) => d.left >= RULES.check.from && d.left <= RULES.check.to);
-  // Между проверкой и рекордом только один лёгкий день. Накануне отдых.
+  // Между настройкой и рекордом только один лёгкий день. Накануне отдых.
   const light = days.findLast((d) => d.left >= RULES.light.from && d.left < RULES.check.from);
   const work = days.filter((d) => d !== check && d !== light && d.left > (check?.left ?? RULES.check.from));
   const pulls = peak.lifts.some((l) => isPull(l.ex));
@@ -150,7 +164,9 @@ export function schedule(s: State, peak: Peak, today: string): PeakDay[] {
         continue;
       }
       if (phase === 'check') {
-        items.push(isPull(l.ex) ? { ex: l.ex, kg: kg(RULES.check.pull), sets: 1, reps: 2, rir: 4, main: true, light: true, note: 'Только техника: спина устаёт дольше всего.' } : { ex: l.ex, kg: kg(RULES.check.part), sets: 1, reps: 1, rir: 1, main: true });
+        const { upper, squat, pull } = RULES.check;
+        const { part, ...x } = isPull(l.ex) ? pull : EX[l.ex].slot === 'squat' ? squat : upper;
+        items.push({ ex: l.ex, kg: kg(part), ...x, main: true, ...(x.rir >= 4 && { light: true, note: isPull(l.ex) ? 'Только техника: спина устаёт дольше всего.' : 'Только техника: ноги к рекорду должны отдохнуть.' }) });
         continue;
       }
       if (phase === 'light') {
@@ -168,7 +184,7 @@ export function schedule(s: State, peak: Peak, today: string): PeakDay[] {
     const f = PHASES.find((x) => x.id === phase);
     if (f) items.push(...helpers(s, k, f.extra, tired, peak.lifts.map((l) => l.ex)));
     first = false;
-    return { ...d, phase, name: f?.name ?? { check: 'Проверка', light: 'Лёгкая перед рекордом', record: 'День рекорда' }[phase as 'check'], items };
+    return { ...d, phase, name: f?.name ?? { check: 'Настройка перед рекордом', light: 'Лёгкая перед рекордом', record: 'День рекорда' }[phase as 'check'], items };
   };
   const out: PeakDay[] = [];
   work.forEach((d, i) => { if (ahead(d)) out.push(make(d, PHASES.find((f) => d.left >= f.from)?.id ?? 'top', work.length - 1 - i)); });
@@ -191,7 +207,7 @@ export function startPrep(s: State, date: string, lifts: { ex: string; kg: numbe
   mayStart(s);
   return { peak: {
     id: `peak${now}`, start: dayKey(now), date, days: [...s.plan!.days], tired: false, last: null,
-    lifts: lifts.map((l) => ({ ex: l.ex, goal: l.goal, mode: 'ok', e1: Math.round(engine.e1rm(l.kg, l.reps) * l.ago * 10) / 10 })),
+    lifts: lifts.map((l) => ({ ex: l.ex, goal: l.goal, mode: 'ok', e1: Math.round(engine.e1rm(l.kg, l.reps) * l.ago * (l.reps > RULES.long.reps ? RULES.long.part : 1) * 10) / 10 })),
   } };
 }
 
