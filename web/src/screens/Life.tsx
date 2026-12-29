@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { READY } from '../content/spheres';
 
 import { dayKey } from '../domain/practices';
-import { ASK, BUSY, deepAsks, HOME, MONEY, OLD, PEAK, QUITS, type Ask, type Opt } from '../domain/spheres/ask';
+import { ASK, BUSY, clash, daysLeft, deepAsks, HOME, MONEY, OLD, PEAK, QUITS, type Ask, type Opt } from '../domain/spheres/ask';
 import { helpOf } from '../domain/spheres/engine';
 import { EMPTY_LIFE, openSpheres, sphereName } from '../domain/spheres/person';
 import type { Block, Busy, Deep, Life as LifeData, Ride, SphereId } from '../domain/spheres/types';
@@ -107,6 +107,9 @@ export function Life({ step }: { step?: string }) {
   const s = useStore();
   const [d, setD] = useState<Draft>(first);
   const [edit] = useState(() => !!s.spheres);
+  // Пришли из списка ответов: туда и вернёмся. Пришли с другого экрана: список откроем сами, иначе ответ потеряется.
+  const listed = useRef(false);
+  if (!step) listed.current = true;
   const open = openSpheres(s.profile, READY);
   if (!open.length) { queueMicrotask(() => go('', true)); return null; }
   const minor = isMinor(s.profile!.age);
@@ -150,8 +153,10 @@ export function Life({ step }: { step?: string }) {
     const i = after.findIndex((x) => x.id === step);
     // Правка одного ответа: дальше идём, только если от него появился новый вопрос без ответа.
     // Появилась новая учёба или работа: её часы приложение только угадало, просим проверить.
-    if (edit && step === 'busy' && nd.rows.some((r) => !rowsOf(s.spheres!.life.blocks).some((x) => x.kind === r.kind))) { go('life/week'); return; }
-    if (edit) { const fresh = after.slice(i + 1).find((x) => !list.some((y) => y.id === x.id)); if (fresh) go(`life/${fresh.id}`); else back('life'); return; }
+    if (edit && step === 'busy' && nd.rows.some((r) => !rowsOf(s.spheres!.life.blocks).some((x) => x.kind === r.kind))) { go('life/week', true); return; }
+    // Снова экзамен, а дата старая: сразу спрашиваем новую.
+    if (edit && step === 'study.goal' && nd.deep.study?.goal === 'exam' && nd.deep.study.date && daysLeft(nd.deep, dayKey(Date.now())) === null) { go('life/study.date', true); return; }
+    if (edit) { const fresh = after.slice(i + 1).find((x) => !list.some((y) => y.id === x.id)); if (fresh) go(`life/${fresh.id}`, true); else if (listed.current) back('life'); else go('life', true); return; }
     if (after[i + 1]) go(`life/${after[i + 1].id}`); else finish(nd);
   };
   const life = (p: Partial<LifeData>) => ({ ...d, life: { ...d.life, ...p } });
@@ -186,7 +191,14 @@ function Body({ st, d, open, life, save, next, last }: BodyProps) {
       const on = Array.isArray(v) ? v : [];
       return <>{ask.options!.map((o) => <Option key={o.v} on={on.includes(o.v)} title={o.t} sub={o.sub} onClick={() => save(put(on.includes(o.v) ? on.filter((x) => x !== o.v) : [...on, o.v]))} />)}<Next t={on.length ? 'Дальше' : 'Ничего из этого'} /></>;
     }
-    return <>{ask.options!.map((o) => <Option key={o.v} on={v === o.v} title={o.t} sub={o.sub} onClick={() => next(put(o.v))} />)}{ask.id !== 'goal' && <Skip clear={put(undefined)} />}</>;
+    // Ответ спорит с прежним: остаёмся на вопросе и даём поменять или подтвердить.
+    const odd = (nd: Draft) => clash(nd.life, nd.deep, st.id);
+    return (
+      <>
+        {ask.options!.map((o) => <Option key={o.v} on={v === o.v} title={o.t} sub={o.sub} onClick={() => { const nd = put(o.v); if (odd(nd)) save(nd); else next(nd); }} />)}
+        {odd(d) ? <><p className="note" role="status">{odd(d)}</p><Next t="Всё верно, дальше" />{ask.id !== 'goal' && <button type="button" className="btn-text" onClick={() => go(`life/${sphere}.goal`, true)}>Поменять цель</button>}</> : ask.id !== 'goal' && <Skip clear={put(undefined)} />}
+      </>
+    );
   }
   switch (st.id) {
     case 'main': return <>{open.map((id) => <Option key={id} on={l.main === id} icon={sphereIcon(ASK[id].name)} title={ASK[id].name} sub={ASK[id].ask} onClick={() => next(life({ main: id, more: l.more.filter((x) => x !== id) }))} />)}</>;

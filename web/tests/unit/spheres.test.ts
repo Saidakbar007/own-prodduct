@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadPacks, READY } from '../../src/content/spheres';
 import { problems } from '../../src/content/spheres/check';
-import { ASK, BUSY, deepAsks, HOME, PEAK, QUITS } from '../../src/domain/spheres/ask';
+import { ASK, BUSY, deepAsks, examOver, HOME, PEAK, QUITS } from '../../src/domain/spheres/ask';
 import { council, rescue } from '../../src/domain/spheres/council';
-import { allowed, budget, canHarder, fail, fill, mark, method, open, placeWeek, plusDays, setLevel, wanted, weekNo, type Ctx } from '../../src/domain/spheres/engine';
+import { allowed, budget, canHarder, fail, fill, mark, method, open, placeWeek, plusDays, most, setLevel, spheresOf, weekNo, type Ctx } from '../../src/domain/spheres/engine';
 import { parseSpheres } from '../../src/domain/spheres/shape';
 import { facts } from '../../src/domain/spheres/ask';
 import { busyOf, overlaps } from '../../src/domain/spheres/week';
@@ -50,8 +50,10 @@ describe('тысяча вымышленных людей по 28 дней', () =
         const f = facts(s.life, s.deep, day, p.ctx.age < 18);
         expect(new Set(s.runs.map((x) => x.id)).size, who).toBe(s.runs.length);
         for (const x of s.runs) { const m = method(packs, x)!; expect(allowed(m, s, p.ctx, f), `${who}: ${x.id}`).toBe(true); }
-        expect(s.runs.length, who).toBeLessThanOrEqual(wanted(s.life, weekNo(s, day)));
-        if (d % 7 === 0) expect(checkWeek(s, p.ctx, who).length, `${who}: пустая неделя`).toBeGreaterThan(0);
+        expect(s.runs.length, who).toBeLessThanOrEqual(most(s.life, weekNo(s, day)));
+        // Экзамен прошёл, а кроме учёбы сфер нет: ждём ответа о новой цели.
+        const week = d % 7 === 0 ? checkWeek(s, p.ctx, who).length : 1, only = spheresOf(s, packs).every((x) => x === 'study');
+        if (!(only && examOver(s, day))) expect(week, `${who}: пустая неделя`).toBeGreaterThan(0);
         if (r() < 0.4) s = council(s, p.ctx, day, { sleep: 4 + Math.floor(r() * 6), energy: 1 + Math.floor(r() * 5), minutes: [15, 30, 60, 120][Math.floor(r() * 4)] }, p.ctx.train?.days.includes(d % 7) ? { min: p.ctx.train.min, verdict: () => ({ mode: 'full', text: '' }) } : null);
         if (r() < 0.1) s = rescue(s, p.ctx, day, [0, 10, 20, 40][Math.floor(r() * 4)]);
         for (const i of [...s.today!.items]) {

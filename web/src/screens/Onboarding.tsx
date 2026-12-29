@@ -47,6 +47,7 @@ const withCards = (minor: boolean) => spheres(minor).filter((x) => x.info && x.c
 
 /** До 18 лет не спрашиваем о весе тела, внешности, максимумах и целях на рекорд. */
 const TEEN_SKIP = new Set(['sex', 'experience', 'layoff', 'known', 'targets', 'priorities', 'style']);
+const TEEN_SAME = new Set(['goal', 'recovery', 'sport_days', 'sport_kind']);
 const TEEN_GOALS = new Set(['mass', 'strength', 'health']);
 const TEEN_NO_EQUIPMENT = new Set(['barbell', 'rack', 'trap_bar']);
 
@@ -250,7 +251,9 @@ export function QuizStep({ q, d, set, setA, answer, next }: { q: Screen_; d: Dra
   const { a } = d;
   const [f] = q.fields;
   const teen = d.age === '14-17';
-  const head = <Head t={q.title} s={q.why} />;
+  // Рамки до 18 лет одни для всех: говорим прямо, что ответ программу не меняет.
+  const same = teen && (TEEN_SAME.has(q.screen) ? 'До 18 лет программа начальная у всех, и этот ответ её не меняет. Так безопаснее.' : q.screen === 'schedule' ? 'До 18 лет программа на 40 минут и на 90 одинаковая: длиннее тренироваться пока не нужно.' : '');
+  const head = <><Head t={q.title} s={q.why} />{same && <p className="note">{same}</p>}</>;
   // Один вопрос с одним ответом: сразу идём дальше, лишняя кнопка не нужна.
   if (q.fields.length === 1 && f.type === 'single') return (
     <>

@@ -53,12 +53,20 @@ export function deepAsks(id: SphereId, deep: Deep, main: boolean, minor = false)
   return [{ id: 'goal', t: `${ASK[id].name}: чего хочешь?`, type: 'one', options: ASK[id].goals, short: true }, ...list];
 }
 
+/** Ответы спорят друг с другом: не запрещаем, а показываем. step: на каком вопросе это видно. */
+export function clash(life: Life, deep: Deep, step: string): string {
+  const c = deep.career ?? {}, debt = life.money === 'debt' && deep.money?.goal === 'cushion';
+  if (step === 'career.exp' && c.goal === 'grow' && c.exp === 'none') return 'Цель «Расти на своём месте» подходит, когда работа уже есть. Для начала ближе «Первая работа или стажировка».';
+  if (step === 'career.exp' && c.goal === 'first' && c.exp === 'years') return 'Цель у тебя «Первая работа», а опыта больше двух лет. Возможно, ближе «Сменить работу».';
+  if (step === 'money.goal' && debt) return 'В ответах есть долги, а цель «Собрать запас». Если платить трудно, начни с цели «Закрыть долги»: небольшой запас можно собрать и потом.';
+  return '';
+}
 const fromOpts = (group: string, list: Opt[]) => list.map((o) => [`${group}:${o.v}`, o.say ?? ''] as const);
 /** Факты, которые считаем сами, а не спрашиваем. */
 const COUNTED: [string, string][] = [
   ['ride:transit', 'есть дорога, где руки свободны'], ['ride:passenger', 'есть дорога, где руки свободны'], ['ride:drive', 'ты за рулём'], ['ride:walk', 'ходишь пешком'], ['ride:none', ''],
   ['quiet:yes', 'есть тихое место'], ['quiet:no', 'дома шумно'], ['night', 'бывают ночные смены'], ['minor', ''],
-  ['study.exam:week', 'экзамен меньше чем через неделю'], ['study.exam:month', 'экзамен в этом месяце'], ['study.exam:far', 'до экзамена есть время'],
+  ['study.exam:eve', 'экзамен завтра'], ['study.exam:week', 'экзамен меньше чем через неделю'], ['study.exam:month', 'экзамен в этом месяце'], ['study.exam:far', 'до экзамена есть время'],
 ];
 /** Все факты, на которые может ссылаться метод, и как их назвать человеку. */
 export const FACTS = new Map<string, string>([
@@ -74,6 +82,9 @@ export function daysLeft(deep: Deep, today: string): number | null {
   const n = daysBetween(at(today), at(d));
   return n >= 0 ? n : null;
 }
+/** Дата экзамена уже прошла, а новой цели нет: готовить не к чему, спрашиваем, что дальше. */
+export const examOver = (s: { life: Life; deep: Deep }, today: string): boolean =>
+  [s.life.main, ...s.life.more].includes('study') && s.deep.study?.goal === 'exam' && typeof s.deep.study.date === 'string' && daysLeft(s.deep, today) === null;
 /** Ответы, которые человек видит в своём списке. Вопрос скрылся после смены цели или возраста: старый ответ на план не влияет. */
 function seen(id: SphereId, deep: Deep, minor: boolean): [string, string][] {
   let a = deep[id] ?? {};
@@ -98,6 +109,7 @@ export function facts(life: Life, deep: Deep, today: string, minor: boolean): Se
     for (const [k, v] of seen(id, deep, minor)) f.add(`${id}.${k}:${v}`);
   }
   const n = daysLeft(deep, today);
+  if (n === 1) f.add('study.exam:eve');
   if (n !== null) f.add(`study.exam:${n <= 7 ? 'week' : n <= 31 ? 'month' : 'far'}`);
   return f;
 }

@@ -2,7 +2,7 @@ import { EX, weighted } from '@baza/brain';
 import { useMemo, useState } from 'react';
 import { brainOf, cardOf } from '../content/baza';
 import { isTeen, ownChoice, ownGoing, ownNow, ownWarnings, startOwn } from '../domain/brain';
-import { plural } from '../domain/dates';
+import { plural, setsText } from '../domain/dates';
 import { position, title } from '../domain/session';
 import { getState, setState, useStore } from '../domain/store';
 import type { OwnItem, OwnProgram } from '../domain/types';
@@ -93,7 +93,7 @@ export function Own() {
           <div className="rows">{d.items.map((x, k) => (
             <button type="button" className="row-link" key={x.ex} onClick={() => setEdit([di, k])}>
               <Thumb id={cardOf(x.ex)} />
-              <span>{title(cardOf(x.ex))}<small className="mu">{choice.has(x.ex) ? `${x.sets} × ${x.lo === x.hi ? x.lo : `${x.lo}–${x.hi}`}${EX[x.ex].unit === 'sec' ? ' с' : ''}${x.kg ? `, ${String(x.kg).replace('.', ',')} кг` : ''}` : 'Теперь не подходит по анкете, убери'}</small></span>
+              <span>{title(cardOf(x.ex))}<small className="mu">{choice.has(x.ex) ? `${setsText(x.sets, `${x.lo === x.hi ? x.lo : `${x.lo}–${x.hi}`}${EX[x.ex].unit === 'sec' ? ' с' : ''}`)}${x.kg ? `, ${String(x.kg).replace('.', ',')} кг` : ''}` : 'Теперь не подходит по анкете, убери'}</small></span>
               <Icon n="next" s={18} />
             </button>
           ))}</div>

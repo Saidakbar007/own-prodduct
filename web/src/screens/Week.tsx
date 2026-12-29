@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { WEEKDAYS, weekday } from '../domain/dates';
+import { examOver } from '../domain/spheres/ask';
 import { duration } from '../domain/spheres/council';
 import { because, events, found, method, placeWeek, programOf, spheresOf, weekNo, whenText, type Ctx } from '../domain/spheres/engine';
 import { sphereName } from '../domain/spheres/person';
@@ -10,6 +11,7 @@ import { Icon } from '../ui/icons';
 import { Screen, TopBar } from '../ui/kit';
 import { useToday } from '../ui/now';
 import { Photo } from '../ui/Photo';
+import { ExamOver } from '../ui/ExamOver';
 import { back, go } from '../ui/router';
 import { useSpheres } from '../ui/useSpheres';
 import { WeekGrid } from '../ui/WeekGrid';
@@ -81,11 +83,13 @@ function Plan({ sp, ctx, day, now, month }: { sp: SpheresState; ctx: Ctx; day: s
       <nav className="switch" aria-label="Вид плана"><a href="#/week" aria-current={month ? undefined : 'page'}>Неделя</a><a href="#/week/month" aria-current={month ? 'page' : undefined}>Месяц</a></nav>
       {month ? (
         <>
-          {spheresOf(sp, ctx.packs).map((id) => { const p = programOf(sp, ctx, id, day); return p && <section className="card col" key={id}><small className="mu">{sphereName(id)}</small><h2>{p.title}</h2><p>{p.about}</p><p className="mu">На четвёртой неделе: {p.check[0].toLowerCase() + p.check.slice(1)}</p></section>; })}
+          {examOver(sp, day) && <ExamOver />}
+          {spheresOf(sp, ctx.packs).filter((id) => id !== 'study' || !examOver(sp, day)).map((id) => { const p = programOf(sp, ctx, id, day); return p && <section className="card col" key={id}><small className="mu">{sphereName(id)}</small><h2>{p.title}</h2><p>{p.about}</p><p className="mu">На четвёртой неделе: {p.check[0].toLowerCase() + p.check.slice(1)}</p></section>; })}
           <ol className="stages">{STAGES.map(([t, x], i) => <li key={t} aria-current={i === Math.min(week, 3) ? 'step' : undefined}><b>{i + 1}</b><div><h2>{t}{i === Math.min(week, 3) && <small> сейчас</small>}</h2><p>{x}</p></div></li>)}</ol>
         </>
       ) : (
         <>
+          {examOver(sp, day) && <ExamOver />}
           <WeekGrid life={sp.life} train={ctx.train} items={items} today={today} />
           {WEEKDAYS.map((t, d) => { const list = items.filter((i) => i.day === d); return (list.length > 0 || ctx.train?.days.includes(d)) && (
             <section className="card rows" key={t}><h2 className="day-h">{t}{d === today && <small className="mu"> сегодня</small>}</h2>

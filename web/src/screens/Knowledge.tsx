@@ -224,7 +224,7 @@ function ExerciseBody({ c, minor }: { c: ExerciseCard; minor: boolean }) {
     <>
       <div className="head"><h1>{c.title}</h1><p>{c.muscles}{gear ? `. Нужно: ${gear.toLowerCase()}` : ''}</p></div>
       <Show id={c.id} />
-      <section className="card ex-top"><ExerciseMap id={c.id} h={150} label={`Работают: ${c.muscles}`} /><b>{c.cue}</b></section>
+      <section className="card ex-top"><ExerciseMap id={c.id} h={150} both label={`Работают: ${c.muscles}`} /><b>{c.cue}</b></section>
       <section className="card">
         <dl className="tech-list">
           <dt>Встань</dt><dd>{c.setup}</dd>

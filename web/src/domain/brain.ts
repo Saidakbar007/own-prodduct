@@ -153,9 +153,21 @@ const teenView = <T extends { sessions: { items: object[] }[] }>(v: T, p: BrainP
 
 // ---------------- выбор программы
 
+/** Дома есть турник или резинки: программы, где они заняты, идут раньше тех, где они лежат без дела. Порядок внутри каждой части прежний. */
+const HOME_GEAR = ['pullup_bar', 'bands'];
+function withGear<T extends { sessions: { items: { ex: string }[] }[] }>(list: T[], p: BrainProfile): T[] {
+  const mine = HOME_GEAR.filter((x) => p.equipment.includes(x));
+  if (p.place !== 'home' || !mine.length || p.equipment.some((x) => x !== 'none' && !HOME_GEAR.includes(x))) return list;
+  const share = (o: T) => { const all = o.sessions.flatMap((s) => s.items); return all.filter((i) => EX[i.ex].equip.every((e) => e.some((x) => mine.includes(x)))).length / all.length; };
+  const uses = list.filter((o) => share(o) > 0);
+  // Одно упражнение на всю программу это ещё не занятый турник: сначала те, где с ним хотя бы шестая часть.
+  const many = uses.filter((o) => share(o) >= 1 / 6);
+  return [...many, ...uses.filter((o) => !many.includes(o)), ...list.filter((o) => !uses.includes(o))];
+}
 export function options(b: Brain) {
   const r = api.options(b.client);
   r.options.forEach((o) => teenView(o, b.client.profile!));
+  r.options = withGear(r.options, b.client.profile!);
   return r;
 }
 export const catalog = (b: Brain | null) => api.catalog(b?.client ?? api.newClient());

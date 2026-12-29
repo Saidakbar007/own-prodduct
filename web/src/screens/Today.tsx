@@ -3,7 +3,7 @@ import { EXERCISE_COUNT } from '../content/kb';
 import { useToday } from '../ui/now';
 import { cardOf } from '../content/baza';
 import { card, exercise } from '../content/kb';
-import { addDays, daysBetween, fmtDay, nextTraining, num, plural, sameDay, WEEKDAYS, weekday, weekOf } from '../domain/dates';
+import { addDays, daysBetween, fmtDay, nextTraining, num, plural, sameDay, setsText, WEEKDAYS, weekday, weekOf } from '../domain/dates';
 import { answerProposal, day as openDay, startLogged } from '../domain/brain';
 import { canTrain, isMinor } from '../domain/levels';
 import { trends } from '../domain/progress';
@@ -206,7 +206,7 @@ function BazaDay({ plan, now }: { plan: Plan; now: number }) {
             {items.map((i) => (
               <button type="button" className="row-link" key={i.key} onClick={() => { setList(false); go(`card/${cardOf(i.ex)}`); }}>
                 <Thumb id={cardOf(i.ex)} /><span>{title(cardOf(i.ex))}{i.sets[0]?.w ? <small className="mu">{num(i.sets.at(-1)!.w!)} кг</small> : i.calibrate ? <small className="mu">Вес подберём</small> : null}</span>
-                <small className="mu">{i.sets.length} × {i.lo === i.hi ? i.lo : `${i.lo}–${i.hi}`}{i.time ? ' с' : ''}</small>
+                <small className="mu">{setsText(i.sets.length, `${i.lo === i.hi ? i.lo : `${i.lo}–${i.hi}`}${i.time ? ' с' : ''}`)}</small>
               </button>
             ))}
           </div>
@@ -313,7 +313,7 @@ function WithPlan({ profile, plan, now }: { profile: Profile; plan: Plan; now: n
             {items.map((i) => (
               <button type="button" className="row-link" key={i.slot} onClick={() => { setList(false); go(`card/${i.card}`); }}>
                 <Thumb id={i.card} /><span>{exercise(i.card).title}</span>
-                <small className="mu">{i.rx.sets} × {i.rx.lo === i.rx.hi ? i.rx.lo : `${i.rx.lo}–${i.rx.hi}`}{i.rx.unit === 'sec' ? ' с' : ''}</small>
+                <small className="mu">{setsText(i.rx.sets, `${i.rx.lo === i.rx.hi ? i.rx.lo : `${i.rx.lo}–${i.rx.hi}`}${i.rx.unit === 'sec' ? ' с' : ''}`)}</small>
               </button>
             ))}
           </div>

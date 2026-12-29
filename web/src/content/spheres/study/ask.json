@@ -120,14 +120,7 @@
    "id": "know",
    "t": "Сколько уже знаешь?",
    "type": "one",
-   "when": {
-    "id": "goal",
-    "in": [
-     "exam",
-     "subject",
-     "both"
-    ]
-   },
+   "when": {"id": "goal", "in": ["exam", "subject"]},
    "options": [
     {
      "v": "none",

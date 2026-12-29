@@ -165,7 +165,7 @@
    "id": "ready",
    "t": "Что уже можно показать?",
    "type": "one",
-   "options": [
+   "when": {"id": "goal", "in": ["first", "change", "interview", "own"]}, "options": [
     {
      "v": "none",
      "t": "Пока ничего",
@@ -187,14 +187,7 @@
    "id": "sent",
    "t": "Сколько откликов в неделю отправляешь?",
    "type": "one",
-   "when": {
-    "id": "goal",
-    "in": [
-     "first",
-     "change",
-     "interview"
-    ]
-   },
+   "when": {"id": "goal", "in": ["first", "change"]},
    "options": [
     {
      "v": "zero",

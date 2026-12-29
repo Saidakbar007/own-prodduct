@@ -413,3 +413,53 @@ test.describe('ошибки живой версии', () => {
     await expect(page.getByRole('link', { name: /Сколько минут/ })).toContainText('60 минут');
   });
 });
+
+test.describe('полная проверка 29 декабря', () => {
+  const base = (sp: Partial<SpheresState>) => ({ ...history({ count: 0 }), plan: null, spheres: student(sp) });
+  test('экзамен позади: план по учёбе стоит, выбираем, что дальше', async ({ page }) => {
+    await seed(page, base({ start: key(9), deep: { study: { goal: 'exam', how: 'reread', date: key(1) } } }));
+    for (const r of ['', 'week', 'path/study']) {
+      await page.goto(`./#/${r}`);
+      await heading(page, 'Экзамен позади. Что дальше?');
+      await expect(page.getByText('Экзамен по плану, неделя')).toHaveCount(0);
+      await noOverflow(page, `экзамен позади ${r}`);
+    }
+    await page.goto('./#/');
+    await click(page, 'Другая цель');
+    await click(page, /^Вернуть внимание/);
+    await expect(page).not.toHaveURL(/study\.goal/);
+    // У новой цели могут открыться свои вопросы: пропускаем.
+    for (let i = 0; i < 6 && !page.url().endsWith('#/life'); i++) { const was = page.url(); await page.locator('.bottom button').first().click(); await expect(page).not.toHaveURL(was); }
+    await click(page, 'Собрать неделю заново');
+    await click(page, 'Пропустить');
+    await page.goto('./#/');
+    await expect(page.getByText('Экзамен позади')).toHaveCount(0);
+    await expect(page.locator('.line-row').first()).toBeVisible();
+  });
+  test('спорящие ответы: показываем и даём поменять', async ({ page }) => {
+    await seed(page, base({ life: { ...student().life, main: 'career' }, deep: { career: { goal: 'grow' } } }));
+    await page.goto('./#/life/career.exp');
+    await page.locator('.option').first().click();
+    await expect(page.getByText(/подходит, когда работа уже есть/)).toBeVisible();
+    await noOverflow(page, 'спорящие ответы');
+    await click(page, 'Поменять цель');
+    await expect(page).toHaveURL(/career\.goal/);
+  });
+  test('экран сферы по прямой ссылке сразу правильный', async ({ page }) => {
+    await seed(page, base({}));
+    await page.goto('./#/path/study');
+    await heading(page, 'Все методы');
+    await expect(page.getByText('0 методов')).toHaveCount(0);
+    await expect(page.getByText('Добавить в мою неделю')).toHaveCount(0);
+  });
+  test('у приседа видны и перед, и ягодицы сзади', async ({ page }) => {
+    await seed(page, base({}));
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('./#/card/back-squat');
+    await expect(page.locator('.maps .bodymap')).toHaveCount(2);
+    for (const m of await page.locator('.maps .bodymap').all()) await expect(m).toBeVisible();
+    const text = await page.locator('.ex-top b').boundingBox();
+    expect(text!.x + text!.width).toBeLessThanOrEqual(304);
+    await noOverflow(page, 'карта мышц');
+  });
+});
