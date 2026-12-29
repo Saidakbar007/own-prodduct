@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { num, plural } from '../domain/dates';
-import { spheresOf } from '../domain/spheres/engine';
-import { again, changes, cycleDone, deeds, nextCycle, type Change } from '../domain/spheres/gauge';
+import { fmtDay, num, plural } from '../domain/dates';
+import { noon, spheresOf } from '../domain/spheres/engine';
+import { again, changes, cycleDone, deeds, later, nextCycle, type Change } from '../domain/spheres/gauge';
 import { sphereName } from '../domain/spheres/person';
 import type { SphereId } from '../domain/spheres/types';
 import { useStore } from '../domain/store';
@@ -58,7 +58,7 @@ export function Proof() {
           <section className="card col" key={id}>
             <div className="between"><h2>{sphereName(id)}</h2>{n > 0 && <small className="mu">{n} {plural(n, 'дело', 'дела', 'дел')}</small>}</div>
             {mine.map((c) => <div key={c.gauge.id}><p>{c.gauge.t}</p><p className="was"><span><small>Было</small><b>{num(c.before)}</b></span><span className={c.diff > 0 ? 'good' : ''}><small>Стало</small><b>{num(c.after)}</b></span><small>{say(c)}</small></p></div>)}
-            {!mine.length && <p className="mu">Чисел для сравнения нет: замер в начале пропущен.</p>}
+            {!mine.length && <p className="mu">{later(sp, ctx.packs, id, day) ? `Первый замер был недавно. Сравним ${fmtDay(noon(later(sp, ctx.packs, id, day)!))}.` : 'Чисел для сравнения нет: замер в начале пропущен.'}</p>}
             {stuck(id) && <p>{n < 8 ? 'Дел было мало, поэтому судить рано. Можно взять методы полегче.' : 'Дела сделаны, а число не сдвинулось. Значит, нужен другой путь.'}</p>}
             <label className="check bare"><input type="checkbox" checked={other(id)} onChange={(e) => setFlip({ ...flip, [id]: e.target.checked })} /><span>Взять другие методы</span></label>
           </section>

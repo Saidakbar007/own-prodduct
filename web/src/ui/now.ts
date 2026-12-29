@@ -6,7 +6,7 @@ export function useToday(): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const wake = () => { if (!document.hidden) setNow(Date.now()); };
-    const tick = setInterval(() => setNow((t) => (dayKey(t) === dayKey(Date.now()) ? t : Date.now())), 20_000);
+    const tick = setInterval(() => setNow((t) => (dayKey(t) === dayKey(Date.now()) && Date.now() - t < 600_000 ? t : Date.now())), 20_000);
     document.addEventListener('visibilitychange', wake);
     addEventListener('focus', wake);
     addEventListener('pageshow', wake);

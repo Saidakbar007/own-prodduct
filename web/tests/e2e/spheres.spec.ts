@@ -344,3 +344,72 @@ for (const [color, mode, width, font] of [['lime', 'dark', 320, 16], ['fire', 'l
     await check('почему');
     expect(bad).toEqual([]);
   });
+
+/** Ошибки, найденные на живом сайте 28 декабря 2026 года. */
+test.describe('ошибки живой версии', () => {
+  const base = (sp: Partial<SpheresState>) => ({ ...history({ count: 0 }), plan: null, spheres: student(sp) });
+  const calm = (o: Partial<SpheresState['life']> = {}) => ({ ...student().life, ...o });
+  test('«Слово» не берёт опасную фразу, помощь остаётся', async ({ page }) => {
+    await seed(page, base({ life: calm({ main: 'character' }), deep: { character: { goal: 'word' } }, words: [{ day: key(0), t: 'покончить с собой', r: null }] }));
+    await page.goto('./#/word');
+    await heading(page, 'Что сделаешь сегодня?');
+    await page.getByLabel('Моё слово').fill('покончить с собой');
+    await expect(page.getByRole('button', { name: 'Беру' })).toBeDisabled();
+    await expect(page.locator('a[href^="tel:"], a[href*="emo-crisis"], button:has-text("Когда")').first()).toBeVisible();
+    await page.goto('./#/');
+    await expect(page.getByText('покончить с собой')).toHaveCount(0);
+  });
+  test('возраст «меньше 14»: план сфер скрыт, записи целы', async ({ page }) => {
+    await seed(page, base({ life: calm({ main: 'money' }), deep: { money: { goal: 'debt' } } }));
+    await page.goto('./#/');
+    await expect(page.locator('.now-card, .line').first()).toBeVisible();
+    await page.goto('./#/start/age');
+    await click(page, 'Меньше 14');
+    await click(page, /Без программы/);
+    for (let i = 0; i < 5 && page.url().includes('#/start'); i++) { const was = page.url(); await page.locator('.bottom button').first().click(); await expect(page).not.toHaveURL(was); }
+    expect((await saved(page)).profile.age).toBe('u14');
+    for (const r of ['', 'week', 'word', 'proof', 'gauge/money', 'exam']) { await page.goto(`./#/${r}`); await page.locator('h1').first().waitFor(); await expect(page.locator('.now-card, .wg, .line')).toHaveCount(0); await expect(page.getByText('Моя неделя')).toHaveCount(0); }
+    expect((await saved(page)).spheres.life.main).toBe('money');
+  });
+  test('ответ «просрочка» на «Сегодня» открывает помощь и меняет план', async ({ page }) => {
+    await seed(page, base({ life: calm({ main: 'money', busy: ['pension'], blocks: [] }), start: key(2), deep: { money: { goal: 'debt', income: 'salary', percent: 'no', bills: 'half', reserve: 'none', leak: [], who: 'me' } } }));
+    await page.goto('./#/');
+    await click(page, /просрочка/);
+    await heading(page, 'Долг не платится');
+    await page.goto('./#/');
+    await expect(page.locator('.line')).toContainText('Позвони первым');
+  });
+  test('«День пошёл не так» можно вернуть и выбрать заново', async ({ page }) => {
+    await seed(page, base({}));
+    await page.goto('./#/');
+    await page.locator('.line-row').first().waitFor();
+    const n = await page.locator('.line-row').count();
+    expect(n).toBeGreaterThan(0);
+    await click(page, 'День пошёл не так');
+    await click(page, 'Сегодня никак');
+    await heading(page, 'Сегодня отдых');
+    await click(page, 'Другое время');
+    await click(page, '10 минут');
+    await click(page, 'Вернуть день');
+    await expect(page.locator('.line-row')).toHaveCount(n);
+    await expect(page.getByRole('button', { name: 'День пошёл не так' })).toBeVisible();
+  });
+  test('занятость поменяли: свои часы целы, новые просим проверить; брошенная правка не остаётся', async ({ page }) => {
+    await seed(page, base({ life: calm({ busy: ['uni'], blocks: [0, 1, 2].map((day) => ({ day, from: 840, to: 1080, kind: 'study' as const })) }) }));
+    await page.goto('./#/life/busy');
+    await click(page, /^Работаю/);
+    await click(page, 'Дальше');
+    await heading(page, 'Во сколько учёба и работа?');
+    await expect(page.locator('input[type=time]').first()).toHaveValue('14:00');
+    await expect(page.locator('input[type=time]').nth(1)).toHaveValue('18:00');
+    await expect(page.locator('input[type=time]').nth(2)).toHaveValue('19:00');
+    await page.goto('./#/life');
+    await page.getByRole('link', { name: /Сколько минут/ }).click();
+    await click(page, /^15 минут/);
+    await expect(page.getByRole('link', { name: /Сколько минут/ })).toContainText('15 минут');
+    await page.goto('./#/');
+    await heading(page, 'Сегодня');
+    await page.goto('./#/life');
+    await expect(page.getByRole('link', { name: /Сколько минут/ })).toContainText('60 минут');
+  });
+});

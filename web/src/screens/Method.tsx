@@ -3,7 +3,7 @@ import { MONEY_NOTE } from '../content/spheres/help';
 import { HARD_TALK, TOOLS } from '../content/spheres/tools';
 import { sourceOf } from '../content/spheres';
 import { weekday } from '../domain/dates';
-import { because, budget, fail, mark, markOf, placeWeek, replace, whenText } from '../domain/spheres/engine';
+import { because, budget, fail, mark, markOf, noon, placeWeek, replace, whenText } from '../domain/spheres/engine';
 import { ctxOf, sphereName, sphereOfMethod } from '../domain/spheres/person';
 import { SPHERE_IDS, type Level } from '../domain/spheres/types';
 import { useStore } from '../domain/store';
@@ -46,7 +46,7 @@ export function MethodScreen({ id }: { id: string }) {
     const { day } = x;
     if (done) { update((q) => mark(q, id, day, null)); return; }
     // Сделал в день, где дела не было: оно всё равно встаёт в сегодняшний список.
-    update((q) => { const y = mark(q, id, day, 'done'); return item || event || !y.today ? y : { ...y, today: { ...y.today, items: [...y.today.items, { id, sphere, level, min: l.min, day: weekday(now), at: null, moment: m.moments[0] }] } }; });
+    update((q) => { const y = mark(q, id, day, 'done'); return item || event || !y.today ? y : { ...y, today: { ...y.today, items: [...y.today.items, { id, sphere, level, min: l.min, day: weekday(noon(day)), at: null, moment: m.moments[0] }] } }; });
     back('');
   };
   const bad = (r: 'hard' | 'time') => { if (!x) return; const [next, text] = fail(x.sp, x.ctx, id, x.day, r); update(() => next); setAsk(false); setSaid(text ?? (r === 'time' ? 'Понял. Не хватит времени ещё раз, поищем другой момент.' : 'Бывает. Не выйдет ещё раз, сделаем легче.')); };

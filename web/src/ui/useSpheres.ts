@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { loadPacks, packsNow } from '../content/spheres';
-import { open } from '../domain/spheres/engine';
+import { dayNow, open } from '../domain/spheres/engine';
 import { ctxOf } from '../domain/spheres/person';
 import type { Packs, SphereId } from '../domain/spheres/types';
-import { dayKey } from '../domain/practices';
 import { getState, setState, useStore } from '../domain/store';
 
 /** Методы сфер: пока файл загружается, null. */
@@ -16,10 +15,11 @@ export function usePacks(ids: SphereId[]): Packs | null {
 /** План сфер на сегодня: открывает новый день сам. null, пока плана нет или он загружается. */
 export function useSpheres(now: number) {
   const s = useStore();
-  const sp = s.spheres;
+  // До 14 лет план не показываем: возраст могли сменить, а записи не стираем.
+  const sp = s.profile?.age === 'u14' ? null : s.spheres;
   const packs = usePacks(sp ? [sp.life.main, ...sp.life.more] : []);
   const ctx = useMemo(() => (packs ? ctxOf(s, packs) : null), [s, packs]);
-  const day = dayKey(now);
+  const day = dayNow(sp, now);
   const ready = !!sp && !!ctx && sp.today?.day === day;
   useEffect(() => {
     if (!sp || !ctx || ready) return;

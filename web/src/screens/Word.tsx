@@ -47,7 +47,7 @@ export function Word() {
       {k.of > 0 && <section className="card"><p className="know-n"><b>{k.yes}</b><span>из {k.of} сдержано за 4 недели</span></p></section>}
       {past.length > 0 && <section className="card rows">{past.map((q) => <p className="row" key={q.day}><span>{q.t}<small className="mu">{fmtDay(noon(q.day))}</small></span><b>{q.r ? REPLY.find(([r]) => r === q.r)![1] : 'без ответа'}</b></p>)}</section>}
       <div className="bottom">
-        {edit ? <button type="button" className="btn" disabled={!v.trim()} onClick={() => { update((q) => setWord(q, day, v)); setText(null); }}>Беру</button>
+        {edit ? <button type="button" className="btn" disabled={!v.trim() || isCrisis(v)} onClick={() => { update((q) => setWord(q, day, v)); setText(null); }}>Беру</button>
           : w.r ? <button type="button" className="btn second" onClick={() => update((q) => keepWord(q, day, null))}>Изменить ответ</button>
             : <><p className="mu">Сделано?</p><div className="reply">{REPLY.map(([r, t]) => <button type="button" key={r} className={`btn${r === 'yes' ? '' : ' second'}`} onClick={() => update((q) => markTool(keepWord(q, day, r), x.ctx, day, 'word'))}>{t}</button>)}</div><button type="button" className="btn-text" onClick={() => setText(w.t)}><Icon n="minus" s={16} /> Уменьшить слово</button></>}
       </div>

@@ -74,6 +74,16 @@ export function daysLeft(deep: Deep, today: string): number | null {
   const n = daysBetween(at(today), at(d));
   return n >= 0 ? n : null;
 }
+/** Ответы, которые человек видит в своём списке. Вопрос скрылся после смены цели или возраста: старый ответ на план не влияет. */
+function seen(id: SphereId, deep: Deep, minor: boolean): [string, string][] {
+  let a = deep[id] ?? {};
+  for (let n = -1; n !== Object.keys(a).length;) {
+    n = Object.keys(a).length;
+    const asks = new Map(deepAsks(id, { [id]: a }, true, minor).map((q) => [q.id, q]));
+    a = Object.fromEntries(Object.entries(a).filter(([k]) => asks.has(k)).map(([k, v]) => { const o = asks.get(k)!.options; const ok = (x: string) => !o || o.some((y) => y.v === x); return [k, Array.isArray(v) ? v.filter(ok) : v] as const; }).filter(([k, v]) => Array.isArray(v) || !asks.get(k)!.options || asks.get(k)!.options!.some((y) => y.v === v)));
+  }
+  return Object.entries(a).filter(([k]) => k !== 'date').flatMap(([k, v]) => [v].flat().map((x) => [k, x] as [string, string]));
+}
 export function facts(life: Life, deep: Deep, today: string, minor: boolean): Set<string> {
   const f = new Set<string>(life.busy.map((b) => `busy:${b}`));
   f.add(`ride:${life.ride.by}`);
@@ -85,7 +95,7 @@ export function facts(life: Life, deep: Deep, today: string, minor: boolean): Se
   if (life.blocks.some((b) => b.to > 1440)) f.add('night');
   if (minor) f.add('minor');
   for (const id of [life.main, ...life.more]) {
-    for (const [k, v] of Object.entries(deep[id] ?? {})) if (k !== 'date') for (const x of Array.isArray(v) ? v : [v]) f.add(`${id}.${k}:${x}`);
+    for (const [k, v] of seen(id, deep, minor)) f.add(`${id}.${k}:${v}`);
   }
   const n = daysLeft(deep, today);
   if (n !== null) f.add(`study.exam:${n <= 7 ? 'week' : n <= 31 ? 'month' : 'far'}`);

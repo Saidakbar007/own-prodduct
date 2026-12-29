@@ -111,10 +111,12 @@ const placed = (s: SpheresState, c: Ctx, m: Method, runs: Run[], today: string) 
 const URGENT = ['calm.signs:yes', 'money.debts:late', 'character.habit:drink', 'character.habit:bets'];
 /** Шаги к врачу и близким: после неудачи делаем короче, но сами не убираем и «не твоё» не пишем. */
 const HELP = new Set(['calm.signs:yes', 'character.habit:drink', 'character.habit:bets', 'character.habit:smoke']);
+/** Врач, просрочка, зависимость: такое дело «Совет» не убирает. */
+export const isUrgent = (m: Method) => m.only.length > 0 && !isEvent(m) && m.only.every((x) => URGENT.includes(x));
 const isHelp = (m: Method) => m.only.length > 0 && m.only.every((x) => HELP.has(x));
 function urgent(s: SpheresState, c: Ctx, today: string): Run[] {
   const f = factsOf(s, c, today);
-  const list = URGENT.flatMap((x) => (f.has(x) ? spheresOf(s, c.packs).flatMap((id) => c.packs[id]!.methods.filter((m) => !isEvent(m) && m.only.includes(x) && m.only.every((o) => URGENT.includes(o))).slice(0, 1)) : []));
+  const list = URGENT.flatMap((x) => (f.has(x) ? spheresOf(s, c.packs).flatMap((id) => c.packs[id]!.methods.filter((m) => isUrgent(m) && m.only.includes(x)).slice(0, 1)) : []));
   // По одному за раз: два срочных дела в первый день это уже много.
   if (list.some((m) => s.runs.some((r) => r.id === m.id))) return [];
   return list.filter((m) => allowed(m, s, c, f)).slice(0, 1).map((m) => fresh(m, s, today));
@@ -140,7 +142,7 @@ export function fill(s: SpheresState, c: Ctx, today: string): SpheresState {
   return out;
 }
 
-const step = 5;
+const step = 5, FIRST = 100;
 /** Раскладывает методы по неделе: сначала дорога и окна, не больше трёх дел и доли обещанных минут в день. */
 export function placeWeek(s: SpheresState, c: Ctx): Item[] {
   const l = s.life;
@@ -148,6 +150,7 @@ export function placeWeek(s: SpheresState, c: Ctx): Item[] {
   const items: Item[] = [];
   const cap = budget(l);
   const loose = floating(l);
+  const start = weekday(noon(s.start));
   const load = (d: number) => items.filter((i) => i.day === d);
   const trains = (d: number) => (c.train?.days.includes(d) ? 1 : 0);
   for (const r of s.runs) {
@@ -172,6 +175,8 @@ export function placeWeek(s: SpheresState, c: Ctx): Item[] {
       }
       return null;
     };
+    // День старта не бывает пустым: первый метод, которому там есть место, начинается с него.
+    const open = !trains(start) && !load(start).length;
     for (let n = 0; n < m.days; n++) {
       let best: Item | null = null, top = -Infinity;
       for (let d = 0; d < 7; d++) {
@@ -179,7 +184,7 @@ export function placeWeek(s: SpheresState, c: Ctx): Item[] {
         const x = spot(d);
         if (!x) continue;
         const gap = used.length ? Math.min(...used.map((u) => Math.min(Math.abs(u - d), 7 - Math.abs(u - d)))) : 3;
-        const v = gap * 2 - load(d).length * 3 - trains(d) - moments.indexOf(x.moment) * 2 + x.level;
+        const v = gap * 2 - load(d).length * 3 - trains(d) - moments.indexOf(x.moment) * 2 + x.level + (open && !used.length && d === start ? FIRST : 0);
         if (v > top) { top = v; best = x; }
       }
       if (!best) break;
@@ -264,7 +269,47 @@ export function open(s: SpheresState, c: Ctx, today: string): SpheresState {
   return { ...out, today: { ...plain(out, c, today), news } };
 }
 /** День по неделе, без утренних ответов. */
-export const plain = (s: SpheresState, c: Ctx, today: string): Today => ({ day: today, items: placeWeek(s, c).filter((i) => i.day === weekday(noon(today))), council: null, left: null, news: [] });
+export function plain(s: SpheresState, c: Ctx, today: string): Today {
+  const d = weekday(noon(today));
+  const items = placeWeek(s, c).filter((i) => i.day === d);
+  // Начал в занятый день: ставим самое короткое дело без часа, иначе первый экран пустой.
+  if (!items.length && today === s.start && !c.train?.days.includes(d)) {
+    const [r] = s.runs.filter((x) => { const m = method(c.packs, x); return m && !isEvent(m); }).sort((a, b) => method(c.packs, a)!.levels[0].min - method(c.packs, b)!.levels[0].min);
+    if (r) items.push(small(method(c.packs, r)!, d));
+  }
+  return { day: today, items, council: null, left: null, news: [] };
+}
+const small = (m: Method, day: number): Item => ({ id: m.id, sphere: m.sphere, level: 0, min: m.levels[0].min, day, at: null, moment: 'free' });
+
+/** Какой день сейчас у плана. Дело на 00:15 ещё вчерашнее: пока его можно успеть, день не закрываем и пропуск не пишем. */
+export function dayNow(s: SpheresState | null, now: number): string {
+  const day = dayKey(now), t = s?.today;
+  if (!s || !t || t.day !== plusDays(day, -1)) return day;
+  const minute = new Date(now).getHours() * 60 + new Date(now).getMinutes() + 1440;
+  return t.items.some((i) => i.at !== null && i.at + i.min > 1440 && !markOf(s, i.id, t.day) && i.at + i.min + LATE > minute) ? t.day : day;
+}
+/** Столько минут после срока дело ещё можно успеть. */
+export const LATE = 45;
+
+/** Какой экран помощи нужен до плана. */
+export function helpOf(s: Pick<SpheresState, 'life' | 'deep'>, today: string, minor: boolean): 'habit' | 'debt' | null {
+  const f = facts(s.life, s.deep, today, minor);
+  return f.has('character.habit:drink') || f.has('character.habit:bets') ? 'habit' : f.has('money.debts:late') ? 'debt' : null;
+}
+/** Ответили на вопрос среди дня: неподходящее уходит сразу, срочное встаёт на сегодня. Сделанное остаётся. */
+export function replan(s: SpheresState, c: Ctx, today: string): SpheresState {
+  const f = factsOf(s, c, today);
+  const out = fill({ ...s, runs: s.runs.filter((r) => { const m = method(c.packs, r); return m && allowed(m, s, c, f); }) }, c, today);
+  const fresh = out.runs.filter((r) => !s.runs.some((x) => x.id === r.id));
+  if (!s.today || s.today.left !== null || (!fresh.length && out.runs.length === s.runs.length)) return out;
+  const done = s.today.items.filter((i) => markOf(s, i.id, today));
+  const d = weekday(noon(today));
+  let todo = plain(out, c, today).items.filter((i) => !markOf(out, i.id, today));
+  for (const r of fresh) { const m = method(c.packs, r)!; if (isUrgent(m)) todo = [todo.find((i) => i.id === m.id) ?? small(m, d), ...todo.filter((i) => i.id !== m.id)]; }
+  const max = MAX_DAY - (c.train?.days.includes(d) ? 1 : 0), items = [...done];
+  for (const i of todo) if (items.length < max && items.reduce((n, x) => n + x.min, i.min) <= budget(s.life)) items.push(i);
+  return { ...out, today: { ...s.today, items: items.sort((a, b) => (a.at ?? 0) - (b.at ?? 0)), council: null } };
+}
 
 /** Дела на случай: показываем отдельно, пропуском они не бывают. */
 export const events = (s: SpheresState, c: Ctx) => s.runs.filter((r) => { const m = method(c.packs, r); return m && isEvent(m); });
@@ -274,12 +319,17 @@ export function mark(s: SpheresState, id: string, day: string, r: Mark | null): 
   const run = s.runs.find((x) => x.id === id);
   if (!run) return s;
   const marks = run.marks.filter((m) => m.day !== day);
-  return patch(s, id, { marks: r ? [...marks, { day, r }] : marks, from: Math.min(run.from, marks.length) });
+  // На эту отметку план уже ответил: замена её не должна сработать второй раз.
+  const heard = !!r && run.from === run.marks.length && marks.length < run.marks.length;
+  return patch(s, id, { marks: r ? [...marks, { day, r }] : marks, from: heard ? run.from : Math.min(run.from, marks.length) });
 }
 /** Тренажёр пройден: дела дня, которые на нём держатся, сделаны. */
 export const markTool = (s: SpheresState, c: Ctx, day: string, tool: string): SpheresState => (s.today?.items ?? []).filter((i) => method(c.packs, i)?.tool === tool).reduce((z, i) => mark(z, i.id, day, 'done'), s);
 /** Отметка «не вышло» или «нет времени» вместе с тем, что из-за неё поменяется. */
 export function fail(s: SpheresState, c: Ctx, id: string, day: string, r: 'hard' | 'time'): [SpheresState, string?] {
+  // Второй ответ за день меняет запись, а не план: иначе одно неудачное утро сошло бы за два.
+  const was = markOf(s, id, day);
+  if (was === 'hard' || was === 'time') return [mark(s, id, day, r), 'Сегодня уже отметили. План поменяем, если не выйдет и в следующий раз.'];
   const [out, say] = react(mark(s, id, day, r), c, id, day);
   return [say && out.today ? { ...out, today: { ...out.today, items: out.today.items.filter((i) => i.id !== id || out.runs.some((x) => x.id === id)) } } : out, say];
 }

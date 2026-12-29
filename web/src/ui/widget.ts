@@ -1,7 +1,7 @@
 import { registerPlugin } from '@capacitor/core';
 import { useEffect } from 'react';
 import { packsNow } from '../content/spheres';
-import { dayKey } from '../domain/practices';
+import { dayNow } from '../domain/spheres/engine';
 import { SPHERE_IDS } from '../domain/spheres/types';
 import { widgetText } from '../domain/spheres/widget';
 import { useStore } from '../domain/store';
@@ -18,7 +18,7 @@ export function useWidget(): void {
     if (!native) return;
     const send = () => {
       const now = Date.now();
-      const text = widgetText(s, packsNow(SPHERE_IDS.filter((id) => packsNow([id]))) ?? {}, dayKey(now), now);
+      const text = widgetText(s, packsNow(SPHERE_IDS.filter((id) => packsNow([id]))) ?? {}, dayNow(s.spheres, now), now);
       const key = JSON.stringify(text);
       if (key === last) return;
       last = key;
