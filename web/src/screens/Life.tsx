@@ -103,11 +103,12 @@ const TITLE: Record<string, [string, string?]> = {
 const RIDE: Opt[] = [{ v: 'transit', t: 'Автобус, метро, поезд' }, { v: 'passenger', t: 'Везут на машине' }, { v: 'drive', t: 'Веду машину', sub: 'Дел за рулём не будет никогда' }, { v: 'walk', t: 'Пешком' }, { v: 'none', t: 'Никуда не езжу' }];
 const MINUTES = [10, 20, 30, 45, 60, 90];
 
-export function Life({ step }: { step?: string }) {
+/** now: пришли с карточки «Что дальше?», ответ применяем сразу, без списка ответов. */
+export function Life({ step, now: apply }: { step?: string; now?: boolean }) {
   const s = useStore();
   const [d, setD] = useState<Draft>(first);
   const [edit] = useState(() => !!s.spheres);
-  // Пришли из списка ответов: туда и вернёмся. Пришли с другого экрана: список откроем сами, иначе ответ потеряется.
+  // Пришли из списка ответов: туда и вернёмся. Пришли по ссылке: список откроем сами, иначе ответ потеряется.
   const listed = useRef(false);
   if (!step) listed.current = true;
   const open = openSpheres(s.profile, READY);
@@ -147,6 +148,7 @@ export function Life({ step }: { step?: string }) {
   const at = list.findIndex((x) => x.id === step);
   if (at < 0) { queueMicrotask(() => go(edit ? 'life' : `life/${list[0].id}`, true)); return null; }
   const now = list[at];
+  const tail = apply ? '/now' : '';
   const next = (nd: Draft = d) => {
     save(nd);
     const after = steps(nd, open, minor);
@@ -155,8 +157,8 @@ export function Life({ step }: { step?: string }) {
     // Появилась новая учёба или работа: её часы приложение только угадало, просим проверить.
     if (edit && step === 'busy' && nd.rows.some((r) => !rowsOf(s.spheres!.life.blocks).some((x) => x.kind === r.kind))) { go('life/week', true); return; }
     // Снова экзамен, а дата старая: сразу спрашиваем новую.
-    if (edit && step === 'study.goal' && nd.deep.study?.goal === 'exam' && nd.deep.study.date && daysLeft(nd.deep, dayKey(Date.now())) === null) { go('life/study.date', true); return; }
-    if (edit) { const fresh = after.slice(i + 1).find((x) => !list.some((y) => y.id === x.id)); if (fresh) go(`life/${fresh.id}`, true); else if (listed.current) back('life'); else go('life', true); return; }
+    if (edit && step === 'study.goal' && nd.deep.study?.goal === 'exam' && nd.deep.study.date && daysLeft(nd.deep, dayKey(Date.now())) === null) { go(`life/study.date${tail}`, true); return; }
+    if (edit) { const fresh = after.slice(i + 1).find((x) => !list.some((y) => y.id === x.id)); if (fresh) go(`life/${fresh.id}${tail}`, true); else if (apply) finish(nd); else if (listed.current) back('life'); else go('life', true); return; }
     if (after[i + 1]) go(`life/${after[i + 1].id}`); else finish(nd);
   };
   const life = (p: Partial<LifeData>) => ({ ...d, life: { ...d.life, ...p } });

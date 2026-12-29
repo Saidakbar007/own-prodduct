@@ -150,8 +150,8 @@ export function fill(s: SpheresState, c: Ctx, today: string): SpheresState {
   const limit = wanted(s.life, weekNo(s, today)), top = most(s.life, weekNo(s, today));
   let out: SpheresState = first.length ? { ...s, runs: [...first, ...s.runs.slice(0, Math.max(limit, Math.min(s.runs.length, top)) - 1)] } : s;
   out = exam(out, c, today);
-  // Главная сфера вернулась после экзамена, а места заняли другие: они уступают ей два.
-  if (out.runs.length >= limit && !out.runs.some((r) => r.sphere === s.life.main)) {
+  // Главная сфера вернулась после экзамена, а места заняли другие: они уступают ей два. Подготовку на неделе экзамена не трогаем.
+  if (!examIn(out, today) && out.runs.length >= limit && !out.runs.some((r) => r.sphere === s.life.main)) {
     const keep = out.runs.filter((r, n) => n < limit - 2 || isUrgent(method(c.packs, r)!));
     if (keep.length < out.runs.length && ranked(out, c, s.life.main, today).some((m) => !isEvent(m) && placed(out, c, m, keep, today))) out = { ...out, runs: keep };
   }

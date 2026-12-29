@@ -428,10 +428,9 @@ test.describe('полная проверка 29 декабря', () => {
     await click(page, 'Другая цель');
     await click(page, /^Вернуть внимание/);
     await expect(page).not.toHaveURL(/study\.goal/);
-    // У новой цели могут открыться свои вопросы: пропускаем.
-    for (let i = 0; i < 6 && !page.url().endsWith('#/life'); i++) { const was = page.url(); await page.locator('.bottom button').first().click(); await expect(page).not.toHaveURL(was); }
-    await click(page, 'Собрать неделю заново');
-    await click(page, 'Пропустить');
+    // У новой цели могут открыться свои вопросы: пропускаем. Потом неделя собирается сама.
+    for (let i = 0; i < 6 && page.url().includes('#/life'); i++) { const was = page.url(); await page.locator('.bottom button').first().click(); await expect(page).not.toHaveURL(was); }
+    await expect(page).toHaveURL(/#\/week/);
     await page.goto('./#/');
     await expect(page.getByText('Экзамен позади')).toHaveCount(0);
     await expect(page.locator('.line-row').first()).toBeVisible();

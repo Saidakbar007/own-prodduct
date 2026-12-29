@@ -31,6 +31,18 @@ describe('полная проверка 29 декабря', () => {
       }
     }, 40);
   });
+  it('1б: учёба вторая сфера: подготовка к экзамену всё равно есть каждый день', () => {
+    for (const quits of ['much', 'tired', 'forget', null] as const) for (const main of ['money', 'talk', 'calm'] as const) for (const left of [1, 2, 4, 6]) for (let i = 0; i < 12; i++) {
+      const p = person(i, packs, ['study']), c = { ...p.ctx, age: 18 };
+      let s = make({ ...p.life, quits, main, more: ['study'] }, { study: { goal: 'exam', date: plusDays(START, left) } });
+      for (let d = 0; d < left; d++) {
+        s = open(s, c, plusDays(START, d));
+        const ids = s.today!.items.map((x) => x.id);
+        expect(ids.some((x) => x.startsWith('study-')), `${quits} ${main} человек ${i}, осталось ${left - d}: ${ids}`).toBe(true);
+        expect(ids.includes('study-last-evening')).toBe(left - d === 1);
+      }
+    }
+  });
   it('2: после экзамена учёба молчит, остальное идёт, новая дата возвращает дела', () => {
     const c: Ctx = { packs, age: 18, train: null }, deep: Deep = { study: { goal: 'exam', date: plusDays(START, 3) }, money: { goal: 'track' } };
     let s = open(make({ main: 'study', more: ['money'] }, deep), c, START);
@@ -76,6 +88,13 @@ describe('полная проверка 29 декабря', () => {
     for (const goal of ['exam', 'focus']) {
       expect(share('study', { goal, distract: ['noise'] }, 'study-no-words')).toBeGreaterThan(60);
       expect(share('study', { goal, distract: ['people'] }, 'study-tell-people')).toBeGreaterThan(60);
+    }
+  });
+  it('8: шум при работе и тихом месте тоже ведёт к тишине', () => {
+    for (const home of ['alone', 'family'] as const) for (const minutes of [15, 30, 60] as const) {
+      const work = [0, 1, 2, 3, 4].map((day) => ({ day, from: 540, to: 1080, kind: 'work' as const }));
+      const s = open(make({ busy: ['work'], blocks: work, ride: { by: 'transit', min: 30, seat: true }, home, quiet: true, minutes, main: 'study', quits: 'forget' }, { study: { goal: 'exam', distract: ['noise'], date: plusDays(START, 20) } }), { packs, age: 18, train: null }, START);
+      expect(s.runs.map((r) => r.id), `${home} ${minutes}`).toContain('study-no-words');
     }
   });
   it('7: идея есть и идеи нет ведут к разным планам', () => {
