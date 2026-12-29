@@ -2,7 +2,7 @@ import { PROGRAM, PROGRAMS, SOURCES, type Session } from '@baza/brain';
 import { useMemo, useState } from 'react';
 import { cardOf } from '../content/baza';
 import { catalog, catalogProgram, explain, isTeen, options, startProgram, teenProgram } from '../domain/brain';
-import { plural } from '../domain/dates';
+import { plural, setsText } from '../domain/dates';
 import { canTrain, isMinor } from '../domain/levels';
 import { isBaza, OWN } from '../domain/programs';
 import { position, title } from '../domain/session';
@@ -143,7 +143,7 @@ export function Days({ sessions }: { sessions: View['sessions'] | (Session & { m
         <div className="between"><h2>{s.name}</h2><small className="mu">{s.minutes} мин</small></div>
         <div className="rows">{s.items.map((x) => (
           <button type="button" className="row-link" key={x.key} onClick={() => go(`card/${cardOf(x.ex)}`)}>
-            <Thumb id={cardOf(x.ex)} /><span>{title(cardOf(x.ex))}</span><small className="mu">{x.sets} × {range({ ...x, time: x.mode === 'time' })}</small>
+            <Thumb id={cardOf(x.ex)} /><span>{title(cardOf(x.ex))}<small className="mu">{setsText(x.sets, range({ ...x, time: x.mode === 'time' }))}</small></span>
           </button>
         ))}</div>
       </section>

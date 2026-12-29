@@ -43,3 +43,5 @@ export function plural(n: number, one: string, few: string, many: string): strin
   return b >= 2 && b <= 4 ? few : many;
 }
 export const num = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
+/** Подходы и повторы словами: «4 подхода по 8–20». */
+export const setsText = (n: number, reps: string | number) => `${n}\u00a0${plural(n, 'подход', 'подхода', 'подходов')} по\u00a0${String(reps).replace('–', '\u2060–\u2060')}`;

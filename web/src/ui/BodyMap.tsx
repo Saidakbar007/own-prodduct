@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { META, type Part } from '../content/exerciseMeta';
+import { LEGS, META, type Part } from '../content/exerciseMeta';
 
 const FRONT: [Part | 'foot', string][] = [
   ['trap', 'M58 37L50 43 38 47.500H58z'],
@@ -54,10 +54,11 @@ export const BodyMap = memo(function BodyMap({ parts, side, h, crop = 'full', la
 });
 
 const LOWER: Part[] = ['quad', 'ham', 'calf', 'glute', 'hip'];
-export function ExerciseMap({ id, h, label }: { id: string; h: number; label?: string }) {
+export function ExerciseMap({ id, h, label, both }: { id: string; h: number; label?: string; both?: boolean }) {
   const m = META[id];
   const crop = LOWER.includes(m.parts[0]) ? 'lower' : 'upper';
-  return <BodyMap parts={m.parts} side={m.side} h={h} crop={crop} label={label} />;
+  const map = <BodyMap parts={m.parts} side={m.side} h={h} crop={crop} label={label} />;
+  return m.parts === LEGS && both ? <span className="maps">{map}<BodyMap parts={m.parts} side="back" h={h} crop={crop} /></span> : map;
 }
 export function Thumb({ id }: { id: string }) {
   return <span className="thumb"><ExerciseMap id={id} h={44} /></span>;

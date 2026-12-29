@@ -119,6 +119,7 @@ test('подросток: согласие, только начальные пр
   await click(page, /^Тренировки/);
   await heading(page, 'Чего хочешь добиться?');
   await expect(page.getByRole('button', { name: /Похудеть|Подтянуть/ })).toHaveCount(0);
+  await expect(page.getByText('До 18 лет программа начальная у всех')).toBeVisible();
   await click(page, /Здоровье и тонус/);
   await expect(page.getByLabel('Вес, кг', { exact: true })).toHaveCount(0);
   const age = page.getByLabel('Возраст, лет', { exact: true });

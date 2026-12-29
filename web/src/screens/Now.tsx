@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { plural } from '../domain/dates';
-import { voice } from '../domain/spheres/ask';
+import { examOver, voice } from '../domain/spheres/ask';
 import { council, duration, rescue, total, undoRescue } from '../domain/spheres/council';
 import { canHarder, events, helpOf, LATE, mark, markOf, method, placeWeek, replan, setLevel, spheresOf, whenText } from '../domain/spheres/engine';
 import { bodyToday, nextAsk, sphereName, type BodyToday } from '../domain/spheres/person';
@@ -11,6 +11,7 @@ import { wordOf } from '../domain/spheres/words';
 import { clock, minutesOf } from '../domain/spheres/week';
 import { dayKey } from '../domain/practices';
 import { setState, useStore } from '../domain/store';
+import { ExamOver } from '../ui/ExamOver';
 import { Icon } from '../ui/icons';
 import { InstallHint } from '../ui/install';
 import { Screen, Sheet } from '../ui/kit';
@@ -71,6 +72,7 @@ export function NowScreen() {
           <div className="between"><b>Итог: {sum.text}</b><button type="button" className="link" onClick={() => setSheet('morning')}>Изменить</button></div>
         </section>
       )}
+      {examOver(sp, day) && <ExamOver />}
       {t.news.map((n) => <p className="note" role="status" key={n}>{n}</p>)}
       {bodyFirst && body ? <NowBody body={body} active={!!s.active} time={s.plan!.time} min={trainMin ?? body.min} /> : next ? <NowItem item={next} sp={sp} ctx={ctx} late={next.at !== null && next.at + next.min + LATE < minute} /> : (
         <section className="card col"><h2>{t.left === 0 ? 'Завтра обычный день' : t.items.length ? 'Дела сделаны' : 'Сегодня без дел'}</h2><p className="mu">{t.left === 0 ? 'Пропущенное не копится.' : 'Остальное время твоё.'}</p><button type="button" className="btn second" onClick={() => go('week')}>Моя неделя</button></section>
@@ -92,7 +94,7 @@ export function NowScreen() {
         <section className="card col"><h2>«{method(ctx.packs, harder)!.title}» получается</h2><p className="mu">Три раза подряд. Дальше так: {method(ctx.packs, harder)!.levels[harder.level + 1].do}</p>
           <div className="pair wide"><button type="button" className="btn-s up" onClick={() => update((q) => setLevel(q, harder.id, false))}>Оставить</button><button type="button" className="btn-s ac" onClick={() => update((q) => setLevel(q, harder.id, true))}>Сложнее</button></div></section>
       )}
-      {events(sp, ctx).map((r) => { const m = method(ctx.packs, r)!; return <a className="learn" key={r.id} href={`#/method/${r.id}`}><Icon n="bolt" s={26} /><span><small>{m.trigger}</small><b>{m.title}</b></span><Icon n="next" s={20} /></a>; })}
+      {events(sp, ctx).filter((r) => !t.items.some((i) => i.id === r.id)).map((r) => { const m = method(ctx.packs, r)!; return <a className="learn" key={r.id} href={`#/method/${r.id}`}><Icon n="bolt" s={26} /><span><small>{m.trigger}</small><b>{m.title}</b></span><Icon n="next" s={20} /></a>; })}
       {question && (
         <section className="card col"><small className="mu">Один вопрос, чтобы план был точнее</small><h2>{question.ask.t}</h2>
           <div className="filter">{question.ask.options!.map((o) => <button type="button" key={o.v} onClick={() => tell(question.sphere, question.ask.id, question.ask.type === 'many' ? [o.v] : o.v)}>{o.t}</button>)}</div>

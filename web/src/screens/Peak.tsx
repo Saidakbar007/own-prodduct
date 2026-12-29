@@ -1,7 +1,7 @@
 import { EX } from '@baza/brain';
 import { useMemo, useState } from 'react';
 import { cardOf } from '../content/baza';
-import { addDays, fmtDay, num, plural } from '../domain/dates';
+import { addDays, fmtDay, num, plural, setsText } from '../domain/dates';
 import { canPull, outlook, dateOf, dateProblem, daysLeft, endPrep, guessMax, PEAK_SOURCES, peakClosed, peakLifts, planAhead, planDiff, RULES, startPeak, startPrep, type PeakDay, type PeakSet } from '../domain/peak';
 import { dayKey } from '../domain/practices';
 import { title } from '../domain/session';
@@ -23,7 +23,7 @@ function dose(x: PeakSet): string {
   if (x.off) return `пропускаем: ${x.off}`;
   if (x.tries) return `попытки ${x.tries.map(num).join(', ')} кг`;
   const reps = x.hi && x.hi !== x.reps ? `${x.reps}\u2060–\u2060${x.hi}` : `${x.reps}`;
-  return `${x.kg ? `${kg(x.kg)}, ` : ''}${x.sets}\u00a0${plural(x.sets, 'подход', 'подхода', 'подходов')} по\u00a0${reps}${x.time ? ' с' : ''}`;
+  return `${x.kg ? `${kg(x.kg)}, ` : ''}${setsText(x.sets, `${reps}${x.time ? ' с' : ''}`)}`;
 }
 const leftText = (n: number) => (n ? `осталось ${n} ${plural(n, 'день', 'дня', 'дней')}` : 'это сегодня');
 const when = (d: PeakDay) => fmtDay(dateOf(d.date));

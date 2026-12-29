@@ -7,6 +7,8 @@ adb logcat -c
 adb shell am start -W -n "$app/.MainActivity"
 for _ in $(seq 1 20); do
   sleep 3
+  # Медленный эмулятор теряет первый запуск и остаётся на своём экране: просим открыть ещё раз.
+  adb shell am start -n "$app/.MainActivity" >/dev/null 2>&1 || true
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || continue
   if adb shell cat /sdcard/ui.xml | grep -qi 'Начать'; then
     sleep 3

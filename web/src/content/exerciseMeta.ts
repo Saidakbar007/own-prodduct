@@ -33,7 +33,8 @@ const m = (
 
 const PUSH: Part[] = ['chest', 'delt', 'arm'];
 const PULL: Part[] = ['lat', 'arm'];
-const LEGS: Part[] = ['quad', 'hip'];
+/** Приседы, выпады, жим ногами. Ягодицы сзади, поэтому на странице упражнения у них две карты. */
+export const LEGS: Part[] = ['quad', 'hip', 'glute'];
 const HINGE: Part[] = ['ham', 'glute', 'low'];
 
 export const META: Record<string, Meta> = {

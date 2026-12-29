@@ -98,7 +98,7 @@ function screen(name: string | undefined, arg: string | undefined, arg2: string 
     case 'sphere': return <SphereScreen name={arg ?? ''} />;
     case 'card': return <CardScreen id={arg ?? ''} />;
     case 'train': return <Today page />;
-    case 'life': return <Life step={arg} />;
+    case 'life': return <Life step={arg} now={arg2 === 'now'} />;
     case 'week': return <WeekScreen page={arg} />;
     case 'method': return <MethodScreen key={arg} id={arg ?? ''} />;
     case 'exam': return <Exam page={arg} />;
