@@ -90,7 +90,7 @@ test('новичок без тренировок: вопросы, неделя, 
 });
 
 test('тренировка и сферы на одном экране, сон второй раз не спрашиваем', async ({ page }) => {
-  await seed(page, { ...bazaHistory({ count: 3, ago: 2 }), spheres: student() });
+  await seed(page, { ...bazaHistory({ count: 3, ago: 2, trainToday: true }), spheres: student() });
   await page.goto('./');
   await click(page, /Совет, 3 ответа/);
   const dialog = page.getByRole('dialog');
