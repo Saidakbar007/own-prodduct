@@ -27,8 +27,8 @@ const ANSWERS = {
   equipment: questions.PRESETS.gym, db_max: 40, bar_jump: 2.5, known: { bench: { w: 100, r: 1 } }, targets: {}, max_pullups: 8, max_pushups: 30,
   sleep_h: 8, stress: 2, meals: 3, job_load: 2, sport_days: 0, days: [0, 1, 2, 3, 4, 5, 6], session_min: 60, priorities: ['none'], style: 'any',
 };
-/** История по новой базе: count тренировок через день, последняя ago дней назад. */
-export function bazaHistory(o: { count: number; ago?: number; program?: string; look?: Partial<Look>; answers?: object; age?: Profile['age'] }): State {
+/** История по новой базе: count тренировок через день, последняя ago дней назад. trainToday: сегодня день тренировки в любой день недели. */
+export function bazaHistory(o: { count: number; ago?: number; program?: string; look?: Partial<Look>; answers?: object; age?: Profile['age']; trainToday?: boolean }): State {
   const start = Date.now() - ((o.ago ?? 2) + Math.max(0, o.count - 1) * 2) * DAY;
   let s: State = { ...history({ count: 0, look: o.look, profile: { age: o.age ?? '18+' } }), plan: null, workouts: [] };
   const b = brain.saveAnswers(brain.emptyBrain(start), { ...ANSWERS, ...o.answers }, false, start);
@@ -41,6 +41,11 @@ export function bazaHistory(o: { count: number; ago?: number; program?: string; 
     s = { ...s, ...brain.startWorkout(s, GOOD, now) };
     const w = s.active!.workout;
     s = { ...s, ...brain.finishWorkout(s, { ...w, endedAt: now + 3_000_000, items: w.items.map((i) => ({ ...i, sets: i.sets.map((x) => ({ ...x, kg: i.loaded ? x.kg || 20 : 0, reps: i.rx.hi, done: true, rir: 2 })) })) }, '') };
+  }
+  if (o.trainToday) {
+    const today = (new Date().getDay() + 6) % 7, days = [0, 2, 4].map((d) => (today + d) % 7).sort();
+    s.plan!.days = days;
+    s.brain!.client.state!.days = days;
   }
   return s;
 }
